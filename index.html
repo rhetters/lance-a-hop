@@ -23,13 +23,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const cv=document.getElementById('gl'),hud=document.getElementById('hud'),hx=hud.getContext('2d');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene();scene.background=new THREE.Color('#1a1534');scene.fog=new THREE.Fog('#221b40',16,40);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#1a1534');scene.fog=new THREE.Fog('#221b40',20,48);
 const cam=new THREE.PerspectiveCamera(40,1,0.1,140);
 let CW=1,CH=1,DPR=1;
 function resize(){CW=innerWidth;CH=innerHeight;DPR=Math.min(2,devicePixelRatio||1);
   R.setPixelRatio(DPR);R.setSize(CW,CH,false);cv.style.width=CW+'px';cv.style.height=CH+'px';
   hud.width=Math.round(CW*DPR);hud.height=Math.round(CH*DPR);hud.style.width=CW+'px';hud.style.height=CH+'px';
-  const asp=CW/CH,hf=2*Math.atan(3.4/9.4);let vf=2*Math.atan(Math.tan(hf/2)/asp)*180/Math.PI;cam.fov=Math.max(34,Math.min(72,vf));cam.aspect=asp;cam.updateProjectionMatrix();}
+  const asp=CW/CH,hf=2*Math.atan(4.4/9.4);let vf=2*Math.atan(Math.tan(hf/2)/asp)*180/Math.PI;cam.fov=Math.max(34,Math.min(72,vf));cam.aspect=asp;cam.updateProjectionMatrix();}
 addEventListener('resize',resize);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
@@ -171,8 +171,8 @@ function buildKnight(tier){
 const POSE={
   idle:  [0.08,0.35,-0.08,0.35, 0.05,-0.1,-0.05,-0.1, 0.14,0,0],
   land:  [0.6,1.0,0.6,1.0, 0.9,-1.6,0.9,-1.6, 0.55,-0.3,0.1],
-  leap:  [-2.2,1.6,1.0,1.1, -0.7,-1.0,1.4,-2.1, 0.35,-0.15,-0.05],   // 1st jump: rear arm up/back with elbow bent, lead knee high, rear leg trailing with bent knee
-  tuck:  [0.9,1.7,1.5,1.3, -0.4,-1.7,1.8,-2.4, 0.3,-0.32,0.05],       // double jump: both elbows bent forward, both knees folded
+  leap:  [-1.55,0.25,1.5,0.35, -1.4,-0.25,1.5,-0.45, 0.28,-0.08,-0.05],   // 1st jump: full split, arms out front/back near horizontal
+  tuck:  [1.15,0.9,1.6,0.5, -1.3,-0.9,1.45,-1.3, 0.28,-0.2,0.05],       // double jump: arms reach forward, legs split with knees bent
   flail: [0,0.6,0,0.6, 0.6,-1.0,-0.5,-0.6, 0.7,0.1,0.2],
   cheer: [2.9,0.5,2.9,0.5, 0,-0.1,0,-0.1, 0.2,0.05,-0.15]};
 function applyPose(p){const A=KN.arm,L=KN.leg;
@@ -183,8 +183,8 @@ function applyPose(p){const A=KN.arm,L=KN.leg;
 /* ================= COURSE: Graveyard, first 5 platforms (always heads north) ================= */
 const WATER_Y=-1.25,G=24,CHARGE=[1.25,0.95,0.70,0.45],INVULN=2.0;
 const jumpVel=p=>({vh:1.6+5.4*p,vy:5.2+4.4*p});
-const DEF=[{x:0,z:0,r:1.35,type:'start'},{x:0.9,z:-3.5,r:1.05,type:'normal',deco:'tomb'},{x:-0.6,z:-7.1,r:1.0,type:'crumble'},
-  {x:0.7,z:-10.7,r:1.05,type:'normal',deco:'cross'},{x:-0.6,z:-14.3,r:1.0,type:'bob'},{x:0.2,z:-18.2,r:1.5,type:'goal'}];
+const DEF=[{x:0,z:0,r:1.35,type:'start'},{x:0.6,z:-3.5,r:1.05,type:'normal',deco:'tomb'},{x:0.9,z:-7.1,r:1.0,type:'crumble'},
+  {x:1.6,z:-10.7,r:1.05,type:'normal',deco:'cross'},{x:1.9,z:-14.3,r:1.0,type:'bob'},{x:2.5,z:-18.2,r:1.5,type:'goal'}];
 const plats=[];
 const coinGeo=new THREE.CylinderGeometry(0.22,0.22,0.06,20),coinMat=toon({color:'#ffd030',emissive:'#4a3000'});
 function makePlat(d,i){
@@ -215,7 +215,7 @@ isl.forEach(([x,z,r],k)=>{const g=new THREE.Group();g.position.set(x,WATER_Y,z);
   const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.1,0.7,28),[toon({map:dirtSide}),toon({map:islandTop}),toon({color:C.dirtD})]);c.position.y=0.1;c.receiveShadow=true;g.add(c);
   const top=new THREE.Group();top.position.y=0.45;g.add(top);if(k%2===0)deadTree(top,r*0.2,-r*0.2,0.9+Math.random()*0.3);
   tombstone(top,-r*0.4,r*0.3,0.7,Math.random());if(k%3===1)cross(top,r*0.4,r*0.2,0.8,Math.random());});
-const hands=[];[[2.6,-1.8],[-2.4,-5],[2.8,-8.8],[-2.6,-12.5],[2.4,-16.2]].forEach(([x,z],k)=>{const g=new THREE.Group();g.position.set(x,WATER_Y-0.8,z);scene.add(g);
+const hands=[];[[3.2,-1.8],[-1.6,-5],[3.8,-8.8],[-0.8,-12.5],[4.4,-16.2]].forEach(([x,z],k)=>{const g=new THREE.Group();g.position.set(x,WATER_Y-0.8,z);scene.add(g);
   const arm=new THREE.Mesh(new THREE.CapsuleGeometry(0.09,0.5,4,10),MAT.hand);arm.position.y=0.3;g.add(arm);
   for(let f=0;f<4;f++){const fg=new THREE.Mesh(new THREE.CapsuleGeometry(0.03,0.14,4,6),MAT.hand);fg.position.set(-0.07+f*0.047,0.68,0);fg.rotation.z=(f-1.5)*0.2;g.add(fg);}hands.push({g,ph:k*1.7});});
 const RAIN=200,rainD=[],rainPos=new Float32Array(RAIN*6);for(let k=0;k<RAIN;k++)rainD.push([Math.random()*16-8,Math.random()*10,Math.random()*16-8,14+Math.random()*6]);
@@ -237,7 +237,7 @@ const pops=[];function popup(txt,x,y,z,col='#ffe860',sc=1){pops.push({txt,p:new 
 const K={pos:new THREE.Vector3(),vel:new THREE.Vector3(),prevY:0,st:'idle',plat:null,ox:0,oz:0,tier:1,inv:0,canDbl:true,charge:0,power:0,aimDir:new THREE.Vector3(0,0,-1),yaw:0,dbl:false,landT:-1,
   sq:0,sqv:0,tt:0,n:new THREE.Vector3(),combo:0,lives:3,coins:0,reached:0,resc:null,safe:null};
 let T=0,tut=0,tutT=0,flash=0,shake=0,over=null,secret=null,lastBack=0,lastFwd=0;
-const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),CAMOFF=new THREE.Vector3(0.9,7.2,5.6);
+const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),CAMOFF=new THREE.Vector3(0,9.6,7.5);
 function reset(){
   for(const p of plats)scene.remove(p.g);plats.length=0;DEF.forEach((d,i)=>plats.push(makePlat(d,i)));
   showPlat(plats[0],true);showPlat(plats[1],true);
@@ -368,7 +368,7 @@ function update(dt){
   applyPose(pose);
   KN.root.visible=!(K.inv>0&&Math.floor(K.inv*14)%2===0)&&K.st!=='dead';
   // camera
-  const look=_v.set(K.pos.x*0.6,Math.max(0,K.pos.y)*0.35,K.pos.z-1.5);const z=K.st==='charge'?1-0.07*K.power:1;
+  const look=_v.set(K.pos.x,Math.max(0,K.pos.y)*0.35,K.pos.z-1.5);const z=K.st==='charge'?1-0.07*K.power:1;
   camLook.lerp(look,1-Math.exp(-dt*(K.st==='air'?3:4)));
   const want3=camLook.clone().addScaledVector(CAMOFF,z);camPos.lerp(want3,1-Math.exp(-dt*5));
   cam.position.copy(camPos);if(shake>0){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*0.8);}cam.lookAt(camLook);
