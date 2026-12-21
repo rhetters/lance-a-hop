@@ -105,44 +105,80 @@ function deadTree(parent,x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z
   [[0.9,0.7,0.6],[1.4,-0.8,0.5],[1.8,0.5,-0.7],[1.2,0.2,1.0]].forEach(([h,a,b])=>{const br=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.07,1,6),MAT.bark);br.position.set(Math.sin(a)*0.35,h+0.3,Math.cos(a)*0.2);br.rotation.set(b,a,0.9*Math.sign(a));br.castShadow=true;g.add(br);});
   parent.add(g);return g;}
 
-/* ================= KNIGHT (original design: rounded chibi knight) ================= */
+/* ================= KNIGHT (original design: rounded chibi knight, banded plate armor, jointed limbs) ================= */
 const ARMOR=['NO ARMOR','STEEL','GREEN','GOLD'];
-const KP=[null,{m:'#b4bedf',d:'#5e68a4',l:'#f2f5ff'},{m:'#3cb050',d:'#18682e',l:'#a4ec8a'},{m:'#f2c232',d:'#a86810',l:'#fff27a'}];
-const KN={root:new THREE.Group(),sq:new THREE.Group(),body:new THREE.Group(),armL:null,armR:null,legL:null,legR:null,head:null,pose:{aL:0,aR:0,lL:0,lR:0,sp:0.12,hd:0}};
-KN.root.add(KN.sq);KN.root.scale.setScalar(1.55);KN.sq.add(KN.body);scene.add(KN.root);
-const OLW=0.022;
+const KP=[null,{m:'#b4bedf',d:'#5e68a4',l:'#f2f5ff'},{m:'#34c058',d:'#137a32',l:'#b4f59a'},{m:'#f2c232',d:'#a86810',l:'#fff27a'}];
+const KN={root:new THREE.Group(),sq:new THREE.Group(),body:new THREE.Group(),arm:[],leg:[],head:null};
+KN.root.add(KN.sq);KN.root.scale.setScalar(1.5);KN.sq.add(KN.body);scene.add(KN.root);
+const OLW=0.02;
 function blob(geo,mat,x,y,z,parent,sx=1,sy=1,sz=1,ol=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;
   if(ol){geo.computeBoundingSphere();const r=geo.boundingSphere.radius;const o=new THREE.Mesh(geo,OLM);o.scale.set(1+OLW/(r*sx),1+OLW/(r*sy),1+OLW/(r*sz));m.add(o);}parent.add(m);return m;}
 const SPH=new THREE.SphereGeometry(1,20,14),HEMI=new THREE.SphereGeometry(1,20,10,0,TAU,0,Math.PI/2),
-  CAP=new THREE.CapsuleGeometry(0.052,0.13,6,12),LEG=new THREE.CapsuleGeometry(0.062,0.14,6,12),DISC=new THREE.CylinderGeometry(1,1,0.25,20),RINGG=new THREE.TorusGeometry(1,0.12,8,24);
+  ARM=new THREE.CapsuleGeometry(0.042,0.085,6,12),LEGG=new THREE.CapsuleGeometry(0.05,0.1,6,12),
+  CONE=new THREE.ConeGeometry(1,1,12),CUFF=new THREE.CylinderGeometry(1,0.8,1,16),
+  DISC=new THREE.CylinderGeometry(1,1,0.25,20),RINGG=new THREE.TorusGeometry(1,0.16,8,24);
+// Jointed limb: root (shoulder/hip) -> upper segment -> JOINT (elbow/knee, with its own armour cop) -> lower segment -> hand/boot
+function limb(parent,x,y,leg,tier,M,skin,boot,tunic){const root=new THREE.Group();root.position.set(x,y,0);parent.add(root);
+  const len=leg?0.15:0.125,geo=leg?LEGG:ARM,r=leg?0.05:0.042;
+  blob(geo,tier?M.m:(leg?skin:tunic),0,-len/2,0,root);
+  const j=new THREE.Group();j.position.y=-len;root.add(j);
+  blob(geo,tier?M.m:skin,0,-len/2,0,j,0.92,0.95,0.92);
+  // the joint itself: a round cop so the elbow/knee reads clearly
+  const cop=tier?M.l:(leg?skin:tunic);
+  blob(SPH,cop,0,0,0,j,r*1.35,r*1.35,r*1.35);
+  if(tier){
+    if(leg){blob(CONE,M.l,0,0.005,-r*1.2,j,r*0.7,r*1.0,r*0.7).rotation.x=-Math.PI/2;// knee spike forward
+      blob(SPH,M.d,0,-len*0.45,0,root,r*1.25,len*0.42,r*1.25);// thigh plate (cuisse)
+      blob(CUFF,M.d,0,-len*0.55,0,j,r*1.25,len*0.6,r*1.25);// greave
+    }else{blob(CONE,M.l,0,0,r*1.2,j,r*0.65,r*1.0,r*0.65).rotation.x=Math.PI/2;// elbow point backward
+      blob(SPH,M.d,0,-len*0.4,0,root,r*1.2,len*0.38,r*1.2);// upper-arm lame
+      blob(CUFF,M.d,0,-len*0.75,0,j,r*1.45,len*0.4,r*1.45);// gauntlet cuff
+    }}
+  if(leg)blob(SPH,tier?M.d:boot,0,-len-0.04,-0.035,j,0.068,0.05,0.1);
+  else blob(SPH,tier?M.d:skin,0,-len-0.03,0,j,0.052,0.052,0.052);
+  return {root,j};}
 function buildKnight(tier){
   while(KN.body.children.length)KN.body.remove(KN.body.children[0]);
   const P=KP[tier],skin=toon({color:'#f2ae84'}),dark=toon({color:'#16121e'}),hair=toon({color:'#7a3c1a'}),boot=toon({color:'#5a2e16'}),tunic=toon({color:'#3d6fd0'}),belt=toon({color:'#6a3a1a'});
   const M=tier?{m:toon({color:P.m}),d:toon({color:P.d}),l:toon({color:P.l})}:null;const b=KN.body;
-  const legs=[];for(const s of [-1,1]){const g=new THREE.Group();g.position.set(s*0.085,0.34,0);b.add(g);
-    blob(LEG,tier?M.m:skin,0,-0.13,0,g);if(tier)blob(SPH,M.l,0,-0.12,-0.045,g,0.05,0.045,0.03);
-    blob(SPH,tier?M.d:boot,0,-0.3,-0.03,g,0.075,0.055,0.1);legs.push(g);}
-  KN.legL=legs[0];KN.legR=legs[1];
-  if(tier){blob(SPH,M.d,0,0.37,0,b,0.17,0.09,0.13);blob(RINGG,toon({color:'#8a2a3a'}),0,0.42,0,b,0.165,0.165,0.6,false).rotation.x=Math.PI/2;}
-  else{const tn=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.185,0.18,20),tunic);tn.position.y=0.38;tn.castShadow=true;const o=new THREE.Mesh(tn.geometry,OLM);o.scale.set(1.12,1.1,1.12);tn.add(o);b.add(tn);
-    blob(RINGG,belt,0,0.45,0,b,0.16,0.16,0.5,false).rotation.x=Math.PI/2;}
-  blob(SPH,tier?M.m:tunic,0,0.53,0,b,0.17,0.15,0.14);
-  if(tier){blob(SPH,M.l,-0.05,0.57,-0.1,b,0.07,0.05,0.04,false);for(const s of [-1,1])blob(SPH,M.l,s*0.17,0.62,0,b,0.085,0.065,0.085);}
-  const arms=[];for(const s of [-1,1]){const g=new THREE.Group();g.position.set(s*0.2,0.6,0);b.add(g);
-    blob(CAP,tier?M.m:skin,0,-0.1,0,g);blob(SPH,tier?M.d:skin,0,-0.22,0,g,0.06,0.06,0.06);arms.push(g);}
-  KN.armL=arms[0];KN.armR=arms[1];
-  if(tier===3){const sh=new THREE.Group();sh.position.set(-0.07,-0.13,0);sh.rotation.z=Math.PI/2;KN.armL.add(sh);
+  KN.leg=[limb(b,-0.085,0.36,true,tier,M,skin,boot,tunic),limb(b,0.085,0.36,true,tier,M,skin,boot,tunic)];
+  if(tier){// banded plate torso: stacked lames
+    blob(SPH,M.d,0,0.41,0,b,0.16,0.08,0.125);
+    blob(SPH,M.m,0,0.48,0,b,0.165,0.07,0.13);
+    blob(RINGG,belt,0,0.45,0,b,0.155,0.155,0.35,false).rotation.x=Math.PI/2;
+    blob(SPH,MAT.gold,0,0.45,-0.15,b,0.03,0.025,0.015,false);
+    blob(SPH,M.m,0,0.6,0,b,0.17,0.13,0.14);
+    blob(SPH,M.l,-0.05,0.63,-0.1,b,0.07,0.05,0.04,false);
+    for(const s of [-1,1]){blob(SPH,M.d,s*0.18,0.67,0,b,0.095,0.065,0.095);blob(SPH,M.l,s*0.19,0.7,0,b,0.08,0.055,0.08);blob(SPH,M.m,s*0.2,0.725,0,b,0.06,0.04,0.06);}}
+  else{const tn=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.185,0.18,20),tunic);tn.position.y=0.41;tn.castShadow=true;const o=new THREE.Mesh(tn.geometry,OLM);o.scale.set(1.12,1.1,1.12);tn.add(o);b.add(tn);
+    blob(RINGG,belt,0,0.49,0,b,0.16,0.16,0.35,false).rotation.x=Math.PI/2;blob(SPH,tunic,0,0.6,0,b,0.17,0.15,0.14);}
+  KN.arm=[limb(b,-0.2,0.67,false,tier,M,skin,boot,tunic),limb(b,0.2,0.67,false,tier,M,skin,boot,tunic)];
+  if(tier===3){const sh=new THREE.Group();sh.position.set(-0.065,-0.07,0);sh.rotation.z=Math.PI/2;KN.arm[0].j.add(sh);
     blob(DISC,toon({color:'#2a50b8'}),0,0,0,sh,0.15,0.3,0.15);blob(DISC,MAT.gold,0,0.04,0,sh,0.07,0.32,0.07,false);}
-  const h=new THREE.Group();h.position.set(0,0.72,0);b.add(h);KN.head=h;
+  const h=new THREE.Group();h.position.set(0,0.77,0);b.add(h);KN.head=h;
   if(!tier){blob(SPH,skin,0,0.13,0,h,0.165,0.16,0.155);blob(HEMI,hair,0,0.15,0.015,h,0.175,0.14,0.165);
     for(const s of [-1,1])blob(SPH,dark,s*0.06,0.13,-0.145,h,0.022,0.032,0.015,false);
     blob(SPH,toon({color:'#e08e66'}),0,0.08,-0.155,h,0.03,0.025,0.02,false);}
   else{blob(SPH,M.m,0,0.14,0,h,0.185,0.18,0.18);blob(SPH,dark,0,0.14,-0.15,h,0.13,0.028,0.045,false);
     blob(SPH,M.l,-0.06,0.22,-0.13,h,0.05,0.03,0.03,false);blob(SPH,M.d,0,0.04,-0.15,h,0.11,0.045,0.05,false);
+    blob(RINGG,M.d,0,0.05,0,h,0.15,0.15,0.3,false).rotation.x=Math.PI/2;// gorget band
     if(tier===1){const cr=blob(new THREE.TorusGeometry(0.17,0.025,8,20,Math.PI),M.d,0,0.16,0,h,1,1,1,false);cr.rotation.y=Math.PI/2;}
     if(tier===2)for(const s of [-1,1]){const w=blob(SPH,M.l,s*0.19,0.24,0.03,h,0.03,0.1,0.07);w.rotation.z=s*0.55;}
     if(tier===3){const pl=toon({color:'#3a7af0'});[[0,0.33,-0.02,0.06],[0,0.36,0.06,0.07],[0,0.34,0.15,0.065],[0,0.28,0.23,0.055],[0,0.2,0.27,0.045]].forEach(([x,y,z,r])=>blob(SPH,pl,x,y,z,h,r*0.8,r,r));}}
 }
+// Key poses. Shoulder/hip x>0 swings forward; elbow x>0 bends forearm forward; knee x<0 bends shin back.
+// [aL,eL,aR,eR, lL,kL,lR,kR, spread, lean(x<0 = lean forward), head]
+const POSE={
+  idle:  [0.08,0.35,-0.08,0.35, 0.05,-0.1,-0.05,-0.1, 0.14,0,0],
+  land:  [0.6,1.0,0.6,1.0, 0.9,-1.6,0.9,-1.6, 0.55,-0.3,0.1],
+  leap:  [-2.2,1.6,1.0,1.1, -0.7,-1.0,1.4,-2.1, 0.35,-0.15,-0.05],   // 1st jump: rear arm up/back with elbow bent, lead knee high, rear leg trailing with bent knee
+  tuck:  [0.9,1.7,1.5,1.3, -0.4,-1.7,1.8,-2.4, 0.3,-0.32,0.05],       // double jump: both elbows bent forward, both knees folded
+  flail: [0,0.6,0,0.6, 0.6,-1.0,-0.5,-0.6, 0.7,0.1,0.2],
+  cheer: [2.9,0.5,2.9,0.5, 0,-0.1,0,-0.1, 0.2,0.05,-0.15]};
+function applyPose(p){const A=KN.arm,L=KN.leg;
+  A[0].root.rotation.set(p[0],0,-p[8]);A[0].j.rotation.set(p[1],0,0);A[1].root.rotation.set(p[2],0,p[8]);A[1].j.rotation.set(p[3],0,0);
+  L[0].root.rotation.set(p[4],0,-0.04);L[0].j.rotation.set(p[5],0,0);L[1].root.rotation.set(p[6],0,0.04);L[1].j.rotation.set(p[7],0,0);
+  KN.body.rotation.x=p[9];KN.head.rotation.x=p[10];}
 
 /* ================= COURSE: Graveyard, first 5 platforms (always heads north) ================= */
 const WATER_Y=-1.25,G=24,CHARGE=[1.25,0.95,0.70,0.45],INVULN=2.0;
@@ -198,7 +234,7 @@ function updFx(dt){for(let k=bits.length-1;k>=0;k--){const q=bits[k];q.t+=dt;q.v
 const pops=[];function popup(txt,x,y,z,col='#ffe860',sc=1){pops.push({txt,p:new THREE.Vector3(x,y,z),t:0,col,sc});}
 
 /* ================= STATE ================= */
-const K={pos:new THREE.Vector3(),vel:new THREE.Vector3(),prevY:0,st:'idle',plat:null,ox:0,oz:0,tier:1,inv:0,canDbl:true,charge:0,power:0,aimDir:new THREE.Vector3(0,0,-1),yaw:0,side:1,
+const K={pos:new THREE.Vector3(),vel:new THREE.Vector3(),prevY:0,st:'idle',plat:null,ox:0,oz:0,tier:1,inv:0,canDbl:true,charge:0,power:0,aimDir:new THREE.Vector3(0,0,-1),yaw:0,dbl:false,landT:-1,
   sq:0,sqv:0,tt:0,n:new THREE.Vector3(),combo:0,lives:3,coins:0,reached:0,resc:null,safe:null};
 let T=0,tut=0,tutT=0,flash=0,shake=0,over=null,secret=null,lastBack=0,lastFwd=0;
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),CAMOFF=new THREE.Vector3(0.9,7.2,5.6);
@@ -226,11 +262,11 @@ function startCharge(back){const t=back?prevPlat():nextPlat();K.aimBack=back;
   else K.aimDir.set(0,0,back?1:-1);
   K.st='charge';K.charge=0;K.power=0;}
 function jump(){const v=jumpVel(K.power);K.vel.set(K.aimDir.x*v.vh,v.vy,K.aimDir.z*v.vh);if(K.plat&&K.plat.type==='bob')K.vel.y+=K.plat.vy*0.5;
-  K.st='air';K.plat=null;K.canDbl=true;K.sq=-0.25;K.sqv=0;K.side=1;dust(K.pos.x,K.pos.y,K.pos.z,6);sfx('jump');if(tut===0){tut=1;tutT=0;}}
+  K.st='air';K.plat=null;K.canDbl=true;K.dbl=false;K.sq=-0.25;K.sqv=0;dust(K.pos.x,K.pos.y,K.pos.z,6);sfx('jump');if(tut===0){tut=1;tutT=0;}}
 function doubleJump(back){K.canDbl=false;const h=new THREE.Vector3(K.vel.x,0,K.vel.z),sp=h.length();
   let dir=sp>0.01?h.clone().normalize():K.aimDir.clone();
   const goingSouth=dir.z>0;if(back!==goingSouth){dir.negate();K.vel.x=dir.x*2.2;K.vel.z=dir.z*2.2;}else{const s=Math.max(3.0,sp);K.vel.x=dir.x*s;K.vel.z=dir.z*s;}
-  K.aimDir.copy(dir);K.vel.y=6.8;K.side=-K.side;K.sq=-0.22;
+  K.aimDir.copy(dir);K.vel.y=6.8;K.dbl=true;K.yaw=Math.atan2(-dir.x,-dir.z);K.sq=-0.22;
   for(let k=0;k<10;k++){const a=k/10*TAU;spawnBit(K.pos.x,K.pos.y,K.pos.z,Math.cos(a)*2,-0.5,Math.sin(a)*2,'#ffffff',0.35,0.05,0);}
   sfx('dbl');if(tut===1){tut=2;tutT=0;}}
 cv.parentElement.addEventListener('pointerdown',e=>{e.preventDefault();down(e.clientX,e.clientY);},{passive:false});
@@ -242,7 +278,7 @@ addEventListener('keydown',e=>{if(!(e.code in KEYS)||e.repeat)return;e.preventDe
 addEventListener('keyup',e=>{if(e.code===keyHeld){keyHeld=null;if(K.st==='charge')jump();}});
 
 /* ================= GAMEPLAY ================= */
-function land(p){const vy=-K.vel.y;K.st='idle';K.plat=p;K.ox=K.pos.x-p.x;K.oz=K.pos.z-p.z;K.pos.y=p.y;K.vel.set(0,0,0);K.canDbl=true;K.resc=null;
+function land(p){const vy=-K.vel.y;K.st='idle';K.landT=T;K.dbl=false;K.plat=p;K.ox=K.pos.x-p.x;K.oz=K.pos.z-p.z;K.pos.y=p.y;K.vel.set(0,0,0);K.canDbl=true;K.resc=null;
   K.sqv+=clamp(vy/9,0.3,1.3)*4.2;dust(K.pos.x,K.pos.y,K.pos.z,8);sfx('land');shake=Math.max(shake,0.04);
   const dc=Math.hypot(K.ox,K.oz);
   if(p.coin&&p.coin.visible&&dc<=0.3){p.coin.visible=false;K.combo++;K.coins+=K.combo;sfx('coin',K.combo-1);for(let k=0;k<12;k++){const a=Math.random()*TAU;spawnBit(p.x,p.y+0.5,p.z,Math.cos(a)*2,2+Math.random()*2,Math.sin(a)*2,'#ffe860',0.6,0.06,0.6);}
@@ -314,21 +350,22 @@ function update(dt){
   if(K.inv>0)K.inv=Math.max(0,K.inv-dt);
   if(K.st!=='dead')for(let s=0;s<3;s++)stepK(dt/3);
   let tg=0;if(K.st==='charge')tg=0.34*K.power;else if(K.st==='air'||K.st==='rescue')tg=-clamp(Math.abs(K.vel.y)/40,0,0.14);
-  K.sqv+=((tg-K.sq)*340-K.sqv*18)*dt;K.sq=clamp(K.sq+K.sqv*dt,-0.35,0.5);
+  K.sqv+=((tg-K.sq)*520-K.sqv*26)*dt;K.sq=clamp(K.sq+K.sqv*dt,-0.35,0.5);
   let want=K.yaw;if(K.st==='charge'||K.st==='air'||K.st==='rescue')want=Math.atan2(-K.aimDir.x,-K.aimDir.z);else if(K.st==='idle'){const n=nextPlat();if(n&&n.shown)want=Math.atan2(-(n.x-K.pos.x),-(n.z-K.pos.z));}
-  let dy=((want-K.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;K.yaw+=dy*(1-Math.exp(-dt*12));
+  let dy=((want-K.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;K.yaw+=dy*(1-Math.exp(-dt*(K.st==='air'?40:16)));
   // pose: always upright, no flips
   KN.root.position.copy(K.pos);KN.root.rotation.set(0,K.yaw,0);
   KN.sq.scale.set(1+K.sq*0.55,1-K.sq,1+K.sq*0.55);
   if(K.st==='teeter'){const w=0.18+0.18*Math.abs(Math.sin(K.tt*16));const ax=new THREE.Vector3(K.n.z,0,-K.n.x);KN.root.quaternion.setFromAxisAngle(ax,w).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),K.yaw));}
-  const P=KN.pose,s=K.side;let tA,rate=14;
-  if(K.st==='charge'){const p=K.power;tA={aL:-0.7*p,aR:-0.7*p,lL:0.25*p,lR:-0.15*p,sp:0.25+0.25*p,hd:0.15*p};}
-  else if(K.st==='air'||K.st==='rescue'){const up=clamp(K.vel.y/8,-1,1);tA={aL:s*1.35,aR:-s*1.05,lL:-s*0.95,lR:s*1.05,sp:0.6+0.1*up,hd:-0.1*up};rate=K.st==='rescue'?10:16;}
-  else if(K.st==='teeter'||K.st==='fall'){tA={aL:T*20,aR:T*20+Math.PI,lL:Math.sin(T*18)*0.7,lR:-Math.sin(T*18)*0.7,sp:0.7,hd:0.2};rate=40;}
-  else if(K.st==='goal'){tA={aL:2.9+Math.sin(T*10)*0.2,aR:2.9-Math.sin(T*10)*0.2,lL:0,lR:0,sp:0.2,hd:-0.15};}
-  else{const b=Math.sin(T*3)*0.06;tA={aL:b,aR:-b,lL:0,lR:0,sp:0.12,hd:0};KN.sq.scale.y*=1+Math.sin(T*3)*0.015;}
-  const kk=1-Math.exp(-dt*rate);for(const q in tA){if((K.st==='teeter'||K.st==='fall')&&(q==='aL'||q==='aR'))P[q]=tA[q];else P[q]=lerp(P[q],tA[q],kk);}
-  KN.armL.rotation.set(P.aL,0,-P.sp);KN.armR.rotation.set(P.aR,0,P.sp);KN.legL.rotation.set(P.lL,0,-0.04);KN.legR.rotation.set(P.lR,0,0.04);KN.head.rotation.x=P.hd;
+  // SNAPPY key-pose animation: poses switch instantly (no tweening), like classic 16-bit sprites
+  let pose;
+  if(K.st==='charge'){const p=K.power,I=POSE.idle,Ld=POSE.land;pose=I.map((v,k)=>v+(Ld[k]-v)*Math.min(1,p*1.2));}
+  else if(K.st==='air')pose=K.dbl?POSE.tuck:POSE.leap;
+  else if(K.st==='rescue')pose=POSE.tuck;
+  else if(K.st==='teeter'||K.st==='fall'){pose=POSE.flail.slice();const w=Math.floor(T*12)%2;pose[0]=w?-2.4:2.4;pose[2]=w?2.4:-2.4;}
+  else if(K.st==='goal')pose=(Math.floor(T*6)%2)?POSE.cheer:POSE.idle;
+  else pose=(T-K.landT<0.09)?POSE.land:POSE.idle;
+  applyPose(pose);
   KN.root.visible=!(K.inv>0&&Math.floor(K.inv*14)%2===0)&&K.st!=='dead';
   // camera
   const look=_v.set(K.pos.x*0.6,Math.max(0,K.pos.y)*0.35,K.pos.z-1.5);const z=K.st==='charge'?1-0.07*K.power:1;
