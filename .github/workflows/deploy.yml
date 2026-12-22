@@ -30,7 +30,7 @@ jobs:
           node-version: 20
 
       - name: Run tests
-        run: node --test tests/
+        run: node --test tests/*.test.mjs
 
       - uses: actions/configure-pages@v5
 
