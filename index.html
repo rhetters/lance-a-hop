@@ -1,71 +1,35 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <title>Lance-a-Hop</title>
-    <meta name="description" content="One-thumb precision jumper." />
-    <meta name="theme-color" content="#CFE3D1" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Lance-a-Hop" />
-    <meta name="format-detection" content="telephone=no" />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  </head>
-  <body>
-    <div id="app">
-      <canvas id="stage" aria-label="Playfield"></canvas>
-
-      <div class="hud-score" aria-live="off">
-        <span id="score">0</span>
-        <span id="streak" class="streak" hidden><span>Streak</span><b id="streak-value">0</b></span>
-      </div>
-
-      <button id="pause" class="pause-btn" type="button" aria-label="Pause">
-        <svg viewBox="0 0 26 26" aria-hidden="true">
-          <path d="M7.2 4.4c1.3-.5 2.9-.4 3.6.2l-.3 16.9c-.9.6-2.4.7-3.5.2L6.4 5.6c0-.5.3-1 .8-1.2z" fill="currentColor" />
-          <path d="M15.6 4.5c1.2-.4 2.7-.3 3.5.3l-.2 16.6c-.8.6-2.4.7-3.6.3l-.4-16c0-.6.2-1 .7-1.2z" fill="currentColor" />
-        </svg>
-      </button>
-
-      <p id="intro" class="intro" hidden>Hold, then release.</p>
-
-      <section id="results" class="sheet" hidden aria-label="Run over">
-        <p id="r-world" class="r-world"></p>
-        <div class="r-head">
-          <span id="r-score" class="r-score">0</span>
-          <span class="r-label">Score</span>
-        </div>
-        <dl class="r-minor">
-          <div><dt>Best</dt><dd id="r-best">0</dd></div>
-          <div><dt>Top streak</dt><dd id="r-streak">0</dd></div>
-        </dl>
-        <button id="again" class="primary" type="button">Again</button>
-        <div class="row-end"><button id="to-settings" class="secondary" type="button">Settings</button></div>
-      </section>
-
-      <section id="pause-panel" class="sheet sheet-pause" hidden aria-label="Paused">
-        <button id="resume" class="primary" type="button">Resume</button>
-        <button id="restart" class="secondary" type="button">Restart</button>
-      </section>
-
-      <section id="settings" class="sheet" hidden aria-label="Settings">
-        <h2 class="s-title">Settings</h2>
-        <button id="opt-sound" class="opt" type="button" aria-pressed="true"><span>Sound</span><span class="state">On</span></button>
-        <button id="opt-music" class="opt" type="button" aria-pressed="false"><span>Music</span><span class="state">Off</span></button>
-        <button id="opt-reset" class="opt opt-danger" type="button"><span>Reset progress</span></button>
-        <div id="reset-confirm" class="confirm" hidden>
-          <button id="reset-yes" class="yes" type="button">Reset</button>
-          <button id="reset-no" class="no" type="button">Keep</button>
-        </div>
-        <button id="settings-back" class="secondary" type="button">Back</button>
-      </section>
-
-      <div id="debug" class="debug" hidden></div>
-    </div>
-    <script type="module" src="./src/main.js"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Lance-a-Hop</title>
+  <meta name="description" content="A most bouncing tale of Camelot. Hold to gather thy courage, release to leap!">
+  <meta name="theme-color" content="#bfe8ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Lance-a-Hop">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js" } }
+  </script>
+</head>
+<body data-screen="menu">
+  <div id="sky"></div>
+  <canvas id="gl" aria-label="Game view"></canvas>
+  <div id="ui"></div>
+  <noscript>Lance-a-Hop needeth JavaScript to hop.</noscript>
+  <div id="boot-error" hidden></div>
+  <script>
+    window.addEventListener('error', function (e) {
+      var el = document.getElementById('boot-error');
+      el.hidden = false; el.textContent = 'Alas! Something went awry: ' + (e.message || 'unknown error');
+    });
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
 </html>

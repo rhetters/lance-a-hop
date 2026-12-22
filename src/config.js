@@ -1,108 +1,32 @@
-// Every tunable value lives here (spec Section 18). Values are starting points,
-// adjusted where the reference screenshots disagreed with the spec. See README.
-
-export const TICK_HZ = 60;
-export const TICK = 1 / TICK_HZ;
-
-export const JUMP = {
-  R0: 1.0,
-  chargeTime: 0.85,
-  Dmin: 0.7,
-  Dmax: 4.6,
-  flightBase: 0.36,
-  flightPerCharge: 0.24,
-  apexBase: 0.8,
-  apexPerCharge: 1.0,
-  perfectRadius: 0.2,
-  edgeForgiveness: 0.06,
-  edgeForgivenessRally: 0.14,
-  landingLockout: 0.08,
-  launchStretchTime: 0.09,
-};
-
-export const GEN = {
-  rMin: 0.55,
-  rMax: 1.15,
-  shrinkPerPlatform: 0.005,
-  jitterMin: 0.88,
-  jitterMax: 1.12,
-  // Gaps are generated rim to rim, then converted to centre to centre.
-  // The spec's centre-gap formula made early platforms overlap (README, Deviations).
-  edgeGapMin: 0.8,
-  edgeGapMaxBase: 1.3,
-  edgeGapGrowth: 0.02,
-  centreGapCap: 4.6 - 0.4,
-  axisSwitchP: 0.55,
-  maxSameAxis: 3,
-  softEntryCount: 3,
-  softEntryRadius: 1.15,
-  softEntryEdgeMin: 0.85,
-  softEntryEdgeMax: 1.1,
-  breatherEvery: [7, 11],
-  breatherRadius: [1.15, 1.3],
-  breatherEdge: [0.6, 0.85],
-  longSpanEvery: [13, 19],
-  longSpanFrac: [0.85, 0.92],
-  longSpanTargetScale: 1.3,
-  longSpanTargetMax: 1.2,
-  gateRadius: 1.2,
-  plateauIndex: 160,
-  ahead: 8,
-  behind: 4,
-  // The reference only shows the next couple of platforms. Generation still runs 8 ahead.
-  visibleAhead: 2,
-  revealTime: 0.24,
-};
-
-export const WORLD = {
-  platformsPerWorld: 40,
-  count: 10,
-  crossFadePlatforms: 6,
-};
-
-export const RALLY = {
-  trigger: 5,
-  length: 8,
-};
-
-export const SCORE = {
-  normal: 1,
-  perfectStep: 2,
-  rallyMultiplier: 2,
-};
-
-export const LIFECYCLE = {
-  fallDuration: 0.9,
-  restartMax: 0.4,
-};
-
-export const CAMERA = {
-  yawDeg: 45,
-  pitchDeg: 35,
-  // Calibrated from the reference screenshots: about 4.7 platform diameters fit across
-  // a portrait phone, so the view is sized by width rather than by a fixed height.
-  viewWidth: 9.6,
-  minViewHeight: 12,
-  distance: 40,
-  followFraction: 0.4,
-  releaseBias: 0.75,
-  responseTime: 0.25,
-  portraitMaxAspect: 0.62,
-};
-
-export const POSE = {
-  chargeSquashY: 0.68,
-  chargeStretchXZ: 1.12,
-  launchStretchY: 1.18,
-  landSquashY: 0.8,
-  landSquashTime: 0.07,
-  perfectSquashY: 0.74,
-  perfectSquashTime: 0.05,
-};
-
-export const KNIGHT_SCALE = 1.3;
-
-export const SCENE = {
-  // Platforms are tall columns standing in the hazard surface, as in the reference.
-  hazardY: -1.35,
+// Central tuning knobs. Everything gameplay-feel related lives here.
+export const CFG = {
+  platformTop: 1.0,            // world-space height of every platform's top face
+  charge: {
+    maxTime: 1.2,              // seconds of holding before the charge caps
+    speed: 4.4,                // world units of jump distance per second held
+  },
+  jump: {
+    duration: 0.48,            // seconds airborne (constant, like the genre standard)
+    baseHeight: 1.05,
+    heightPerUnit: 0.16,
+  },
+  gen: {
+    minGap: 0.75,              // edge-to-edge gap between neighbouring platforms
+    maxGap: 2.3,
+    minHalf: 0.55,             // half-width (box) or radius (cylinder)
+    maxHalf: 0.95,
+    archHalf: 1.0,
+    archEvery: [7, 11],        // a royal arch appears every N platforms
+    pickupChance: 0.4,
+    safeStart: 2,              // no pickups / arches on the first platforms
+  },
+  landing: {
+    forgiveness: 0.06,         // extra slack on platform edges
+    perfectRadius: 0.2,        // max distance from centre for a "perfect"
+  },
+  worldEvery: 12,              // platforms per world before the palette shifts
+  squish: {
+    charge: 0.1,               // platform compresses by up to 10% while charging
+    land: 0.05,                // landing bounce amplitude
+  },
 };

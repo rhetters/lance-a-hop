@@ -1,23 +1,14 @@
 {
   "name": "lance-a-hop",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
+  "description": "A most bouncing tale of Camelot. Hold, release, hop!",
   "type": "module",
-  "description": "One-thumb endless precision jumper. Installable web app.",
   "scripts": {
-    "dev": "vite --host",
-    "build": "vite build",
-    "preview": "vite preview --host",
-    "test": "node --test \"tests/*.test.js\"",
-    "icons": "python3 scripts/make_icons.py"
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/sim.test.mjs tests/state.test.mjs tests/files.test.mjs",
+    "sw": "node tools/gen-sw.mjs"
   },
-  "dependencies": {
-    "three": "0.170.0"
-  },
-  "devDependencies": {
-    "vite": "^5.4.11"
-  },
-  "engines": {
-    "node": ">=20"
-  }
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
 }

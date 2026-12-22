@@ -1,103 +1,83 @@
 # Lance-a-Hop
 
-One-thumb endless precision jumper for iPhone, shipped as an installable web app.
-Hold to charge, release to hop. The full design spec is in [`docs/Lance-a-Hop_Game_Design.md`](docs/Lance-a-Hop_Game_Design.md).
+*A Most Bouncing Tale of Camelot.* Hold to gather thy courage, release to leap, and build Camelot from a muddy hamlet into a kingdom.
 
-## Run it
+**No build step.** The repository root is the website: plain ES modules, with three.js and the fonts bundled in `vendor/` and `fonts/`. There is nothing to `npm install`.
 
-Requires Node 20 or newer.
+## Put it on GitHub Pages
+
+1. **Clear out the old repo first.** The previous version used Vite (`vite.config.js`, `package-lock.json`, `public/`, `dist/`, the old `src/` files). Delete them all so stale files don't linger.
+2. Unzip `lance-a-hop.zip` and upload **the contents** of the `lance-a-hop/` folder so that `index.html`, `src/` and `.github/` sit at the **top** of the repository, not inside a subfolder.
+   - Hidden folders such as `.github` are easy to miss. If you upload through the web UI, drag the folder contents in, or create `.github/workflows/deploy.yml` by hand by pasting in the file contents.
+3. **Settings → Pages → Source: GitHub Actions.**
+4. Push to `main`. The **Test and deploy** workflow runs the tests (no installs) and then publishes the site. Both jobs should turn green.
+5. Open `https://<you>.github.io/<repo>/` and hard-refresh.
+
+*Fallback:* because there's no build, you can also use **Source: Deploy from a branch → `main` / root**. If you do, delete `.github/workflows/deploy.yml` so a failing deploy job doesn't run alongside it.
+
+## Run locally
 
 ```bash
-npm install
-npm run dev        # local dev server, also reachable from your phone on the same Wi-Fi
-npm test           # unit tests (Node's built-in runner, no extra dependencies)
-npm run build      # production build in dist/, including the offline service worker
-npm run preview    # serve the production build
+node tools/serve.mjs      # http://localhost:5173
+npm test                  # 15 dependency-free tests (node:test)
+npm run sw                # regenerate sw.js after adding/removing files
 ```
 
-The service worker only registers in production builds. To test offline play, use `npm run build && npm run preview`.
+Opening `index.html` straight from disk (`file://`) will **not** work, because browsers block ES modules there. Use the little server above, or any static server.
 
-## Deploy to GitHub Pages
+## The game loop
 
-The workflow in `.github/workflows/deploy.yml` runs the tests, builds, and publishes `dist/` on every push to `main`.
+| Screen | What it does |
+|---|---|
+| **Quest** | Pick thy champion, read the three **Royal Decrees**, then *Venture Forth!* |
+| **People** | Recruit heroes with **Prestige**. Locked heroes appear as silhouettes with their requirement. |
+| **Village** | Spend materials on buildings and **Town Hall** upgrades: Hamlet → Village → Town → City → Kingdom. |
 
-1. Push the repo to GitHub.
-2. Go to **Settings > Pages** and set **Source** to **GitHub Actions**.
-3. Push to `main`. The URL shows up on the workflow run.
+**Materials:**
+- **Wood** comes from Sir Lance-a-Hop's runs.
+- **Stone** comes from Mini Merlin's runs.
+- **Gold** comes from Princess Pounce's runs.
+- King Arthur gathers all three.
 
-The build uses relative paths (`base: './'`), so it works under `https://<user>.github.io/<repo>/` with no config changes.
+**Prestige** comes from landing under **Royal Arches** (banners unfurl, trumpets sound) and from fulfilling decrees.
 
-On iPhone: open the URL in Safari, tap Share, then **Add to Home Screen**. It launches fullscreen and plays offline after the first load.
+| Hero | Gathers | To recruit |
+|---|---|---|
+| Sir Lance-a-Hop | Wood | Starting hero |
+| Mini Merlin | Stone | Build a Mage Tower + 8 Prestige |
+| Princess Pounce | Gold | Plant the Rose Bower + 20 Prestige |
+| King Arthur | All three, and double arch Prestige | Proclaim the Kingdom (Hall Lv 5) + 50 Prestige |
+| Sir Gallop-ahad, Sir Perci-vault, Lady of the Leap, Uther Bouncedragon, Morgan le Leap | — | Rumoured (silhouette teasers for later) |
 
-## Debug flags
+All costs, perks and tiers live in `src/data.js`. Jump feel, squish, gaps and arch frequency live in `src/config.js`.
 
-Not reachable from the normal UI.
+## Debug URL flags
 
-| URL | Effect |
-| --- | --- |
-| `?debug` | Shows frame time, seed, and platform index |
-| `?debug&world=7` | Starts in world 7, 6 platforms past its gate (palette fully faded in) |
-| `?debug&world=7&gate` | Starts on world 7's gate platform |
-| `?debug&seed=42` | Fixed seed, for reproducing a layout |
+- `?auto`: the game plays itself.
+- `?seed=7`: a fixed level layout.
+- `?rich`: 999 of everything.
+- `?screen=village|people|quest|game`: jump straight to a screen.
+- `?world=0-9`: the menu backdrop palette.
+- `?nosw`: skip the service worker.
 
 ## Project layout
 
 ```
-src/
-  config.js            every tuning value (spec Section 18), one place
-  worlds.js            the 10 worlds: palettes, platform object names, audio base notes, contrast helpers
-  sim/                 pure simulation, no DOM, testable with a seed
-    rng.js             mulberry32 and hashing
-    jump.js            charge, hop, arc, landing resolution
-    generation.js      seeded endless platform sequence
-    scoring.js         score, streak, Rally
-    simulation.js      run state machine (idle, charging, flying, landing, falling, results)
-  render/              Three.js
-    kit.js             geometry helpers, merges each object into one draw call
-    objects.js         30 platform objects (3 per world), gate frames, background silhouettes
-    knight.js          the knight, poses, lance planting
-    effects.js         landing puffs, perfect ring, Rally ribbon, fall splash
-    scene.js           camera, lights, palette cross-fade, pooling
-  audio/audio.js       all sound synthesised with Web Audio, no sample files
-  ui/                  TEMPORARY layout (see below)
-  platform/            input, persistence, service worker template
-  fonts/               bundled woff2 files and their OFL licences
-public/                manifest and app icons
-scripts/make_icons.py  regenerates the app icons from code-drawn shapes
-tests/                 unit tests
-docs/                  design spec
+index.html, css/, fonts/, icons/, manifest.webmanifest, sw.js
+vendor/three/            three.js r187 (MIT), minified
+src/main.js              boot, navigation, input, render loop
+src/game.js              run controller: jumps, landings, pickups, arches, decrees
+src/sim/                 pure simulation (rng, platform generation, scoring), unit tested
+src/state.js             save data + economy rules, unit tested
+src/data.js              heroes, buildings, tiers, worlds, decrees, Elizabethan text
+src/render/              hero builder, platforms & arch, effects, game view, village diorama, portraits
+src/platform/audio.js    fully synthesised Web Audio SFX + lute music
+src/ui/                  DOM screens, HUD, fly-to-counter animations, icons
+tests/                   node:test suites
 ```
 
-## UI is temporary
+## Known limits
 
-Spec Section 16 says you are designing the UI layout. `src/ui/ui.js`, `src/ui/styles.css`, and the markup in `index.html` are a minimal stand-in, marked TEMPORARY in the code. They cover the required data and behaviour: score, streak (shown at 2 or more), pause, results, settings, and reset with a confirm step. Replace them freely. The game only talks to the UI through the small API returned by `createUI()`.
-
-## Where this build departs from the spec
-
-These were judgment calls. Each one is easy to revert in `src/config.js` or the noted file.
-
-1. **Platform gaps.** The spec's formulas made platforms overlap. Its centre-to-centre ceiling starts at 2.0, but two radius-1 platforms plus the 0.45 minimum need at least 2.45. The soft-entry gaps (1.9 to 2.3) were also smaller than two 1.15 radii (2.3). Gaps are now generated rim to rim (0.8 to 1.3, growing 0.02 per platform) and then converted to centre distances, capped at Dmax minus 0.4. Breathers and long spans work as specified.
-2. **Visible platforms.** Generation still runs 8 ahead, but only the next 2 are drawn, and each new one drops in. Your Leaplet screenshots only show the next one or two. Change `GEN.visibleAhead` to go back.
-3. **Camera framing.** The view is sized by width (9.6 units across) instead of a fixed 10-unit height, so platforms fill the screen about the way they do in the screenshots. Yaw and pitch stay at 45 and 35 degrees. The top-face ellipse in the screenshots measures about 0.58, which matches a 35 degree pitch.
-4. **Tall columns.** Platforms are columns standing in the hazard surface, like the reference. The hazard sits 1.35 units below the landing tops.
-5. **Knight contrast.** No single armour tone can hold 3:1 against both Frostmere's near-white tops and Candlemine or Cinder Keep's dark tops. The armour switches between a light steel and a dark steel per world. `tests/worlds.test.js` checks all 10 worlds.
-6. **Display font.** Spec candidates were tested. Almendra's zero reads like an eye glyph at score size, so the display face is **Grenze Gotisch**. Text is **Alegreya Sans**, which reads better than Alegreya at small sizes. Both are SIL OFL 1.1, and the licences are in `src/fonts/`.
-7. **Hop direction.** The knight aims at the next platform's centre from wherever it actually stands, so an off-centre landing does not also add a sideways miss.
-8. **Rally start.** Rally begins after the fifth perfect landing resolves. That landing is not doubled. The next 8 landings are.
-9. **Instancing.** Platform objects share cached geometry across pooled meshes, one draw call each, because every platform has its own tilt and tone. Shadows and effect puffs use `InstancedMesh`. A frame stays well under 100 draw calls.
-10. **Hold timing.** Hold time is measured on the simulation clock, but with sub-tick precision. Otherwise the 60 Hz step would round every hold to 16.7 ms, which is too coarse for the smallest perfect zones.
-
-## Still to calibrate on a phone
-
-These are spec Section 2 items that cannot be checked from text or screenshots. Play Leaplet and this build side by side on the same phone, then adjust `src/config.js`:
-
-- `JUMP.chargeTime`, `Dmin`, `Dmax`, flight time, and apex height (hop feel)
-- `JUMP.perfectRadius` and `edgeForgiveness`
-- `CAMERA.responseTime`, `followFraction`, `releaseBias`, and `viewWidth`
-- What the bonus state actually does in the reference (Rally is currently: 8 landings, double score, wider edge forgiveness)
-
-## Checked so far
-
-- 33 unit tests pass. They cover jump math, landing resolution, reachability across 10,000 platforms from 24 seeds, scoring, Rally (fires on 5 and never on 4), backgrounding in every state, knight contrast, and a text scan for Section 3 (emoji, em dashes, banned words, exclamation marks, glyph count, CDN references, default fonts).
-- Production build verified in headless Chromium. All 10 worlds render, and charge, hop, perfect landing, fall, results, settings, and pause all work.
-- **Not yet verified on a real iPhone:** 60 fps on iPhone 12 class hardware, audio output and silent-switch behaviour, home screen install, and rotation. Run those on a device before calling Section 19 done.
+- Not yet tested on a real iPhone (frame rate, audio with the silent switch, home-screen install).
+- iOS Safari ignores the vibration API, so **Haptics** only does something on Android.
+- The service worker (offline play) only registers over HTTPS, which GitHub Pages provides.

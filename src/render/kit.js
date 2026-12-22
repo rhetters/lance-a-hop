@@ -1,142 +1,98 @@
+// Shared low-poly building blocks and a cached toon material palette.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const _m = new THREE.Matrix4();
-const _q = new THREE.Quaternion();
-const _e = new THREE.Euler();
-const _s = new THREE.Vector3();
-const _p = new THREE.Vector3();
-const _c = new THREE.Color();
-
-function upness(pa, i) {
-  const o = i * 3;
-  const ux = pa[o + 3] - pa[o], uy = pa[o + 4] - pa[o + 1], uz = pa[o + 5] - pa[o + 2];
-  const vx = pa[o + 6] - pa[o], vy = pa[o + 7] - pa[o + 1], vz = pa[o + 8] - pa[o + 2];
-  const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-  const len = Math.hypot(nx, ny, nz);
-  return len < 1e-9 ? 0 : Math.abs(ny) / len;
+let gradientMap = null;
+function getGradient() {
+  if (gradientMap) return gradientMap;
+  const data = new Uint8Array([90, 170, 230, 255]);
+  gradientMap = new THREE.DataTexture(data, data.length, 1, THREE.RedFormat);
+  gradientMap.minFilter = gradientMap.magFilter = THREE.NearestFilter;
+  gradientMap.needsUpdate = true;
+  return gradientMap;
 }
 
-// Collects primitive parts, bakes a flat colour per face pair with slight tone
-// variation, and merges everything into one geometry so each object is one draw call.
-export class Kit {
-  constructor(rng) {
-    this.rng = rng;
-    this.parts = [];
-  }
+const cache = new Map();
+/** Cached toon material for a colour. opts: {emissive, transparent, opacity, side, flat} */
+export function mat(color, opts = {}) {
+  const key = color + JSON.stringify(opts);
+  if (cache.has(key)) return cache.get(key);
+  const m = new THREE.MeshToonMaterial({ color, gradientMap: getGradient(), ...opts });
+  cache.set(key, m);
+  return m;
+}
+export function basic(color, opts = {}) {
+  return new THREE.MeshBasicMaterial({ color, ...opts });
+}
 
-  add(geo, color, o = {}) {
-    let g = geo.index ? geo.toNonIndexed() : geo;
-    if (g !== geo) geo.dispose();
-    for (const name of Object.keys(g.attributes)) {
-      if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
+export function mesh(geo, material, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, shadow = true } = {}) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z);
+  m.rotation.set(rx, ry, rz);
+  if (typeof s === 'number') m.scale.setScalar(s); else m.scale.set(s[0], s[1], s[2]);
+  m.castShadow = shadow;
+  m.receiveShadow = shadow;
+  return m;
+}
+
+export const G = {
+  box: (w, h, d) => new THREE.BoxGeometry(w, h, d),
+  cyl: (rt, rb, h, seg = 20) => new THREE.CylinderGeometry(rt, rb, h, seg),
+  sphere: (r, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h),
+  cone: (r, h, seg = 16) => new THREE.ConeGeometry(r, h, seg),
+  torus: (r, t, rs = 8, ts = 24, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, rs, ts, arc),
+  capsule: (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14),
+  rounded: (w, h, d, r = 0.06) => roundedBox(w, h, d, r),
+};
+
+// Cheap rounded box: a box whose vertices are pushed toward a superellipsoid.
+function roundedBox(w, h, d, r) {
+  const geo = new THREE.BoxGeometry(w, h, d, 4, 4, 4);
+  const p = geo.attributes.position;
+  const v = new THREE.Vector3();
+  const hw = w / 2 - r, hh = h / 2 - r, hd = d / 2 - r;
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const c = new THREE.Vector3(
+      Math.max(-hw, Math.min(hw, v.x)), Math.max(-hh, Math.min(hh, v.y)), Math.max(-hd, Math.min(hd, v.z)));
+    const n = v.clone().sub(c);
+    if (n.lengthSq() > 0) { n.normalize().multiplyScalar(r); v.copy(c).add(n); }
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** A waving cloth: plane hung from its top edge. Call cloth.userData.wave(t, strength). */
+export function cloth(w, h, color, { segX = 6, segY = 4, side = THREE.DoubleSide, pinTop = true, pinLeft = false } = {}) {
+  const geo = new THREE.PlaneGeometry(w, h, segX, segY);
+  geo.translate(pinLeft ? w / 2 : 0, pinTop ? -h / 2 : 0, 0);
+  const base = Float32Array.from(geo.attributes.position.array);
+  const m = new THREE.Mesh(geo, mat(color, { side }));
+  m.castShadow = true;
+  m.userData.wave = (t, strength = 1, phase = 0) => {
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const bx = base[i * 3], by = base[i * 3 + 1];
+      const k = pinLeft ? bx / w : (pinTop ? -by / h : 0.5);
+      p.array[i * 3 + 2] = Math.sin(t * 6 + phase + (pinLeft ? bx : -by) * 5) * 0.06 * k * strength;
     }
-    _e.set(o.rx || 0, o.ry || 0, o.rz || 0);
-    _q.setFromEuler(_e);
-    _s.set(o.sx ?? 1, o.sy ?? 1, o.sz ?? 1);
-    _p.set(o.x || 0, o.y || 0, o.z || 0);
-    _m.compose(_p, _q, _s);
-    g.applyMatrix4(_m);
-    const n = g.attributes.position.count;
-    const col = new Float32Array(n * 3);
-    const vary = o.vary ?? 0.035;
-    _c.set(color);
-    const pa = g.attributes.position.array;
-    for (let i = 0; i < n; i += 6) {
-      // Upward faces get a much smaller tone shift so tops read as one landing surface.
-      // Lathe caps contain degenerate triangles, so the larger of the two normals is used.
-      const up = Math.max(upness(pa, i), i + 3 < n ? upness(pa, i + 3) : 0);
-      const k = 1 + (this.rng.next() * 2 - 1) * vary * (up > 0.9 ? 0.12 : 1);
-      for (let j = i; j < Math.min(n, i + 6); j++) {
-        col[j * 3] = _c.r * k;
-        col[j * 3 + 1] = _c.g * k;
-        col[j * 3 + 2] = _c.b * k;
-      }
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    this.parts.push(g);
-    return this;
-  }
-
-  build() {
-    const merged = mergeGeometries(this.parts, false);
-    for (const p of this.parts) p.dispose();
-    this.parts = [];
-    merged.computeBoundingSphere();
-    return merged;
-  }
+    p.needsUpdate = true;
+    geo.computeVertexNormals();
+  };
+  return m;
 }
 
-// Solid of revolution from a bottom-to-top profile of [radius, y] pairs.
-export function lathe(profile, segments = 28) {
-  const pts = profile.map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y));
-  return new THREE.LatheGeometry(pts, segments);
-}
+export function hexToColor(hex) { return new THREE.Color(hex); }
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const clamp01 = (t) => Math.max(0, Math.min(1, t));
+export const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+export const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+export const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-// Bevelled drum: top at yTop, flat underside at yBot.
-export function drum(r, yTop, yBot, bevel = 0.06, segments = 28) {
-  return lathe([[0, yBot], [r, yBot], [r, yTop - bevel], [r - bevel, yTop], [0, yTop]], segments);
-}
-
-// Raised annulus sitting on a surface at y.
-export function ring(rIn, rOut, y, h = 0.02, segments = 28) {
-  return lathe([[rIn, y - 0.01], [rOut, y - 0.01], [rOut, y + h], [rIn, y + h], [rIn, y - 0.01]], segments);
-}
-
-export function disc(r, y, h = 0.025, segments = 18) {
-  return drum(r, y + h, y - 0.01, Math.min(0.012, h / 2), segments);
-}
-
-export function dome(r, y, flat = 0.45) {
-  const g = new THREE.SphereGeometry(r, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);
-  g.scale(1, flat, 1);
-  g.translate(0, y, 0);
-  return g;
-}
-
-// Rounded square whose silhouette stays within 5 percent of the unit footprint circle.
-export function squircle(half, corner, yTop, yBot, bevel = 0.04) {
-  const s = new THREE.Shape();
-  const h = half - bevel;
-  const c = Math.min(corner, h);
-  s.moveTo(-h + c, -h);
-  s.lineTo(h - c, -h);
-  s.quadraticCurveTo(h, -h, h, -h + c);
-  s.lineTo(h, h - c);
-  s.quadraticCurveTo(h, h, h - c, h);
-  s.lineTo(-h + c, h);
-  s.quadraticCurveTo(-h, h, -h, h - c);
-  s.lineTo(-h, -h + c);
-  s.quadraticCurveTo(-h, -h, -h + c, -h);
-  const depth = Math.max(0.01, yTop - yBot - bevel * 2);
-  const g = new THREE.ExtrudeGeometry(s, {
-    depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: 5,
-  });
-  g.rotateX(-Math.PI / 2);
-  g.translate(0, yBot + bevel, 0);
-  return g;
-}
-
-export function box(w, h, d) {
-  return new THREE.BoxGeometry(w, h, d);
-}
-
-export function cyl(rTop, rBot, h, segments = 10) {
-  return new THREE.CylinderGeometry(rTop, rBot, h, segments);
-}
-
-export function cone(r, h, segments = 10) {
-  return new THREE.ConeGeometry(r, h, segments);
-}
-
-export function blob(r, detail = 0) {
-  return new THREE.IcosahedronGeometry(r, detail);
-}
-
-export function shade(hex, k) {
-  return new THREE.Color(hex).multiplyScalar(k);
-}
-
-export function mix(a, b, t) {
-  return new THREE.Color(a).lerp(new THREE.Color(b), t);
+/** Damped spring helper for squish/bounce effects. */
+export function spring(k = 180, damp = 12) {
+  return { x: 0, v: 0, target: 0, step(dt) {
+    const a = -k * (this.x - this.target) - damp * this.v;
+    this.v += a * dt; this.x += this.v * dt; return this.x;
+  } };
 }
