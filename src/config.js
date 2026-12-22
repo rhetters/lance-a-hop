@@ -1,0 +1,135 @@
+// Every tunable value lives here (spec Section 18). Values are starting points,
+// adjusted where the reference screenshots disagreed with the spec. See README.
+
+export const TICK_HZ = 60;
+export const TICK = 1 / TICK_HZ;
+
+export const JUMP = {
+  R0: 1.0,
+  chargeTime: 0.85,
+  Dmin: 0.7,
+  Dmax: 4.6,
+  flightBase: 0.36,
+  flightPerCharge: 0.24,
+  apexBase: 0.8,
+  apexPerCharge: 1.0,
+  perfectRadius: 0.2,
+  edgeForgiveness: 0.06,
+  edgeForgivenessRally: 0.14,
+  landingLockout: 0.08,
+  launchStretchTime: 0.09,
+};
+
+export const GEN = {
+  rMin: 0.55,
+  rMax: 1.15,
+  shrinkPerPlatform: 0.005,
+  jitterMin: 0.88,
+  jitterMax: 1.12,
+  // Gaps are generated rim to rim, then converted to centre to centre.
+  // The spec's centre-gap formula made early platforms overlap (README, Deviations).
+  edgeGapMin: 0.8,
+  edgeGapMaxBase: 1.3,
+  edgeGapGrowth: 0.02,
+  centreGapCap: 4.6 - 0.4,
+  axisSwitchP: 0.55,
+  maxSameAxis: 3,
+  softEntryCount: 3,
+  softEntryRadius: 1.15,
+  softEntryEdgeMin: 0.85,
+  softEntryEdgeMax: 1.1,
+  breatherEvery: [7, 11],
+  breatherRadius: [1.15, 1.3],
+  breatherEdge: [0.6, 0.85],
+  longSpanEvery: [13, 19],
+  longSpanFrac: [0.85, 0.92],
+  longSpanTargetScale: 1.3,
+  longSpanTargetMax: 1.2,
+  gateRadius: 1.2,
+  plateauIndex: 160,
+  ahead: 8,
+  behind: 4,
+  // The reference only shows the next couple of platforms. Generation still runs 8 ahead.
+  visibleAhead: 2,
+  revealTime: 0.24,
+};
+
+export const WORLD = {
+  platformsPerWorld: 40,
+  count: 10,
+  crossFadePlatforms: 6,
+};
+
+export const RALLY = {
+  trigger: 5,
+  length: 8,
+};
+
+export const SCORE = {
+  normal: 1,
+  perfectStep: 2,
+  rallyMultiplier: 2,
+};
+
+export const LIFECYCLE = {
+  fallDuration: 0.9,
+  restartMax: 0.4,
+};
+
+export const CAMERA = {
+  yawDeg: 45,
+  pitchDeg: 35,
+  // Calibrated from the reference screenshots: about 4.7 platform diameters fit across
+  // a portrait phone, so the view is sized by width rather than by a fixed height.
+  viewWidth: 9.6,
+  minViewHeight: 12,
+  distance: 40,
+  followFraction: 0.4,
+  releaseBias: 0.75,
+  responseTime: 0.25,
+  portraitMaxAspect: 0.62,
+};
+
+export const POSE = {
+  chargeSquashY: 0.68,
+  chargeStretchXZ: 1.12,
+  launchStretchY: 1.18,
+  landSquashY: 0.8,
+  landSquashTime: 0.07,
+  perfectSquashY: 0.74,
+  perfectSquashTime: 0.05,
+};
+
+export const KNIGHT_SCALE = 1.3;
+
+export const SCENE = {
+  // Platforms are tall columns standing in the hazard surface, as in the reference.
+  hazardY: -1.35,
+};
+
+// Royal Arches: a straight-through arch on an ordinary platform. Landing under it pays Prestige.
+// Arches are chosen from their own random stream so layout never shifts.
+export const ROYAL = {
+  every: [9, 14],
+  minIndex: 5,
+  prestige: 1,
+  perfectBonus: 1,
+};
+
+// Material bundles resting on platform tops, collected by landing on that platform.
+export const PICKUP = {
+  chance: 0.34,
+  minIndex: 3,
+  rimOffset: 0.52,
+  scale: 1.3,
+};
+
+// The platform under the hero gives a little as the hero braces, and rings after a landing.
+export const SQUISH = {
+  chargeDepth: 0.07,
+  stiffness: 380,
+  damping: 15,
+  landImpulse: 1.5,
+  perfectImpulse: 2.0,
+  bulge: 0.3,
+};

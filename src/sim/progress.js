@@ -1,0 +1,85 @@
+// Pure economy rules over the saved state: banking a run, building, upgrading, recruiting.
+import { HEROES, BUILDINGS, TIERS, heroById, buildingById } from '../heroes.js';
+
+const RES = ['wood', 'stone', 'prestige'];
+
+export function shortfall(save, cost) {
+  const out = [];
+  if (!cost) return out;
+  for (const r of RES) {
+    const need = (cost[r] || 0) - (save[r] || 0);
+    if (need > 0) out.push({ res: r, need });
+  }
+  return out;
+}
+
+export function canAfford(save, cost) {
+  return shortfall(save, cost).length === 0;
+}
+
+function pay(save, cost) {
+  for (const r of RES) save[r] = (save[r] || 0) - (cost[r] || 0);
+}
+
+export function bank(save, haul) {
+  for (const r of RES) save[r] = (save[r] || 0) + (haul[r] || 0);
+  return save;
+}
+
+export function nextTier(save) {
+  const t = save.tier + 1;
+  return t < TIERS.length ? { tier: t, ...TIERS[t] } : null;
+}
+
+export function upgradeTier(save) {
+  const next = nextTier(save);
+  if (!next) return { ok: false, reason: 'top' };
+  if (!canAfford(save, next.cost)) return { ok: false, reason: 'cost', short: shortfall(save, next.cost) };
+  pay(save, next.cost);
+  save.tier = next.tier;
+  return { ok: true, tier: next.tier };
+}
+
+export function buildingState(save, id) {
+  const b = buildingById(id);
+  if (save.built.includes(id)) return 'built';
+  if (save.tier < b.tier) return 'locked';
+  return canAfford(save, b.cost) ? 'ready' : 'short';
+}
+
+export function build(save, id) {
+  const b = buildingById(id);
+  const state = buildingState(save, id);
+  if (state === 'built') return { ok: false, reason: 'built' };
+  if (state === 'locked') return { ok: false, reason: 'tier' };
+  if (state === 'short') return { ok: false, reason: 'cost', short: shortfall(save, b.cost) };
+  pay(save, b.cost);
+  save.built.push(id);
+  return { ok: true };
+}
+
+export function heroState(save, id) {
+  const h = heroById(id);
+  if (save.recruited.includes(id)) return 'recruited';
+  if (h.needs && !save.built.includes(h.needs)) return 'locked';
+  return (save.prestige || 0) >= h.cost ? 'ready' : 'short';
+}
+
+export function recruit(save, id) {
+  const h = heroById(id);
+  const state = heroState(save, id);
+  if (state === 'recruited') return { ok: false, reason: 'recruited' };
+  if (state === 'locked') return { ok: false, reason: 'building' };
+  if (state === 'short') return { ok: false, reason: 'cost', short: shortfall(save, { prestige: h.cost }) };
+  save.prestige -= h.cost;
+  save.recruited.push(id);
+  return { ok: true };
+}
+
+export function choose(save, id) {
+  if (!save.recruited.includes(id)) return false;
+  save.hero = id;
+  return true;
+}
+
+export { HEROES, BUILDINGS, TIERS };

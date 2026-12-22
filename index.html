@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#CFE3D1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Lance-a-Hop" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Lance-a-Hop</title>
+  </head>
+  <body>
+    <div id="app" class="on-menu">
+      <canvas id="stage"></canvas>
+
+      <button id="crest" class="crest" type="button" aria-label="Pause and settings">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="9.5" y="8" width="4.6" height="16" rx="2.3" fill="currentColor" />
+          <rect x="17.9" y="8" width="4.6" height="16" rx="2.3" fill="currentColor" />
+        </svg>
+      </button>
+
+      <div class="hud-score" id="hud-score">
+        <span id="score">0</span>
+        <div class="streak" id="streak" hidden>Streak <b id="streak-value">0</b></div>
+      </div>
+
+      <div class="purse" id="purse">
+        <div class="coin" id="purse-prestige"><b>0</b><i class="tok tok-prestige"></i></div>
+        <div class="coin" id="purse-wood"><b>0</b><i class="tok tok-wood"></i></div>
+        <div class="coin" id="purse-stone"><b>0</b><i class="tok tok-stone"></i></div>
+      </div>
+
+      <p class="intro" id="intro" hidden>Hold, then release.</p>
+      <p class="toast" id="toast" hidden></p>
+      <div class="flyers" id="flyers"></div>
+
+      <section class="menu" id="menu">
+        <h1 class="title">Lance-a-Hop</h1>
+        <p class="greet" id="greet"></p>
+        <nav class="menu-row">
+          <button type="button" class="side" id="to-people"><span class="side-name">People</span><small id="people-note"></small></button>
+          <button type="button" class="quest" id="to-quest"><span>Quest</span><small id="quest-note"></small></button>
+          <button type="button" class="side" id="to-village"><span class="side-name">Village</span><small id="village-note"></small></button>
+        </nav>
+      </section>
+
+      <section class="page" id="people" hidden>
+        <header class="page-head">
+          <button type="button" class="back" id="people-back">Back</button>
+          <h2>People</h2>
+        </header>
+        <ul class="roster" id="roster"></ul>
+      </section>
+
+      <section class="page page-low" id="village" hidden>
+        <header class="page-head">
+          <button type="button" class="back" id="village-back">Back</button>
+          <h2 id="village-title">Camelot</h2>
+          <span class="tier" id="village-tier">Hamlet</span>
+        </header>
+        <div class="hall" id="hall"></div>
+        <ul class="works" id="works"></ul>
+      </section>
+
+      <section class="sheet" id="results" hidden>
+        <p class="r-world" id="r-world"></p>
+        <div class="r-head">
+          <span class="r-score" id="r-score">0</span>
+          <span class="r-label">Score</span>
+        </div>
+        <dl class="r-minor">
+          <div><dt>Best</dt><dd id="r-best">0</dd></div>
+          <div><dt>Top streak</dt><dd id="r-streak">0</dd></div>
+          <div class="r-haul"><dt>Gathered</dt><dd id="r-haul"></dd></div>
+        </dl>
+        <button type="button" class="primary" id="again">Again</button>
+        <div class="row-end"><button type="button" class="secondary" id="to-hall">To the hall</button></div>
+      </section>
+
+      <section class="sheet sheet-pause" id="pause-panel" hidden>
+        <h2 class="s-title">Hold, good knight</h2>
+        <div class="opts">
+          <button type="button" class="opt" id="p-sound" aria-pressed="true">Sound <span class="state">On</span></button>
+          <button type="button" class="opt" id="p-music" aria-pressed="false">Music <span class="state">Off</span></button>
+          <button type="button" class="opt" id="p-motion" aria-pressed="true">Motion <span class="state">Full</span></button>
+        </div>
+        <button type="button" class="primary" id="resume">Resume</button>
+        <div class="pause-links">
+          <button type="button" class="secondary" id="restart">Begin anew</button>
+          <button type="button" class="secondary" id="leave">To the hall</button>
+        </div>
+      </section>
+
+      <section class="sheet" id="settings" hidden>
+        <h2 class="s-title">Settings</h2>
+        <div class="opts">
+          <button type="button" class="opt" id="opt-sound" aria-pressed="true">Sound <span class="state">On</span></button>
+          <button type="button" class="opt" id="opt-music" aria-pressed="false">Music <span class="state">Off</span></button>
+          <button type="button" class="opt" id="opt-motion" aria-pressed="true">Motion <span class="state">Full</span></button>
+          <button type="button" class="opt opt-danger" id="opt-reset">Reset progress</button>
+          <div class="confirm" id="reset-confirm" hidden>
+            <span>All shall be lost.</span>
+            <button type="button" class="yes" id="reset-yes">Reset</button>
+            <button type="button" class="no" id="reset-no">Keep</button>
+          </div>
+        </div>
+        <div class="row-end"><button type="button" class="secondary" id="settings-back">Back</button></div>
+      </section>
+
+      <div class="debug" id="debug" hidden></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

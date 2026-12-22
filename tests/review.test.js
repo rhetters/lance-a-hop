@@ -1,0 +1,69 @@
+// Automates the text side of the Section 3 review. Visual checks still need screenshots.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+function files(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) files(p, out);
+    else if (/\.(js|css|html|webmanifest)$/.test(name)) out.push(p);
+  }
+  return out;
+}
+
+const SOURCES = [...files('src'), 'index.html', 'public/manifest.webmanifest'];
+
+const BANNED = [
+  'epic', 'unleash', 'embark', 'journey', 'adventure awaits', 'amazing', 'great job', 'congratulations',
+  'unlock the power', 'eldoria', 'aethel', 'mystic', 'enchanted', 'whispering', 'shadowfell', 'ancient',
+  'realm', 'fever', 'lorem', 'todo', 'certainly, here',
+];
+
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}\u{FE0F}]/u;
+
+test('no emoji, em dashes, or banned words anywhere in shipped source', () => {
+  for (const f of SOURCES) {
+    const text = readFileSync(f, 'utf8');
+    assert.ok(!EMOJI.test(text), `${f}: emoji`);
+    assert.ok(!text.includes('\u2014'), `${f}: em dash`);
+    const lower = text.toLowerCase();
+    for (const w of BANNED) assert.ok(!new RegExp(`\\b${w}\\b`).test(lower), `${f}: "${w}"`);
+  }
+});
+
+test('no exclamation marks in UI strings', () => {
+  const html = readFileSync('index.html', 'utf8').replace(/<!doctype[^>]*>/i, '').replace(/<!--[\s\S]*?-->/g, '');
+  const visible = html.replace(/<[^>]+>/g, ' ');
+  assert.ok(!visible.includes('!'), 'index.html text');
+  const ui = readFileSync('src/ui/ui.js', 'utf8');
+  for (const m of ui.matchAll(/'([^'\n]*)'/g)) assert.ok(!m[1].includes('!'), `ui string ${m[1]}`);
+});
+
+test('at most four custom glyphs and no icon libraries', () => {
+  const html = readFileSync('index.html', 'utf8');
+  const glyphs = (html.match(/<svg/g) || []).length;
+  assert.ok(glyphs <= 4, `${glyphs} glyphs`);
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+  for (const banned of ['lucide', 'fontawesome', 'font-awesome', 'heroicons', 'material-icons', '@mui/icons-material']) {
+    assert.ok(!deps.some((d) => d.includes(banned)), banned);
+  }
+});
+
+test('no runtime CDN references', () => {
+  for (const f of SOURCES) {
+    const text = readFileSync(f, 'utf8');
+    assert.ok(!/(src|href)=["']https?:\/\//.test(text), `${f}: remote asset`);
+    assert.ok(!/@import\s+url\(["']?https?:/.test(text), `${f}: remote css`);
+    assert.ok(!/fonts\.googleapis|unpkg\.com|jsdelivr|cdnjs/.test(text), `${f}: CDN`);
+  }
+});
+
+test('no default fonts in the stylesheet', () => {
+  const css = readFileSync('src/ui/styles.css', 'utf8');
+  for (const f of ['Inter', 'Roboto', 'Arial', 'Open Sans', 'system-ui', '-apple-system']) {
+    assert.ok(!css.includes(f), f);
+  }
+});

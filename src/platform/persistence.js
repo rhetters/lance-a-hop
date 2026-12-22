@@ -1,0 +1,59 @@
+const KEY = 'lance-a-hop.v1';
+
+const DEFAULTS = {
+  best: 0,
+  topStreak: 0,
+  runs: 0,
+  sound: true,
+  music: null,
+  motion: true,
+  introSeen: false,
+  wood: 0,
+  stone: 0,
+  prestige: 0,
+  tier: 0,
+  built: [],
+  recruited: ['lance'],
+  hero: 'lance',
+};
+
+function clean(data) {
+  const out = { ...DEFAULTS, ...data };
+  out.built = Array.isArray(out.built) ? out.built.slice() : [];
+  out.recruited = Array.isArray(out.recruited) ? out.recruited.slice() : ['lance'];
+  if (!out.recruited.includes('lance')) out.recruited.unshift('lance');
+  if (!out.recruited.includes(out.hero)) out.hero = 'lance';
+  for (const k of ['wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  return out;
+}
+
+// Private browsing can throw on any storage access, so every call is guarded.
+export function load() {
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return clean({});
+    return clean(JSON.parse(raw));
+  } catch (e) {
+    return clean({});
+  }
+}
+
+export function save(data) {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(data));
+  } catch (e) {
+    /* storage unavailable */
+  }
+}
+
+export function resetProgress(data) {
+  const keep = { sound: data.sound, music: data.music, motion: data.motion, introSeen: data.introSeen };
+  Object.assign(data, clean(keep));
+  save(data);
+  return data;
+}
+
+// Music is off for the very first run and on afterwards unless the player chose.
+export function musicOn(data) {
+  return data.music === null ? data.runs > 0 : data.music;
+}
