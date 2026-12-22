@@ -1,4 +1,4 @@
-name: Test and deploy
+name: Deploy to GitHub Pages
 
 on:
   push:
@@ -19,24 +19,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check project is at repo root
+        run: |
+          test -f index.html || { echo "index.html missing at repo root"; exit 1; }
+          test -f src/main.js || { echo "src/main.js missing at repo root"; exit 1; }
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Find project folder
-        run: |
-          DIR=$(dirname "$(find . -name package.json -not -path '*/node_modules/*' | head -1)")
-          echo "Project folder: $DIR"
-          ls -la "$DIR"
-          echo "APP_DIR=$DIR" >> "$GITHUB_ENV"
-      - run: npm install
-        working-directory: ${{ env.APP_DIR }}
-      - run: npm test
-        working-directory: ${{ env.APP_DIR }}
-      - run: npm run build
-        working-directory: ${{ env.APP_DIR }}
+          node-version: 20
+
+      - name: Run tests
+        run: node --test tests/
+
+      - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ env.APP_DIR }}/dist
+          path: .
 
   deploy:
     needs: build
