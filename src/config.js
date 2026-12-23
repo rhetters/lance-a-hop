@@ -111,7 +111,7 @@ export const FALL = {
 };
 
 // When the bubbles come up from a hero in the river, in seconds after the splash.
-export const BUBBLES = [0.42, 0.62, 0.82, 1.03, 1.26];
+export const BUBBLES = [0.5, 0.9, 1.32];
 
 export const CAMERA = {
   yawDeg: 45,

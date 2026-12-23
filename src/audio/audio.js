@@ -486,17 +486,16 @@ export class Audio {
     o.stop(when + long + 0.06);
   }
 
-  // Into the river: ba-loop, the water falling back, then blu, blu, blu, deeper and deeper.
+  // Into the river: a soft ba-loop under the splash, then bloop, bloop, bloop, deeper and fainter.
   sink() {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
-    this.thump(t, 80, 0.6, 0.16);
-    this.blub(t, [330, 105, 118, 520], 0.6, 0.3);
+    this.blub(t, [400, 230, 250, 540], 0.16, 0.3);
     this.knock(t, 1100, 0.6, 0.55, 0.4, 'lowpass');
     this.knock(t + 0.14, 2300, 0.8, 0.16, 0.45);
     BUBBLES.forEach((at, i) => {
-      const f = 300 * 0.76 ** i;
-      this.blub(t + at, [f, f * 0.82, f * 1.55], 0.42 - i * 0.05, 0.13);
+      const f = 330 * 0.8 ** i;
+      this.blub(t + at, [f, f * 0.8, f * 1.5], 0.17 * 0.6 ** i, 0.22);
     });
   }
 
