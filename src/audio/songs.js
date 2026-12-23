@@ -1,6 +1,9 @@
+import { TUNES, songNames } from './tunes.js';
+
 // The owner's own music, by file name. See src/music/README.md.
 const FILES = import.meta.glob('../music/*.{mp3,ogg,m4a}', { eager: true, query: '?url', import: 'default' });
 const SONGS = new Map(Object.entries(FILES).map(([path, url]) => [path.split('/').pop().replace(/\.\w+$/, ''), url]));
+const NAMES = songNames([...SONGS.keys()]);
 
 export class Songs {
   constructor(ctx, bus) {
@@ -16,7 +19,7 @@ export class Songs {
   play(names, on) {
     this.wanted = names;
     this.on = on;
-    const name = names.find((n) => SONGS.has(n) && !this.broken.has(n)) || '';
+    const name = names.map((n) => NAMES.get(n)).find((n) => n && !this.broken.has(n)) || '';
     if (name !== this.name) {
       this.stop();
       this.name = name;
@@ -29,6 +32,11 @@ export class Songs {
     return !!name;
   }
 
+  // The key of what is playing, if it is known.
+  get tune() {
+    return this.on ? TUNES[this.name] : null;
+  }
+
   start(name) {
     const el = document.createElement('audio');
     el.src = SONGS.get(name);
@@ -36,7 +44,7 @@ export class Songs {
     const gain = this.ctx.createGain();
     const t = this.ctx.currentTime;
     gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(1, t + 0.8);
+    gain.gain.linearRampToValueAtTime(TUNES[name]?.level ?? 1, t + 0.8);
     this.ctx.createMediaElementSource(el).connect(gain).connect(this.bus);
     el.addEventListener('error', () => {
       this.broken.add(name);

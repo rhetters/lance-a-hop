@@ -484,3 +484,11 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **Scenery never stands in front of the top of a platform** (`hides` in `src/render/painted.js`).
 - **Pictures load a stage ahead.** Only the first two stages are fetched at the start.
 - **Camelot's south road** is laid once the stables, tiltyard, quarry or front house stands.
+
+## 27. The dark Mine, the owner's songs and the streak trumpets (owner direction, December 2026)
+
+- **The Mine is dark.** `src/render/gloom.js` lays the dark over the picture from where the Mine begins to where it ends. The only light is the one about the hero, and it always reaches past the next platform.
+- **Gateways face the eye**, with a post on either side (`GATE` in `src/render/stages.js`), so no hop on or off a stage's first platform crosses a post, whichever way the path turns.
+- **Pillars over the Cinder Keep hole** are one piece with their platform.
+- **Songs** (overrides Section 13). The owner's songs play by file name, and one may run through several stages (`music-stage-01-03.mp3`). `src/audio/tunes.js` holds each one's volume and key. The Grail's song starts on reaching it and carries on over the main menu until the player goes somewhere.
+- **Streak trumpets** (overrides Section 14's drum). The first perfect landing is one trumpet, the next in a row two, then three, four and five, and five for every one after that. They play in the key of the song. Any other landing starts again from one. There is no streak music.

@@ -1,13 +1,16 @@
 import * as THREE from 'three';
 import { CAMERA, GEN, SCENE, WORLD, SQUISH, PICKUP, QUEST, FALL } from '../config.js';
-import { WORLDS, armorFor, isOpen } from '../worlds.js';
+import { WORLDS, armorFor, inkFor, isOpen } from '../worlds.js';
 import { HEROES, gatherFrom, pickupKind } from '../heroes.js';
 import { worldOf } from '../sim/generation.js';
 import { Knight } from './knight.js';
 import { Effects } from './effects.js';
 import { RoyalArch, buildPickup } from './props.js';
+import { isHoled } from '../sim/hole.js';
 import { Painted, paintedGate, paintedPlatform } from './painted.js';
+import { STAGES } from './stages.js';
 import { Chasm } from './chasm.js';
+import { Gloom } from './gloom.js';
 import { Weather } from './weather.js';
 import { Grail } from './grail.js';
 import { Splash } from './splash.js';
@@ -15,6 +18,8 @@ import { Splash } from './splash.js';
 const POOL = GEN.ahead + GEN.behind + 3;
 const PICKUP_POOL = 5;
 const ARCH_POOL = 3;
+// The one stage without daylight.
+const DARK = STAGES.findIndex((s) => s.dark);
 const SHADOW_DIR = new THREE.Vector3(0.7, 0, 1.3).normalize();
 const LIGHT_DIR = new THREE.Vector3(-0.7, 2.6, -1.3).normalize();
 const WHITE = new THREE.Color(1, 1, 1);
@@ -127,6 +132,7 @@ export class GameRenderer {
     this.painted = new Painted(this.scene, this.camOffset, this.renderer);
     this.gather = gatherFrom([]);
     this.chasm = new Chasm(this.scene, this.camOffset.clone().normalize());
+    this.gloom = new Gloom(this.scene);
     this.weather = new Weather(this.scene, this.painted.facing);
 
     this.hero = HEROES[0];
@@ -209,7 +215,7 @@ export class GameRenderer {
       if (!this.byIndex.has(i)) {
         const slot = this.pool.find((q) => q.index < 0);
         if (!slot) break;
-        const entry = paintedPlatform(p.world, WORLDS[p.world].types[p.type]);
+        const entry = paintedPlatform(p.world, WORLDS[p.world].types[p.type], isHoled(p));
         const m = slot.mesh;
         m.geometry = entry.geometry;
         m.material = entry.material;
@@ -219,11 +225,7 @@ export class GameRenderer {
         // Shade is painted on, so these never turn.
         m.rotation.set(p.tiltX, 0, p.tiltZ);
         m.visible = true;
-        if (p.kind === 'gate') {
-          const way = paintedGate(p.world);
-          way.rotation.y = p.axis === 0 ? 0 : Math.PI / 2;
-          m.add(way);
-        }
+        if (p.kind === 'gate') m.add(paintedGate(p.world));
         slot.index = i;
         slot.born = fresh || i <= sim.cur ? -1e9 : now;
         slot.y = 0;
@@ -482,6 +484,12 @@ export class GameRenderer {
     return this.project(p.x, p.y, p.z);
   }
 
+  // The score's ink. Where there is no daylight it depends on what lies behind the score itself.
+  inkOver(world) {
+    if (this.gloom.overhead) return inkFor(DARK);
+    return world === DARK ? inkFor(DARK + 1) : inkFor(world);
+  }
+
   followTarget(sim) {
     if (sim.mode === 'flying') return;
     const next = sim.gen.get(Math.min(QUEST.last, sim.cur + 1));
@@ -552,6 +560,9 @@ export class GameRenderer {
     this.gust = this.weather.update(this.snowing, this.focus, this.knight.viewDir, dt, this.reduceMotion, this.renderer.getPixelRatio());
     this.knight.lanceTip(this.tip);
     this.splash.update(dt);
+    const next = sim.gen.get(Math.min(QUEST.last, sim.cur + 1));
+    const here = sim.gen.get(sim.cur);
+    this.gloom.update(this.camera, this.knight.root.position, this.painted.ground.span(DARK), Math.hypot(next.x - here.x, next.z - here.z) + next.r, dt, now, this.reduceMotion);
     this.effects.update(dt, this.tip, sim.score.rallyLeft > 0 && sim.mode !== 'falling');
     this.renderer.render(this.scene, this.camera);
     return pal;

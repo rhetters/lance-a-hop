@@ -1,6 +1,6 @@
 import './ui/styles.css';
 import { TICK } from './config.js';
-import { WORLDS, inkFor } from './worlds.js';
+import { WORLDS } from './worlds.js';
 import { HEROES, BUILDINGS, TIERS, heroById, buildingById, gatherFrom } from './heroes.js';
 import { createSimulation } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
@@ -302,7 +302,7 @@ function handle(e) {
       audio.chargeStop();
       break;
     case 'land':
-      audio.land(e.kind, e.streak);
+      audio.land(e.kind);
       break;
     case 'pickup': {
       store[e.material] += e.amount;
@@ -319,15 +319,12 @@ function handle(e) {
       ui.fly('prestige', view.archTopScreen(e.index) || view.project(p.x, 2.4, p.z), e.amount);
       break;
     }
-    case 'rallyStart':
-      audio.rallyStart();
-      break;
-    case 'rallyEnd':
-      audio.rallyEnd();
+    case 'reset':
+      audio.breakStreak();
       break;
     case 'fall':
       audio.chargeStop();
-      audio.rallyEnd();
+      audio.breakStreak();
       if (e.kind === 'edge') audio.bump();
       if (e.drop) audio.plunge(e.hang);
       break;
@@ -344,7 +341,7 @@ function handle(e) {
       keepScore(e);
       store.grail = true;
       save(store);
-      audio.rallyEnd();
+      audio.setScene('grail');
       audio.triumph();
       ui.showGrail(e.points);
       break;
@@ -354,7 +351,6 @@ function handle(e) {
     case 'results': {
       const isBest = keepScore(e);
       save(store);
-      audio.rallyEnd();
       audio.setScene('results');
       audio.results(isBest && e.score > 0);
       ui.showResults({
@@ -407,7 +403,7 @@ function frame(now) {
   if (screen === 'menu') ui.drawMenu(now / 1000);
   ui.setScore(sim.score.total);
   ui.setStreak(screen === 'play' ? sim.score.streak : 0, sim.score.rallyLeft > 0);
-  const ink = inkFor(world);
+  const ink = view.inkOver(world);
   if (ink !== lastInk) {
     ui.setInk(ink);
     lastInk = ink;

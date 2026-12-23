@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { WORLDS } from '../src/worlds.js';
-import { STAGES, kindOf, placeOf } from '../src/render/stages.js';
+import { GATE, STAGES, kindOf, placeOf } from '../src/render/stages.js';
+import { songNames, streakChord } from '../src/audio/tunes.js';
+import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { FALL, JUMP } from '../src/config.js';
 import { chargeForDistance } from '../src/sim/jump.js';
@@ -59,4 +61,39 @@ test('past the cliff there is no ground, and short of it there is', () => {
     }
   }
   assert.ok(seen.over > 10 && seen.short > 5, JSON.stringify(seen));
+});
+
+test('no hop on or off a stage\'s first platform runs into a post of its gateway', () => {
+  const posts = [-GATE.half, GATE.half].map((z) => [z * Math.sin(GATE.turn), z * Math.cos(GATE.turn)]);
+  const turns = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const gen = createGenerator(seed);
+    for (let n = 40; n < 400; n += 40) {
+      const [a, p, b] = [gen.get(n - 1), gen.get(n), gen.get(n + 1)];
+      turns.add(`${p.axis}${b.axis}`);
+      for (const q of [a, b]) {
+        const long = Math.hypot(q.x - p.x, q.z - p.z);
+        for (const [x, z] of posts) {
+          const off = Math.abs((q.x - p.x) * z - (q.z - p.z) * x) / long;
+          assert.ok(off > 0.85, `seed ${seed}, platform ${n}: ${off.toFixed(2)}`);
+        }
+      }
+    }
+  }
+  assert.equal(turns.size, 4);
+});
+
+test('a song named for several stages plays through all of them', () => {
+  const names = songNames(['music-menu', 'music-stage-01-03', 'music-stage-04', 'music-stage-04-06', 'music-stage-10']);
+  const stage = (n) => names.get(`music-stage-${String(n).padStart(2, '0')}`);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 10].map(stage), [
+    'music-stage-01-03', 'music-stage-01-03', 'music-stage-01-03', 'music-stage-04',
+    'music-stage-04-06', 'music-stage-04-06', undefined, 'music-stage-10',
+  ]);
+  assert.equal(names.get('music-menu'), 'music-menu');
+});
+
+test('one more trumpet for each perfect landing in a row, five at most', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 20].map((n) => streakChord(n, true).length), [1, 2, 3, 4, 5, 5, 5]);
+  assert.deepEqual(streakChord(5, false), [0, 4, 7, 12, 16]);
 });

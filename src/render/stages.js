@@ -105,7 +105,7 @@ export const STAGES = [
     banks: ['m-cattails', 'o-fern', 'm-cattails', 'm-rock'],
   },
   {
-    ground: 'g-mine', gate: ['mine-props', 'mine-wheel'],
+    ground: 'g-mine', dark: true, gate: ['mine-props', 'mine-wheel'],
     sheets: { cartWheel: ['mine-wheel'], pitProps: ['mine-props'], lampCrate: ['mine-lamps'] },
     main: [
       { name: 'n-cart', w: 1.75, far: 3.9, odds: 0.28 },
@@ -174,3 +174,6 @@ export const kindOf = (stage) => (STAGES[stage].wet ? 'wet' : STAGES[stage].sky 
 // How much each bobs about.
 export const AFLOAT = { 'w-boat': 1, 'w-duck': 1.6, 'w-pads': 0.4, 'h-cloud': 1.4, 'h-cloud2': 2, 'h-chapel': 1.2, 'h-garden': 1.5 };
 export const BOTTOM = FOOT;
+// A gateway faces the eye, with a post to the left and to the right of its platform. Every hop goes
+// up the screen to one side or the other, so whichever way the path turns, it runs between them.
+export const GATE = { half: 1.28, turn: Math.PI / 4 };

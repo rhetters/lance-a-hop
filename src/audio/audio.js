@@ -1,6 +1,7 @@
 import { WORLDS } from '../worlds.js';
 import { FALL } from '../config.js';
 import { Songs } from './songs.js';
+import { streakChord } from './tunes.js';
 import longFall from '../sounds/long-fall.mp3';
 import bigBubble from '../sounds/big-bubble.mp3';
 import tada from '../sounds/tada.mp3';
@@ -10,9 +11,10 @@ const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada };
 const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
 
 // All but those sounds is synthesised: plucked lute-like tones, hand-drum thumps, wood and stone knocks,
-// and a pair of natural trumpets used only when a Royal Arch is reached.
+// and trumpets for perfect landings, Royal Arches and setting out.
 
 const DORIAN = [0, 2, 3, 5, 7, 9, 10, 12, 14, 15, 17, 19];
+const MAJOR = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 export class Audio {
@@ -22,9 +24,7 @@ export class Audio {
     this.music = false;
     this.world = 0;
     this.chargeOsc = null;
-    this.rally = false;
-    this.nextDrum = 0;
-    this.drumStep = 0;
+    this.perfects = 0;
     this.nextLute = 0;
     this.luteDegree = 4;
     this.drone = null;
@@ -94,17 +94,17 @@ export class Audio {
     this.pickSong();
   }
 
-  // Where the player is: menu, people, camelot, stage or results.
+  // Where the player is: menu, people, camelot, stage, results or grail. The Grail's song carries on
+  // over the main menu until the player goes somewhere from there.
   setScene(name) {
-    if (name === this.scene) return;
+    if (name === this.scene || (this.scene === 'grail' && name === 'menu')) return;
     this.scene = name;
     this.pickSong();
   }
 
   wantedSongs() {
     if (this.scene !== 'stage') return [`music-${this.scene}`];
-    const stage = `music-stage-${String(this.world + 1).padStart(2, '0')}`;
-    return this.rally ? ['music-streak', stage] : [stage];
+    return [`music-stage-${String(this.world + 1).padStart(2, '0')}`];
   }
 
   // The built-in lute and drone step aside while there is a song to play.
@@ -208,15 +208,20 @@ export class Audio {
     f.connect(g).connect(this.sfx);
   }
 
+  // Everything with a pitch keeps to the key of the song that is playing.
+  key() {
+    return (this.music && this.songs?.tune) || { root: WORLDS[this.world].baseNote + 12, minor: true };
+  }
+
   scaleNote(step) {
-    const base = WORLDS[this.world].baseNote + 12;
-    return mtof(base + DORIAN[Math.min(step, DORIAN.length - 1)]);
+    const { root, minor } = this.key();
+    return mtof(root + (minor ? DORIAN : MAJOR)[Math.min(step, DORIAN.length - 1)]);
   }
 
   chargeStart() {
     if (!this.ready) return;
     const c = this.ctx;
-    const base = mtof(WORLDS[this.world].baseNote + 12);
+    const base = this.scaleNote(0);
     const o = c.createOscillator();
     const g = c.createGain();
     o.type = 'triangle';
@@ -250,7 +255,8 @@ export class Audio {
     this.knock(this.ctx.currentTime, 1400 + 600 * charge, 2.5, 0.05, 0.06);
   }
 
-  land(kind, streak) {
+  land(kind) {
+    this.perfects = kind === 'perfect' ? this.perfects + 1 : 0;
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     const mat = WORLDS[this.world].landing;
@@ -269,7 +275,20 @@ export class Audio {
     } else {
       this.knock(t, 500, 0.8, 0.18, 0.1, 'lowpass');
     }
-    if (kind === 'perfect') this.pluck(this.scaleNote(Math.max(0, streak - 1)), t + 0.01, 0.2, 0.7);
+    if (kind === 'perfect') this.trumpets(t + 0.02);
+  }
+
+  // One more trumpet for each perfect landing in a row, up to five.
+  trumpets(when) {
+    const { root, minor } = this.key();
+    const notes = streakChord(this.perfects, minor);
+    const long = 0.34 + 0.06 * notes.length;
+    const gain = 0.1 / notes.length ** 0.55;
+    notes.forEach((n, i) => this.horn(mtof(root + n), when + i * 0.008, long, gain));
+  }
+
+  breakStreak() {
+    this.perfects = 0;
   }
 
   // Wood is a hollow double tock; stone is a dry clack. Both end on a small high pluck.
@@ -290,7 +309,7 @@ export class Audio {
   fanfare() {
     if (!this.ready) return;
     const t = this.ctx.currentTime + 0.04;
-    const root = WORLDS[this.world].baseNote + 12;
+    const { root } = this.key();
     const lead = [[0, 0.11], [0, 0.11], [0, 0.11], [7, 0.5]];
     const harm = [[-5, 0.11], [-5, 0.11], [-5, 0.11], [4, 0.5]];
     let at = t;
@@ -357,21 +376,6 @@ export class Audio {
     [0, 4, 7, 9].forEach((s, i) => this.pluck(this.scaleNote(s), t + i * 0.04, 0.12, 0.9));
   }
 
-  rallyStart() {
-    this.rally = true;
-    this.pickSong();
-    if (this.ctx) {
-      this.nextDrum = this.ctx.currentTime + 0.05;
-      this.drumStep = 0;
-    }
-  }
-
-  rallyEnd() {
-    if (!this.rally) return;
-    this.rally = false;
-    this.pickSong();
-  }
-
   // Down and down: the falling whistle, a little below its own pitch, and a thud far away.
   plunge(wait) {
     if (!this.ready) return;
@@ -432,9 +436,10 @@ export class Audio {
     this.wind(t + 0.8, 1.5, 850, 300, 0.14);
   }
 
-  // The Grail: trumpets in three parts climb to a long chord and bells fall after it.
+  // The Grail: trumpets in three parts climb to a long chord and bells fall after it. The Grail has
+  // a song of its own, so these are for when that cannot be heard.
   triumph() {
-    if (!this.ready) return;
+    if (!this.ready || (this.music && this.song && navigator.onLine)) return;
     const t = this.ctx.currentTime + 0.15;
     const root = 62;
     let at = t;
@@ -531,24 +536,12 @@ export class Audio {
     this.drone.b.frequency.setTargetAtTime(base * 1.5 * 1.002, t, 0.6);
   }
 
-  // Look-ahead scheduler for the Rally drum and the slow lute line. Called every frame.
+  // Look-ahead scheduler for the slow lute line. Called every frame.
   update(charge) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     if (this.chargeOsc) this.chargeUpdate(charge);
     const now = this.ctx.currentTime;
     const ahead = now + 0.12;
-    if (this.rally && this.sound) {
-      const beat = 60 / 132 / 2;
-      while (this.nextDrum < ahead) {
-        const s = this.drumStep % 8;
-        if (s === 0 || s === 3 || s === 6) this.thump(this.nextDrum, s === 0 ? 75 : 95, 0.32, 0.16);
-        if (s === 2 || s === 5 || s === 7) this.knock(this.nextDrum, 1500, 3, 0.07, 0.05);
-        this.nextDrum += beat;
-        this.drumStep += 1;
-      }
-    } else if (this.ctx) {
-      this.nextDrum = now;
-    }
     if (this.song) this.nextLute = now + 0.5;
     if (this.music && this.drone && !this.song) {
       while (this.nextLute < ahead) {

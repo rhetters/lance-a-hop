@@ -197,6 +197,11 @@ export class Ground {
     return onward(x, z) - this.bank(across(x, z)) - this.borders[this.borders.length - 1];
   }
 
+  // Where a stage begins and ends, going up the screen.
+  span(stage) {
+    return [this.borders[stage - 1] ?? -Infinity, this.borders[stage] ?? Infinity];
+  }
+
   // Shows the border nearest to platform `index`.
   show(index) {
     const n = WORLD.platformsPerWorld;

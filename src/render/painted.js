@@ -7,7 +7,7 @@ import { isHoled } from '../sim/hole.js';
 import { WORLDS } from '../worlds.js';
 import { art } from '../ui/art.js';
 import { Ground, across, onward } from './ground.js';
-import { AFLOAT, BOTTOM, STAGES, kindOf, placeOf } from './stages.js';
+import { AFLOAT, BOTTOM, GATE, STAGES, kindOf, placeOf } from './stages.js';
 
 // Every stage as it is painted: ground, platforms, gateways and standing scenery.
 // Footprints and landing height are the simulation's own.
@@ -68,7 +68,7 @@ function roundGeometry(side) {
     for (let k = 0; k < side.length - 1; k++) {
       // Whatever turns in under the platform is out of the light.
       const under = 1 - 0.45 * Math.min(1, Math.max(0, (side[k][0] - side[k + 1][0]) / (side[k][1] - side[k + 1][1]) - 0.2));
-      const at = (x, z, [r, y, v], u, ang) => put(x * r, y, z * r, u, 1 - v, lit(ang) * under);
+      const at = (x, z, [r, y, v, shade = 1], u, ang) => put(x * r, y, z * r, u, 1 - v, lit(ang) * under * shade);
       at(ax, az, side[k], u0, a);
       at(ax, az, side[k + 1], u0, a);
       at(bx, bz, side[k + 1], u1, b);
@@ -87,13 +87,16 @@ function roundGeometry(side) {
 }
 
 const STRAIGHT = [[0.985, 0, 0.002], [0.985, BOTTOM, 0.998]];
+// Over a hole the same side runs on down, back and forth along its sheet, until it is lost in the dark.
+const PILLAR = [...STRAIGHT, [0.97, BOTTOM * 1.6, 0.6, 0.42], [0.95, BOTTOM * 2.3, 0.95, 0.16], [0.92, BOTTOM * 3.2, 0.5, 0.05], [0.86, BOTTOM * 5.2, 0.95, 0.015]];
 
-export function paintedPlatform(world, typeName) {
-  let entry = platforms.get(typeName);
+export function paintedPlatform(world, typeName, deep = false) {
+  const key = deep ? `${typeName} deep` : typeName;
+  let entry = platforms.get(key);
   if (!entry) {
     const [sheet, side] = STAGES[world].sheets[typeName];
-    entry = { geometry: roundGeometry(side || STRAIGHT), material: new THREE.MeshBasicMaterial({ map: texture(sheet), vertexColors: true }) };
-    platforms.set(typeName, entry);
+    entry = { geometry: roundGeometry(deep ? PILLAR : side || STRAIGHT), material: new THREE.MeshBasicMaterial({ map: texture(sheet), vertexColors: true }) };
+    platforms.set(key, entry);
   }
   return entry;
 }
@@ -124,13 +127,14 @@ export function paintedGate(world) {
   const foot = STAGES[world].sky ? -0.5 : BOTTOM;
   // The first two stages keep to the roped part of the landing stage's sheet.
   const across = world < 2 ? [0.46, 0.77] : [0.56, 0.97];
-  for (const z of [-1.28, 1.28]) {
+  for (const z of [-GATE.half, GATE.half]) {
     beam(post, 0.26, 3.1 - foot, 0.26, (3.1 + foot) / 2, z, 0.02, 0.96);
     beam(lintel, 0.34, 0.34, 0.34, 2.72, z, 0.79, 0.965);
     beam(lintel, 0.36, 0.12, 0.36, 3.06, z, 0.62, 0.7);
   }
   beam(lintel, 0.36, 0.28, 2.96, 3.22, 0, ...across);
   const gateway = new THREE.Group();
+  gateway.rotation.y = GATE.turn;
   for (const [sheet, parts] of beams) {
     gateway.add(new THREE.Mesh(mergeGeometries(parts), new THREE.MeshBasicMaterial({ map: texture(sheet), vertexColors: true })));
   }

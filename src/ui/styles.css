@@ -436,7 +436,8 @@ button:disabled {
   display: grid;
   place-content: center;
   margin: 0;
-  padding-bottom: 9.5%;
+  /* A share of the window, so held to the size the ribbon stops growing at. */
+  padding-bottom: min(8%, 31px);
   translate: -50% 0;
   background: url('../art/ribbon-greet.webp') center / 100% 100% no-repeat;
   color: var(--umber);

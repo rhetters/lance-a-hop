@@ -19,6 +19,11 @@ built-in music plays instead. `.mp3`, `.ogg` and `.m4a` all work.
 | `music-stage-09.mp3` | Cinder Keep |
 | `music-stage-10.mp3` | Heavens |
 | `music-results.mp3` | After a fall |
-| `music-streak.mp3` | The bonus after five perfect landings in a row |
+| `music-grail.mp3` | From reaching the Holy Grail until leaving the main menu after it |
+
+One song can run on through several stages: `music-stage-01-03.mp3` plays from stage 1 to stage 3
+without starting again.
+
+Each song's volume and key are set in `src/audio/tunes.js`; one that is not listed plays as it is.
 
 Songs loop. They stream, so they need a connection; offline the built-in music plays.

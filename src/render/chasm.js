@@ -1,9 +1,8 @@
 import * as THREE from 'three';
 import { FALL, GEN, QUEST, SCENE } from '../config.js';
-import { holeLines, isHoled } from '../sim/hole.js';
+import { holeLines } from '../sim/hole.js';
 
 const MAX = GEN.behind + GEN.ahead + 8;
-const DEEP = 9;
 
 const VERT = `
   varying vec2 vAt;
@@ -91,21 +90,6 @@ export class Chasm {
     this.floor.frustumCulled = false;
     this.floor.visible = false;
     scene.add(this.floor);
-
-    // The platforms over the hole stand on rock that runs down into the dark.
-    const post = new THREE.CylinderGeometry(0.93, 0.8, DEEP, 20, 6, true).translate(0, -DEEP / 2, 0);
-    const at = post.attributes.position;
-    const tint = [];
-    for (let i = 0; i < at.count; i++) {
-      const k = Math.exp(at.getY(i) * 0.75) * (0.8 + 0.3 * Math.cos(Math.atan2(-at.getZ(i), at.getX(i)) - Math.PI));
-      tint.push(0.05 * k + 0.004, 0.032 * k + 0.002, 0.026 * k + 0.003);
-    }
-    post.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
-    this.posts = new THREE.InstancedMesh(post, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), MAX);
-    this.posts.frustumCulled = false;
-    this.posts.count = 0;
-    scene.add(this.posts);
-    this.m = new THREE.Matrix4();
   }
 
   sync(sim, lo, hi, now) {
@@ -114,15 +98,6 @@ export class Chasm {
     this.uniforms.uCount.value = lines.length;
     this.uniforms.uTime.value = now % 1000;
     lines.forEach((s, i) => this.uniforms.uLines.value[i].set(s.ax, s.az, s.bx, s.bz));
-    let n = 0;
-    for (let i = lo; lines.length && i <= hi && n < MAX; i++) {
-      const p = sim.gen.get(i);
-      if (!isHoled(p)) continue;
-      this.m.makeScale(p.r, 1, p.r).setPosition(p.x, SCENE.hazardY + 0.1, p.z);
-      this.posts.setMatrixAt(n++, this.m);
-    }
-    this.posts.count = n;
-    this.posts.instanceMatrix.needsUpdate = true;
   }
 
   follow(p) {
