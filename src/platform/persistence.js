@@ -8,7 +8,7 @@ const DEFAULTS = {
   topStreak: 0,
   runs: 0,
   sound: true,
-  music: null,
+  music: true,
   ...LEVELS,
   motion: true,
   introSeen: false,
@@ -31,6 +31,8 @@ function clean(data) {
   if (!out.recruited.includes('lance')) out.recruited.unshift('lance');
   if (!out.recruited.includes(out.hero)) out.hero = 'lance';
   for (const k of Object.keys(LEVELS)) out[k] = Number.isFinite(out[k]) ? Math.min(1, Math.max(0, out[k])) : LEVELS[k];
+  // Earlier versions saved null until the player chose. Only a player's own choice turns it off.
+  out.music = out.music !== false;
   out.grail = out.grail === true;
   out.justWon = out.justWon === true;
   // Left by earlier versions.
@@ -64,9 +66,4 @@ export function resetProgress(data) {
   Object.assign(data, clean(keep));
   save(data);
   return data;
-}
-
-// Music is off for the very first run and on afterwards unless the player chose.
-export function musicOn(data) {
-  return data.music === null ? data.runs > 0 : data.music;
 }

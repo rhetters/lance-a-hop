@@ -10,7 +10,7 @@ import { GameRenderer } from './render/scene.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { bindInput } from './platform/input.js';
-import { LEVELS, load, save, resetProgress, musicOn } from './platform/persistence.js';
+import { LEVELS, load, save, resetProgress } from './platform/persistence.js';
 
 const params = new URLSearchParams(location.search);
 // Only on the local dev server, never in the built game.
@@ -26,7 +26,7 @@ const view = new GameRenderer(canvas);
 const audio = new Audio();
 audio.setLevels(store);
 audio.setSound(store.sound);
-audio.setMusic(musicOn(store));
+audio.setMusic(store.music);
 
 let screen = 'menu';
 let paused = false;
@@ -112,8 +112,8 @@ sim.river = (x, z) => view.painted.river(x, z);
 sim.sky = (x, z) => view.painted.ground.sky(x, z);
 
 function syncOptions() {
-  const { sound, motion, soundLevel, musicLevel } = store;
-  ui.setOptions({ sound, music: musicOn(store), motion, soundLevel, musicLevel });
+  const { sound, music, motion, soundLevel, musicLevel } = store;
+  ui.setOptions({ sound, music, motion, soundLevel, musicLevel });
   ui.setCalm(!store.motion);
   view.reduceMotion = !store.motion;
 }
@@ -179,7 +179,7 @@ const ui = createUI({
     syncOptions();
   },
   onMusic() {
-    store.music = !musicOn(store);
+    store.music = !store.music;
     if (store.music && !store.musicLevel) store.musicLevel = LEVELS.musicLevel;
     audio.setLevels(store);
     audio.setMusic(store.music);
@@ -398,7 +398,6 @@ function handle(e) {
         isBest: isBest && e.score > 0,
         haul: e.haul,
       });
-      if (store.music === null && musicOn(store)) audio.setMusic(true);
       syncOptions();
       break;
     }

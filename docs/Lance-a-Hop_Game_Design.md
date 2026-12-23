@@ -283,7 +283,7 @@ All audio is generated with Web Audio. No sample files needed.
 - Landing: a thud whose material follows the world (straw, stone, wood, ice, cloth).
 - Fall: helm rattle plus a short hazard sound.
 - Rally: add a soft drum pattern under the streak. Ends when Rally ends.
-- Music is optional and off by default for the first run, on by default after. A single quiet drone with a slow lute line per world is enough. No looping generic pad.
+- Music is optional and on by default, from the first run. A single quiet drone with a slow lute line per world is enough. No looping generic pad.
 - iOS requires audio to start from a user gesture. Create or resume the `AudioContext` on the first `pointerup`. Do not show an "enable sound" prompt.
 - Respect the device silent switch behavior as far as the platform allows. Provide a sound toggle and a music toggle in the UI.
 - Haptics: navigator vibration is not available in iOS Safari or home screen web apps. Do not build features that depend on it. Feedback is visual and audio only.
