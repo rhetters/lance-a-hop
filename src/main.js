@@ -120,6 +120,7 @@ const ui = createUI({
     else if (screen === 'menu') ui.showSettings(true);
   },
   onQuest() {
+    audio.cue('tucket');
     goScreen('play');
   },
   onPeople() {
@@ -263,6 +264,10 @@ bindInput(canvas, {
 
 // Menu buttons are gestures too, so sound can start before the first hop.
 document.addEventListener('pointerup', () => audio.unlock(), { passive: true });
+// Caught on the way down, before the button's own work can take it off the page.
+document.addEventListener('click', (e) => {
+  if (e.target.closest?.('button')) audio.cue('click');
+}, true);
 
 function handle(e) {
   view.onEvent(e, sim);

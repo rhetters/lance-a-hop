@@ -47,6 +47,14 @@ export class Audio {
     if (this.ctx.state === 'suspended') this.ctx.resume();
   }
 
+  // The very first tap is also what starts the sound, so a cue for it waits until that is done.
+  cue(name) {
+    this.unlock();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'running') this[name]();
+    else this.ctx.resume().then(() => this[name]()).catch(() => {});
+  }
+
   suspend() {
     if (this.ctx && this.ctx.state === 'running') this.ctx.suspend();
   }
@@ -253,6 +261,27 @@ export class Audio {
       at += dur + 0.02;
     }
     for (let i = 0; i < 6; i++) this.thump(t + 0.36 + i * 0.045, 95, 0.18 + i * 0.03, 0.09);
+  }
+
+  // Trumpets for setting out: doo, do, doooo.
+  tucket() {
+    if (!this.ready) return;
+    let at = this.ctx.currentTime + 0.05;
+    const root = 67;
+    for (const [note, under, dur] of [[0, -5, 0.2], [0, -5, 0.1], [7, 4, 0.85]]) {
+      this.horn(mtof(root + note), at, dur, 0.1);
+      this.horn(mtof(root + under), at, dur, 0.06);
+      if (dur > 0.5) this.horn(mtof(root), at, dur, 0.05);
+      at += dur + 0.045;
+    }
+  }
+
+  // Every button: a small wooden tick.
+  click() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    this.knock(t, 2100, 3, 0.3, 0.03);
+    this.thump(t, 330, 0.1, 0.04);
   }
 
   coin() {
