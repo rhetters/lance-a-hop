@@ -61,6 +61,8 @@ export class Knight {
     // Shoulder, elbow, wrist.
     this.joints = [0, 1, 2].map(() => new THREE.Vector3());
     this.turns = [0, 1, 2].map(() => new THREE.Quaternion());
+    this.lowerFrom = new THREE.Vector3();
+    this.lowering = false;
     this.shoulderDown = new THREE.Quaternion();
     this.wristAxis = new THREE.Vector3();
     this.viewDir = new THREE.Vector3(0, 0, 1);
@@ -433,17 +435,23 @@ export class Knight {
     const d = this.tmpDir;
     let rate = 9;
     if (sim.mode === 'charging') {
-      // Lowered until the point is level with the platform top.
-      const drop = (this.hand.y - 0.02) / (LANCE_LEN - HOLD);
-      d.set(Math.sqrt(1 - drop * drop), -drop, 0);
-      rate = 40;
+      // Sinks in step with the squat, from wherever it was at the press. Only a full charge
+      // brings the point level with the platform top.
+      if (!this.lowering) this.lowerFrom.copy(this.lanceDir);
+      const c = sim.charge;
+      const from = Math.atan2(this.lowerFrom.y, this.lowerFrom.x);
+      const to = -Math.asin((this.hand.y - 0.02) / (LANCE_LEN - HOLD));
+      const pitch = from + (to - from) * c;
+      d.set(Math.cos(pitch), Math.sin(pitch), this.lowerFrom.z * (1 - c));
+      rate = 1000;
     } else if (sim.mode === 'flying' || sim.mode === 'falling') {
       d.set(1, 0.1, -0.04).normalize();
-      rate = this.releaseT < 0.12 ? 30 : 18;
+      rate = 12;
     } else {
       const sway = Math.sin(now * 0.9) * 0.06 + Math.sin(now * 0.37) * 0.04;
       d.set(0.26 + sway, 1, 0.06).normalize();
     }
+    this.lowering = sim.mode === 'charging';
     this.lanceDir.lerp(d, 1 - Math.exp(-dt * rate)).normalize();
     if (this.model) this.poseArm();
     else this.hand.copy(this.grip);
