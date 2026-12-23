@@ -26,6 +26,4 @@ without starting again.
 
 Each song's volume and key are set in `src/audio/tunes.js`; one that is not listed plays as it is.
 
-Stages 4 to 6 borrow the stage 8 song until there is a `music-stage-04-06.mp3`.
-
 Songs loop. They stream, so they need a connection; offline the built-in music plays.
