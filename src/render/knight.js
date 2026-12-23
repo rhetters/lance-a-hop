@@ -74,8 +74,8 @@ export class Knight {
     this.landT = 10;
     this.landPerfect = false;
     this.releaseT = 10;
-    this.fallT = -1;
     this.facingAngle = 0;
+    this.down = 0;
     this.yOffset = 0;
     this.setSkin(skin, HEROES[0].id);
   }
@@ -314,12 +314,7 @@ export class Knight {
     this.releaseT = 0;
   }
 
-  onFall() {
-    this.fallT = 0;
-  }
-
   onReset() {
-    this.fallT = -1;
     this.landT = 10;
     this.releaseT = 10;
     this.root.rotation.set(0, this.facingAngle, 0);
@@ -329,11 +324,13 @@ export class Knight {
     this.root.position.copy(pos);
     this.root.position.y += this.yOffset;
     this.root.scale.setScalar(KNIGHT_SCALE);
-    const target = Math.atan2(-sim.facing.z, sim.facing.x);
+    const fall = sim.mode === 'falling' || sim.mode === 'results' ? sim.fall : null;
+    const toward = fall && fall.t >= fall.hang ? fall.face : sim.facing;
+    const target = Math.atan2(-toward.z, toward.x);
     let diff = target - this.facingAngle;
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    const turnRate = sim.mode === 'flying' ? 1 : 1 - Math.exp(-dt * 18);
+    const turnRate = sim.mode === 'flying' ? 1 : fall ? 1 - Math.exp(-dt * 24) : 1 - Math.exp(-dt * 18);
     this.facingAngle += diff * turnRate;
     this.landT += dt;
     this.releaseT += dt;
@@ -354,7 +351,7 @@ export class Knight {
       }
       const s = Math.min(1, sim.hop.t / sim.hop.T);
       lean = 0.22 * (s - 0.35);
-    } else if (this.landT < 0.4 && sim.mode !== 'falling') {
+    } else if (this.landT < 0.4 && !fall) {
       const down = this.landPerfect ? POSE.perfectSquashTime : POSE.landSquashTime;
       const depth = this.landPerfect ? POSE.perfectSquashY : POSE.landSquashY;
       const settle = this.landPerfect ? 0.16 : 0.26;
@@ -377,15 +374,61 @@ export class Knight {
     const tilt = tiltPhase > 0.82 ? Math.sin(((tiltPhase - 0.82) / 0.18) * Math.PI) * 0.16 : 0;
     this.helm.rotation.x = sim.mode === 'idle' ? tilt : 0;
 
-    if (sim.mode === 'falling' || (sim.mode === 'results' && this.fallT >= 0)) {
-      this.fallT += dt;
-      const spin = Math.min(this.fallT, 0.6) * 9;
-      this.root.rotation.set(0, this.facingAngle, -spin);
-    } else {
-      this.root.rotation.set(0, this.facingAngle, 0);
-    }
+    this.root.rotation.set(0, this.facingAngle, 0);
+    if (fall) this.poseFall(fall, dt, now);
     this.updateCloth(sim, dt, now);
     this.updateLance(sim, dt, now);
+  }
+
+  // Over the edge or flat on the face, then a hard stop, and there the hero stays.
+  poseFall(fall, dt, now) {
+    this.down = fall.t < fall.thud ? 0 : this.down + dt;
+    const onBack = fall.kind === 'edge';
+    // A face plant tips a little past level: the helm digs in and the heels stay up.
+    const flat = onBack ? 1.5 : -1.72;
+    let pitch;
+    let thick = 1;
+    if (fall.t < fall.hang) {
+      const u = fall.t / fall.hang;
+      const hit = Math.exp(-fall.t * 16);
+      thick = 1 - 0.34 * hit;
+      // Clinging on, a slow wobble, and then the balance goes.
+      pitch = -0.3 * (1 - hit) * (1 - u * u) + 0.05 * Math.sin(fall.t * 46) + 0.22 * u * u * u;
+    } else if (fall.t < fall.thud) {
+      const u = (fall.t - fall.hang) / (fall.thud - fall.hang);
+      const from = onBack ? 0.22 : -0.14;
+      pitch = from + (flat - from) * (onBack ? u * u : u * (0.4 + 0.6 * u));
+    } else {
+      const t = this.down;
+      // Flattened by the blow, and one small twitch of the heels.
+      thick = 1 - 0.46 * Math.exp(-t * 13) * Math.cos(t * 26);
+      const kick = t > 0.34 && t < 0.6 ? Math.sin(((t - 0.34) / 0.26) * Math.PI * 2) * 0.05 : 0;
+      pitch = flat + (onBack ? -kick : kick);
+    }
+    const wide = 1 / Math.sqrt(thick);
+    this.body.scale.set(thick, wide, wide);
+    this.body.rotation.z = 0;
+    this.root.rotation.z = pitch;
+    // Rest on whatever is lowest at this angle, so nothing sinks into the ground.
+    const u = fall.t < fall.hang ? 0 : Math.min(1, (fall.t - fall.hang) / (fall.thud - fall.hang));
+    this.root.position.y += u * this.clearance(pitch, thick, wide) * KNIGHT_SCALE;
+  }
+
+  // How far the figure reaches below its feet when tipped over by `pitch`.
+  clearance(pitch, sx, sy) {
+    const g = this.model && this.model.geometry;
+    if (!g) return 0.3 * Math.abs(Math.sin(pitch));
+    const p = g.attributes.position;
+    const soft = g.attributes.soft;
+    const s = Math.sin(pitch) * sx;
+    const c = Math.cos(pitch) * sy;
+    let low = 0;
+    // Cloth folds flat under a body, so the plume and cape do not prop it up.
+    for (let i = 0; i < p.count; i += 2) {
+      if (soft.getX(i) > 0.05 || soft.getY(i) > 0.05) continue;
+      low = Math.min(low, p.getX(i) * s + p.getY(i) * c);
+    }
+    return -low - 0.02;
   }
 
   // Wind and inertia on the soft parts: plume, cloth, cape, pennon, beard.
@@ -461,7 +504,13 @@ export class Knight {
       const pitch = from + (to - from) * c;
       d.set(Math.cos(pitch), Math.sin(pitch), this.lowerFrom.z * (1 - c));
       rate = 1000;
-    } else if (sim.mode === 'flying' || sim.mode === 'falling') {
+    } else if (sim.fall && (sim.mode === 'falling' || sim.mode === 'results')) {
+      // On the back it still points at the sky. On the face it drops flat beside the hero.
+      if (sim.fall.t < sim.fall.hang) d.set(-0.12, 1, 0.3).normalize();
+      else if (sim.fall.kind === 'edge') d.set(1, 0.25, 0.1).normalize();
+      else d.set(-0.02, 1, 0.5).normalize();
+      rate = 16;
+    } else if (sim.mode === 'flying') {
       d.set(1, fly === undefined ? 0.1 : Math.tan(fly), -0.04).normalize();
       rate = 12;
     } else {

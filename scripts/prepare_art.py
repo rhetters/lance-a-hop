@@ -294,6 +294,11 @@ def buildings():
         # The faint end of the chimney smoke is left outside the frame.
         box = img.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()
         save(fit(img.crop(box), 480), f'b-{name}')
+    # The great building in the middle, one for each rank after the Hamlet.
+    for tier, file in enumerate(('village', 'town', 'city', 'kingdom'), 1):
+        img = load(f'hall-{file}.webp')
+        box = img.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()
+        save(fit(img.crop(box), 680), f'hall-{tier}')
 
 
 def rocks():
@@ -334,6 +339,8 @@ STANDING = [
     (740, 718, 48, 68), (800, 768, 60, 26), (1000, 518, 44, 34), (995, 438, 34, 20), (1088, 384, 40, 18), (1175, 446, 56, 78), (1220, 502, 40, 24),
     (1165, 562, 48, 34), (1100, 645, 68, 56), (1030, 684, 100, 52), (1010, 566, 84, 52), (918, 734, 50, 36), (795, 252, 16, 10), (668, 196, 44, 40),
 ]
+PATHS = [([(262, 338), (330, 360), (430, 400)], 74), ([(1040, 340), (960, 356), (820, 400)], 74), ([(430, 400), (440, 500), (620, 540), (800, 500), (820, 400)], 120),
+         ([(620, 420), (620, 540)], 300), ([(440, 500), (330, 545), (190, 575)], 84), ([(600, 540), (604, 640), (600, 742)], 112), ([(800, 500), (940, 540), (1070, 590)], 100)]
 STRETCH = (330, 640, 200)
 
 
@@ -369,12 +376,30 @@ def village():
     hole = (xx > 418) & (xx < 502) & (yy > 396) & (yy < 504)
     for cx, cy, rx, ry in STANDING:
         hole |= np.hypot((xx - cx) / rx, (yy - cy) / ry) < 1
+    # The painted paths go as well: the game lays its own to whatever has been built.
+    for line, wide in PATHS:
+        m = Image.new('L', (1247, 863), 0)
+        ImageDraw.Draw(m).line(line, fill=255, width=wide, joint='curve')
+        for x, y in line:
+            ImageDraw.Draw(m).ellipse((x - wide / 2, y - wide / 2, x + wide / 2, y + wide / 2), fill=255)
+        hole |= np.asarray(m) > 0
     # The brow of the hill keeps its line: what is above it and below it are filled apart.
     brow = np.interp(np.arange(1247), *np.array([(0, 420), (60, 345), (120, 312), (200, 285), (300, 250), (400, 230), (500, 221), (590, 216), (750, 220), (830, 230), (930, 252), (1010, 266), (1247, 420)]).T)
     hill = yy >= brow
     low, high = fill(a, hole | ~hill), fill(a, hole | hill)
     side = np.clip((yy - brow) / 3 + 0.5, 0, 1)[..., None]
     a = np.where(hole[..., None], low * side + high * (1 - side), a)
+    # A few tufts from the open grass, so that the cleared ground is not bare.
+    rng = np.random.default_rng(4)
+    soft = np.asarray(Image.fromarray(a.clip(0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(14))).astype(float)
+    tufts = [(a[y - 24:y + 24, x - 34:x + 34] - soft[y - 24:y + 24, x - 34:x + 34]).copy() for x, y in ((235, 410), (1060, 405), (505, 645), (120, 497), (470, 560))]
+    fy, fx = np.mgrid[-24:24, -34:34]
+    fade = np.clip(1.6 - 1.6 * np.hypot(fx / 34, fy / 24), 0, 1)[..., None]
+    for _ in range(46):
+        x, y = int(rng.integers(90, 1150)), int(rng.integers(300, 760))
+        if hole[y - 20:y + 20, x - 30:x + 30].all():
+            t = tufts[rng.integers(len(tufts))]
+            a[y - 24:y + 24, x - 34:x + 34] += fade * (t if rng.random() < 0.5 else t[:, ::-1])
     # More room to build: the middle of the hill is drawn out downwards.
     y0, y1, more = STRETCH
     img = Image.fromarray(a.clip(0, 255).astype('uint8'))
@@ -430,6 +455,13 @@ def results():
     half = [(1000, 1090), (712, 1090), (690, 1124), (668, 1136), (664, 1156), (646, 1180), (648, 1200), (666, 1222), (670, 1242), (690, 1252), (710, 1283), (1000, 1283)]
     piece('r-again', (642, 1086, 1358, 1287), half + [(2000 - x, y) for x, y in half[::-1]], None, 600)
     piece('r-hall', (1532, 1274, 1942, 1380), None, None, 330)
+
+    # The pause and settings panels share all that, and add their own switches and a second plank.
+    p = load('pause-panel.jpg')
+    piece('switch-cream', (1208, 542, 1570, 690), None, lambda r, g, b: r > b + 22, 300)
+    piece('r-anew', (188, 1316, 610, 1422), None, lambda r, g, b: r > 40, 330)
+    p = load('settings-panel.jpg')
+    piece('switch-gold', (1222, 558, 1500, 696), None, lambda r, g, b: r > b + 22, 260)
 
 
 # ---------------------------------------------------------------- first world

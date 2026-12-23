@@ -98,6 +98,8 @@ function goScreen(name) {
   if (name === 'play' && !store.introSeen) ui.showIntro(true);
 }
 
+sim.solids = () => view.solids();
+
 function syncOptions() {
   ui.setOptions({ sound: store.sound, music: musicOn(store), motion: store.motion });
   ui.setCalm(!store.motion);
@@ -302,9 +304,10 @@ function handle(e) {
     case 'fall':
       audio.chargeStop();
       audio.rallyEnd();
-      audio.fall();
+      if (e.kind === 'edge') audio.bump();
       break;
     case 'splash':
+      audio.whack();
       audio.splash(WORLDS[e.world].hazardKind);
       break;
     case 'results': {
@@ -353,7 +356,7 @@ function frame(now) {
   // The painted screens cover the world, so it only draws in play, after a few frames to warm up.
   let world = worldOf(sim.cur);
   if (screen === 'play' || warmFrames > 0) {
-    world = view.render(sim, paused ? 1 : acc / TICK, paused ? 0 : dt, now / 1000).world;
+    world = view.render(sim, paused ? 1 : acc / TICK, paused ? 0 : dt, now / 1000, paused || sim.mode === 'results').world;
     warmFrames -= 1;
   }
   if (screen === 'menu') ui.drawMenu(now / 1000);

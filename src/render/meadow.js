@@ -131,6 +131,11 @@ export class Meadow {
     this.grass.position.z = p.z;
   }
 
+  // The big pieces of scenery as circles on the ground. Flowers and pebbles do not count.
+  solids() {
+    return this.pool.filter((s) => s.index >= 0 && s.w > 0.5).map((s) => ({ x: s.mesh.position.x, z: s.mesh.position.z, r: s.w * 0.45 }));
+  }
+
   sync(sim, lo, hi) {
     if (this.seed !== sim.seed) {
       this.done.clear();

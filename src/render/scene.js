@@ -149,10 +149,15 @@ export class GameRenderer {
     this.knight = new Knight(this.hero.skin);
     this.knight.viewDir.copy(this.camOffset).normalize();
     this.scene.add(this.knight.root);
-    this.effects = new Effects(this.scene);
+    // Up on the screen, as a direction in the world.
+    this.up = new THREE.Vector3(0, 1, 0).addScaledVector(this.knight.viewDir, -this.knight.viewDir.y).normalize();
+    this.effects = new Effects(this.scene, this.knight.viewDir);
     this.interp = new THREE.Vector3();
     this.tip = new THREE.Vector3();
     this.holdCamera = false;
+    this.lift = 0;
+    this.liftAt = 0;
+    this.shake = 0;
     this.seed = -1;
     this.viewHeight = 20;
     this.reduceMotion = false;
@@ -427,6 +432,9 @@ export class GameRenderer {
   onEvent(e, sim) {
     switch (e.type) {
       case 'reset':
+        this.effects.stars();
+        this.lift = 0;
+        this.shake = 0;
         this.holdCamera = false;
         this.snap = true;
         this.collected.clear();
@@ -463,17 +471,45 @@ export class GameRenderer {
         break;
       }
       case 'fall':
-        this.knight.onFall();
         this.holdCamera = true;
         break;
       case 'splash': {
         const w = WORLDS[e.world];
-        this.effects.splash(e.x, e.z, w.hazardKind, this.blend.hazard);
+        // Dust goes up from the middle of the body, and the stars come out round the head.
+        this.effects.splash(e.x + e.hx * 0.7, e.z + e.hz * 0.7, w.hazardKind, this.blend.hazard);
+        this.effects.stars(e.x + e.hx * 1.05, SCENE.hazardY + (e.kind === 'edge' ? 0.62 : 0.72), e.z + e.hz * 1.05);
+        this.shake = this.reduceMotion ? 0 : 1;
         break;
       }
       default:
         break;
     }
+  }
+
+  solids() {
+    const list = this.meadow.solids();
+    for (const s of this.decorPool) if (s.mesh.visible) list.push({ x: s.mesh.position.x, z: s.mesh.position.z, r: 0.9 });
+    for (const arch of this.arches) {
+      if (arch.index < 0) continue;
+      for (const post of arch.posts) {
+        const at = post.getWorldPosition(new THREE.Vector3());
+        list.push({ x: at.x, z: at.z, r: 0.26 });
+      }
+    }
+    return list;
+  }
+
+  // Slides the picture up while a panel covers the foot of the screen, so the hero stays in view.
+  updateLift(sim, on, now) {
+    const step = Math.min(0.1, Math.max(0, now - this.liftAt));
+    this.liftAt = now;
+    let to = 0;
+    if (on) {
+      const y = this._v.copy(this.knight.root.position).sub(this.focus).dot(this.up);
+      to = Math.max(0, this.viewHeight * 0.17 - y);
+    }
+    this.lift += (to - this.lift) * (1 - Math.exp(-step * 13));
+    if (!on && this.lift < 0.004) this.lift = 0;
   }
 
   // Screen position in CSS pixels, relative to the canvas.
@@ -505,7 +541,7 @@ export class GameRenderer {
     this.velZ.v = 0;
   }
 
-  render(sim, alpha, dt, now) {
+  render(sim, alpha, dt, now, panel = false) {
     this.updateSquish(sim, dt);
     this.syncPlatforms(sim, now);
     const pal = this.updatePalette(sim, dt);
@@ -527,9 +563,11 @@ export class GameRenderer {
       if (Math.hypot(ip.x - p.x, ip.z - p.z) < p.r * 0.98 && ip.y >= -0.05) groundY = 0;
     }
     const height = Math.max(0, ip.y - groundY);
-    const ks = 0.62 * Math.max(0.35, 1 - height * 0.25);
-    this.knightShadow.visible = sim.mode !== 'results' && !(sim.mode === 'falling' && ip.y < groundY + 0.05);
-    this.knightShadow.position.set(ip.x, groundY + 0.02 + (groundY === 0 ? this.knight.yOffset : 0), ip.z);
+    const ks = (sim.mode === 'falling' || sim.mode === 'results' ? 0.95 : 0.62) * Math.max(0.35, 1 - height * 0.25);
+    const lying = (sim.mode === 'falling' || sim.mode === 'results') && sim.fall ? sim.fall.head : null;
+    this.knightShadow.visible = !lying || sim.fall.t > sim.fall.hang;
+    if (lying) this.knightShadow.position.set(ip.x + lying.x * 0.65, groundY + 0.02, ip.z + lying.z * 0.65);
+    else this.knightShadow.position.set(ip.x, groundY + 0.02 + (groundY === 0 ? this.knight.yOffset : 0), ip.z);
     this.knightShadow.scale.set(ks, 1, ks);
     this.knightShadow.material.opacity = 0.75 * Math.max(0.3, 1 - height * 0.3);
 
@@ -541,6 +579,10 @@ export class GameRenderer {
     }
     this.camera.position.copy(this.focus).add(this.camOffset);
     this.camera.lookAt(this.focus);
+    this.updateLift(sim, panel, now);
+    this.shake *= Math.exp(-dt * 11);
+    const jolt = this.shake > 0.01 ? 0.2 * this.shake * Math.sin(now * 74) : 0;
+    this.camera.position.addScaledVector(this.up, jolt - this.lift);
     this.hazard.position.x = Math.round(this.focus.x / 10) * 10;
     this.hazard.position.z = Math.round(this.focus.z / 10) * 10;
     this.meadow.follow(this.hazard.position);

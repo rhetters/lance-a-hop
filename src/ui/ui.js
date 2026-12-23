@@ -1,7 +1,8 @@
 // Screens, HUD and sheets. The game talks to this module only through the API it returns.
 
 import { art } from './art.js';
-import { PLOTS, TREES, hallArt } from './plots.js';
+import { PLOTS, TREES, hallArt, hallPlot } from './plots.js';
+import { drawRoads } from './roads.js';
 import { createMenuStage } from './menu-stage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -353,12 +354,12 @@ export function createUI(handlers) {
     // `fresh` is the id of whatever was just raised, so it can spring up.
     renderVillage({ heroId, tier, tierName, next, have, works }, fresh = '') {
       el.villageTier.textContent = tierName;
-      el.land.replaceChildren();
-      const stand = (name, id) => el.land.append(sprite(name, PLOTS[id], fresh === id ? 'building springs' : 'building'));
-      stand(hallArt(tier), 'townHall');
+      el.land.replaceChildren(drawRoads(new Set(works.filter((w) => w.state === 'built').map((w) => w.id))));
+      const stand = (name, id, plot = PLOTS[id]) => el.land.append(sprite(name, plot, fresh === id ? 'building springs' : 'building'));
+      stand(hallArt(tier), 'townHall', hallPlot(tier));
       for (const w of works) if (w.state === 'built') stand(`b-${w.id}`, w.id);
       for (const t of TREES) el.land.append(sprite('d-tree', t));
-      el.land.append(sprite(`hero-${heroId}`, [44, 69, 8], 'rider'));
+      el.land.append(sprite(`hero-${heroId}`, [50.5, 71, 7.5], 'rider'));
 
       el.works.replaceChildren();
       const row = (pic, name, line, locked) => {

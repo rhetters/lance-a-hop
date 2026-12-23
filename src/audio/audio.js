@@ -300,10 +300,24 @@ export class Audio {
     this.rally = false;
   }
 
-  fall() {
+  // Armour against the edge of a platform.
+  bump() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime + 0.03;
+    this.knock(t, 700, 3, 0.4, 0.07);
+    this.thump(t, 150, 0.35, 0.09);
+  }
+
+  // The hero meets the ground: a crack, a deep thud under it, and the helm rings on for a moment.
+  whack() {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
-    for (let i = 0; i < 5; i++) this.knock(t + i * (0.05 + i * 0.012), 2600 + Math.random() * 900, 12, 0.18 - i * 0.025, 0.04);
+    this.knock(t, 2400, 0.7, 0.8, 0.035);
+    this.knock(t, 320, 0.7, 1.1, 0.14, 'lowpass');
+    this.thump(t, 62, 1, 0.3);
+    this.thump(t + 0.005, 120, 0.6, 0.12);
+    this.knock(t + 0.015, 1850, 22, 0.5, 0.3);
+    this.knock(t + 0.015, 2930, 26, 0.3, 0.22);
   }
 
   splash(hazardKind) {

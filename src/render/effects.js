@@ -29,7 +29,7 @@ const _s = new THREE.Vector3();
 const _c = new THREE.Color();
 
 export class Effects {
-  constructor(scene) {
+  constructor(scene, viewDir) {
     this.puffMesh = new THREE.InstancedMesh(
       new THREE.IcosahedronGeometry(1, 0),
       new THREE.MeshLambertMaterial({ flatShading: true }),
@@ -58,6 +58,31 @@ export class Effects {
       this.rings.push({ mesh, life: 0, max: 1, from: 0, to: 1, alpha: 0.6 });
     }
     this.nextRing = 0;
+
+    // Five gold stars that go round a dazed head.
+    const shape = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const a = Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 ? 0.46 : 1;
+      if (i) shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      else shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    const starGeo = new THREE.ShapeGeometry(shape);
+    const gold = new THREE.MeshBasicMaterial({ color: '#FFD24A', side: THREE.DoubleSide });
+    const rim = new THREE.MeshBasicMaterial({ color: '#7A4312', side: THREE.DoubleSide });
+    this.starFacing = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(viewDir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)));
+    this.starRing = new THREE.Group();
+    this.starRing.visible = false;
+    for (let i = 0; i < 5; i++) {
+      const star = new THREE.Group();
+      const back = new THREE.Mesh(starGeo, rim);
+      back.scale.setScalar(1.42);
+      back.position.z = -0.12;
+      star.add(back, new THREE.Mesh(starGeo, gold));
+      this.starRing.add(star);
+    }
+    scene.add(this.starRing);
+    this.starT = 0;
 
     const pos = new Float32Array(TRAIL * 2 * 3);
     const idx = [];
@@ -131,7 +156,25 @@ export class Effects {
     else this.puff(x, y, z, hazardColor, 5, 0.6, 0.08, 2.2, 0.4);
   }
 
+  // With no place given, puts them away.
+  stars(x, y, z) {
+    this.starRing.visible = x !== undefined;
+    this.starT = 0;
+    if (x !== undefined) this.starRing.position.set(x, y, z);
+  }
+
   update(dt, tipWorld, rallyOn) {
+    if (this.starRing.visible) {
+      this.starT += dt;
+      const grow = Math.min(1, Math.max(0, this.starT - 0.12) / 0.2);
+      this.starRing.children.forEach((star, i) => {
+        const a = this.starT * 3.4 + (i / 5) * Math.PI * 2;
+        star.position.set(Math.cos(a) * 0.6 * grow, 0.07 * Math.sin(a * 2 + i), Math.sin(a) * 0.6 * grow);
+        star.quaternion.copy(this.starFacing);
+        star.rotateZ(0.35 * Math.sin(this.starT * 5 + i * 2));
+        star.scale.setScalar(Math.max(0.001, 0.125 * grow));
+      });
+    }
     for (let i = 0; i < PUFF_SLOTS; i++) {
       const p = this.puffs[i];
       if (p.life >= p.max) continue;

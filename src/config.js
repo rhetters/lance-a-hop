@@ -72,8 +72,23 @@ export const SCORE = {
 };
 
 export const LIFECYCLE = {
-  fallDuration: 0.9,
+  // How long the hero lies there before the results come up.
+  fallRest: 0.64,
   restartMax: 0.4,
+};
+
+// A missed hop. Lengths are in world units and times in seconds.
+export const FALL = {
+  dive: 0.26,
+  hang: 0.34,
+  topple: 0.3,
+  // How far short of a platform still catches its edge, and how the hero hangs there.
+  reach: 0.62,
+  chest: 0.36,
+  dangle: 0.5,
+  // Room to lie down in.
+  length: 1.35,
+  girth: 0.46,
 };
 
 export const CAMERA = {

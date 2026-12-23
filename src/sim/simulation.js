@@ -1,10 +1,9 @@
-import { GEN, JUMP, LIFECYCLE, SCENE, TICK, ROYAL, PICKUP } from '../config.js';
+import { GEN, JUMP, LIFECYCLE, TICK, ROYAL, PICKUP } from '../config.js';
 import { createGenerator, worldOf } from './generation.js';
 import { chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
 import { applyLanding, createScore } from './scoring.js';
+import { fallAt, planFall } from './tumble.js';
 import { gatherFrom, pickupKind } from '../heroes.js';
-
-const FALL_GRAVITY = 26;
 
 const emptyHaul = () => ({ wood: 0, stone: 0, prestige: 0 });
 
@@ -25,7 +24,9 @@ export function createSimulation(seed, startIndex = 0) {
     charge: 0,
     hop: { sx: 0, sz: 0, dx: 1, dz: 0, D: 0, T: 0, H: 0, t: 0, c: 0 },
     modeTime: 0,
-    fall: { vx: 0, vy: 0, vz: 0, splashed: false },
+    fall: null,
+    // Things standing about that a fallen hero should not lie in. The renderer fills this in.
+    solids: () => [],
     score: createScore(),
     gather: gatherFrom([]),
     haul: emptyHaul(),
@@ -67,6 +68,7 @@ export function createSimulation(seed, startIndex = 0) {
     sim.pos.y = 0;
     sim.pos.z = p.z;
     Object.assign(sim.prev, sim.pos);
+    sim.fall = null;
     sim.score = createScore();
     sim.haul = emptyHaul();
     sim.started = false;
@@ -150,13 +152,11 @@ export function createSimulation(seed, startIndex = 0) {
     const forgiveness = sim.score.rallyLeft > 0 ? JUMP.edgeForgivenessRally : JUMP.edgeForgiveness;
     const res = resolveLanding(lp.x, lp.z, candidates, sim.cur, forgiveness);
     if (res.kind === 'fall') {
-      const speed = h.D / h.T;
-      sim.fall.vx = h.dx * speed * 0.55;
-      sim.fall.vz = h.dz * speed * 0.55;
-      sim.fall.vy = (-4 * h.H) / h.T * 0.5;
-      sim.fall.splashed = false;
+      const columns = [];
+      for (let i = Math.max(sim.gen.base, sim.cur - 3); i <= sim.cur + 4; i++) columns.push(platform(i));
+      sim.fall = { ...planFall(lp, { x: h.dx, z: h.dz }, res.platform, columns, sim.solids()), start: lp, t: 0, down: false };
       setMode('falling');
-      emit('fall', { x: lp.x, z: lp.z, near: res.platform ? res.platform.index : -1 });
+      emit('fall', { x: lp.x, z: lp.z, kind: sim.fall.kind });
       return;
     }
     const prevWorld = worldOf(sim.cur);
@@ -175,21 +175,6 @@ export function createSimulation(seed, startIndex = 0) {
     if (result.rallyEnded) emit('rallyEnd');
     const w = worldOf(sim.cur);
     if (w !== prevWorld) emit('world', { world: w, index: sim.cur });
-  }
-
-  function pushOutOfColumns() {
-    for (let i = Math.max(sim.gen.base, sim.cur - 1); i <= sim.cur + 3; i++) {
-      const p = platform(i);
-      const dx = sim.pos.x - p.x;
-      const dz = sim.pos.z - p.z;
-      const d = Math.hypot(dx, dz);
-      const min = p.r + 0.28;
-      if (d < min && sim.pos.y < 0.2) {
-        const k = d > 1e-6 ? min / d : 1;
-        sim.pos.x = p.x + (d > 1e-6 ? dx * k : min);
-        sim.pos.z = p.z + (d > 1e-6 ? dz * k : 0);
-      }
-    }
   }
 
   function results() {
@@ -226,19 +211,13 @@ export function createSimulation(seed, startIndex = 0) {
         break;
       case 'falling': {
         const f = sim.fall;
-        if (!f.splashed) {
-          f.vy -= FALL_GRAVITY * TICK;
-          sim.pos.x += f.vx * TICK;
-          sim.pos.z += f.vz * TICK;
-          sim.pos.y += f.vy * TICK;
-          pushOutOfColumns();
-          if (sim.pos.y <= SCENE.hazardY) {
-            sim.pos.y = SCENE.hazardY;
-            f.splashed = true;
-            emit('splash', { x: sim.pos.x, z: sim.pos.z, world: worldOf(sim.reached) });
-          }
+        f.t += TICK;
+        fallAt(f, f.t, sim.pos);
+        if (!f.down && f.t >= f.thud) {
+          f.down = true;
+          emit('splash', { x: sim.pos.x, z: sim.pos.z, hx: f.head.x, hz: f.head.z, kind: f.kind, world: worldOf(sim.reached) });
         }
-        if (sim.modeTime >= LIFECYCLE.fallDuration) results();
+        if (f.t >= f.thud + LIFECYCLE.fallRest) results();
         break;
       }
       default:
@@ -254,7 +233,12 @@ export function createSimulation(seed, startIndex = 0) {
       land();
     }
     if (sim.mode === 'landing') setMode('idle');
-    if (sim.mode === 'falling') results();
+    if (sim.mode === 'falling') {
+      sim.fall.t = sim.fall.thud + LIFECYCLE.fallRest;
+      sim.fall.down = true;
+      fallAt(sim.fall, sim.fall.t, sim.pos);
+      results();
+    }
     Object.assign(sim.prev, sim.pos);
   };
 

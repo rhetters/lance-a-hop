@@ -56,12 +56,13 @@ src/
     generation.js      seeded endless platform sequence
     scoring.js         score, streak, Rally
     simulation.js      run state machine (idle, charging, flying, landing, falling, results)
+    tumble.js          where and how a missed hop ends
     progress.js        building, recruiting and Town Hall upgrades (pure, tested)
   render/              Three.js
     kit.js             geometry helpers, merges each object into one draw call
     objects.js         30 platform objects (3 per world), gate frames, background silhouettes
     knight.js          the knight, poses, lance planting
-    effects.js         landing puffs, perfect ring, Rally ribbon, fall splash
+    effects.js         landing puffs, perfect ring, Rally ribbon, fall splash and stars
     props.js           Royal Arch with unrolling banners, wood and stone bundles
     meadow.js          the first world: painted grass, wooden platforms, scenery
     hero-model.js      sculpted heroes: loading, plume and cape sway, painted lance
@@ -122,6 +123,6 @@ These are spec Section 2 items that cannot be checked from text or screenshots. 
 
 ## Checked so far
 
-- 44 unit tests pass. They cover jump math, landing resolution, reachability across 10,000 platforms from 24 seeds, scoring, Rally (fires on 5 and never on 4), backgrounding in every state, knight contrast, arch placement and payouts, pickups and what each building adds, building, recruiting and Town Hall tiers, save data, and a text scan for Section 3 (emoji, em dashes, banned words, exclamation marks, glyph count, CDN references, default fonts).
+- 47 unit tests pass. They cover jump math, landing resolution, reachability across 10,000 platforms from 24 seeds, scoring, Rally (fires on 5 and never on 4), backgrounding in every state, knight contrast, arch placement and payouts, pickups and what each building adds, building, recruiting and Town Hall tiers, save data, and a text scan for Section 3 (emoji, em dashes, banned words, exclamation marks, glyph count, CDN references, default fonts).
 - Production build verified in headless Chromium: menu, play, pickups flying to their counters, an arch landing with banners and Prestige, the People page with portraits and silhouettes, the Village from Hamlet to Kingdom, pause, settings, results, and hero skins.
 - **Not yet verified on a real iPhone:** 60 fps on iPhone 12 class hardware, audio output and silent-switch behaviour, home screen install, and rotation. Run those on a device before calling Section 19 done.

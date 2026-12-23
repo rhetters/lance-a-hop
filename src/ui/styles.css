@@ -347,6 +347,35 @@ button:disabled {
   to { transform: translate(-50%, 0); opacity: 1; }
 }
 
+/* Settings open over the menu: the signs step aside and the hero moves up out of the way. */
+.on-menu.on-sheet .menu-row {
+  visibility: hidden;
+}
+
+.stumps,
+.banner {
+  transition: transform 180ms var(--settle);
+}
+
+.on-menu.on-sheet .stumps,
+.on-menu.on-sheet .banner {
+  transform: translateY(max(-15dvh, calc(var(--u) * -0.33)));
+}
+
+.on-menu.on-sheet .menu::after {
+  content: '';
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(rgba(38, 66, 32, 0), rgba(38, 66, 32, 0.92) 75%);
+}
+
+@media (max-height: 800px) {
+  .on-menu.on-sheet .stumps,
+  .on-menu.on-sheet .banner {
+    transform: translateY(-7dvh);
+  }
+}
+
 /* Main menu: the painted valley, a hero on the stumps, and three signs. */
 .menu {
   position: absolute;
@@ -647,6 +676,13 @@ button:disabled {
   background: url('../art/village-bg.webp') center / 100% 100% no-repeat;
 }
 
+.roads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .stands {
   position: absolute;
   transform: translate(-50%, -100%);
@@ -910,24 +946,8 @@ li:not(.is-riding) > .riding {
   color: #f2a08e;
 }
 
-/* Bottom sheets: results, pause, settings. */
-.sheet {
-  position: absolute;
-  z-index: 7;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 22px calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 22px) calc(env(safe-area-inset-left) + 24px);
-  background: var(--woad);
-  border-radius: 22px 22px 0 0;
-  animation: rise 150ms var(--settle);
-}
-
-@keyframes rise {
-  from { transform: translateY(24px); opacity: 0.4; }
-  to { transform: none; opacity: 1; }
-}
-
+/* Panels at the foot of the screen: results, pause, settings. All from the same painted pieces. */
+.sheet,
 .results {
   position: absolute;
   z-index: 7;
@@ -1134,101 +1154,127 @@ li:not(.is-riding) > .riding {
   transform: translateY(2px) scale(0.98);
 }
 
-.primary {
-  display: block;
-  width: 100%;
-  min-height: 58px;
-  border-radius: 12px;
-  background: var(--tabard);
-  color: #fff;
-  font-weight: 800;
+.sheet {
+  cursor: default;
+}
+
+.sheet .r-panel {
+  padding: 58px 40px 0;
+}
+
+.sheet .r-world {
+  width: 296px;
+  height: 69px;
+  margin-left: -148px;
+  line-height: 47px;
+}
+
+.sheet-pause .r-world {
   font-size: 22px;
-  box-shadow: 0 4px 0 var(--tabard-press);
-}
-
-.primary:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--tabard-press);
-}
-
-.secondary {
-  display: inline-block;
-  margin-top: 14px;
-  padding: 8px 2px;
-  font-weight: 700;
-  font-size: 17px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.row-end {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.pause-links {
-  display: flex;
-  justify-content: space-between;
-}
-
-.s-title {
-  margin: 0 0 8px;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 30px;
 }
 
 .opts {
-  margin-bottom: 16px;
+  align-self: stretch;
+  display: grid;
+  gap: 12px;
+  margin-bottom: 21px;
 }
 
+/* A sunken slot for the name, with the switch set into its right end. The whole slot is the button. */
 .opt {
   display: flex;
-  width: 100%;
   justify-content: space-between;
   align-items: center;
-  min-height: 50px;
-  font-weight: 700;
-  font-size: 19px;
+  width: 100%;
+  height: 46px;
+  padding: 0 6px 0 14px;
+  border-radius: 9px;
+  background: rgba(9, 20, 34, 0.62);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), 0 1.5px 0 rgba(72, 116, 164, 0.7);
+  color: #f3dfb0;
+  font-family: var(--name);
+  font-weight: 600;
+  font-size: 21px;
+  text-align: left;
 }
 
 .opt .state {
-  min-width: 56px;
-  padding: 6px 10px;
-  border-radius: 8px;
+  width: 104px;
+  height: 43px;
+  background: url('../art/switch-cream.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 40px;
   text-align: center;
-  background: var(--woad-deep);
-  font-weight: 800;
 }
 
-.opt[aria-pressed='true'] .state {
-  background: var(--linen);
-  color: var(--woad);
+.sheet-settings .opt .state {
+  width: 98px;
+  height: 48px;
+  margin-right: -10px;
+  background-image: url('../art/switch-gold.webp');
+  line-height: 45px;
 }
 
-.opt-danger {
-  color: #f2a08e;
+.opt[aria-pressed='false'] .state {
+  filter: saturate(0.35) brightness(0.72);
+}
+
+.opt:active .state {
+  transform: scale(0.96);
+}
+
+.sheet .r-again {
+  white-space: nowrap;
+}
+
+#opt-reset {
+  font-size: 23px;
+}
+
+.planks {
+  display: flex;
+  justify-content: space-between;
+}
+
+.sheet-settings .planks {
+  justify-content: flex-end;
+}
+
+.r-anew {
+  padding: 0 14px 3px;
+  background-image: url('../art/r-anew.webp');
 }
 
 .confirm {
+  align-self: stretch;
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 0 10px;
   align-items: center;
-  min-height: 50px;
-  font-weight: 700;
+  justify-content: center;
+  margin-top: -12px;
 }
 
-.confirm .yes {
-  margin-left: auto;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: var(--tabard);
-  font-weight: 800;
+.confirm span {
+  width: 100%;
+  margin-bottom: 5px;
+  color: #f3dfb0;
+  font-family: var(--name);
+  font-weight: 600;
+  font-size: 18px;
 }
 
-.confirm .no {
-  padding: 10px 12px;
-  font-weight: 700;
+.confirm .r-again {
+  width: 140px;
+  height: 46px;
+  font-size: 21px;
+}
+
+.confirm .r-hall {
+  width: 116px;
+  margin: 0 0 -13px;
 }
 
 .debug {
