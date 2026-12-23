@@ -478,7 +478,7 @@ export class Audio {
     const t = this.ctx.currentTime;
     this.knock(t, 1100, 0.6, 0.55, 0.4, 'lowpass');
     this.knock(t + 0.14, 2300, 0.8, 0.16, 0.45);
-    this.sample('big-bubble', t + 0.45, 0.35);
+    this.sample('big-bubble', t + 0.45, 0.17);
   }
 
   splash(hazardKind) {
