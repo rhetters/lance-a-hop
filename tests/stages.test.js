@@ -91,6 +91,9 @@ test('a song named for several stages plays through all of them', () => {
     'music-stage-04-06', 'music-stage-04-06', undefined, 'music-stage-10',
   ]);
   assert.equal(names.get('music-menu'), 'music-menu');
+  // Stages 4 to 6 borrow a song until there is one for them.
+  const now = songNames(['music-stage-01-03', 'music-stage-08']);
+  assert.deepEqual([3, 4, 6, 7].map((n) => now.get(`music-stage-0${n}`)), ['music-stage-01-03', 'music-stage-08', 'music-stage-08', undefined]);
 });
 
 test('one more trumpet for each perfect landing in a row, five at most', () => {
