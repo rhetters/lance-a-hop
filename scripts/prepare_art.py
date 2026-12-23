@@ -287,32 +287,13 @@ def frame():
 
 # ---------------------------------------------------------------- village
 def buildings():
-    v = load('village-mock.jpg')
-    boxes = {'townHall': (62, 1031, 244, 1186), 'tower': (76, 1218, 214, 1388), 'bower': (66, 1424, 214, 1574),
-             'tiltyard': (50, 1612, 248, 1762), 'smithy': (62, 1800, 240, 1950)}
-    locks = {'bower': (199, 1524), 'tiltyard': (199, 1712), 'smithy': (199, 1900)}
-    for name, box in boxes.items():
-        img = v.crop(box)
-        a = np.asarray(img).astype(int)
-        paint = np.median(np.concatenate([a[:, 0], a[-1], a[0]]), 0)
-        if name in locks:
-            x, y = locks[name][0] - box[0], locks[name][1] - box[1]
-            m = a[:, ::-1].copy()
-            a[y:, x:] = m[y:, x:]
-        img = Image.fromarray(a.astype('uint8')).resize((a.shape[1] * 2, a.shape[0] * 2), Image.LANCZOS)
-        near = lambda r, g, b, t=26: np.sqrt((r - paint[0]) ** 2 + (g - paint[1]) ** 2 + (b - paint[2]) ** 2) < t
-        out = np.asarray(cut(img, near, soft=0.9, erode=2, trim=False)).copy()
-        if name != 'tower':
-            o = out.astype(int)
-            gaps = near(o[..., 0], o[..., 1], o[..., 2], 15)
-            out[..., 3][grow(~grow(~gaps, 2), 2)] = 0
-        if name in locks:
-            out[..., :3] = (out[..., :3] * 1.22).clip(0, 255)
-        out = Image.fromarray(out)
-        save(out.crop(out.getchannel('A').getbbox()), f'b-{name}')
-    for name, file in {'stables': 'stables', 'keep': 'keep', 'roundTable': 'round-table', 'vault': 'queens-vault'}.items():
+    files = {'townHall': 'town-hall', 'lumbermill': 'lumbermill', 'stoneworks': 'stone-works', 'quarry': 'quarry', 'tower': 'mage-tower',
+             'bower': 'rose-bower', 'tiltyard': 'tiltyard', 'smithy': 'smithy', 'stables': 'stables', 'keep': 'keep', 'roundTable': 'round-table', 'vault': 'queens-vault'}
+    for name, file in files.items():
         img = load(f'{file}.webp')
-        save(fit(img.crop(img.getbbox()), 420), f'b-{name}')
+        # The faint end of the chimney smoke is left outside the frame.
+        box = img.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()
+        save(fit(img.crop(box), 480), f'b-{name}')
 
 
 def rocks():
@@ -322,40 +303,6 @@ def rocks():
         img = img.resize((img.width * 2, img.height * 2), Image.LANCZOS)
         out.append(cut(img, lambda r, g, b: np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b) > 44, soft=0.9, erode=1, one=True))
     return out
-
-
-def works():
-    # Lumbermill: the windmill and waterwheel out of the Village badge.
-    badge = load('village-badge.webp')
-    k = badge.width / 1932
-    shape = [(970, 230), (1790, 230), (1850, 1580), (1000, 1700), (1130, 1500), (1172, 1440), (1172, 1255), (1108, 1230), (1100, 1110), (1160, 1085), (1078, 930), (975, 790)]
-    m = Image.new('L', badge.size, 0)
-    ImageDraw.Draw(m).polygon([(x * k, y * k) for x, y in shape], fill=255)
-    a = np.asarray(badge).copy()
-    a[..., 3] = np.minimum(a[..., 3], np.asarray(m))
-    mill = Image.fromarray(a)
-    save(fit(mill.crop(mill.getbbox()), 420), 'b-lumbermill')
-
-    r = rocks()
-    pile = Image.new('RGBA', (420, 300))
-    for img, x, y, w, flip in ((r[2], 120, 0, 210, False), (r[0], 0, 70, 240, False), (r[1], 180, 90, 230, True), (r[0], 90, 150, 270, True)):
-        t = img.resize((w, int(img.height * w / img.width)), Image.LANCZOS)
-        pile.alpha_composite(t.transpose(Image.FLIP_LEFT_RIGHT) if flip else t, (x, y))
-    save(pile.crop(pile.getbbox()), 'b-quarry')
-
-    # Stone Works: the open shed beside the Town Hall, with cut stone stacked before it.
-    v = load('village-mock.jpg')
-    shed = v.crop((636, 322, 776, 484)).resize((420, 486), Image.LANCZOS)
-    edge = [(55, 38), (62, 8), (270, 78), (355, 150), (345, 172), (328, 168), (328, 332), (295, 336), (170, 412), (145, 406), (4, 332), (4, 170), (0, 150)]
-    m = Image.new('L', shed.size, 0)
-    ImageDraw.Draw(m).polygon([(x * 1.157, y * 1.157) for x, y in edge], fill=255)
-    shed.putalpha(m.filter(ImageFilter.GaussianBlur(1)))
-    yard = Image.new('RGBA', (560, 540))
-    yard.alpha_composite(shed, (40, 0))
-    for img, x, y, w, flip in ((r[2], 300, 330, 190, False), (r[0], 180, 390, 240, True), (r[1], 360, 420, 190, False)):
-        t = img.resize((w, int(img.height * w / img.width)), Image.LANCZOS)
-        yard.alpha_composite(t.transpose(Image.FLIP_LEFT_RIGHT) if flip else t, (x, y))
-    save(fit(yard.crop(yard.getbbox()), 420), 'b-stoneworks')
 
 
 def village():
@@ -482,7 +429,7 @@ def world():
 if __name__ == '__main__':
     import sys
     from multiprocessing import Pool
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'works': works, 'village': village, 'world': world}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'village': village, 'world': world}
     picked = [stages[n] for n in sys.argv[1:]] or list(stages.values())
     with Pool(min(6, len(picked))) as pool:
         for job in [pool.apply_async(fn) for fn in picked]:

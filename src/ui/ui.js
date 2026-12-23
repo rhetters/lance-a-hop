@@ -33,9 +33,9 @@ function lacking(short) {
 
 // Where each building stands in the painted village: foot point and width, in percent.
 const PLOTS = {
-  tower: [23, 59, 9.5], lumbermill: [29, 91, 12], stoneworks: [79, 60, 11], quarry: [80, 90, 12],
+  tower: [23, 59, 9.5], lumbermill: [28, 92, 14], stoneworks: [80, 62, 12.5], quarry: [81, 92, 14],
   bower: [24, 40, 9], tiltyard: [65.5, 80, 22], smithy: [42.5, 88, 13], stables: [56, 99, 15],
-  vault: [35.5, 36, 10], keep: [66, 36, 14], roundTable: [78, 41, 14],
+  vault: [35.5, 36, 10], keep: [66, 36, 14], roundTable: [78, 44, 13],
 };
 const COTTAGES = [[18, 75], [71, 99], [47, 27], [57, 27], [18, 95], [83, 74], [18, 52], [74, 28]];
 const HALL = [50, 56, 24.5];

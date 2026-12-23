@@ -3,6 +3,7 @@ import { POSE, JUMP, KNIGHT_SCALE } from '../config.js';
 import { Kit, box, cyl, cone, blob, dome } from './kit.js';
 import { mulberry32 } from '../sim/rng.js';
 import { HEROES } from '../heroes.js';
+import { hasModel, heroModel, paintedLance, wavePennon } from './hero-model.js';
 
 const WHITE = '#FFFFFF';
 const SKIN = '#E8C3A0';
@@ -18,7 +19,7 @@ function easeOutBack(t, s = 1.6) {
 function disposeTree(group) {
   for (let i = group.children.length - 1; i >= 0; i--) {
     const c = group.children[i];
-    if (c.isMesh) c.geometry.dispose();
+    if (c.isMesh && !c.userData.shared) c.geometry.dispose();
     disposeTree(c);
     group.remove(c);
   }
@@ -48,6 +49,9 @@ export class Knight {
     this.tmpDir = new THREE.Vector3();
     this.tmpButt = new THREE.Vector3();
     this.hand = new THREE.Vector3();
+    this.grip = new THREE.Vector3();
+    this.viewDir = new THREE.Vector3(0, 0, 1);
+    this.tmpQuat = new THREE.Quaternion();
     this.tabardBase = new THREE.Color();
     this.tabardBright = new THREE.Color();
     this.rallyGlow = 0;
@@ -57,16 +61,17 @@ export class Knight {
     this.fallT = -1;
     this.facingAngle = 0;
     this.yOffset = 0;
-    this.setSkin(skin);
+    this.setSkin(skin, HEROES[0].id);
   }
 
-  setSkin(skin) {
+  setSkin(skin, id) {
     this.skin = skin;
+    this.id = id;
     disposeTree(this.helm);
     for (let i = this.body.children.length - 1; i >= 0; i--) {
       const c = this.body.children[i];
       if (c === this.helm) continue;
-      if (c.isMesh) c.geometry.dispose();
+      if (c.isMesh && !c.userData.shared) c.geometry.dispose();
       disposeTree(c);
       this.body.remove(c);
     }
@@ -76,6 +81,17 @@ export class Knight {
     this.cape = null;
     this.pennon = null;
     this.tabard = null;
+    this.model = null;
+    this.grip.set(0.08, 0.3, 0.22);
+    if (hasModel(id)) {
+      const model = heroModel(id, () => {
+        if (this.id === id) this.setSkin(skin, id);
+      });
+      if (model) {
+        this.wearModel(model);
+        return;
+      }
+    }
     const rng = mulberry32(1701);
     this.tabardBase.set(skin.tabard);
     this.tabardBright.set(skin.tabard).offsetHSL(0, 0.08, 0.1);
@@ -87,6 +103,19 @@ export class Knight {
     else if (skin.head === 'circlet') this.buildCirclet(rng);
     else this.buildHelm(rng, skin.head);
     this.buildTool(rng, skin.tool, skin.head === 'crown');
+  }
+
+  // A sculpted figure takes the place of the plain one. Poses and timings stay the same.
+  wearModel(model) {
+    this.model = model;
+    const mesh = new THREE.Mesh(model.geometry, model.material);
+    mesh.userData.shared = true;
+    this.body.add(mesh);
+    this.grip.set(...this.skin.grip);
+    const { shaft, pennon } = paintedLance(LANCE_LEN);
+    shaft.userData.shared = true;
+    this.pennon = pennon;
+    this.lance.add(shaft, pennon);
   }
 
   buildArmor(rng) {
@@ -336,6 +365,14 @@ export class Knight {
     const air = sim.mode === 'flying' ? 1 : 0;
     const gust = Math.sin(now * 0.7) * 0.5 + Math.sin(now * 1.9 + 1.3) * 0.3;
     const land = this.landT < 0.5 ? Math.exp(-this.landT * 9) * Math.cos(this.landT * 30) : 0;
+    if (this.model) {
+      const { uTime, uAir, uLand } = this.model.sway;
+      uTime.value = now % 600;
+      uAir.value += (air - uAir.value) * 0.25;
+      uLand.value = land;
+      wavePennon(this.pennon, now);
+      return;
+    }
     if (this.plume) {
       this.plume.rotation.z = 0.07 * Math.sin(now * 3.1) + 0.05 * gust + air * 0.35 - land * 0.25;
       this.plume.rotation.x = 0.05 * Math.sin(now * 2.3 + 0.8);
@@ -350,7 +387,8 @@ export class Knight {
   }
 
   updateLance(sim, sy, dt, now) {
-    this.hand.set(0.08, 0.3 * sy, 0.22);
+    this.hand.set(this.grip.x, this.grip.y * sy, this.grip.z);
+    this.plantPoint.z = this.grip.z;
     const d = this.tmpDir;
     const b = this.tmpButt;
     let rate = 16;
@@ -373,10 +411,18 @@ export class Knight {
     this.lanceButt.lerp(b, k);
     this.lance.position.copy(this.lanceButt);
     this.lance.quaternion.setFromUnitVectors(Y_AXIS, this.lanceDir);
+    if (this.model) {
+      // The painted pennon turns about the shaft so its face is always toward the player.
+      const v = this.tmpDir.copy(this.viewDir);
+      v.applyQuaternion(this.tmpQuat.copy(this.root.quaternion).invert());
+      v.applyQuaternion(this.tmpQuat.copy(this.lance.quaternion).invert());
+      this.pennon.rotation.y = Math.atan2(-v.x, -v.z) + 0.3 * Math.sin(now * 0.9);
+    }
   }
 
   setRally(amount, dt) {
     this.rallyGlow += (amount - this.rallyGlow) * (1 - Math.exp(-dt * 8));
+    if (this.model) this.model.material.emissiveIntensity = 0.14 + 0.3 * this.rallyGlow;
     this.tabardMat.color.copy(this.tabardBase).lerp(this.tabardBright, this.rallyGlow);
   }
 

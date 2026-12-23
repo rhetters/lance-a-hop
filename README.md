@@ -62,6 +62,7 @@ src/
     effects.js         landing puffs, perfect ring, Rally ribbon, fall splash
     props.js           Royal Arch with unrolling banners, wood and stone bundles
     meadow.js          the first world: painted grass, wooden platforms, scenery
+    hero-model.js      sculpted heroes: loading, plume and cape sway, painted lance
     scene.js           camera, lights, palette cross-fade, pooling, platform squish
   audio/audio.js       all sound synthesised with Web Audio, no sample files
   ui/                  menu, People, Village, HUD, pause, settings, results
@@ -89,6 +90,8 @@ Built on the first build without changing the jump, camera, spacing, worlds or k
 ## Changing the art
 
 The paintings live in `art/source`. Replace one, then run `python scripts/prepare_art.py` (needs Pillow and numpy) to cut the pieces again into `src/art`. Spec Section 23 has the details.
+
+Sculpted heroes live in `art/models` as uncompressed GLB files facing +X. `python scripts/pack_hero.py lance` packs one into `src/models`. A hero with no model there uses the plain code-built figure.
 
 ## Where this build departs from the spec
 

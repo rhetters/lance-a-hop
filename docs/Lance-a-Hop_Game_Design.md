@@ -451,3 +451,4 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **Village.** A painted scene. Raised buildings stand in it, and the Town Hall and its cottages grow with each tier.
 - **First world.** Painted grass, stumps, barrels and scenery (`src/render/meadow.js`). Footprints, landing height and the centre boss match the old platforms. Worlds 2 to 10 keep their earlier look for now.
 - **Save.** The save key moved to v2, so everyone starts fresh.
+- **Sculpted heroes.** Sir Lance-a-Hop is a sculpted, painted model made from the owner's turnaround sheet. The lance stays a separate piece, so planting, squash and flight poses are the same as before. The other eight keep the plain figure until theirs are made.

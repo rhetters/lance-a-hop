@@ -147,6 +147,7 @@ export class GameRenderer {
 
     this.hero = HEROES[0];
     this.knight = new Knight(this.hero.skin);
+    this.knight.viewDir.copy(this.camOffset).normalize();
     this.scene.add(this.knight.root);
     this.effects = new Effects(this.scene);
     this.interp = new THREE.Vector3();
@@ -181,7 +182,7 @@ export class GameRenderer {
 
   setHero(hero) {
     this.hero = hero;
-    this.knight.setSkin(hero.skin);
+    this.knight.setSkin(hero.skin, hero.id);
   }
 
   setGather(gather) {
