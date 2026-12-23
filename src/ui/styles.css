@@ -454,6 +454,111 @@ button:disabled {
   font-size: 28px;
 }
 
+/* The Grail's banner, under the hero. First the glow, then the ribbon out of it, then the words. */
+.won {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(env(safe-area-inset-bottom) + 9%);
+  left: 50%;
+  width: min(94%, 430px);
+  aspect-ratio: 590 / 185;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.won::before {
+  content: '';
+  position: absolute;
+  inset: -45% -12% -25%;
+  background: radial-gradient(closest-side, rgba(255, 244, 190, 1), rgba(255, 190, 48, 0.9) 48%, rgba(248, 160, 30, 0.45) 74%, rgba(248, 160, 30, 0) 100%);
+  animation: won-glow 1.5s 0.7s ease-out both, won-breathe 2.6s 2.2s ease-in-out infinite;
+}
+
+.won p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding-bottom: min(8.5%, 34px);
+  background: url('../art/ribbon-greet.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: clamp(18px, calc(var(--u) * 0.06), 27px);
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  animation: won-unroll 0.75s 1s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.won p > span {
+  display: block;
+}
+
+.won p > span + span {
+  color: #a8321f;
+}
+
+.won .word {
+  display: inline-block;
+}
+
+.won .word i {
+  display: inline-block;
+  font-style: normal;
+  animation: won-letter 0.45s calc(1.6s + var(--n) * 0.042s) ease-out both;
+}
+
+.won .spark {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  background: radial-gradient(circle, #ffffff 12%, #ffd84a 32%, #f09a12 75%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: won-spark 1.7s var(--wait) ease-out infinite both;
+}
+
+.calm .won::before,
+.calm .won p,
+.calm .won .word i {
+  animation: none;
+}
+
+.calm .won .spark {
+  display: none;
+}
+
+@keyframes won-glow {
+  0% { opacity: 0; transform: scale(0.1); }
+  45% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0.75; transform: scale(1); }
+}
+
+@keyframes won-breathe {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+@keyframes won-unroll {
+  0% { opacity: 0; clip-path: inset(-10% 50%); filter: brightness(2.2); }
+  25% { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(-10% -2%); filter: brightness(1); }
+}
+
+@keyframes won-letter {
+  0% { opacity: 0; transform: translateY(5px) scale(1.5); color: #fff6c9; text-shadow: 0 0 10px #ffd34d; }
+  60% { opacity: 1; color: #d99a1c; }
+  100% { opacity: 1; transform: none; text-shadow: none; }
+}
+
+@keyframes won-spark {
+  0% { opacity: 0; transform: translateY(0) scale(0) rotate(0); }
+  30% { opacity: 1; transform: translateY(calc(var(--up) * 0.3)) scale(1) rotate(40deg); }
+  100% { opacity: 0; transform: translateY(var(--up)) scale(0.2) rotate(110deg); }
+}
+
 .stumps {
   position: absolute;
   left: 5%;
@@ -1438,6 +1543,10 @@ button.state:active {
   .grail::before,
   .grail i,
   .found,
+  .won::before,
+  .won p,
+  .won .word i,
+  .won .spark,
   .stands.springs,
   .stands.squish,
   .coin.bump,

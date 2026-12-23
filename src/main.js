@@ -53,6 +53,7 @@ function menuModel() {
     heroName: heroById(store.hero).name,
     best: store.best,
     grail: store.grail,
+    justWon: store.justWon,
     tierName: TIERS[store.tier].name,
     evening: hour >= 17 || hour < 5,
     ready: HEROES.filter((h) => heroState(store, h.id) === 'ready').length,
@@ -321,6 +322,7 @@ function handle(e) {
   switch (e.type) {
     case 'runStart':
       store.runs += 1;
+      store.justWon = false;
       save(store);
       break;
     case 'release':
@@ -368,9 +370,11 @@ function handle(e) {
       // Kept at once, so closing the game during the fanfare loses nothing.
       keepScore(e);
       store.grail = true;
+      store.justWon = true;
       save(store);
       audio.setScene('grail');
       audio.triumph();
+      ui.showIntro(false);
       ui.showGrail(e.points);
       break;
     case 'questEnd':

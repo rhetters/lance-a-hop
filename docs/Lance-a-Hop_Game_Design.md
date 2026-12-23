@@ -495,3 +495,4 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **Volume and Music sliders** (overrides Section 23's Sound switch). Volume covers everything, the music included; Music is the songs alone and starts at 60 percent. All the way down turns a slider's switch off, and moving it turns the switch on (`LEVELS` in `src/platform/persistence.js`).
 - **People not yet recruited** are shown as black silhouettes.
 - **Songs cross over** in 5 seconds between stages (`STAGE_FADE` in `src/audio/audio.js`) and 2 seconds everywhere else.
+- **Winning the Grail** (the owner's words, an exception to Section 3's rule on exclamation marks). A ribbon unrolls out of a glow under the hero and writes "You found the Holy Grail!" and "Congratulations!". The menu then greets with "You did it" and the hero's name until the first hop of the next quest (`justWon` in the save).

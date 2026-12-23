@@ -58,6 +58,46 @@ function buildingAt(land, x, y) {
   return null;
 }
 
+// The banner for the Grail: a ribbon that unrolls out of a glow, written on a letter at a time.
+const WON = ['You found the Holy Grail!', 'Congratulations!'];
+const SPARKS = 16;
+
+function writeWon(at) {
+  at.replaceChildren();
+  at.setAttribute('role', 'status');
+  at.setAttribute('aria-label', WON.join(' '));
+  const ribbon = document.createElement('p');
+  ribbon.setAttribute('aria-hidden', 'true');
+  let n = 0;
+  for (const line of WON) {
+    const row = document.createElement('span');
+    for (const word of line.split(' ')) {
+      const w = document.createElement('span');
+      w.className = 'word';
+      for (const letter of word) {
+        const c = document.createElement('i');
+        c.textContent = letter;
+        c.style.setProperty('--n', n++);
+        w.append(c);
+      }
+      row.append(w, ' ');
+    }
+    ribbon.append(row);
+  }
+  at.append(ribbon);
+  for (let i = 0; i < SPARKS; i++) {
+    const s = document.createElement('i');
+    s.className = 'spark';
+    // Spread along the ribbon, each rising in its own time.
+    s.style.left = `${4 + (92 * (i + 0.5)) / SPARKS}%`;
+    s.style.top = `${i % 2 ? 68 + ((i * 5) % 14) : 2 + ((i * 5) % 12)}%`;
+    s.style.setProperty('--size', `${14 + ((i * 7) % 15)}px`);
+    s.style.setProperty('--wait', `${1.1 + ((i * 0.41) % 1.7)}s`);
+    s.style.setProperty('--up', `${-26 - ((i * 23) % 38)}px`);
+    at.append(s);
+  }
+}
+
 function picture(name, locked) {
   const box = document.createElement('div');
   box.className = 'pic';
@@ -112,6 +152,7 @@ export function createUI(handlers) {
     greet: $('greet'),
     menuGrail: $('menu-grail'),
     found: $('found'),
+    won: $('won'),
     questNote: $('quest-note'),
     peopleNote: $('people-note'),
     villageName: $('village-name'),
@@ -313,10 +354,10 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ heroId, heroName, best, grail, tierName, evening, ready }) {
+    renderMenu({ heroId, heroName, best, grail, justWon, tierName, evening, ready }) {
       show(el.menuGrail, grail);
       stage.setHero(heroId);
-      el.greet.textContent = `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
+      el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
       el.questNote.textContent = best > 0 ? `Best ${best}` : '';
       el.villageName.textContent = tierName;
       el.peopleNote.textContent = ready > 0 ? String(ready) : '';
@@ -445,6 +486,8 @@ export function createUI(handlers) {
     showGrail(points) {
       $('found-points').textContent = `+${points}`;
       show(el.found, true);
+      writeWon(el.won);
+      show(el.won, true);
     },
 
     showPause(value) {
@@ -461,6 +504,7 @@ export function createUI(handlers) {
 
     hidePanels() {
       show(el.found, false);
+      show(el.won, false);
       show(el.results, false);
       show(el.settings, false);
       show(el.pausePanel, false);

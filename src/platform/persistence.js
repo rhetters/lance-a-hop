@@ -20,6 +20,8 @@ const DEFAULTS = {
   recruited: ['lance'],
   hero: 'lance',
   grail: false,
+  // From winning the Grail until the first hop of the next quest.
+  justWon: false,
 };
 
 function clean(data) {
@@ -30,6 +32,7 @@ function clean(data) {
   if (!out.recruited.includes(out.hero)) out.hero = 'lance';
   for (const k of Object.keys(LEVELS)) out[k] = Number.isFinite(out[k]) ? Math.min(1, Math.max(0, out[k])) : LEVELS[k];
   out.grail = out.grail === true;
+  out.justWon = out.justWon === true;
   for (const k of ['wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   // Local dev server only: a full purse on every load, for testing. Never in the built game.
   if (import.meta.env?.DEV) for (const k of ['wood', 'stone', 'prestige']) out[k] = Math.max(out[k], 999);
