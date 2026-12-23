@@ -13,6 +13,9 @@ const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
 // All but those sounds is synthesised: plucked lute-like tones, hand-drum thumps, wood and stone knocks,
 // and trumpets for perfect landings, Royal Arches and setting out.
 
+// With the slider all the way up. The volume covers everything, the music included.
+const LOUDEST = { all: 0.9, music: 0.5 };
+
 const DORIAN = [0, 2, 3, 5, 7, 9, 10, 12, 14, 15, 17, 19];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -24,6 +27,8 @@ export class Audio {
     this.music = false;
     this.world = 0;
     this.chargeOsc = null;
+    this.loud = LOUDEST.all;
+    this.musicLoud = LOUDEST.music;
     this.perfects = 0;
     this.nextLute = 0;
     this.luteDegree = 4;
@@ -44,12 +49,12 @@ export class Audio {
       } catch (e) { /* not supported */ }
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.sound ? 0.9 : 0;
+      this.master.gain.value = this.sound ? this.loud : 0;
       this.master.connect(this.ctx.destination);
       this.sfx = this.ctx.createGain();
       this.sfx.connect(this.master);
       this.musicBus = this.ctx.createGain();
-      this.musicBus.gain.value = this.music ? 0.5 : 0;
+      this.musicBus.gain.value = this.music ? this.musicLoud : 0;
       this.musicBus.connect(this.master);
       const len = this.ctx.sampleRate;
       this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -81,15 +86,21 @@ export class Audio {
     this.pickSong();
   }
 
+  // How far along each slider is, 0 to 1. Squared, so that halfway along sounds about half as loud.
+  setLevels({ soundLevel, musicLevel }) {
+    this.loud = LOUDEST.all * soundLevel ** 2;
+    this.musicLoud = LOUDEST.music * musicLevel ** 2;
+  }
+
   setSound(on) {
     this.sound = on;
-    if (this.master) this.master.gain.setTargetAtTime(on ? 0.9 : 0, this.ctx.currentTime, 0.02);
+    if (this.master) this.master.gain.setTargetAtTime(on ? this.loud : 0, this.ctx.currentTime, 0.02);
   }
 
   setMusic(on) {
     this.music = on;
     if (!this.ctx) return;
-    this.musicBus.gain.setTargetAtTime(on ? 0.5 : 0, this.ctx.currentTime, 0.2);
+    this.musicBus.gain.setTargetAtTime(on ? this.musicLoud : 0, this.ctx.currentTime, 0.08);
     if (on) this.startDrone();
     this.pickSong();
   }

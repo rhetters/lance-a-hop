@@ -1,11 +1,15 @@
 const KEY = 'lance-a-hop.v2';
 
+// Where the two sliders start, from 0 to 1.
+export const LEVELS = { soundLevel: 1, musicLevel: 0.6 };
+
 const DEFAULTS = {
   best: 0,
   topStreak: 0,
   runs: 0,
   sound: true,
   music: null,
+  ...LEVELS,
   motion: true,
   introSeen: false,
   wood: 0,
@@ -24,6 +28,7 @@ function clean(data) {
   out.recruited = Array.isArray(out.recruited) ? out.recruited.slice() : ['lance'];
   if (!out.recruited.includes('lance')) out.recruited.unshift('lance');
   if (!out.recruited.includes(out.hero)) out.hero = 'lance';
+  for (const k of Object.keys(LEVELS)) out[k] = Number.isFinite(out[k]) ? Math.min(1, Math.max(0, out[k])) : LEVELS[k];
   out.grail = out.grail === true;
   for (const k of ['wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   // Local dev server only: a full purse on every load, for testing. Never in the built game.
@@ -51,7 +56,7 @@ export function save(data) {
 }
 
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, motion: data.motion, introSeen: data.introSeen };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, motion: data.motion, introSeen: data.introSeen };
   Object.assign(data, clean(keep));
   save(data);
   return data;

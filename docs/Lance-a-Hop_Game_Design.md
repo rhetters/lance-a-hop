@@ -492,3 +492,5 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **Pillars over the Cinder Keep hole** are one piece with their platform.
 - **Songs** (overrides Section 13). The owner's songs play by file name, and one may run through several stages (`music-stage-01-03.mp3`). `src/audio/tunes.js` holds each one's volume and key. The Grail's song starts on reaching it and carries on over the main menu until the player goes somewhere.
 - **Streak trumpets** (overrides Section 14's drum). The first perfect landing is one trumpet, the next in a row two, then three, four and five, and five for every one after that. They play in the key of the song. Any other landing starts again from one. There is no streak music.
+- **Volume and Music sliders** (overrides Section 23's Sound switch). Volume covers everything, the music included; Music is the songs alone and starts at 60 percent. All the way down turns a slider's switch off, and moving it turns the switch on (`LEVELS` in `src/platform/persistence.js`).
+- **People not yet recruited** are shown as black silhouettes.

@@ -161,6 +161,13 @@ export function createUI(handlers) {
   on('settings-back', () => handlers.onSettingsBack());
   for (const id of ['p-sound', 'opt-sound']) on(id, () => handlers.onSound());
   for (const id of ['p-music', 'opt-music']) on(id, () => handlers.onMusic());
+  for (const [name, handler] of [['sound', 'onSoundLevel'], ['music', 'onMusicLevel']]) {
+    for (const at of ['p', 'opt']) {
+      const bar = $(`${at}-${name}-level`);
+      bar.addEventListener('input', () => handlers[handler](Number(bar.value) / 100, false));
+      bar.addEventListener('change', () => handlers[handler](Number(bar.value) / 100, true));
+    }
+  }
   for (const id of ['p-motion', 'opt-motion']) on(id, () => handlers.onMotion());
   on('opt-reset', () => {
     show(el.reset, false);
@@ -460,14 +467,17 @@ export function createUI(handlers) {
       sheetMode(false);
     },
 
-    setOptions({ sound, music, motion }) {
-      for (const id of ['p-sound', 'opt-sound']) {
-        $(id).setAttribute('aria-pressed', String(sound));
-        $(id).querySelector('.state').textContent = sound ? 'On' : 'Off';
-      }
-      for (const id of ['p-music', 'opt-music']) {
-        $(id).setAttribute('aria-pressed', String(music));
-        $(id).querySelector('.state').textContent = music ? 'On' : 'Off';
+    setOptions({ sound, music, motion, soundLevel, musicLevel }) {
+      for (const [name, on, level] of [['sound', sound, soundLevel], ['music', music, musicLevel]]) {
+        for (const at of ['p', 'opt']) {
+          const button = $(`${at}-${name}`);
+          button.setAttribute('aria-pressed', String(on));
+          button.textContent = on ? 'On' : 'Off';
+          const bar = $(`${at}-${name}-level`);
+          bar.value = String(Math.round(level * 100));
+          bar.style.setProperty('--at', level);
+          bar.classList.toggle('is-off', !on);
+        }
       }
       for (const id of ['p-motion', 'opt-motion']) {
         $(id).setAttribute('aria-pressed', String(motion));

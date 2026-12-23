@@ -10,7 +10,7 @@ import { GameRenderer } from './render/scene.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { bindInput } from './platform/input.js';
-import { load, save, resetProgress, musicOn } from './platform/persistence.js';
+import { LEVELS, load, save, resetProgress, musicOn } from './platform/persistence.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
@@ -23,6 +23,7 @@ const app = document.getElementById('app');
 const sim = createSimulation(debugSeed || freshSeed(), debugStart);
 const view = new GameRenderer(canvas);
 const audio = new Audio();
+audio.setLevels(store);
 audio.setSound(store.sound);
 audio.setMusic(musicOn(store));
 
@@ -106,7 +107,8 @@ sim.river = (x, z) => view.painted.river(x, z);
 sim.sky = (x, z) => view.painted.ground.sky(x, z);
 
 function syncOptions() {
-  ui.setOptions({ sound: store.sound, music: musicOn(store), motion: store.motion });
+  const { sound, motion, soundLevel, musicLevel } = store;
+  ui.setOptions({ sound, music: musicOn(store), motion, soundLevel, musicLevel });
   ui.setCalm(!store.motion);
   view.reduceMotion = !store.motion;
 }
@@ -164,14 +166,40 @@ const ui = createUI({
   },
   onSound() {
     store.sound = !store.sound;
+    // Turned on with the slider all the way down, it would still be silent.
+    if (store.sound && !store.soundLevel) store.soundLevel = LEVELS.soundLevel;
+    audio.setLevels(store);
     audio.setSound(store.sound);
     save(store);
     syncOptions();
   },
   onMusic() {
     store.music = !musicOn(store);
+    if (store.music && !store.musicLevel) store.musicLevel = LEVELS.musicLevel;
+    audio.setLevels(store);
     audio.setMusic(store.music);
     save(store);
+    syncOptions();
+  },
+  // Moving a slider also turns it on, and all the way down turns it off.
+  onSoundLevel(level, done) {
+    store.soundLevel = level;
+    store.sound = level > 0;
+    audio.setLevels(store);
+    audio.setSound(store.sound);
+    if (done) {
+      save(store);
+      audio.cue('click');
+    }
+    syncOptions();
+  },
+  onMusicLevel(level, done) {
+    store.musicLevel = level;
+    store.music = level > 0;
+    audio.unlock();
+    audio.setLevels(store);
+    audio.setMusic(store.music);
+    if (done) save(store);
     syncOptions();
   },
   onMotion() {
