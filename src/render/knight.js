@@ -13,6 +13,10 @@ const LANCE_LEN = 1.34;
 const HOLD = 0.26;
 // How far the free arm swings back in the air, in radians.
 const ARM_BACK = 0.8;
+// How the lance sits in the fist when the forearm is at rest, and how far the elbow
+// tucks in toward the hip once the lance is level.
+const REST = new THREE.Vector3(0.26, 1, 0.06).normalize();
+const TUCK = 0.35;
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 
 function easeOutBack(t, s = 1.6) {
@@ -52,6 +56,8 @@ export class Knight {
     this.tmpDir = new THREE.Vector3();
     this.hand = new THREE.Vector3();
     this.grip = new THREE.Vector3();
+    this.elbow = new THREE.Vector3();
+    this.bend = new THREE.Quaternion();
     this.viewDir = new THREE.Vector3(0, 0, 1);
     this.tmpQuat = new THREE.Quaternion();
     this.tabardBase = new THREE.Color();
@@ -114,7 +120,8 @@ export class Knight {
     mesh.userData.shared = true;
     this.body.add(mesh);
     this.grip.set(...this.skin.grip);
-    model.sway.uGrip.value.copy(this.grip);
+    this.elbow.set(...this.skin.elbow);
+    model.sway.uElbow.value.copy(this.elbow);
     model.sway.uShoulder.value.set(...this.skin.shoulder);
     const { shaft, pennon } = paintedLance(LANCE_LEN);
     shaft.userData.shared = true;
@@ -391,9 +398,23 @@ export class Knight {
     if (this.pennon) this.pennon.rotation.y = 0.45 * Math.sin(now * 8.5) + 0.2 * gust;
   }
 
-  // The hand rides on the body through every squash and lean, and the lance pivots in it.
+  // Bends the arm at the elbow. Forearm, wrist, fist and lance turn as one, so the grip never
+  // changes, and the hand goes wherever that carries it.
+  bendArm() {
+    const aim = this.tmpDir.copy(this.lanceDir).applyQuaternion(this.tmpQuat.copy(this.body.quaternion).invert());
+    this.bend.setFromUnitVectors(REST, aim);
+    const level = Math.min(1, REST.angleTo(aim) / 1.31);
+    this.bend.premultiply(this.tmpQuat.setFromAxisAngle(aim, TUCK * level));
+    this.hand.copy(this.grip).sub(this.elbow).applyQuaternion(this.bend).add(this.elbow);
+    const { uBend, uBendAxis } = this.model.sway;
+    const q = this.bend;
+    const s = Math.hypot(q.x, q.y, q.z);
+    uBend.value = 2 * Math.atan2(s, q.w);
+    if (s > 1e-5) uBendAxis.value.set(q.x / s, q.y / s, q.z / s);
+  }
+
+  // The hand rides on the body through every squash and lean, and the lance stays in it.
   updateLance(sim, dt, now) {
-    this.hand.copy(this.grip).multiply(this.body.scale).applyQuaternion(this.body.quaternion);
     const d = this.tmpDir;
     let rate = 9;
     if (sim.mode === 'charging') {
@@ -409,12 +430,13 @@ export class Knight {
       d.set(0.26 + sway, 1, 0.06).normalize();
     }
     this.lanceDir.lerp(d, 1 - Math.exp(-dt * rate)).normalize();
+    if (this.model) this.bendArm();
+    else this.hand.copy(this.grip);
+    this.hand.multiply(this.body.scale).applyQuaternion(this.body.quaternion);
     this.lanceButt.copy(this.hand).addScaledVector(this.lanceDir, -HOLD);
     this.lance.position.copy(this.lanceButt);
     this.lance.quaternion.setFromUnitVectors(Y_AXIS, this.lanceDir);
     if (this.model) {
-      // The fist rolls with the shaft, from upright to level.
-      this.model.sway.uRoll.value = Math.atan2(this.lanceDir.y, this.lanceDir.x) - 1.32 - this.body.rotation.z;
       // The painted pennon turns about the shaft so its face is always toward the player.
       const v = this.tmpDir.copy(this.viewDir);
       v.applyQuaternion(this.tmpQuat.copy(this.root.quaternion).invert());

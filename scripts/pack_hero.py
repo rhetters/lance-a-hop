@@ -3,7 +3,7 @@
 # In:  art/models/<name>.glb, uncompressed, facing +X.   Out: src/models/<name>.bin and .webp
 #
 # The figure is stood on the ground and scaled to HEIGHT. Every point also
-# gets four weights (plume, cape, left arm, lance hand), so the game can move those parts
+# gets four weights (plume, cape, left arm, forearm), so the game can move those parts
 # without a skeleton.
 import io, json, struct, sys
 from pathlib import Path
@@ -11,6 +11,8 @@ import numpy as np
 from PIL import Image
 
 HEIGHT = 1.02
+ELBOW = np.array([0.05, 0.325, 0.235])
+FOREARM = np.array([0.808, 0.0, 0.589])
 TYPES = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDTH = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 
@@ -71,8 +73,10 @@ def pack(name):
     # Bare metal only, so the cape behind the arm and the tunic beside it stay put.
     metal = c[:, 0] - c[:, 1] < 34
     arm = ramp(0.385 - y, 0, 0.07) * metal * (z < -0.1) * (y > 0.13) * (x > -0.04)
-    # The forearm twists gradually from the elbow, and the fist turns fully. Not the cape or helmet.
-    hand = ramp(z, 0.2, 0.28) * (y > 0.26) * (y < 0.395) * (x > -0.03)
+    # Everything past the elbow, measured along the forearm, moves as one stiff piece.
+    along = (pos - ELBOW) @ FOREARM
+    off = np.linalg.norm(pos - ELBOW - along[:, None] * FOREARM, axis=1)
+    hand = ramp(along, -0.022, 0.03) * (z > 0.17) * (off < 0.085) * (y < 0.398)
 
     n = len(pos)
     q = lambda v: (np.clip(v, 0, 1) * 255).round().astype(np.uint8)
