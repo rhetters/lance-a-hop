@@ -1,0 +1,62 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { WORLDS } from '../src/worlds.js';
+import { STAGES, kindOf, placeOf } from '../src/render/stages.js';
+import { createSimulation } from '../src/sim/simulation.js';
+import { FALL, JUMP } from '../src/config.js';
+import { chargeForDistance } from '../src/sim/jump.js';
+
+const painted = (name) => existsSync(new URL(`../src/art/${name}.webp`, import.meta.url));
+
+test('every stage is painted: ground, platforms, gateway and scenery', () => {
+  assert.equal(STAGES.length, WORLDS.length);
+  const used = new Set();
+  STAGES.forEach((stage, i) => {
+    assert.deepEqual(Object.keys(stage.sheets).sort(), [...WORLDS[i].types].sort(), WORLDS[i].name);
+    const sheets = Object.values(stage.sheets).map(([sheet]) => sheet);
+    for (const sheet of sheets) {
+      assert.ok(!used.has(sheet), `${sheet} is shared`);
+      used.add(sheet);
+    }
+    const names = [stage.ground, ...sheets, ...stage.gate, ...stage.main.map((m) => m.name), ...stage.small, ...(stage.banks || [])];
+    for (const name of names) assert.ok(painted(name), `${WORLDS[i].name}: ${name}`);
+    // Nothing made for water stands on land, and the other way about.
+    for (const name of [...stage.main.map((m) => m.name), ...stage.small]) assert.equal(placeOf(name), kindOf(i), name);
+    assert.equal(stage.main.at(-1).odds, 1);
+  });
+});
+
+test('a platform looks as wide at the top as it is to land on', () => {
+  for (const stage of STAGES) {
+    for (const [sheet, side] of Object.values(stage.sheets)) {
+      if (side) assert.ok(side[0][1] === 0 && side[0][0] >= 0.95 && side[0][0] <= 1, sheet);
+    }
+  }
+});
+
+test('past the cliff there is no ground, and short of it there is', () => {
+  const seen = { over: 0, short: 0 };
+  for (let seed = 1; seed <= 30; seed++) {
+    for (const extra of [-0.3, 0.45, 0.8]) {
+      const sim = createSimulation(seed);
+      sim.reset(seed, 359);
+      const [p, q] = [sim.gen.get(359), sim.gen.get(360)];
+      const line = (p.x - p.z + q.x - q.z) / 2;
+      sim.sky = (x, z) => (x - z - line) * Math.SQRT1_2;
+      const gap = Math.hypot(q.x - p.x, q.z - p.z);
+      const reach = extra < 0 ? gap - q.r + extra - 0.4 * (seed % 3) : gap + q.r + extra;
+      sim.pressStart();
+      sim.holdTime = chargeForDistance(reach) * JUMP.chargeTime;
+      sim.pressEnd();
+      for (let i = 0; i < 400 && sim.mode !== 'falling' && sim.mode !== 'idle'; i++) sim.step();
+      if (sim.mode !== 'falling') continue;
+      const { fall } = sim;
+      const out = sim.sky(fall.start.x, fall.start.z);
+      assert.equal(!!fall.drop, out > FALL.rim, `seed ${seed}: ${out.toFixed(2)}`);
+      if (!fall.drop) assert.ok(sim.sky(fall.to.x, fall.to.z) < 0.35, `seed ${seed} lies over nothing`);
+      seen[fall.drop ? 'over' : 'short']++;
+    }
+  }
+  assert.ok(seen.over > 10 && seen.short > 5, JSON.stringify(seen));
+});

@@ -102,7 +102,8 @@ function goScreen(name) {
 }
 
 sim.solids = () => view.solids();
-sim.river = (x, z, world) => view.painted.river(x, z, world);
+sim.river = (x, z) => view.painted.river(x, z);
+sim.sky = (x, z) => view.painted.ground.sky(x, z);
 
 function syncOptions() {
   ui.setOptions({ sound: store.sound, music: musicOn(store), motion: store.motion });

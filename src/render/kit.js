@@ -73,47 +73,10 @@ export function lathe(profile, segments = 28) {
   return new THREE.LatheGeometry(pts, segments);
 }
 
-// Bevelled drum: top at yTop, flat underside at yBot.
-export function drum(r, yTop, yBot, bevel = 0.06, segments = 28) {
-  return lathe([[0, yBot], [r, yBot], [r, yTop - bevel], [r - bevel, yTop], [0, yTop]], segments);
-}
-
-// Raised annulus sitting on a surface at y.
-export function ring(rIn, rOut, y, h = 0.02, segments = 28) {
-  return lathe([[rIn, y - 0.01], [rOut, y - 0.01], [rOut, y + h], [rIn, y + h], [rIn, y - 0.01]], segments);
-}
-
-export function disc(r, y, h = 0.025, segments = 18) {
-  return drum(r, y + h, y - 0.01, Math.min(0.012, h / 2), segments);
-}
-
 export function dome(r, y, flat = 0.45) {
   const g = new THREE.SphereGeometry(r, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);
   g.scale(1, flat, 1);
   g.translate(0, y, 0);
-  return g;
-}
-
-// Rounded square whose silhouette stays within 5 percent of the unit footprint circle.
-export function squircle(half, corner, yTop, yBot, bevel = 0.04) {
-  const s = new THREE.Shape();
-  const h = half - bevel;
-  const c = Math.min(corner, h);
-  s.moveTo(-h + c, -h);
-  s.lineTo(h - c, -h);
-  s.quadraticCurveTo(h, -h, h, -h + c);
-  s.lineTo(h, h - c);
-  s.quadraticCurveTo(h, h, h - c, h);
-  s.lineTo(-h + c, h);
-  s.quadraticCurveTo(-h, h, -h, h - c);
-  s.lineTo(-h, -h + c);
-  s.quadraticCurveTo(-h, -h, -h + c, -h);
-  const depth = Math.max(0.01, yTop - yBot - bevel * 2);
-  const g = new THREE.ExtrudeGeometry(s, {
-    depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: 5,
-  });
-  g.rotateX(-Math.PI / 2);
-  g.translate(0, yBot + bevel, 0);
   return g;
 }
 
@@ -135,8 +98,4 @@ export function blob(r, detail = 0) {
 
 export function shade(hex, k) {
   return new THREE.Color(hex).multiplyScalar(k);
-}
-
-export function mix(a, b, t) {
-  return new THREE.Color(a).lerp(new THREE.Color(b), t);
 }

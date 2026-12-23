@@ -10,8 +10,8 @@ const H = 1063;
 const RING = [[50.5, 62.8], [41, 61.2], [34, 57.3], [31.9, 52.6], [34.2, 47.8], [43, 45.8], [57, 45.8], [66.6, 47.6], [69.2, 52.4], [67.2, 57], [60, 61.2], [50.5, 62.8]];
 const ROADS = [
   { for: [], line: RING },
-  // The high road, over the green to the front of the hill.
-  { for: [], line: [[52, 62.5], [53, 66], [53.6, 70], [53.7, 74], [54.6, 78.4], [57, 84]], tail: true },
+  // The high road, over the green to the front of the hill. Laid once something stands down there.
+  { for: ['stables', 'tiltyard', 'quarry', 'house3'], line: [[52, 62.5], [53, 66], [53.6, 70], [53.7, 74], [54.6, 78.4], [57, 84]], tail: true },
   // Every road starts where bare ground meets the rim of the painted building.
   { for: ['bower'], line: [[12.2, 41], [12.6, 43.6], [15, 46.6], [19.3, 48.2]] },
   { for: ['bower', 'house1'], line: [[19.3, 48.2], [23, 48.8], [28, 50], [32, 52]] },

@@ -31,6 +31,8 @@ export function createSimulation(seed, startIndex = 0) {
     solids: () => [],
     // How far into a river a spot is, less than nothing on dry land. Nothing where there is no river.
     river: () => null,
+    // How far out past the last of the ground a spot is. Less than nothing is still over it.
+    sky: () => -Infinity,
     score: createScore(),
     gather: gatherFrom([]),
     haul: emptyHaul(),
@@ -159,11 +161,11 @@ export function createSimulation(seed, startIndex = 0) {
 
   // Lands on one kind of ground and stays off the other. Only a hero wholly over water goes under.
   function planGround(lp, dir, target, columns, hole) {
-    const world = worldOf(sim.reached);
-    const river = (x, z) => sim.river(x, z, world);
+    const { river, sky } = sim;
     const wet = river(lp.x, lp.z);
     const side = Math.sign(wet);
-    const keepOut = wet === null ? hole : (x, z) => river(x, z) * side;
+    const brink = sky(lp.x, lp.z) > -6 ? (x, z) => -sky(x, z) : null;
+    const keepOut = wet === null ? hole || brink : (x, z) => river(x, z) * side;
     const plan = planFall(lp, dir, target, columns, sim.solids(), keepOut);
     const along = [0, 0.5, 1].map((u) => river(plan.to.x + plan.head.x * FALL.length * u, plan.to.z + plan.head.z * FALL.length * u));
     return { ...plan, wet: along.every((w) => w !== null && w > 0) };
@@ -187,7 +189,7 @@ export function createSimulation(seed, startIndex = 0) {
       const lines = holeLines(sim.gen, sim.cur - 3, sim.cur + 4);
       const hole = lines.length ? (x, z) => holeGap(lines, x, z) : null;
       let plan;
-      if (overAir()) plan = planDrop(lp, dir, res.platform, columns, speed);
+      if (overAir() || sim.sky(lp.x, lp.z) > FALL.rim) plan = planDrop(lp, dir, res.platform, columns, speed);
       else if (hole && hole(lp.x, lp.z) < -FALL.rim) plan = planDrop(lp, dir, res.platform, columns, speed, hole);
       else plan = planGround(lp, dir, res.platform, columns, hole);
       sim.fall = { ...plan, start: lp, t: 0, down: false, rest: plan.wet ? LIFECYCLE.sinkRest : LIFECYCLE.fallRest };

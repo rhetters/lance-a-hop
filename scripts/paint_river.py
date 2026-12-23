@@ -55,25 +55,35 @@ class Sheet:
         if not box:
             return
         if ink:
-            fat = mask.filter(ImageFilter.GaussianBlur(ink * SS * 0.55)).point(lambda v: min(255, max(0, (v - 26) * 9)))
-            self.img.paste(Image.new('RGBA', self.img.size, inkc + (255,)), mask=fat)
-        yy, xx = np.mgrid[0:self.img.height, 0:self.img.width]
+            wide = self.round(box, ink * SS * 3)
+            fat = mask.crop(wide).filter(ImageFilter.GaussianBlur(ink * SS * 0.55)).point(lambda v: min(255, max(0, (v - 26) * 9)))
+            self.img.paste(inkc + (255,), wide, fat)
+        yy, xx = np.mgrid[box[1]:box[3], box[0]:box[2]]
         u = ((xx - box[0]) / max(1, box[2] - box[0]) * turn[0] + (yy - box[1]) / max(1, box[3] - box[1]) * turn[1]) / (sum(turn))
-        n = Image.fromarray((self.rng.random((24, 24)) * 255).astype('uint8')).resize(self.img.size, Image.BICUBIC)
+        n = Image.fromarray((self.rng.random((24, 24)) * 255).astype('uint8')).resize((box[2] - box[0], box[3] - box[1]), Image.BICUBIC, box=tuple(v / q * 24 for v, q in zip(box, self.img.size * 2)))
         u = np.clip(u + (np.asarray(n) / 255 - 0.5) * grain * 4, 0, 1)
         fill = Image.fromarray(mixc(light, dark, u).clip(0, 255).astype('uint8')).convert('RGBA')
-        self.img.paste(fill, mask=mask)
+        self.img.paste(fill, box[:2], mask.crop(box))
         if lift:
             # A soft light along the upper left edge.
-            edge = ImageChops.subtract(mask, ImageChops.offset(mask, int(2.2 * SS), int(2.6 * SS))).filter(ImageFilter.GaussianBlur(SS * 0.8))
-            edge = ImageChops.multiply(edge, mask).point(lambda v: int(v * 0.42))
-            self.img.paste(Image.new('RGBA', self.img.size, (255, 250, 220, 255)), mask=edge)
+            wide = self.round(box, SS * 6)
+            near = mask.crop(wide)
+            edge = ImageChops.subtract(near, ImageChops.offset(near, int(2.2 * SS), int(2.6 * SS))).filter(ImageFilter.GaussianBlur(SS * 0.8))
+            edge = ImageChops.multiply(edge, near).point(lambda v: int(v * 0.42))
+            self.img.paste((255, 250, 220, 255), wide, edge)
+
+    def round(self, box, by):
+        by = int(by) + 1
+        return max(0, box[0] - by), max(0, box[1] - by), min(self.img.width, box[2] + by), min(self.img.height, box[3] + by)
 
     def wash(self, mask, colour, alpha):
         """Lays a see-through colour over what is there, or on the clear sheet."""
-        lay = Image.new('RGBA', self.img.size, colour + (0,))
-        lay.putalpha(mask.point(lambda v: int(v * alpha)))
-        self.img = Image.alpha_composite(self.img, lay)
+        box = mask.getbbox()
+        if not box:
+            return
+        lay = Image.new('RGBA', (box[2] - box[0], box[3] - box[1]), colour + (0,))
+        lay.putalpha(mask.crop(box).point(lambda v: int(v * alpha)))
+        self.img.alpha_composite(lay, box[:2])
 
     def clip(self, mask, by):
         return ImageChops.multiply(mask, by)

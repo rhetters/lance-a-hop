@@ -61,11 +61,11 @@ src/
     progress.js        building, recruiting and Town Hall upgrades (pure, tested)
   render/              Three.js
     kit.js             geometry helpers, merges each object into one draw call
-    objects.js         30 platform objects (3 per world), gate frames, background silhouettes
+    stages.js          what each of the ten stages is painted with: ground, platforms, gateway, scenery
     knight.js          the knight, poses, lance planting
     effects.js         landing puffs, perfect ring, Rally ribbon, fall splash and stars
     props.js           Royal Arch with unrolling banners, wood and stone bundles
-    meadow.js          the first world: painted grass, wooden platforms, scenery
+    painted.js         painted platforms, gateways and scenery; ground.js draws the ground under them
     hero-model.js      sculpted heroes: loading, plume and cape sway, painted lance
     weapons.js         what each hero carries, where it is held and how it is aimed
     scene.js           camera, lights, palette cross-fade, pooling, platform squish

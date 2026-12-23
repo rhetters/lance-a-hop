@@ -2,24 +2,19 @@ import * as THREE from 'three';
 import { CAMERA, GEN, SCENE, WORLD, SQUISH, PICKUP, QUEST, FALL } from '../config.js';
 import { WORLDS, armorFor, isOpen } from '../worlds.js';
 import { HEROES, gatherFrom, pickupKind } from '../heroes.js';
-import { mulberry32, hash2 } from '../sim/rng.js';
 import { worldOf } from '../sim/generation.js';
-import { isHoled } from '../sim/hole.js';
-import { buildPlatform, buildDecor, isSquare } from './objects.js';
 import { Knight } from './knight.js';
 import { Effects } from './effects.js';
 import { RoyalArch, buildPickup } from './props.js';
-import { PAINTED, Painted, paintedGate, paintedPlatform } from './painted.js';
+import { Painted, paintedGate, paintedPlatform } from './painted.js';
 import { Chasm } from './chasm.js';
 import { Weather } from './weather.js';
 import { Grail } from './grail.js';
 import { Splash } from './splash.js';
 
 const POOL = GEN.ahead + GEN.behind + 3;
-const DECOR_POOL = 18;
 const PICKUP_POOL = 5;
 const ARCH_POOL = 3;
-const RIGHT = new THREE.Vector3(1, 0, 1).normalize();
 const SHADOW_DIR = new THREE.Vector3(0.7, 0, 1.3).normalize();
 const LIGHT_DIR = new THREE.Vector3(-0.7, 2.6, -1.3).normalize();
 const WHITE = new THREE.Color(1, 1, 1);
@@ -95,13 +90,6 @@ export class GameRenderer {
     this.scene.add(this.sun.target);
     this.scene.fog = new THREE.Fog(0xffffff, CAMERA.distance + 6, CAMERA.distance + 40);
 
-    this.hazardMat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
-    this.hazard = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), this.hazardMat);
-    this.hazard.rotation.x = -Math.PI / 2;
-    this.hazard.position.y = SCENE.hazardY;
-    this.hazard.renderOrder = -2;
-    this.scene.add(this.hazard);
-
     const blobTex = makeBlobTexture();
     const shadowGeo = new THREE.PlaneGeometry(1, 1);
     shadowGeo.rotateX(-Math.PI / 2);
@@ -114,26 +102,14 @@ export class GameRenderer {
     this.knightShadow.renderOrder = 3;
     this.scene.add(this.knightShadow);
 
-    this.geoCache = new Map();
     this.pool = [];
     for (let i = 0; i < POOL; i++) {
-      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, metalness: 0 });
-      const mesh = new THREE.Mesh(undefined, mat);
+      const mesh = new THREE.Mesh();
       mesh.visible = false;
       this.scene.add(mesh);
-      this.pool.push({ mesh, mat, index: -1, y: 0, v: 0, s: 1 });
+      this.pool.push({ mesh, index: -1, y: 0, v: 0, s: 1 });
     }
     this.byIndex = new Map();
-
-    this.decorCache = new Map();
-    this.decorPool = [];
-    for (let i = 0; i < DECOR_POOL; i++) {
-      const mesh = new THREE.Mesh(undefined, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }));
-      mesh.visible = false;
-      this.scene.add(mesh);
-      this.decorPool.push({ mesh, key: '' });
-    }
-    this.decorByIndex = new Map();
 
     this.pickupGeo = { wood: buildPickup('wood'), stone: buildPickup('stone') };
     const pickupMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 });
@@ -148,7 +124,7 @@ export class GameRenderer {
     this.collected = new Set();
     this.celebrated = new Set();
 
-    this.painted = new Painted(this.scene, this.camOffset);
+    this.painted = new Painted(this.scene, this.camOffset, this.renderer);
     this.gather = gatherFrom([]);
     this.chasm = new Chasm(this.scene, this.camOffset.clone().normalize());
     this.weather = new Weather(this.scene, this.painted.facing);
@@ -208,19 +184,6 @@ export class GameRenderer {
     }
   }
 
-  platformGeometry(p) {
-    const gate = p.kind === 'gate';
-    const typeName = WORLDS[p.world].types[p.type];
-    const key = `${p.world}:${typeName}:${gate ? 'g' : ''}`;
-    let entry = this.geoCache.get(key);
-    if (!entry) {
-      entry = p.world < PAINTED ? paintedPlatform(typeName) : buildPlatform(this.palettes[p.world], p.world, typeName, mulberry32(hash2(p.world + 11, p.type + 101)), gate);
-      entry.square = isSquare(typeName);
-      this.geoCache.set(key, entry);
-    }
-    return entry;
-  }
-
   // Height of a platform top this frame: the drop-in reveal plus the squish spring.
   topY(i) {
     const slot = this.byIndex.get(i);
@@ -246,21 +209,18 @@ export class GameRenderer {
       if (!this.byIndex.has(i)) {
         const slot = this.pool.find((q) => q.index < 0);
         if (!slot) break;
-        const entry = this.platformGeometry(p);
+        const entry = paintedPlatform(p.world, WORLDS[p.world].types[p.type]);
         const m = slot.mesh;
         m.geometry = entry.geometry;
-        m.material = entry.material || slot.mat;
-        slot.mat.roughness = entry.roughness || 1;
-        slot.mat.color.setScalar(p.tone);
+        m.material = entry.material;
         m.position.set(p.x, 0, p.z);
         slot.s = p.r * p.sizeJitter;
         m.scale.set(slot.s, 1, slot.s);
-        const turned = p.kind === 'gate' && !entry.still;
-        if (turned) m.rotation.set(0, p.axis === 0 ? 0 : Math.PI / 2, 0);
-        else m.rotation.set(p.tiltX, entry.square || entry.still ? 0 : p.yaw, p.tiltZ);
+        // Shade is painted on, so these never turn.
+        m.rotation.set(p.tiltX, 0, p.tiltZ);
         m.visible = true;
-        if (p.kind === 'gate' && entry.still) {
-          const way = paintedGate();
+        if (p.kind === 'gate') {
+          const way = paintedGate(p.world);
           way.rotation.y = p.axis === 0 ? 0 : Math.PI / 2;
           m.add(way);
         }
@@ -292,7 +252,6 @@ export class GameRenderer {
     this._m.compose(this._p, this._q, this._s);
     for (; si < POOL; si++) this.shadows.setMatrixAt(si, this._m);
     this.shadows.instanceMatrix.needsUpdate = true;
-    this.syncDecor(sim, lo, hi);
     this.painted.sync(sim, lo, Math.min(QUEST.last, hi + 3));
     this.chasm.sync(sim, lo, hi, now);
     this.syncPickups(sim, lo, hi, now);
@@ -347,56 +306,6 @@ export class GameRenderer {
     }
   }
 
-  syncDecor(sim, lo, hi) {
-    for (const [idx, slot] of this.decorByIndex) {
-      if (idx < lo || idx > hi + 2 || slot.seed !== sim.seed) {
-        slot.mesh.visible = false;
-        slot.key = '';
-        this.decorByIndex.delete(idx);
-      }
-    }
-    for (let i = lo; i <= hi; i++) {
-      if (this.decorByIndex.has(i)) continue;
-      const rng = mulberry32(hash2(sim.seed ^ 0x5bd1e995, i));
-      if (rng.next() > 0.6) continue;
-      const p = sim.gen.get(i);
-      if (p.world < PAINTED || isHoled(p)) continue;
-      const side = rng.next() < 0.5 ? -1 : 1;
-      const off = rng.range(3.6, 5.6);
-      const x = p.x + RIGHT.x * off * side;
-      const z = p.z + RIGHT.z * off * side;
-      let clear = true;
-      for (let j = Math.max(sim.gen.base, i - 4); j <= i + 4; j++) {
-        const q = sim.gen.get(j);
-        const room = isHoled(q) ? FALL.chasm + 1.2 : q.r + 1.8;
-        if (Math.hypot(q.x - x, q.z - z) < room) clear = false;
-      }
-      if (!clear) continue;
-      const slot = this.decorPool.find((s) => !s.mesh.visible);
-      if (!slot) break;
-      const w = WORLDS[p.world];
-      const name = w.decor[rng.next() < 0.5 ? 0 : 1];
-      const variant = rng.next() < 0.5 ? 0 : 1;
-      const key = `${p.world}:${name}:${variant}`;
-      let geo = this.decorCache.get(key);
-      if (!geo) {
-        const pal = this.palettes[p.world];
-        const c = pal.hazard.clone().lerp(pal.sky, 0.18).multiplyScalar(0.92);
-        geo = buildDecor(name, c, mulberry32(hash2(p.world, variant + 7)));
-        this.decorCache.set(key, geo);
-      }
-      slot.mesh.geometry = geo;
-      slot.mesh.position.set(x, SCENE.hazardY, z);
-      slot.mesh.rotation.set(0, rng.range(0, Math.PI * 2), 0);
-      const sc = rng.range(0.5, 0.62);
-      slot.mesh.scale.set(sc, sc, sc);
-      slot.mesh.visible = true;
-      slot.key = key;
-      slot.seed = sim.seed;
-      this.decorByIndex.set(i, slot);
-    }
-  }
-
   // Each visible platform rides a damped spring. Bracing presses the current one down,
   // a landing kicks the new one, and release lets it ring back up.
   updateSquish(sim, dt) {
@@ -430,9 +339,6 @@ export class GameRenderer {
     const b = this.palettes[w];
     const t = n < WORLD.platformsPerWorld ? 1 : this.fadeT;
     this.applyPalette(a, b, t);
-    this.onPaint = from < PAINTED || w < PAINTED;
-    // Past the far bank it is the next stage already, however far off the hero still is.
-    if (from === PAINTED - 1 || w === PAINTED - 1) this.hazardMat.color.copy(this.palettes[PAINTED].hazard);
     this.snowing = (WORLDS[from].snow ? 1 - t : 0) + (WORLDS[w].snow ? t : 0);
     return { world: t < 0.5 ? from : w, t };
   }
@@ -445,7 +351,6 @@ export class GameRenderer {
     bl.armor.copy(t < 0.5 ? a.armor : b.armor);
     this.scene.background = bl.sky;
     this.scene.fog.color.copy(bl.sky);
-    this.hazardMat.color.copy(bl.hazard);
     this.hemi.color.copy(bl.sky).lerp(WHITE, 0.4);
     this.hemi.groundColor.copy(bl.hazard);
     this.sun.color.copy(bl.key);
@@ -520,9 +425,7 @@ export class GameRenderer {
   }
 
   solids() {
-    const list = this.painted.solids();
-    for (const s of this.decorPool) if (s.mesh.visible) list.push({ x: s.mesh.position.x, z: s.mesh.position.z, r: 0.9 });
-    return list.concat(this.posts());
+    return this.painted.solids().concat(this.posts());
   }
 
   posts() {
@@ -537,24 +440,18 @@ export class GameRenderer {
     return list;
   }
 
-  // What the hero came down on: whatever the stage is made of, or the grass this side of the river.
-  groundAt({ wet, world }) {
-    const kind = WORLDS[world].hazardKind;
-    return kind === 'water' && !wet ? 'grass' : kind;
+  // What the hero came down on: water, or whatever the ground is made of at that spot.
+  groundAt({ wet, x, z }) {
+    return wet ? 'water' : this.painted.groundAt(x, z);
   }
 
   // The camera has no perspective, so a long fall gets its own: the further down, the slower and
-  // smaller on the screen. In a hole the hero is kept just under the floor, so the ground round
-  // the rim covers whatever goes past it. In open air nothing is there to hide the fall.
+  // smaller on the screen. The hero stays in the shaft of air between the platforms, so whatever
+  // stands nearer covers the way down, and so does the rim of a hole.
   sink(fall, y) {
     const top = fall.hang ? FALL.dangle + 0.1 : 0;
     const depth = Math.max(0, -y - top);
-    const root = this.knight.root.position;
-    const { viewDir } = this.knight;
-    const far = 1 / (1 + depth / fall.vanish);
-    root.addScaledVector(this.up, (depth - depth * far) * this.up.y);
-    const to = fall.hole ? Math.max(y, SCENE.hazardY - 0.2 - 1.5 * far) : Math.max(y, SCENE.hazardY + 0.7);
-    root.addScaledVector(viewDir, (to - root.y) / viewDir.y);
+    this.knight.root.position.y += depth - depth / (1 + depth / fall.vanish);
   }
 
   // Slides the picture up while a panel covers the foot of the screen, so the hero stays in view.
@@ -646,9 +543,7 @@ export class GameRenderer {
     this.shake *= Math.exp(-dt * 11);
     const jolt = this.shake > 0.01 ? 0.2 * this.shake * Math.sin(now * 74) : 0;
     this.camera.position.addScaledVector(this.up, jolt - this.lift);
-    this.hazard.position.x = Math.round(this.focus.x / 10) * 10;
-    this.hazard.position.z = Math.round(this.focus.z / 10) * 10;
-    this.painted.update(this.onPaint, this.hazard.position, now, this.reduceMotion);
+    this.painted.update(this.focus, now, this.reduceMotion);
     this.chasm.follow(this.focus);
     this.sun.position.copy(this.focus).addScaledVector(LIGHT_DIR, 20);
     this.sun.target.position.copy(this.focus);

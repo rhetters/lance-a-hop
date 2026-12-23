@@ -453,7 +453,7 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **Falls (overrides Sections 9, 10 and 12).** A hop just short of a platform hits its edge, hangs for a moment and topples flat on the back. Any other miss is a face plant, and the hero stays down. Both end in the same hard whack, with a small shake (none when Motion is Less) and stars round the head. `src/sim/tumble.js` finds a clear patch to lie on, so nothing passes through a platform, an arch or the scenery.
 - **Choosing a hero.** The whole line in People is the button. The one riding carries the tick.
 - **Results.** A framed panel cut from the owner's painting (`results` in `prepare_art.py`) and laid out for a narrow screen.
-- **First world.** Painted grass, stumps, barrels and scenery (`src/render/meadow.js`). Footprints, landing height and the centre boss match the old platforms. Worlds 2 to 10 keep their earlier look for now.
+- **First world.** Painted grass, stumps, barrels and scenery (`src/render/painted.js`). Footprints, landing height and the centre boss match the old platforms. The other worlds follow in Section 26.
 - **Save.** The save key moved to v2, so everyone starts fresh.
 - **Sculpted heroes.** All nine heroes are sculpted, painted models made from the owner's turnaround sheet. Each carries a weapon of their own as a separate piece: lances, spears, a forge hammer, a star wand, a crooked staff and the king's sword. The arm lowers it in step with the charge. Looks only; every hero hops the same.
 
@@ -472,4 +472,15 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **The Cinder Keep hole is a real hole.** `src/sim/hole.js` says where the floor is gone, and both the drawing and the falls use it. A miss inside it goes down through it, and the ground hides whatever passes the rim. A miss beside it lands on the ground, clear of the edge.
 - **Recorded sounds** live in `src/sounds`: `long-fall.mp3` (the third whistle and thud of the owner's file, played a little slower and lower) `tada.mp3` (a new best score) and `big-bubble.mp3` (after the splash in the river). The Grail fanfare has no drums.
 - **The River is painted** by `scripts/paint_river.py` (`python scripts/prepare_art.py river`): moving water, mossy millstones, logs and roped landing stages, with boats, ducks, reeds, rocks and lily pads. The Village grass meets it at a bank just past the River's first platform, and a far bank meets the Fields. A miss in the water is a splash, and the hero goes under with a last few bubbles (`src/render/splash.js`, `sink` in `src/audio/audio.js`). Only a hero wholly over water sinks; on either bank it is the ordinary fall.
-- **Next stages.** `PAINTED` in `src/render/painted.js` counts the painted stages. Later ones keep the plain look until their turn.
+
+## 26. Every stage painted (owner direction, December 2026)
+
+- **One look throughout.** All ten stages are painted; the plain built blocks are gone. `src/render/stages.js` lists each stage's ground, three platforms, gateway and scenery. Footprints, landing height and layout are unchanged.
+- **The art** is made by `scripts/paint_ground.py`, `paint_platforms.py` and `paint_scenery.py` (`python scripts/prepare_art.py stages`, about 16 seconds).
+- **Borders are places.** `src/render/ground.js` draws the ground before and after the nearest border: river banks, the banks of the moat, ragged lines between one ground and the next, and a cliff edge where the Cinder Keep ends and the Heavens begin.
+- **The Ramparts stand in a moat.** A miss there goes under, as in the River.
+- **Past the cliff there is no ground.** A miss beyond the edge falls out of sight; short of it, it is the ordinary fall (`sim.sky`).
+- **Long falls keep to the air between platforms**, so nearer pillars cover the hero on the way down.
+- **Scenery never stands in front of the top of a platform** (`hides` in `src/render/painted.js`).
+- **Pictures load a stage ahead.** Only the first two stages are fetched at the start.
+- **Camelot's south road** is laid once the stables, tiltyard, quarry or front house stands.

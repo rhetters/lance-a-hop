@@ -600,19 +600,20 @@ def river_rock():
     paint_river.rock(OUT, rocks())
 
 
-def river_piece(i):
-    import paint_river
-    paint_river.PIECES[i](OUT)
+def piece(module, i):
+    from importlib import import_module
+    import_module(module).PIECES[i](OUT)
 
 
 if __name__ == '__main__':
     import sys
     from functools import partial
     from multiprocessing import Pool
-    import paint_river
+    from importlib import import_module
     stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'village': village, 'results': results, 'world': world}
     # A painted stage is many separate pieces, done side by side.
-    painted = {'river': [river_rock] + [partial(river_piece, i) for i in range(len(paint_river.PIECES))]}
+    pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
+    painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}
     picked = []
     for n in sys.argv[1:] or [*stages, *painted]:
         picked += painted.get(n) or [stages[n]]

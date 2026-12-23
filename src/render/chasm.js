@@ -86,7 +86,7 @@ export class Chasm {
       new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, depthFunc: THREE.AlwaysDepth }),
     );
     this.floor.position.y = SCENE.hazardY + 0.008;
-    // After the ground, before anything that stands on it or falls through it.
+    // After the ground (-2), before anything that stands on it or falls through it.
     this.floor.renderOrder = -1;
     this.floor.frustumCulled = false;
     this.floor.visible = false;
