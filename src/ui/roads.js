@@ -20,18 +20,26 @@ const ROADS = [
   { for: ['tower', 'smithy', 'stables'], line: [[34, 72.6], [39, 71], [43.5, 67.5]] },
   { for: ['tower', 'smithy'], line: [[34, 72.6], [27, 73.6], [20, 72.4], [15.6, 69]] },
   { for: ['tower'], line: [[15.6, 69], [13.6, 65.4]] },
-  { for: ['lumbermill'], line: [[36.6, 66.4], [39.6, 67.6], [43.5, 67.5]] },
+  { for: ['lumbermill'], line: [[33.4, 66.6], [35.6, 69.2], [39, 71], [43.5, 67.5]] },
   // The forge has a door at each side: one to the crossing by the stables, one to the tower's lane.
   { for: ['smithy', 'stables'], line: [[33.4, 84.4], [33.6, 80], [33, 76], [34, 72.6]] },
   { for: ['smithy'], line: [[27.2, 85.4], [30.5, 86], [33.4, 84.4]] },
   { for: ['smithy'], line: [[18, 85.6], [13, 84.4], [10.8, 79], [12, 73.6], [15.6, 69]] },
   { for: ['stables'], line: [[37.6, 88.2], [35, 87], [33.4, 84.4]] },
   { for: ['stables'], line: [[52, 88], [55, 87], [57, 84]] },
-  { for: ['tiltyard'], line: [[65, 77.4], [63, 80.4], [60.4, 82.8], [57, 84]] },
+  { for: ['tiltyard'], line: [[66.4, 75.4], [64.8, 78], [63, 80.6], [60.4, 82.8], [57, 84]] },
   // Carts leave the quarry by the front road, and take stone up the east lane to the masons.
   { for: ['quarry'], line: [[76.4, 85], [71, 86], [64, 85.6], [57, 84]] },
-  { for: ['quarry'], line: [[87, 84.6], [92.4, 82], [94.6, 76], [92, 70.6], [86, 69]] },
-  { for: ['stoneworks', 'quarry'], line: [[86, 65.6], [86, 69], [80, 67.4], [76.5, 62.6], [73, 58], [66, 55.4]] },
+  { for: ['quarry'], line: [[87, 84.6], [92.4, 82], [94.8, 76], [93.6, 71.4], [90, 69.2]] },
+  { for: ['stoneworks', 'quarry'], line: [[90, 69.2], [85, 69.4], [80, 66.8], [77, 62.4], [73, 57.8], [66, 55.4]] },
+  // The masons' yard is open at both sides.
+  { for: ['stoneworks'], line: [[83, 62.8], [81.4, 64.8], [80, 66.8]] },
+  { for: ['stoneworks'], line: [[90.6, 63], [92.4, 65.2], [92.4, 67.8], [90, 69.2]] },
+  // A footpath to each house.
+  { for: ['house1'], thin: true, line: [[19.6, 55.6], [23, 52.4], [28, 48.6], [34, 51]] },
+  { for: ['house2'], thin: true, line: [[79.6, 46.6], [77.6, 49.4], [72, 50.4], [66.5, 51.6]] },
+  { for: ['house3'], thin: true, line: [[60, 93.6], [58.4, 89.4], [57, 84]] },
+  { for: ['house4'], thin: true, line: [[41, 32], [42.4, 36], [44, 41], [45, 46.5]] },
 ];
 
 // A smooth line through the points, a step every few pixels.
@@ -71,7 +79,7 @@ export function drawRoads(built) {
     path.forEach(([x, y], i) => {
       const near = 0.62 + (0.5 * y) / H;
       const end = road.tail ? Math.min(1, (path.length - i) / 9) : 1;
-      const r = 19 * near * (0.88 + rng.next() * 0.24) * (0.35 + 0.65 * end);
+      const r = (road.thin ? 12 : 19) * near * (0.88 + rng.next() * 0.24) * (0.35 + 0.65 * end);
       const dot = [x + (rng.next() - 0.5) * 3, y + (rng.next() - 0.5) * 2, r, rng.next(), rng.next()];
       if (laid) dots.push(dot);
     });

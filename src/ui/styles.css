@@ -136,6 +136,7 @@ button:disabled {
 .on-page .crest,
 .on-page .menu,
 .on-play .menu,
+.on-sheet .intro,
 .on-sheet .crest {
   display: none;
 }
@@ -347,33 +348,9 @@ button:disabled {
   to { transform: translate(-50%, 0); opacity: 1; }
 }
 
-/* Settings open over the menu: the signs step aside and the hero moves up out of the way. */
+/* Settings lie over the menu. Only the signs under the panel are put away. */
 .on-menu.on-sheet .menu-row {
   visibility: hidden;
-}
-
-.stumps,
-.banner {
-  transition: transform 180ms var(--settle);
-}
-
-.on-menu.on-sheet .stumps,
-.on-menu.on-sheet .banner {
-  transform: translateY(max(-15dvh, calc(var(--u) * -0.33)));
-}
-
-.on-menu.on-sheet .menu::after {
-  content: '';
-  position: absolute;
-  inset: 55% 0 0;
-  background: linear-gradient(rgba(38, 66, 32, 0), rgba(38, 66, 32, 0.92) 75%);
-}
-
-@media (max-height: 800px) {
-  .on-menu.on-sheet .stumps,
-  .on-menu.on-sheet .banner {
-    transform: translateY(-7dvh);
-  }
 }
 
 /* Main menu: the painted valley, a hero on the stumps, and three signs. */
@@ -954,7 +931,7 @@ li:not(.is-riding) > .riding {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 0 7px calc(env(safe-area-inset-bottom) + 10px);
+  padding: 0 7px calc(env(safe-area-inset-bottom) + 28px);
   text-align: right;
   animation: rise 150ms var(--settle);
 }
@@ -964,7 +941,8 @@ li:not(.is-riding) > .riding {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 44px 26px 0;
+  --side: 26px;
+  padding: 44px var(--side) 0;
   border-radius: 8px;
   text-align: center;
   box-shadow: 0 6px 16px rgba(20, 14, 4, 0.45);
@@ -1116,41 +1094,77 @@ li:not(.is-riding) > .riding {
   gap: 1px;
 }
 
+/* The foot of a panel: the main button in the middle of the wooden frame, planks at its sides. */
+.foot {
+  --tall: clamp(50px, calc(var(--u) * 0.13), 61px);
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  height: var(--tall);
+  margin: 0 calc(var(--side) * -1) calc(12px - var(--tall) / 2);
+  padding: 0 29px;
+}
+
 .r-again {
-  width: 216px;
-  height: 61px;
-  margin-bottom: -13px;
+  grid-column: 2;
+  width: clamp(120px, calc(var(--u) * 0.325), 216px);
+  height: var(--tall);
   padding-bottom: 3px;
   background: url('../art/r-again.webp') center / 100% 100% no-repeat;
   color: #fbeccb;
   font-family: var(--name);
   font-weight: 700;
-  font-size: 27px;
+  font-size: clamp(22px, calc(var(--u) * 0.057), 27px);
   text-shadow: 0 2px 2px rgba(50, 5, 0, 0.8);
-}
-
-.r-hall {
-  position: relative;
-  width: 142px;
-  height: 37px;
-  margin: 22px 2px 0;
-  padding: 0 30px 3px 6px;
-  background: url('../art/r-hall.webp') center / 100% 100% no-repeat;
-  color: var(--umber);
-  font-family: var(--name);
-  font-weight: 700;
-  font-size: 18px;
   white-space: nowrap;
 }
 
-.r-hall::after {
+.plank {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  grid-row: 1;
+  width: min(100% - 6px, 142px);
+  height: 36px;
+  padding: 0 0 2px;
+  background: url('../art/plank.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(20, 10, 2, 0.55));
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: clamp(14px, calc(var(--u) * 0.037), 18px);
+  white-space: nowrap;
+}
+
+.plank::after {
   content: '';
   position: absolute;
-  inset: -7px -6px;
+  inset: -7px 0;
+}
+
+.to-left::before {
+  content: '';
+  width: 20px;
+  height: 16px;
+  background: url('../art/plank-arrow.webp') center / contain no-repeat;
+}
+
+.plank-anew {
+  grid-column: 3;
+}
+
+@media (min-width: 560px) and (min-height: 900px) {
+  .plank-anew {
+    background-image: url('../art/r-anew.webp');
+  }
 }
 
 .r-again:active,
-.r-hall:active {
+.plank:active {
   transform: translateY(2px) scale(0.98);
 }
 
@@ -1159,7 +1173,8 @@ li:not(.is-riding) > .riding {
 }
 
 .sheet .r-panel {
-  padding: 58px 40px 0;
+  --side: 40px;
+  padding: 58px var(--side) 0;
 }
 
 .sheet .r-world {
@@ -1225,56 +1240,23 @@ li:not(.is-riding) > .riding {
   transform: scale(0.96);
 }
 
-.sheet .r-again {
-  white-space: nowrap;
-}
-
 #opt-reset {
-  font-size: 23px;
-}
-
-.planks {
-  display: flex;
-  justify-content: space-between;
-}
-
-.sheet-settings .planks {
-  justify-content: flex-end;
-}
-
-.r-anew {
-  padding: 0 14px 3px;
-  background-image: url('../art/r-anew.webp');
+  width: clamp(142px, calc(var(--u) * 0.37), 216px);
+  font-size: clamp(17px, calc(var(--u) * 0.045), 23px);
 }
 
 .confirm {
   align-self: stretch;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-  align-items: center;
-  justify-content: center;
-  margin-top: -12px;
+  margin-top: -14px;
 }
 
 .confirm span {
-  width: 100%;
-  margin-bottom: 5px;
+  display: block;
+  margin-bottom: 6px;
   color: #f3dfb0;
   font-family: var(--name);
   font-weight: 600;
   font-size: 18px;
-}
-
-.confirm .r-again {
-  width: 140px;
-  height: 46px;
-  font-size: 21px;
-}
-
-.confirm .r-hall {
-  width: 116px;
-  margin: 0 0 -13px;
 }
 
 .debug {

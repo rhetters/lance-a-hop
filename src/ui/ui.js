@@ -1,7 +1,7 @@
 // Screens, HUD and sheets. The game talks to this module only through the API it returns.
 
 import { art } from './art.js';
-import { PLOTS, TREES, hallArt, hallPlot } from './plots.js';
+import { PLOTS, TREES, HOUSES, hallArt, hallPlot } from './plots.js';
 import { drawRoads } from './roads.js';
 import { createMenuStage } from './menu-stage.js';
 
@@ -128,7 +128,7 @@ export function createUI(handlers) {
     rHaul: $('r-haul'),
     pausePanel: $('pause-panel'),
     settings: $('settings'),
-    reset: $('opt-reset'),
+    reset: $('reset-foot'),
     confirm: $('reset-confirm'),
     debug: $('debug'),
   };
@@ -354,7 +354,14 @@ export function createUI(handlers) {
     // `fresh` is the id of whatever was just raised, so it can spring up.
     renderVillage({ heroId, tier, tierName, next, have, works }, fresh = '') {
       el.villageTier.textContent = tierName;
-      el.land.replaceChildren(drawRoads(new Set(works.filter((w) => w.state === 'built').map((w) => w.id))));
+      const homes = HOUSES.slice(0, tier);
+      const built = works.filter((w) => w.state === 'built').map((w) => w.id);
+      el.land.replaceChildren(drawRoads(new Set([...built, ...homes.map((h, i) => `house${i + 1}`)])));
+      homes.forEach((home, i) => {
+        const img = sprite('b-townHall', home, fresh === 'townHall' && i === tier - 1 ? 'building springs' : 'building');
+        img.style.scale = `${home[3]} 1`;
+        el.land.append(img);
+      });
       const stand = (name, id, plot = PLOTS[id]) => el.land.append(sprite(name, plot, fresh === id ? 'building springs' : 'building'));
       stand(hallArt(tier), 'townHall', hallPlot(tier));
       for (const w of works) if (w.state === 'built') stand(`b-${w.id}`, w.id);

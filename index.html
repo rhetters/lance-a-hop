@@ -75,9 +75,11 @@
             <div class="r-tag r-tag-streak"><dt>Top streak</dt><dd id="r-streak">0</dd></div>
             <div class="r-haul"><dt>Gathered</dt><dd id="r-haul"></dd></div>
           </dl>
-          <button type="button" class="r-again" id="again">Again</button>
+          <div class="foot">
+            <button type="button" class="plank to-left" id="to-hall">Menu</button>
+            <button type="button" class="r-again" id="again">Again</button>
+          </div>
         </div>
-        <button type="button" class="r-hall" id="to-hall">To the hall</button>
       </section>
 
       <section class="sheet sheet-pause" id="pause-panel" hidden>
@@ -88,11 +90,11 @@
             <button type="button" class="opt" id="p-music" aria-pressed="false">Music <span class="state">Off</span></button>
             <button type="button" class="opt" id="p-motion" aria-pressed="true">Motion <span class="state">Full</span></button>
           </div>
-          <button type="button" class="r-again" id="resume">Resume</button>
-        </div>
-        <div class="planks">
-          <button type="button" class="r-hall r-anew" id="restart">Begin anew</button>
-          <button type="button" class="r-hall" id="leave">To the hall</button>
+          <div class="foot">
+            <button type="button" class="plank to-left" id="leave">Menu</button>
+            <button type="button" class="r-again" id="resume">Resume</button>
+            <button type="button" class="plank plank-anew" id="restart">Begin anew</button>
+          </div>
         </div>
       </section>
 
@@ -104,14 +106,18 @@
             <button type="button" class="opt" id="opt-music" aria-pressed="false">Music <span class="state">Off</span></button>
             <button type="button" class="opt" id="opt-motion" aria-pressed="true">Motion <span class="state">Full</span></button>
           </div>
-          <button type="button" class="r-again" id="opt-reset">Reset progress</button>
+          <div class="foot" id="reset-foot">
+            <button type="button" class="plank to-left" id="settings-back">Back</button>
+            <button type="button" class="r-again" id="opt-reset">Reset progress</button>
+          </div>
           <div class="confirm" id="reset-confirm" hidden>
             <span>All shall be lost.</span>
-            <button type="button" class="r-again" id="reset-yes">Reset</button>
-            <button type="button" class="r-hall r-anew" id="reset-no">Keep</button>
+            <div class="foot">
+              <button type="button" class="plank to-left" id="reset-no">Keep</button>
+              <button type="button" class="r-again" id="reset-yes">Reset</button>
+            </div>
           </div>
         </div>
-        <div class="planks"><button type="button" class="r-hall" id="settings-back">Back</button></div>
       </section>
 
       <div class="debug" id="debug" hidden></div>

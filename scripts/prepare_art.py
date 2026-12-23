@@ -286,6 +286,19 @@ def frame():
 
 
 # ---------------------------------------------------------------- village
+# The Tiltyard's gate has grass across it. That goes, so the road can run straight in.
+def open_gate(img):
+    a = np.asarray(img).astype(int).copy()
+    h, w = a.shape[:2]
+    way = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(way).polygon([(w * x, h * y) for x, y in ((0.306, 0.9), (0.306, 0.945), (0.27, 1), (0.48, 1), (0.445, 0.965), (0.445, 0.9))], fill=255)
+    grass = (a[..., 1] > a[..., 0] - 14) & (np.asarray(way) > 0)
+    grass = grow(~grow(~grow(grass, 3), 2), 1) & (np.asarray(way) > 0)
+    soft = np.asarray(Image.fromarray((grass * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2))).astype(float) / 255
+    a[..., 3] = (a[..., 3] * (1 - np.where(grass, 1, soft))).astype(int)
+    return Image.fromarray(a.astype('uint8'), 'RGBA')
+
+
 def buildings():
     files = {'townHall': 'town-hall', 'lumbermill': 'lumbermill', 'stoneworks': 'stone-works', 'quarry': 'quarry', 'tower': 'mage-tower',
              'bower': 'rose-bower', 'tiltyard': 'tiltyard', 'smithy': 'smithy', 'stables': 'stables', 'keep': 'keep', 'roundTable': 'round-table', 'vault': 'queens-vault'}
@@ -293,7 +306,10 @@ def buildings():
         img = load(f'{file}.webp')
         # The faint end of the chimney smoke is left outside the frame.
         box = img.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()
-        save(fit(img.crop(box), 480), f'b-{name}')
+        img = img.crop(box)
+        if name == 'tiltyard':
+            img = open_gate(img)
+        save(fit(img, 480), f'b-{name}')
     # The great building in the middle, one for each rank after the Hamlet.
     for tier, file in enumerate(('village', 'town', 'city', 'kingdom'), 1):
         img = load(f'hall-{file}.webp')
@@ -454,7 +470,16 @@ def results():
     piece('r-streak', (644, 834, 980, 928), None, warm, 336)
     half = [(1000, 1090), (712, 1090), (690, 1124), (668, 1136), (664, 1156), (646, 1180), (648, 1200), (666, 1222), (670, 1242), (690, 1252), (710, 1283), (1000, 1283)]
     piece('r-again', (642, 1086, 1358, 1287), half + [(2000 - x, y) for x, y in half[::-1]], None, 600)
-    piece('r-hall', (1532, 1274, 1942, 1380), None, None, 330)
+    # The plank, bare, and the arrow from it turned to point left.
+    piece('plank', (1532, 1274, 1942, 1380), None, None, 330)
+    wood = Image.open(OUT / 'plank.webp').convert('RGBA')
+    q = np.asarray(wood.crop((248, 14, 312, 66))).astype(int)
+    dark = np.clip((330 - q[..., 0] - q[..., 1]) / 60, 0, 1)
+    arrow = Image.fromarray(np.dstack([np.full(q.shape[:2] + (3,), (92, 52, 22), int), dark * 255]).astype('uint8'), 'RGBA').transpose(Image.FLIP_LEFT_RIGHT)
+    save(arrow.crop(arrow.getchannel('A').point(lambda v: 255 if v > 90 else 0).getbbox()), 'plank-arrow')
+    left = wood.crop((0, 0, 165, wood.height))
+    wood.paste(left.transpose(Image.FLIP_LEFT_RIGHT), (165, 0))
+    save(wood, 'plank', 90)
 
     # The pause and settings panels share all that, and add their own switches and a second plank.
     p = load('pause-panel.jpg')

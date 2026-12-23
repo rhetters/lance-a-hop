@@ -9,7 +9,10 @@ export const PLOTS = {
   "lumbermill": [28.5, 71, 22], "tiltyard": [68, 79, 24.5],
   "smithy": [22.5, 87.5, 18], "stables": [44.5, 91.5, 20.5], "quarry": [81.5, 88, 20]
 };
-export const TREES = [[63.5, 95.5, 6.5], [5, 79, 6]];
+export const TREES = [[68.6, 94.6, 6], [5, 79, 6]];
+
+// The town fills out: one more house with each rank, in the gaps. The last number turns it about.
+export const HOUSES = [[19.4, 56.6, 8, 1], [79.4, 47.6, 7.2, -1], [60.6, 95, 8, -1], [41, 33, 7.4, 1]];
 
 // The great building in the middle, one painting for each rank: hall-1 for the Village up to
 // hall-4 for the Kingdom's castle. The Hamlet's hall stands in for any not painted yet.
