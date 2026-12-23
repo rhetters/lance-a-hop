@@ -710,7 +710,7 @@ button:disabled {
   background-image: var(--badge);
 }
 
-/* The village button calls until it is pressed: a glow behind the painting, and sparks off it. */
+/* The village button calls while the Beacon can be built: a glow behind the painting, and sparks off it. */
 .side-village {
   isolation: isolate;
 }
@@ -750,7 +750,7 @@ button:disabled {
 
 .side small {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: -54px;
   right: -14px;
   min-width: 24px;

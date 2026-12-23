@@ -91,16 +91,4 @@ export function buildable(save) {
   return out;
 }
 
-// Whether any of it is new since the player last looked. What can no longer be built is forgotten,
-// so it is news again when it comes back.
-export function buildNews(save) {
-  const now = buildable(save);
-  save.seen = save.seen.filter((id) => now.includes(id));
-  return save.runs > 0 && now.some((id) => !save.seen.includes(id));
-}
-
-export function markSeen(save) {
-  save.seen = buildable(save);
-}
-
 export { HEROES, BUILDINGS, TIERS };

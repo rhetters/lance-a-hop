@@ -5,7 +5,7 @@ import { HEROES, BUILDINGS, TIERS, heroById, buildingById, gatherFrom } from './
 import { createSimulation } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
-import { build, buildingState, heroState, recruit, choose, nextTier, upgradeTier, shortfall, canAfford, buildNews, markSeen } from './sim/progress.js';
+import { build, buildingState, heroState, recruit, choose, nextTier, upgradeTier, shortfall, canAfford, buildable } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
@@ -55,7 +55,9 @@ function menuModel() {
     grail: store.grail,
     justWon: store.justWon,
     tier: store.tier,
-    calls: buildNews(store),
+    toBuild: buildable(store).length,
+    // The glow is kept for the Beacon.
+    calls: buildingState(store, 'beacon') === 'ready',
     tierName: TIERS[store.tier].name,
     evening: hour >= 17 || hour < 5,
     ready: HEROES.filter((h) => heroState(store, h.id) === 'ready').length,
@@ -92,11 +94,6 @@ function villageModel() {
       note: b.note || `Home of ${HEROES.find((h) => h.needs === b.id).name}`,
     })),
   };
-}
-
-function lookedAt() {
-  markSeen(store);
-  save(store);
 }
 
 function goScreen(name) {
@@ -141,12 +138,9 @@ const ui = createUI({
     goScreen('people');
   },
   onVillage() {
-    lookedAt();
     goScreen('village');
   },
   onBack() {
-    // Everything on the village page has been seen, with whatever was opened up while there.
-    if (screen === 'village') lookedAt();
     goScreen('menu');
   },
   onAgain: newRun,

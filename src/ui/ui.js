@@ -164,6 +164,7 @@ export function createUI(handlers) {
     peopleNote: $('people-note'),
     villageName: $('village-name'),
     toVillage: $('to-village'),
+    villageNote: $('village-note'),
     villageSparks: $('village-sparks'),
     land: $('land'),
     people: $('people'),
@@ -376,7 +377,7 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ heroId, heroName, best, grail, justWon, tier, tierName, calls, evening, ready }) {
+    renderMenu({ heroId, heroName, best, grail, justWon, tier, tierName, toBuild, calls, evening, ready }) {
       show(el.menuGrail, grail);
       stage.setHero(heroId);
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
@@ -388,6 +389,8 @@ export function createUI(handlers) {
       show(el.villageSparks, calls);
       el.peopleNote.textContent = ready > 0 ? String(ready) : '';
       show(el.peopleNote, ready > 0);
+      el.villageNote.textContent = toBuild > 0 ? String(toBuild) : '';
+      show(el.villageNote, toBuild > 0);
     },
 
     drawMenu(now) {
