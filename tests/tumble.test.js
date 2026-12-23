@@ -81,17 +81,43 @@ const speeds = (plan, start) => {
   return at.slice(1).map((p, i) => (at[i].y - p.y) * 240);
 };
 
-test('a clean miss keeps the speed of the hop and never pauses in the air', () => {
+test('a miss over nothing keeps the speed of the hop and never pauses in the air', () => {
   for (const charge of [0.1, 0.5, 1]) {
     const h = hopFromCharge(charge);
     const speed = speedOf({ D: h.distance, T: h.flightTime, H: h.apex });
     const lp = { x: 5, z: 0 };
-    for (const plan of [planFall(lp, DIR, null, [], [], speed), planDrop(lp, DIR, null, [], speed)]) {
-      const down = speeds(plan, lp);
-      assert.ok(Math.abs(down[0] - speed.down) < speed.down * 0.08, `starts at ${down[0]}, hop was at ${speed.down}`);
-      assert.ok(Math.min(...down) > 6, `slows to ${Math.min(...down)}`);
+    const down = speeds(planDrop(lp, DIR, null, [], speed), lp);
+    assert.ok(Math.abs(down[0] - speed.down) < speed.down * 0.08, `starts at ${down[0]}, hop was at ${speed.down}`);
+    assert.ok(Math.min(...down) > 6, `slows to ${Math.min(...down)}`);
+  }
+});
+
+test('only a hero wholly over water goes under, and one on the bank stays on it', () => {
+  const seen = { wet: 0, dry: 0 };
+  for (let seed = 1; seed <= 25; seed++) {
+    for (const bank of [-1.6, 0, 1.6, 3.2, 4.8]) {
+      const sim = createSimulation(seed, 40);
+      const [p, q] = [sim.gen.get(40), sim.gen.get(41)];
+      const line = p.x - p.z + bank;
+      sim.river = (x, z) => (x - z - line) * Math.SQRT1_2;
+      const D = Math.hypot(q.x - p.x, q.z - p.z) - q.r - 0.8;
+      if (D < p.r + 0.2) continue;
+      sim.pressStart();
+      sim.holdTime = ((D - 0.7) / 3.9) * 0.85;
+      sim.pressEnd();
+      while (sim.mode === 'flying') sim.step();
+      if (sim.mode !== 'falling') continue;
+      const f = sim.fall;
+      const depths = [0, 0.7, 1.35].map((s) => sim.river(f.to.x + f.head.x * s, f.to.z + f.head.z * s));
+      assert.equal(f.wet, depths.every((d) => d > 0));
+      seen[f.wet ? 'wet' : 'dry']++;
+      const started = f.thud - f.t;
+      let ticks = 0;
+      while (sim.mode === 'falling') { sim.step(); ticks++; }
+      assert.ok(Math.abs(ticks / 60 - started - (f.wet ? 1.6 : 0.64)) < 0.04);
     }
   }
+  assert.ok(seen.wet > 15 && seen.dry > 5, JSON.stringify(seen));
 });
 
 test('in the Cinder Keep a hero falls inside the hole or lies clear of it, never half and half', () => {

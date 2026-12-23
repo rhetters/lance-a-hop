@@ -30,11 +30,11 @@ function meet(lp, dir, platform) {
   return { kind, from };
 }
 
-// How a hop was moving when it came down. A miss carries straight on from there.
+// How a hop was moving when it came down. A miss over nothing carries straight on from there.
 export function speedOf(hop) {
-  return { down: (4 * hop.H) / hop.T, pull: (8 * hop.H) / (hop.T * hop.T), along: hop.D / hop.T };
+  return { down: (4 * hop.H) / hop.T, along: hop.D / hop.T };
 }
-const TYPICAL = { down: 10, pull: 42, along: 5 };
+const TYPICAL = { down: 10, along: 5 };
 
 // Off the edge of the world: no ground to lie on, only down. `hole` says how far a spot is
 // outside the broken floor; without one there is nothing but air.
@@ -94,15 +94,13 @@ function inward(at, hole, room) {
   }
 }
 
-export function planFall(lp, dir, platform, columns, solids = [], speed = TYPICAL, hole = null) {
+// `keepOut` says how far a spot is from ground of another kind: a hole, or the edge of the water.
+export function planFall(lp, dir, platform, columns, solids = [], keepOut = null) {
   const all = columns.concat(solids);
-  const free = (x, z) => Math.min(gap(x, z, all), hole ? hole(x, z) : Infinity);
+  const free = (x, z) => Math.min(gap(x, z, all), keepOut ? keepOut(x, z) : Infinity);
   const { kind, from } = meet(lp, dir, platform);
   const way = kind === 'edge' ? -1 : 1;
-  // The rest of the hop's own arc, from platform height to the ground.
-  const dive = (Math.sqrt(speed.down * speed.down - 2 * speed.pull * SCENE.hazardY) - speed.down) / speed.pull;
-  const carry = kind === 'edge' ? 0.25 : Math.max(0.25, speed.along * dive * 0.8);
-  const home = { x: from.x + dir.x * carry * way, z: from.z + dir.z * carry * way };
+  const home = { x: from.x + dir.x * 0.25 * way, z: from.z + dir.z * 0.25 * way };
   const lie = Math.atan2(dir.z * way, dir.x * way);
   let best = null;
   for (let ring = 0; ring <= 9; ring++) {
@@ -139,8 +137,7 @@ export function planFall(lp, dir, platform, columns, solids = [], speed = TYPICA
     // Which way the hero faces once down: along the body on the face, back along it on the back.
     face: { x: best.hx * way, z: best.hz * way }, head: { x: best.hx, z: best.hz },
     hang: kind === 'edge' ? FALL.hang : 0,
-    thud: kind === 'edge' ? FALL.hang + FALL.topple : dive,
-    down: speed.down, pull: speed.pull,
+    thud: kind === 'edge' ? FALL.hang + FALL.topple : FALL.dive,
   };
 }
 
@@ -169,8 +166,7 @@ export function fallAt(fall, t, out) {
   const u = s / (fall.thud - fall.hang);
   out.x = fall.from.x + (fall.to.x - fall.from.x) * u;
   out.z = fall.from.z + (fall.to.z - fall.from.z) * u;
-  if (u >= 1) out.y = SCENE.hazardY;
-  else if (fall.hang) out.y = top + (SCENE.hazardY - top) * u * u;
-  else out.y = -fall.down * s - 0.5 * fall.pull * s * s;
+  const drop = fall.hang ? u * u : 0.5 * u + 0.5 * u * u;
+  out.y = u >= 1 ? SCENE.hazardY : top + (SCENE.hazardY - top) * drop;
   return out;
 }

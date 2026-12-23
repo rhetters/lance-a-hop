@@ -203,9 +203,9 @@ export class Painted {
     }
   }
 
-  // What lies underfoot at a spot, or nothing if the stage has not been painted.
-  underfoot(x, z, world) {
-    return world < PAINTED ? this.ground.at(x, z) : null;
+  // How far into the river a spot is. The next stage's first platforms are still in reach of it.
+  river(x, z, world) {
+    return world <= PAINTED ? this.ground.water(x, z) : null;
   }
 
   // Foam round the platforms, and round anything else given as circles on the ground.

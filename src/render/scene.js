@@ -13,6 +13,7 @@ import { PAINTED, Painted, paintedGate, paintedPlatform } from './painted.js';
 import { Chasm } from './chasm.js';
 import { Weather } from './weather.js';
 import { Grail } from './grail.js';
+import { Splash } from './splash.js';
 
 const POOL = GEN.ahead + GEN.behind + 3;
 const DECOR_POOL = 18;
@@ -159,6 +160,7 @@ export class GameRenderer {
     // Up on the screen, as a direction in the world.
     this.up = new THREE.Vector3(0, 1, 0).addScaledVector(this.knight.viewDir, -this.knight.viewDir.y).normalize();
     this.effects = new Effects(this.scene, this.knight.viewDir);
+    this.splash = new Splash(this.scene, this.painted.facing, this.up);
     this.grail = new Grail(this.scene, this.painted.facing, this.knight.viewDir);
     this.interp = new THREE.Vector3();
     this.tip = new THREE.Vector3();
@@ -454,6 +456,7 @@ export class GameRenderer {
     switch (e.type) {
       case 'reset':
         this.effects.stars();
+        this.splash.stop();
         this.grail.reset();
         this.lift = 0;
         this.shake = 0;
@@ -499,8 +502,14 @@ export class GameRenderer {
         this.holdCamera = true;
         break;
       case 'splash': {
+        if (e.wet) {
+          this.splash.start(e.x + e.hx * 0.45, e.z + e.hz * 0.45);
+          this.effects.splash(e.x + e.hx * 0.45, e.z + e.hz * 0.45, 'water', this.blend.hazard);
+          this.shake = this.reduceMotion ? 0 : 0.35;
+          break;
+        }
         // Dust goes up from the middle of the body, and the stars come out round the head.
-        this.effects.splash(e.x + e.hx * 0.7, e.z + e.hz * 0.7, this.groundAt(e.x, e.z, e.world), this.blend.hazard);
+        this.effects.splash(e.x + e.hx * 0.7, e.z + e.hz * 0.7, this.groundAt(e), this.blend.hazard);
         this.effects.stars(e.x + e.hx * 1.05, SCENE.hazardY + (e.kind === 'edge' ? 0.62 : 0.72), e.z + e.hz * 1.05);
         this.shake = this.reduceMotion ? 0 : 1;
         break;
@@ -528,9 +537,10 @@ export class GameRenderer {
     return list;
   }
 
-  // The kind of ground at a spot: water, grass, or whatever the stage is made of.
-  groundAt(x, z, world) {
-    return this.painted.underfoot(x, z, world) || WORLDS[world].hazardKind;
+  // What the hero came down on: whatever the stage is made of, or the grass this side of the river.
+  groundAt({ wet, world }) {
+    const kind = WORLDS[world].hazardKind;
+    return kind === 'water' && !wet ? 'grass' : kind;
   }
 
   // The camera has no perspective, so a long fall gets its own: the further down, the slower and
@@ -552,7 +562,7 @@ export class GameRenderer {
     const step = Math.min(0.1, Math.max(0, now - this.liftAt));
     this.liftAt = now;
     let to = 0;
-    if (on && !sim.fall?.drop) {
+    if (on && !sim.fall?.drop && !sim.fall?.wet) {
       const y = this._v.copy(this.knight.root.position).sub(this.focus).dot(this.up);
       to = Math.max(0, this.viewHeight * 0.17 - y);
     }
@@ -599,15 +609,13 @@ export class GameRenderer {
       sim.prev.z + (sim.pos.z - sim.prev.z) * alpha,
     );
     const grounded = sim.mode === 'idle' || sim.mode === 'charging' || sim.mode === 'landing' || sim.mode === 'grail' || sim.mode === 'done';
-    const under = this.byIndex.get(sim.cur);
-    this.knight.yOffset = grounded && under ? under.y : 0;
+    const block = this.byIndex.get(sim.cur);
+    this.knight.yOffset = grounded && block ? block.y : 0;
     this.knight.gust = this.gust || 0;
     this.knight.update(sim, ip, dt, now);
     if (sim.fall?.drop && sim.fall.t >= sim.fall.hang && (sim.mode === 'falling' || sim.mode === 'results')) this.sink(sim.fall, ip.y);
-    const down = sim.fall && !sim.fall.drop && sim.fall.t >= sim.fall.thud;
-    const afloat = down && this.groundAt(ip.x, ip.z, worldOf(sim.reached)) === 'water';
-    // Face down in the river, and staying there.
-    if (afloat) this.knight.root.position.y += 0.035 * (this.reduceMotion ? 0 : Math.sin(now * 2.4)) - 0.15 * Math.min(1, (sim.fall.t - sim.fall.thud) * 6 + 0.3);
+    // A dark shape fades below a hero on the way to the river bed.
+    const under = sim.fall?.wet ? sim.fall.t - sim.fall.thud : -1;
     this.knight.setRally(sim.score.rallyLeft > 0 ? 1 : 0, dt);
     for (const a of this.arches) a.update(dt, now);
 
@@ -620,11 +628,11 @@ export class GameRenderer {
     const ks = (sim.mode === 'falling' || sim.mode === 'results' ? 0.95 : 0.62) * Math.max(0.35, 1 - height * 0.25);
     const lying = (sim.mode === 'falling' || sim.mode === 'results') && sim.fall ? sim.fall.head : null;
     const overAir = groundY < 0 && isOpen(sim.gen.get(sim.cur));
-    this.knightShadow.visible = !overAir && !afloat && (!lying || (!sim.fall.drop && sim.fall.t > sim.fall.hang));
+    this.knightShadow.visible = !overAir && under < 1 && (!lying || (!sim.fall.drop && sim.fall.t > sim.fall.hang));
     if (lying) this.knightShadow.position.set(ip.x + lying.x * 0.65, groundY + 0.02, ip.z + lying.z * 0.65);
     else this.knightShadow.position.set(ip.x, groundY + 0.02 + (groundY === 0 ? this.knight.yOffset : 0), ip.z);
     this.knightShadow.scale.set(ks, 1, ks);
-    this.knightShadow.material.opacity = 0.75 * Math.max(0.3, 1 - height * 0.3);
+    this.knightShadow.material.opacity = 0.75 * Math.max(0.3, 1 - height * 0.3) * (under > 0 ? Math.max(0, 1 - under) : 1);
 
     if (!this.holdCamera) {
       this.followTarget(sim);
@@ -648,6 +656,7 @@ export class GameRenderer {
     this.grail.update(last, last ? this.topY(QUEST.last) : 0, dt, now, this.reduceMotion);
     this.gust = this.weather.update(this.snowing, this.focus, this.knight.viewDir, dt, this.reduceMotion, this.renderer.getPixelRatio());
     this.knight.lanceTip(this.tip);
+    this.splash.update(dt);
     this.effects.update(dt, this.tip, sim.score.rallyLeft > 0 && sim.mode !== 'falling');
     this.renderer.render(this.scene, this.camera);
     return pal;

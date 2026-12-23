@@ -422,7 +422,7 @@ export class Knight {
     this.down = fall.t < fall.thud ? 0 : this.down + dt;
     const onBack = fall.kind === 'edge';
     // A face plant tips a little past level: the helm digs in and the heels stay up.
-    const flat = onBack ? 1.5 : -1.72;
+    const flat = onBack ? 1.5 : fall.wet ? -1.35 : -1.72;
     let pitch;
     let thick = 1;
     if (fall.t < fall.hang) {
@@ -435,6 +435,9 @@ export class Knight {
       const u = (fall.t - fall.hang) / (fall.thud - fall.hang);
       const from = onBack ? 0.22 : -0.14;
       pitch = from + (flat - from) * (onBack ? u * u : u * (0.4 + 0.6 * u));
+    } else if (fall.wet) {
+      // Head first and still tipping, or feet up last if it was over backwards.
+      pitch = flat + (onBack ? 0.7 : -0.35) * Math.min(1, this.down * 1.4);
     } else {
       const t = this.down;
       // Flattened by the blow, and one small twitch of the heels.
@@ -449,6 +452,11 @@ export class Knight {
     // Rest on whatever is lowest at this angle, so nothing sinks into the ground.
     const u = fall.t < fall.hang ? 0 : Math.min(1, (fall.t - fall.hang) / (fall.thud - fall.hang));
     this.root.position.y += u * this.clearance(pitch, thick, wide) * KNIGHT_SCALE;
+    if (fall.wet && fall.t >= fall.thud) {
+      // In with the speed of the fall, held up for a blink, then down and gone.
+      const t = Math.min(1.5, this.down);
+      this.root.position.y -= 0.42 * (1 - Math.exp(-t * 16)) + 2.6 * Math.max(0, t - 0.08) ** 1.5;
+    }
   }
 
   // How far the figure reaches below its feet when tipped over by `pitch`.

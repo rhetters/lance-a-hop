@@ -1,5 +1,5 @@
 import { WORLDS } from '../worlds.js';
-import { FALL } from '../config.js';
+import { BUBBLES, FALL } from '../config.js';
 import { Songs } from './songs.js';
 import longFall from '../sounds/long-fall.mp3';
 import newBest from '../sounds/new-best.mp3';
@@ -469,15 +469,42 @@ export class Audio {
     this.knock(t + 0.015, 2930, 26, 0.3, 0.22);
   }
 
+  // One bubble: a round note that slides from pitch to pitch.
+  blub(when, notes, gain, long) {
+    const c = this.ctx;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(notes[0], when);
+    notes.slice(1).forEach((f, i) => o.frequency.exponentialRampToValueAtTime(f, when + (long * (i + 1)) / (notes.length - 1)));
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(gain, when + 0.012);
+    g.gain.setValueAtTime(gain, when + long * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0008, when + long + 0.04);
+    o.connect(g).connect(this.sfx);
+    o.start(when);
+    o.stop(when + long + 0.06);
+  }
+
+  // Into the river: ba-loop, the water falling back, then blu, blu, blu, deeper and deeper.
+  sink() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    this.thump(t, 80, 0.6, 0.16);
+    this.blub(t, [330, 105, 118, 520], 0.6, 0.3);
+    this.knock(t, 1100, 0.6, 0.55, 0.4, 'lowpass');
+    this.knock(t + 0.14, 2300, 0.8, 0.16, 0.45);
+    BUBBLES.forEach((at, i) => {
+      const f = 300 * 0.76 ** i;
+      this.blub(t + at, [f, f * 0.82, f * 1.55], 0.42 - i * 0.05, 0.13);
+    });
+  }
+
   splash(hazardKind) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     if (['water', 'moat', 'mud'].includes(hazardKind)) {
-      // A flat smack, then the water coming back down.
-      this.knock(t, 1500, 0.6, 0.7, 0.09);
-      this.thump(t, 95, 0.7, 0.2);
-      this.knock(t, 1200, 0.6, 0.6, 0.45, 'lowpass');
-      this.knock(t + 0.18, 2400, 0.8, 0.16, 0.4);
+      this.knock(t, 1200, 0.6, 0.35, 0.35, 'lowpass');
       this.knock(t + 0.04, 3000, 1.5, 0.08, 0.25);
     } else if (hazardKind === 'cloud') {
       this.knock(t, 700, 0.5, 0.2, 0.4, 'lowpass');

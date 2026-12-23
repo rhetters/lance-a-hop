@@ -468,8 +468,8 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 
 ## 25. Falls, sounds and the painted River (owner direction, December 2026)
 
-- **A clean miss never pauses.** It leaves the air at the speed the hop came down with (`speedOf` in `src/sim/tumble.js`). Only catching an edge hangs for a moment.
+- **A miss over nothing never pauses.** In the Heavens and the Cinder Keep hole it leaves the air at the speed the hop came down with (`speedOf` in `src/sim/tumble.js`). Falls that end on ground keep their own shorter dive.
 - **The Cinder Keep hole is a real hole.** `src/sim/hole.js` says where the floor is gone, and both the drawing and the falls use it. A miss inside it goes down through it, and the ground hides whatever passes the rim. A miss beside it lands on the ground, clear of the edge.
 - **Recorded sounds** live in `src/sounds`: `long-fall.mp3` (the third whistle and thud of the owner's file, played a little slower and lower) and `new-best.mp3`. The Grail fanfare has no drums.
-- **The River is painted** by `scripts/paint_river.py` (`python scripts/prepare_art.py river`): moving water, mossy millstones, logs and roped landing stages, with boats, ducks, reeds, rocks and lily pads. The Village grass meets it at a bank just past the River's first platform, and a far bank meets the Fields. A miss in the water is a splash, and the hero floats.
+- **The River is painted** by `scripts/paint_river.py` (`python scripts/prepare_art.py river`): moving water, mossy millstones, logs and roped landing stages, with boats, ducks, reeds, rocks and lily pads. The Village grass meets it at a bank just past the River's first platform, and a far bank meets the Fields. A miss in the water is a splash, and the hero goes under with a last few bubbles (`src/render/splash.js`, `sink` in `src/audio/audio.js`). Only a hero wholly over water sinks; on either bank it is the ordinary fall.
 - **Next stages.** `PAINTED` in `src/render/painted.js` counts the painted stages. Later ones keep the plain look until their turn.

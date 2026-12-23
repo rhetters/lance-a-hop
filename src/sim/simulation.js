@@ -29,6 +29,8 @@ export function createSimulation(seed, startIndex = 0) {
     fall: null,
     // Things standing about that a fallen hero should not lie in. The renderer fills this in.
     solids: () => [],
+    // How far into a river a spot is, less than nothing on dry land. Nothing where there is no river.
+    river: () => null,
     score: createScore(),
     gather: gatherFrom([]),
     haul: emptyHaul(),
@@ -155,6 +157,18 @@ export function createSimulation(seed, startIndex = 0) {
     return [sim.cur, sim.cur + 1].every((i) => isOpen(platform(i)) && !isHoled(platform(i)));
   }
 
+  // Lands on one kind of ground and stays off the other. Only a hero wholly over water goes under.
+  function planGround(lp, dir, target, columns, hole) {
+    const world = worldOf(sim.reached);
+    const river = (x, z) => sim.river(x, z, world);
+    const wet = river(lp.x, lp.z);
+    const side = Math.sign(wet);
+    const keepOut = wet === null ? hole : (x, z) => river(x, z) * side;
+    const plan = planFall(lp, dir, target, columns, sim.solids(), keepOut);
+    const along = [0, 0.5, 1].map((u) => river(plan.to.x + plan.head.x * FALL.length * u, plan.to.z + plan.head.z * FALL.length * u));
+    return { ...plan, wet: along.every((w) => w !== null && w > 0) };
+  }
+
   function land() {
     const h = sim.hop;
     const lp = sim.landingPoint();
@@ -175,8 +189,8 @@ export function createSimulation(seed, startIndex = 0) {
       let plan;
       if (overAir()) plan = planDrop(lp, dir, res.platform, columns, speed);
       else if (hole && hole(lp.x, lp.z) < -FALL.rim) plan = planDrop(lp, dir, res.platform, columns, speed, hole);
-      else plan = planFall(lp, dir, res.platform, columns, sim.solids(), speed, hole);
-      sim.fall = { ...plan, start: lp, t: 0, down: false };
+      else plan = planGround(lp, dir, res.platform, columns, hole);
+      sim.fall = { ...plan, start: lp, t: 0, down: false, rest: plan.wet ? LIFECYCLE.sinkRest : LIFECYCLE.fallRest };
       setMode('falling');
       emit('fall', { x: lp.x, z: lp.z, kind: sim.fall.kind, drop: !!sim.fall.drop, hang: sim.fall.hang });
       return;
@@ -243,9 +257,9 @@ export function createSimulation(seed, startIndex = 0) {
         if (!f.down && f.t >= f.thud) {
           f.down = true;
           if (f.drop) emit('gone');
-          else emit('splash', { x: sim.pos.x, z: sim.pos.z, hx: f.head.x, hz: f.head.z, kind: f.kind, world: worldOf(sim.reached) });
+          else emit('splash', { x: sim.pos.x, z: sim.pos.z, hx: f.head.x, hz: f.head.z, kind: f.kind, wet: !!f.wet, world: worldOf(sim.reached) });
         }
-        if (f.t >= f.thud + LIFECYCLE.fallRest) results();
+        if (f.t >= f.thud + f.rest) results();
         break;
       }
       case 'grail':
@@ -268,7 +282,7 @@ export function createSimulation(seed, startIndex = 0) {
     }
     if (sim.mode === 'landing') setMode('idle');
     if (sim.mode === 'falling') {
-      sim.fall.t = sim.fall.thud + LIFECYCLE.fallRest;
+      sim.fall.t = sim.fall.thud + sim.fall.rest;
       sim.fall.down = true;
       fallAt(sim.fall, sim.fall.t, sim.pos);
       results();

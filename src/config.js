@@ -81,12 +81,15 @@ export const SCORE = {
 
 export const LIFECYCLE = {
   // How long the hero lies there before the results come up.
-  fallRest: 0.76,
+  fallRest: 0.64,
+  // And how long the river takes to close over one.
+  sinkRest: 1.6,
   restartMax: 0.4,
 };
 
 // A missed hop. Lengths are in world units and times in seconds.
 export const FALL = {
+  dive: 0.26,
   hang: 0.34,
   topple: 0.3,
   // How far short of a platform still catches its edge, and how the hero hangs there.
@@ -106,6 +109,9 @@ export const FALL = {
   // How far from the middle of a platform the floor has fallen in.
   chasm: 2.7,
 };
+
+// When the bubbles come up from a hero in the river, in seconds after the splash.
+export const BUBBLES = [0.42, 0.62, 0.82, 1.03, 1.26];
 
 export const CAMERA = {
   yawDeg: 45,

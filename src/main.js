@@ -102,6 +102,7 @@ function goScreen(name) {
 }
 
 sim.solids = () => view.solids();
+sim.river = (x, z, world) => view.painted.river(x, z, world);
 
 function syncOptions() {
   ui.setOptions({ sound: store.sound, music: musicOn(store), motion: store.motion });
@@ -330,9 +331,11 @@ function handle(e) {
       if (e.drop) audio.plunge(e.hang);
       break;
     case 'splash': {
-      const ground = view.groundAt(e.x, e.z, e.world);
-      if (ground !== 'water') audio.whack();
-      audio.splash(ground);
+      if (e.wet) audio.sink();
+      else {
+        audio.whack();
+        audio.splash(view.groundAt(e));
+      }
       break;
     }
     case 'grail':

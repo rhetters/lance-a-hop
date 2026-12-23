@@ -515,4 +515,46 @@ def reeds_small(out):
     reeds(out, 'w-reeds2', 11, 1, 170)
 
 
-PIECES = [water, ring, stone, log, deck, pads, reeds_tall, reeds_small, boat, duck, tuft]
+DEEP = (46, 108, 136)
+
+
+def drop(out):
+    s = Sheet(64, 84, 3)
+    body = curve((32, 4), (36, 30), (52, 50)) + oval(32, 56, 21, 21, -12, 192, 30) + curve((12, 50), (28, 30), (32, 4))
+    s.shape(s.mask(body), (238, 252, 252), (112, 188, 204), ink=2, inkc=DEEP, lift=False)
+    s.wash(s.mask(ellipse=(19, 46, 29, 62)), (255, 255, 255), 0.95)
+    s.save(out / 'w-drop.webp')
+
+
+def bubble(out):
+    s = Sheet(72, 72, 3)
+    m = s.mask(ellipse=(5, 5, 67, 67))
+    s.wash(m, (206, 240, 242), 0.55)
+    s.wash(ImageChops.subtract(m, s.mask(ellipse=(9.5, 9.5, 62.5, 62.5))), (244, 255, 255), 0.95)
+    s.wash(s.mask(line=oval(36, 36, 20, 20, 190, 250, 14), width=6), (255, 255, 255), 0.95)
+    s.wash(s.mask(ellipse=(44, 46, 51, 53)), (255, 255, 255), 0.8)
+    s.save(out / 'w-bubble.webp')
+
+
+def crown(out):
+    """Water thrown up all round: tall tongues behind, short ones in front, a tall one between."""
+    s = Sheet(340, 260, 12)
+    cx, foot = 170, 212
+    def tongue(x0, lean, tall, wide, light, dark):
+        tip = (x0 + lean, foot - tall)
+        left = curve((x0 - wide, foot + 6), (x0 - wide * 0.35 + lean * 0.15, foot - tall * 0.5), tip)
+        right = curve(tip, (x0 + wide * 0.35 + lean * 0.35, foot - tall * 0.5), (x0 + wide, foot + 6))
+        s.shape(s.mask(left + right), light, dark, ink=2, inkc=DEEP, turn=(0.15, 1), lift=False)
+        s.shape(s.mask(ellipse=(tip[0] - 7, tip[1] - 7, tip[0] + 7, tip[1] + 7)), light, dark, ink=1.8, inkc=DEEP, lift=False)
+    for k in np.linspace(-1, 1, 7):
+        tongue(cx + k * 78, k * 62, 118 - 38 * abs(k) + s.rng.uniform(-14, 14), 22, (206, 238, 242), (102, 178, 196))
+    tongue(cx, 6, 196, 27, (250, 255, 255), (146, 208, 218))
+    for k in (-0.82, -0.42, 0.05, 0.46, 0.84):
+        tongue(cx + k * 100, k * 66, 74 - 20 * abs(k) + s.rng.uniform(-8, 10), 25, (252, 255, 255), (150, 210, 220))
+    base = s.mask(oval(cx, foot + 6, 122, 26, 0, 360, 70, 0.03))
+    s.shape(base, (246, 255, 254), (140, 204, 216), ink=2, inkc=DEEP, lift=False)
+    s.wash(s.mask(oval(cx, foot + 3, 84, 13)), (74, 146, 170), 0.75)
+    s.save(out / 'w-crown.webp')
+
+
+PIECES = [drop, bubble, crown, water, ring, stone, log, deck, pads, reeds_tall, reeds_small, boat, duck, tuft]

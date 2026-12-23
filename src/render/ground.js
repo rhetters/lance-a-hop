@@ -119,17 +119,11 @@ export class Ground {
     return 0.34 * Math.sin(l * 0.9 + 1) + 0.17 * Math.sin(l * 2.3) + 0.06 * Math.sin(l * 6.1 + 0.5);
   }
 
-  at(x, z) {
-    const s = onward(x, z);
-    const edge = this.bank(across(x, z));
-    if (s < this.near + edge) return 'grass';
-    return s < this.end + edge ? 'water' : 'soil';
-  }
-
   // How much water there is between a spot and the nearer bank. Less than nothing is dry land.
   water(x, z) {
     const s = onward(x, z);
-    return Math.min(s - this.near, this.end - s);
+    const edge = this.bank(across(x, z));
+    return Math.min(s - this.near - edge, this.end + edge - s);
   }
 
   update(show, at, now) {
