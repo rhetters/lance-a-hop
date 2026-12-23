@@ -76,7 +76,6 @@ function villageModel() {
     heroId: store.hero,
     tier: store.tier,
     tierName: TIERS[store.tier].name,
-    cottages: TIERS[store.tier].cottages,
     have: store,
     next: next ? { name: next.name, cost: next.cost, affordable: canAfford(store, next.cost) } : null,
     works: BUILDINGS.map((b) => ({
@@ -203,6 +202,9 @@ const ui = createUI({
     ui.toast(`The ${buildingById(id).name} is raised`);
     ui.renderVillage(villageModel(), id);
   },
+  onPoke() {
+    audio.bloop();
+  },
   onUpgrade() {
     const r = upgradeTier(store);
     if (!r.ok) return;
@@ -210,7 +212,7 @@ const ui = createUI({
     audio.strum();
     ui.setPurse(store);
     ui.toast(`Camelot is now a ${TIERS[store.tier].name}`);
-    ui.renderVillage(villageModel(), 'hall');
+    ui.renderVillage(villageModel(), 'townHall');
   },
 });
 

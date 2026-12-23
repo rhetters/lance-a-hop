@@ -54,15 +54,15 @@ async function load(id) {
   map.flipY = false;
   map.anisotropy = 4;
 
-  const sway = { uTime: { value: 0 }, uAir: { value: 0 }, uLand: { value: 0 }, uArm: { value: 0 },
+  const sway = { uTime: { value: 0 }, uAir: { value: 0 }, uLand: { value: 0 }, uArm: { value: 0 }, uOut: { value: 0 }, uTail: { value: new THREE.Vector3() },
     // The lance arm: each joint has a place and a turn (axis in xyz, angle in w).
     uJoint: { value: [0, 1, 2].map(() => new THREE.Vector3()) }, uTurn: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 1, 0)) }, uShoulder: { value: new THREE.Vector3() } };
   const material = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0 });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, sway);
     shader.vertexShader = `attribute vec4 soft, limb;
-uniform float uTime, uAir, uLand, uArm;
-uniform vec3 uJoint[3], uShoulder;
+uniform float uTime, uAir, uLand, uArm, uOut;
+uniform vec3 uJoint[3], uShoulder, uTail;
 uniform vec4 uTurn[3];
 vec3 turnZ(vec3 v, float a) {
   float s = sin(a), c = cos(a);
@@ -76,11 +76,13 @@ ${shader.vertexShader}`.replace('#include <beginnormal_vertex>', `#include <begi
       objectNormal = turnZ(objectNormal, uArm * soft.z);
       vec3 share = vec3(limb.x, soft.w, limb.y);
       for (int i = 2; i >= 0; i--) objectNormal = turnAbout(objectNormal, uTurn[i].xyz, uTurn[i].w * share[i]);`).replace('#include <begin_vertex>', `#include <begin_vertex>
-      // Back, and a little outward so the hand clears the cape.
-      transformed.z -= abs(uArm) * soft.z * 0.4 * max(0.0, uShoulder.y - position.y);
+      // The free arm: out to the side, then back.
+      transformed.z -= uOut * soft.z * max(0.0, uShoulder.y - position.y);
       transformed = uShoulder + turnZ(transformed - uShoulder, uArm * soft.z);
       // Wrist first, then elbow, then shoulder, each carrying everything past it.
       for (int i = 2; i >= 0; i--) transformed = uJoint[i] + turnAbout(transformed - uJoint[i], uTurn[i].xyz, uTurn[i].w * share[i]);
+      // A plait bends more the further down it is, so in the air its end curls up.
+      transformed = uTail + turnZ(transformed - uTail, -uAir * limb.z * limb.z * 0.6);
       float plume = soft.x;
       float cape = soft.y;
       transformed.y += plume * (0.030 * sin(uTime * 3.1 - plume * 2.6) - 0.10 * uAir + 0.07 * uLand);

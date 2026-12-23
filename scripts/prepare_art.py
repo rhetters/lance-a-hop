@@ -305,19 +305,131 @@ def rocks():
     return out
 
 
+def fill(a, mask):
+    """Like heal, but coarse to fine, so it also closes wide holes."""
+    if min(mask.shape) > 24:
+        h, w = mask.shape[0] // 2 * 2, mask.shape[1] // 2 * 2
+        keep = (~mask[:h, :w]).astype(float)
+        quad = lambda v: v[0::2, 0::2] + v[1::2, 0::2] + v[0::2, 1::2] + v[1::2, 1::2]
+        n = quad(keep)
+        small = quad(a[:h, :w] * keep[..., None]) / np.maximum(n, 1)[..., None]
+        small = fill(small, n == 0)
+        up = np.asarray([np.asarray(Image.fromarray(small[..., i].astype('float32')).resize((a.shape[1], a.shape[0]), Image.BILINEAR)) for i in range(3)])
+        a = np.where(mask[..., None], up.transpose(1, 2, 0), a)
+    else:
+        a = np.where(mask[..., None], a[~mask].mean(0) if (~mask).any() else 128, a)
+    for _ in range(24):
+        q = np.pad(a, ((1, 1), (1, 1), (0, 0)), 'edge')
+        a = np.where(mask[..., None], (q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / 4, a)
+    return a
+
+
+# Everything that stands on the painted hill, as ellipses (centre, radii). It is lifted off so
+# that the game can place buildings and trees where they do not cover one another.
+STANDING = [
+    (350, 236, 34, 58), (392, 272, 44, 28), (322, 290, 24, 14), (472, 250, 34, 18), (155, 296, 44, 62), (205, 342, 46, 20),
+    (132, 408, 60, 26), (30, 490, 58, 74), (92, 545, 56, 26), (279, 482, 74, 50), (105, 617, 60, 54), (110, 382, 40, 30), (160, 652, 62, 44), (282, 636, 60, 84), (350, 700, 76, 34),
+    (436, 610, 42, 24), (425, 744, 66, 46), (396, 365, 22, 68), (430, 335, 34, 26), (625, 370, 186, 150), (780, 430, 52, 62), (585, 480, 130, 22), (795, 345, 50, 36),
+    (865, 218, 48, 62), (950, 266, 60, 42), (900, 312, 34, 24), (850, 420, 24, 72), (884, 392, 40, 28), (890, 472, 58, 20), (815, 590, 172, 104),
+    (740, 718, 48, 68), (800, 768, 60, 26), (1000, 518, 44, 34), (995, 438, 34, 20), (1088, 384, 40, 18), (1175, 446, 56, 78), (1220, 502, 40, 24),
+    (1165, 562, 48, 34), (1100, 645, 68, 56), (1030, 684, 100, 52), (1010, 566, 84, 52), (918, 734, 50, 36), (795, 252, 16, 10), (668, 196, 44, 40),
+]
+STRETCH = (330, 640, 200)
+
+
+TREE = [(120, 172), (150, 118), (205, 76), (283, 57), (375, 66), (442, 122), (473, 188), (472, 218), (505, 244), (550, 362), (540, 470), (452, 578), (352, 620),
+        (356, 700), (368, 762), (342, 768), (286, 798), (238, 768), (250, 700), (253, 616), (210, 606), (98, 532), (54, 425), (60, 312), (120, 244)]
+
+
+def tree(v):
+    """One painted tree without its ground, from an outline traced at five times its size."""
+    img = v.crop((222, 550, 342, 716)).resize((600, 830), Image.LANCZOS)
+    m = Image.new('L', img.size, 0)
+    ImageDraw.Draw(m).polygon(TREE, fill=255)
+    img.putalpha(m.filter(ImageFilter.GaussianBlur(2)))
+    return fit(img.crop(img.getbbox()), 330)
+
+
 def village():
     v = load('village-mock.jpg').crop((0, 0, 1247, 863))
     a = np.asarray(v).astype(int)
     yy, xx = np.mgrid[0:863, 0:1247]
-    ui = ((xx > 28) & (xx < 300) & (yy > 22) & (yy < 162)) | ((xx > 1092) & (xx < 1230) & (yy > 22) & (yy < 212))
-    # Sky and hill from the same painting go over the drawn-in button and counters.
-    soft = Image.fromarray((grow(ui, 16) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(7))
-    v.paste(v.crop((325, 0, 655, 186)), (0, 0), soft.crop((0, 0, 330, 186)))
-    v.paste(v.crop((0, 0, 187, 240)).transpose(Image.FLIP_LEFT_RIGHT), (1060, 0), soft.crop((1060, 0, 1247, 240)))
-    man = (xx > 418) & (xx < 502) & (yy > 396) & (yy < 504)
-    paint = (lum(a) < 118) | (a[..., 0] - a[..., 1] > 48) | (np.ptp(a[..., :3], -1) < 34)
-    v = heal(v, grow(man & paint, 4) & man, 500)
-    v.convert('RGB').save(OUT / 'village-bg.webp', quality=84, method=4)
+    save(tree(v), 'd-tree')
+    a = np.asarray(v.convert('RGB')).astype(float)
+    # The drawn-in button and counters. Sky closes over them above the far hills, field below.
+    ui = ((xx < 316) & (yy < 176)) | ((xx > 1077) & (yy < 226))
+    far = np.where(xx < 600, 152 + 7 * np.sin(xx / 31) + 4 * np.sin(xx / 13), 178 - 5 * np.sin(xx / 40))
+    field = yy > far
+    town = (xx > 900) & (xx < 1077) & (yy < 190)
+    sky, field_fill = fill(a, ui | field | town), fill(a, ui | ~field | town)
+    side = np.clip((yy - far) / 7 + 0.5, 0, 1)[..., None]
+    rim = np.asarray(Image.fromarray((ui * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(3))).astype(float)[..., None] / 255
+    rim = np.where(town[..., None], 0, np.maximum(rim, ui[..., None]))
+    a = (field_fill * side + sky * (1 - side)) * rim + a * (1 - rim)
+    hole = (xx > 418) & (xx < 502) & (yy > 396) & (yy < 504)
+    for cx, cy, rx, ry in STANDING:
+        hole |= np.hypot((xx - cx) / rx, (yy - cy) / ry) < 1
+    # The brow of the hill keeps its line: what is above it and below it are filled apart.
+    brow = np.interp(np.arange(1247), *np.array([(0, 420), (60, 345), (120, 312), (200, 285), (300, 250), (400, 230), (500, 221), (590, 216), (750, 220), (830, 230), (930, 252), (1010, 266), (1247, 420)]).T)
+    hill = yy >= brow
+    low, high = fill(a, hole | ~hill), fill(a, hole | hill)
+    side = np.clip((yy - brow) / 3 + 0.5, 0, 1)[..., None]
+    a = np.where(hole[..., None], low * side + high * (1 - side), a)
+    # More room to build: the middle of the hill is drawn out downwards.
+    y0, y1, more = STRETCH
+    img = Image.fromarray(a.clip(0, 255).astype('uint8'))
+    out = Image.new('RGB', (1247, 863 + more))
+    out.paste(img.crop((0, 0, 1247, y0)), (0, 0))
+    out.paste(img.crop((0, y0, 1247, y1)).resize((1247, y1 - y0 + more), Image.LANCZOS), (0, y0))
+    out.paste(img.crop((0, y1, 1247, 863)), (0, y1 + more))
+    out.save(OUT / 'village-bg.webp', quality=84, method=4)
+
+
+# ---------------------------------------------------------------- results
+def results():
+    """The pieces of the results panel, so it can be laid out for a narrow screen."""
+    p = load('results-panel.webp')
+    a = np.asarray(p).astype(int)
+
+    # The bare panel: its corners and plain edges, without the parts drawn in the middle.
+    def join(parts, axis, over=24):
+        out = parts[0].astype(float)
+        for q in parts[1:]:
+            q = q.astype(float)
+            t = np.linspace(0, 1, over).reshape((over, 1, 1) if axis == 0 else (1, over, 1))
+            if axis == 0:
+                out = np.concatenate([out[:-over], out[-over:] * (1 - t) + q[:over] * t, q[over:]])
+            else:
+                out = np.concatenate([out[:, :-over], out[:, -over:] * (1 - t) + q[:, :over] * t, q[:, over:]], 1)
+        return out
+    rows = join([a[318:800], a[1052:1238]], 0)
+    bare = join([rows[:, 48:474], rows[:, 1526:1952]], 1)
+    img = Image.fromarray(bare.clip(0, 255).astype('uint8'))
+    save(img.resize((img.width // 2, img.height // 2), Image.LANCZOS), 'panel', 90)
+
+    def piece(name, box, outline=None, test=None, width=None):
+        img = p.crop(box)
+        q = np.asarray(img).astype(int)
+        m = np.asarray(img)[..., 3] > 200
+        if outline:
+            shape = Image.new('L', img.size, 0)
+            ImageDraw.Draw(shape).polygon([(x - box[0], y - box[1]) for x, y in outline], fill=255)
+            m &= np.asarray(shape) > 0
+        if test:
+            m &= test(q[..., 0], q[..., 1], q[..., 2])
+        m = grow(~grow(~m, 1), 1)
+        img.putalpha(Image.fromarray(((~grow(~m, 1)) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.9)))
+        save(img.resize((width, round(img.height * width / img.width)), Image.LANCZOS), name, 90)
+
+    warm = lambda r, g, b: r > b + 14
+    half = [(1000, 240), (800, 246), (645, 263), (632, 282), (620, 266), (570, 288), (560, 304), (567, 330), (520, 322), (480, 332), (528, 392), (486, 478), (600, 468), (640, 466), (664, 452), (664, 400), (700, 404), (707, 390), (722, 398), (860, 388), (1000, 386)]
+    piece('r-ribbon', (476, 236, 1524, 480), half + [(2000 - x, y) for x, y in half[::-1]], warm, 700)
+    piece('r-shield', (756, 444, 1244, 812), None, warm, 488)
+    piece('r-best', (300, 842, 574, 934), None, warm, 274)
+    piece('r-streak', (644, 834, 980, 928), None, warm, 336)
+    half = [(1000, 1090), (712, 1090), (690, 1124), (668, 1136), (664, 1156), (646, 1180), (648, 1200), (666, 1222), (670, 1242), (690, 1252), (710, 1283), (1000, 1283)]
+    piece('r-again', (642, 1086, 1358, 1287), half + [(2000 - x, y) for x, y in half[::-1]], None, 600)
+    piece('r-hall', (1532, 1274, 1942, 1380), None, None, 330)
 
 
 # ---------------------------------------------------------------- first world
@@ -429,7 +541,7 @@ def world():
 if __name__ == '__main__':
     import sys
     from multiprocessing import Pool
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'village': village, 'world': world}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'village': village, 'results': results, 'world': world}
     picked = [stages[n] for n in sys.argv[1:]] or list(stages.values())
     with Pool(min(6, len(picked))) as pool:
         for job in [pool.apply_async(fn) for fn in picked]:

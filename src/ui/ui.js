@@ -1,6 +1,7 @@
 // Screens, HUD and sheets. The game talks to this module only through the API it returns.
 
 import { art } from './art.js';
+import { PLOTS, TREES, hallArt } from './plots.js';
 import { createMenuStage } from './menu-stage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -31,22 +32,29 @@ function lacking(short) {
   return `Thou lackest ${parts.join(' and ')}`;
 }
 
-// Where each building stands in the painted village: foot point and width, in percent.
-const PLOTS = {
-  tower: [23, 59, 9.5], lumbermill: [28, 92, 14], stoneworks: [80, 62, 12.5], quarry: [81, 92, 14],
-  bower: [24, 40, 9], tiltyard: [65.5, 80, 22], smithy: [42.5, 88, 13], stables: [56, 99, 15],
-  vault: [35.5, 36, 10], keep: [66, 36, 14], roundTable: [78, 44, 13],
-};
-const COTTAGES = [[18, 75], [71, 99], [47, 27], [57, 27], [18, 95], [83, 74], [18, 52], [74, 28]];
-const HALL = [50, 56, 24.5];
-
 function sprite(name, [x, y, w], extra = '') {
   const img = document.createElement('img');
   img.alt = '';
   img.src = art(name);
   img.className = `stands ${extra}`;
+  img.draggable = false;
   img.style.cssText = `left:${x}%;top:${y}%;width:${w}%;z-index:${Math.round(y)}`;
   return img;
+}
+
+// The building under a point, going by its painted shape and not its box, front ones first.
+function buildingAt(land, x, y) {
+  const list = [...land.querySelectorAll('.building')].sort((a, b) => b.style.zIndex - a.style.zIndex);
+  for (const img of list) {
+    const r = img.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom || !img.naturalWidth) continue;
+    const c = document.createElement('canvas');
+    c.width = c.height = 1;
+    const g = c.getContext('2d');
+    g.drawImage(img, ((r.left - x) / r.width) * img.naturalWidth, ((r.top - y) / r.height) * img.naturalHeight);
+    if (g.getImageData(0, 0, 1, 1).data[3] > 40) return img;
+  }
+  return null;
 }
 
 function picture(name, locked) {
@@ -113,6 +121,7 @@ export function createUI(handlers) {
     results: $('results'),
     rWorld: $('r-world'),
     rScore: $('r-score'),
+    rLabel: $('r-label'),
     rBest: $('r-best'),
     rStreak: $('r-streak'),
     rHaul: $('r-haul'),
@@ -163,6 +172,15 @@ export function createUI(handlers) {
     handlers.onReset();
     show(el.confirm, false);
     show(el.reset, true);
+  });
+
+  el.land.addEventListener('click', (e) => {
+    const img = buildingAt(el.land, e.clientX, e.clientY);
+    if (!img) return;
+    handlers.onPoke();
+    img.classList.remove('springs', 'squish');
+    void img.offsetWidth;
+    img.classList.add('squish');
   });
 
   function setPurseValue(res, v) {
@@ -310,12 +328,17 @@ export function createUI(handlers) {
         else if (r.state === 'short') line = lacking(r.short);
         else if (r.state === 'ready') line = 'Would join thee';
         li.append(picture(`hero-${r.id}`, !joined), words(r.name, line));
-        if (r.riding) {
+        if (joined) {
+          // The whole line is the button.
+          const pick = document.createElement('button');
+          pick.type = 'button';
+          pick.className = 'pick';
+          pick.setAttribute('aria-label', r.name);
+          pick.setAttribute('aria-pressed', String(r.riding));
+          pick.addEventListener('click', () => handlers.onChoose(r.id));
           const t = document.createElement('i');
           t.className = 'riding';
-          li.append(t);
-        } else if (joined) {
-          li.append(action('Ride', true, () => handlers.onChoose(r.id)));
+          li.append(t, pick);
         } else {
           const b = action(`Recruit ${r.cost}`, r.state === 'ready', () => handlers.onRecruit(r.id));
           const mark = document.createElement('i');
@@ -328,23 +351,24 @@ export function createUI(handlers) {
     },
 
     // `fresh` is the id of whatever was just raised, so it can spring up.
-    renderVillage({ heroId, tier, tierName, cottages, next, have, works }, fresh = '') {
+    renderVillage({ heroId, tier, tierName, next, have, works }, fresh = '') {
       el.villageTier.textContent = tierName;
       el.land.replaceChildren();
-      if (tier > 0) el.land.append(sprite('b-townHall', [HALL[0], HALL[1] + tier * 0.8, HALL[2] * (1 + tier * 0.07)], fresh === 'hall' ? 'springs' : ''));
-      COTTAGES.slice(0, cottages).forEach(([x, y], i) => el.land.append(sprite('b-townHall', [x, y, 8], fresh === 'hall' && i >= cottages - 2 ? 'springs' : '')));
-      for (const w of works) if (w.state === 'built') el.land.append(sprite(`b-${w.id}`, PLOTS[w.id], fresh === w.id ? 'springs' : ''));
-      el.land.append(sprite(`hero-${heroId}`, [36.5, 58.5, 6.4], 'rider'));
+      const stand = (name, id) => el.land.append(sprite(name, PLOTS[id], fresh === id ? 'building springs' : 'building'));
+      stand(hallArt(tier), 'townHall');
+      for (const w of works) if (w.state === 'built') stand(`b-${w.id}`, w.id);
+      for (const t of TREES) el.land.append(sprite('d-tree', t));
+      el.land.append(sprite(`hero-${heroId}`, [44, 69, 8], 'rider'));
 
       el.works.replaceChildren();
-      const row = (id, name, line, locked) => {
+      const row = (pic, name, line, locked) => {
         const li = document.createElement('li');
         li.classList.toggle('is-locked', locked);
-        li.append(picture(`b-${id}`, locked), words(name, line));
+        li.append(picture(pic, locked), words(name, line));
         el.works.append(li);
         return li;
       };
-      const hall = row('townHall', 'Town Hall', next ? `Grow to ${next.name}` : 'Thy Kingdom standeth', false);
+      const hall = row(hallArt(tier), 'Town Hall', next ? `Grow to ${next.name}` : 'Thy Kingdom standeth', false);
       if (next) {
         hall.querySelector('.who').append(costLine(next.cost, have));
         hall.append(action('Enlarge', next.affordable, () => handlers.onUpgrade()));
@@ -352,7 +376,7 @@ export function createUI(handlers) {
       for (const w of works) {
         const locked = w.state === 'locked';
         const line = locked ? `Requireth ${w.wants}` : w.note;
-        const li = row(w.id, w.name, line, locked);
+        const li = row(`b-${w.id}`, w.name, line, locked);
         if (w.state === 'built') {
           const t = document.createElement('span');
           t.className = 'state-tag';
@@ -368,18 +392,16 @@ export function createUI(handlers) {
     showResults({ world, score, best, topStreak, isBest, haul }) {
       el.rWorld.textContent = world;
       el.rScore.textContent = String(score);
+      el.rScore.classList.toggle('is-long', score > 999);
       el.rBest.textContent = String(best);
       el.rStreak.textContent = String(topStreak);
       el.rHaul.replaceChildren();
-      let any = false;
       for (const res of ['wood', 'stone', 'prestige']) {
-        if (!haul[res]) continue;
-        any = true;
         const s = document.createElement('span');
-        s.append(String(haul[res]), tok(res));
+        s.append(String(haul[res] || 0), tok(res));
         el.rHaul.append(s);
       }
-      if (!any) el.rHaul.textContent = 'Naught';
+      el.rLabel.textContent = isBest ? 'New best' : 'Score';
       el.results.classList.toggle('is-best', isBest);
       show(el.settings, false);
       show(el.results, true);

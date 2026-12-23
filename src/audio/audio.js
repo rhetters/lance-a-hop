@@ -261,6 +261,27 @@ export class Audio {
     this.pluck(this.scaleNote(9), t, 0.06, 0.25);
   }
 
+  // A round, rising drop for poking a building.
+  bloop() {
+    if (!this.ready) return;
+    const c = this.ctx;
+    const t = c.currentTime;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    const pitch = 0.92 + Math.random() * 0.2;
+    o.type = 'sine';
+    o.frequency.setValueAtTime(210 * pitch, t);
+    o.frequency.exponentialRampToValueAtTime(150 * pitch, t + 0.05);
+    o.frequency.exponentialRampToValueAtTime(620 * pitch, t + 0.17);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.34, t + 0.012);
+    g.gain.setValueAtTime(0.34, t + 0.09);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + 0.23);
+    o.connect(g).connect(this.sfx);
+    o.start(t);
+    o.stop(t + 0.25);
+  }
+
   strum() {
     if (!this.ready) return;
     const t = this.ctx.currentTime;

@@ -448,7 +448,9 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **Menu.** A painted valley with the chosen hero on the stumps. Plume, cape, pennon and banner ripple in the wind (`src/ui/menu-stage.js`). The Village button is named after the current tier. Motion set to Less stills it.
 - **People.** Nine heroes, who differ in looks only: Guinevault (Queen's Vault) is new and Lady of the Leap takes the Rose Bower from Princess Pounce. Prices follow the owner's picture.
 - **Gathering.** Buildings set what a bundle is worth. Bundles are 1 wood at first. The Lumbermill adds 1 wood. The Stone Works lets stone appear, 1 at a time. The Quarry (needs the Stone Works) adds 1 stone.
-- **Village.** A painted scene. Raised buildings stand in it, and the Town Hall and its cottages grow with each tier.
+- **Village.** A painted hill cleared of its trees and fences, so every building has open ground (`src/ui/plots.js`). There are no cottages. The Town Hall keeps its size; each tier is to have its own painting in the middle, `hall-1` to `hall-4`, ending in a castle. Until one exists the Hamlet's hall stands in. A tapped building squashes, springs back and makes a round rising note.
+- **Choosing a hero.** The whole line in People is the button. The one riding carries the tick.
+- **Results.** A framed panel cut from the owner's painting (`results` in `prepare_art.py`) and laid out for a narrow screen.
 - **First world.** Painted grass, stumps, barrels and scenery (`src/render/meadow.js`). Footprints, landing height and the centre boss match the old platforms. Worlds 2 to 10 keep their earlier look for now.
 - **Save.** The save key moved to v2, so everyone starts fresh.
 - **Sculpted heroes.** All nine heroes are sculpted, painted models made from the owner's turnaround sheet. Each carries a weapon of their own as a separate piece: lances, spears, a forge hammer, a star wand, a crooked staff and the king's sword. The arm lowers it in step with the charge. Looks only; every hero hops the same.

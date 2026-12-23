@@ -9,8 +9,8 @@ import { weaponFor } from './weapons.js';
 const WHITE = '#FFFFFF';
 const SKIN = '#E8C3A0';
 const GOLD = '#D9A93A';
-// How far the free arm swings back in the air, in radians.
-const ARM_BACK = 0.8;
+// How far the free arm swings back in the air, and out from the side, in degrees.
+const SWING = [46, 18];
 // The plain figure's lance: its length, and where the hand holds it, measured from the butt.
 const PLAIN = { length: 1.34, hold: 0.26, rest: [0.26, 1, 0.06] };
 // Once the lance is level the upper
@@ -138,6 +138,7 @@ export class Knight {
     this.rest.set(...this.weapon.rest).normalize();
     this.wristAxis.copy(this.rest).cross(this.tmpDir.copy(this.joints[2]).sub(this.joints[1])).normalize();
     model.sway.uShoulder.value.set(...this.skin.shoulder);
+    if (this.skin.tail) model.sway.uTail.value.set(...this.skin.tail);
     const { shaft, pennon } = this.weapon;
     shaft.userData.shared = true;
     this.pennon = pennon;
@@ -393,10 +394,13 @@ export class Knight {
     const gust = Math.sin(now * 0.7) * 0.5 + Math.sin(now * 1.9 + 1.3) * 0.3;
     const land = this.landT < 0.5 ? Math.exp(-this.landT * 9) * Math.cos(this.landT * 30) : 0;
     if (this.model) {
-      const { uTime, uAir, uLand, uArm } = this.model.sway;
+      const { uTime, uAir, uLand, uArm, uOut } = this.model.sway;
       uTime.value = now % 600;
       uAir.value += (air - uAir.value) * (1 - Math.exp(-dt * 16));
-      uArm.value += (-ARM_BACK * air - uArm.value) * (1 - Math.exp(-dt * 14));
+      const [back, out] = this.skin.swing || SWING;
+      const swing = 1 - Math.exp(-dt * 14);
+      uArm.value += (-THREE.MathUtils.degToRad(back) * air - uArm.value) * swing;
+      uOut.value += (Math.tan(THREE.MathUtils.degToRad(out)) * air - uOut.value) * swing;
       uLand.value = land;
       if (this.pennon) wavePennon(this.pennon, now);
       return;

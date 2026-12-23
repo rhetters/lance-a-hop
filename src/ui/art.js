@@ -4,3 +4,7 @@ const FILES = import.meta.glob('../art/*.webp', { eager: true, query: '?url', im
 export function art(name) {
   return FILES[`../art/${name}.webp`];
 }
+
+export function hasArt(name) {
+  return `../art/${name}.webp` in FILES;
+}

@@ -7,12 +7,12 @@ export const MATERIALS = ['wood', 'stone'];
 export const HEROES = [
   {
     id: 'lance', name: 'Sir Lance-a-Hop', needs: null, cost: 0,
-    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#D9432B', plume: '#D9432B', cape: '#B02A22', grip: [0.19, 0.33, 0.317], arm: [[0.012, 0.375, 0.17], [0.05, 0.325, 0.235], [0.127, 0.325, 0.291]], shoulder: [0.06, 0.37, -0.14] },
+    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#D9432B', plume: '#D9432B', cape: '#B02A22', grip: [0.19, 0.33, 0.317], arm: [[0.012, 0.375, 0.17], [0.05, 0.325, 0.235], [0.127, 0.325, 0.291]], shoulder: [0.06, 0.37, -0.14], swing: [20, 5] },
   },
   {
     id: 'galahop', name: 'Sir Gala-hop', needs: 'tiltyard', cost: 5,
     skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#2F8A4A', plume: '#2F9A4F',
-      grip: [0.245, 0.235, 0.3], arm: [[0.03, 0.355, 0.2], [0.08, 0.27, 0.265], [0.179, 0.249, 0.286]], shoulder: [-0.02, 0.36, -0.17] },
+      grip: [0.245, 0.235, 0.3], arm: [[0.03, 0.355, 0.2], [0.08, 0.27, 0.265], [0.179, 0.249, 0.286]], shoulder: [-0.02, 0.36, -0.17], swing: [20, 0] },
   },
   {
     id: 'percivault', name: 'Sir Perci-vault', needs: 'smithy', cost: 10,
@@ -22,12 +22,12 @@ export const HEROES = [
   {
     id: 'bounceivere', name: 'Sir Bounce-ivere', needs: 'stables', cost: 15,
     skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#2F62B8', plume: '#2F7FD6',
-      grip: [0.24, 0.24, 0.335], arm: [[0.02, 0.36, 0.21], [0.06, 0.27, 0.285], [0.168, 0.252, 0.315]], shoulder: [-0.02, 0.34, -0.2] },
+      grip: [0.24, 0.24, 0.335], arm: [[0.02, 0.36, 0.21], [0.06, 0.27, 0.285], [0.168, 0.252, 0.315]], shoulder: [-0.02, 0.34, -0.2], swing: [20, 0] },
   },
   {
     id: 'guinevault', name: 'Guinevault', needs: 'vault', cost: 20,
     skin: { body: 'armor', head: 'circlet', tool: 'lance', tabard: '#1F8F86', plume: '#6E4526', cape: '#CFE3E3',
-      grip: [0.265, 0.375, 0.34], arm: [[0.05, 0.415, 0.18], [0.12, 0.395, 0.245], [0.207, 0.383, 0.302]], shoulder: [0, 0.38, -0.15] },
+      grip: [0.265, 0.375, 0.34], arm: [[0.05, 0.415, 0.18], [0.12, 0.395, 0.245], [0.207, 0.383, 0.302]], shoulder: [0, 0.38, -0.15], tail: [-0.14, 0.54, 0] },
   },
   {
     id: 'uther', name: 'Uther Spring-dragon', needs: 'keep', cost: 30,
@@ -37,7 +37,7 @@ export const HEROES = [
   {
     id: 'lady', name: 'Lady of the Leap', needs: 'bower', cost: 40,
     skin: { body: 'gown', head: 'circlet', tool: 'pennon', tabard: '#F4EFE4', plume: '#E5866B',
-      grip: [0.185, 0.42, 0.305], arm: [[0.03, 0.43, 0.15], [0.09, 0.4, 0.215], [0.147, 0.412, 0.269]], shoulder: [0.04, 0.42, -0.15] },
+      grip: [0.185, 0.42, 0.305], arm: [[0.03, 0.43, 0.15], [0.09, 0.4, 0.215], [0.147, 0.412, 0.269]], shoulder: [0.04, 0.42, -0.15], swing: [22, 8] },
   },
   {
     id: 'merlin', name: 'Mini Merlin', needs: 'tower', cost: 50,
@@ -68,11 +68,11 @@ export const BUILDINGS = [
 
 // Hamlet, Village, Town, City, Kingdom. Each step is a Town Hall upgrade.
 export const TIERS = [
-  { name: 'Hamlet', cost: null, cottages: 0 },
-  { name: 'Village', cost: { wood: 20 }, cottages: 2 },
-  { name: 'Town', cost: { wood: 45, stone: 30, prestige: 10 }, cottages: 4 },
-  { name: 'City', cost: { wood: 90, stone: 80, prestige: 25 }, cottages: 6 },
-  { name: 'Kingdom', cost: { wood: 160, stone: 150, prestige: 50 }, cottages: 8 },
+  { name: 'Hamlet', cost: null },
+  { name: 'Village', cost: { wood: 20 } },
+  { name: 'Town', cost: { wood: 45, stone: 30, prestige: 10 } },
+  { name: 'City', cost: { wood: 90, stone: 80, prestige: 25 } },
+  { name: 'Kingdom', cost: { wood: 160, stone: 150, prestige: 50 } },
 ];
 
 export function heroById(id) {

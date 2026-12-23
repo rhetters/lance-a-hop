@@ -63,19 +63,21 @@
         <ul class="works" id="works"></ul>
       </section>
 
-      <section class="sheet" id="results" hidden>
-        <p class="r-world" id="r-world"></p>
-        <div class="r-head">
-          <span class="r-score" id="r-score">0</span>
-          <span class="r-label">Score</span>
+      <section class="results" id="results" hidden>
+        <div class="r-panel">
+          <h2 class="r-world" id="r-world"></h2>
+          <div class="r-head">
+            <span class="r-score" id="r-score">0</span>
+            <span class="r-label" id="r-label">Score</span>
+          </div>
+          <dl class="r-minor">
+            <div class="r-tag r-tag-best"><dt>Best</dt><dd id="r-best">0</dd></div>
+            <div class="r-tag r-tag-streak"><dt>Top streak</dt><dd id="r-streak">0</dd></div>
+            <div class="r-haul"><dt>Gathered</dt><dd id="r-haul"></dd></div>
+          </dl>
+          <button type="button" class="r-again" id="again">Again</button>
         </div>
-        <dl class="r-minor">
-          <div><dt>Best</dt><dd id="r-best">0</dd></div>
-          <div><dt>Top streak</dt><dd id="r-streak">0</dd></div>
-          <div class="r-haul"><dt>Gathered</dt><dd id="r-haul"></dd></div>
-        </dl>
-        <button type="button" class="primary" id="again">Again</button>
-        <div class="row-end"><button type="button" class="secondary" id="to-hall">To the hall</button></div>
+        <button type="button" class="r-hall" id="to-hall">To the hall</button>
       </section>
 
       <section class="sheet sheet-pause" id="pause-panel" hidden>

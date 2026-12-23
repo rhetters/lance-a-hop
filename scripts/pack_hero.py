@@ -29,7 +29,7 @@ RIGS = {
     'bounceivere': dict(arm=[(0.02, 0.36, 0.21), (0.06, 0.27, 0.285), (0.24, 0.24, 0.335)], thick=0.062, out=0.215, trim=0.33,
                         left=[(-0.02, 0.34, -0.2), (-0.02, 0.13, -0.24), 0.075, -0.165], crest=(-0.03, 0.87, 1),
                         glove=(74, 100, 152), upper=(46, 76, 140), cuff=(214, 162, 62)),
-    'guinevault': dict(arm=[(0.05, 0.415, 0.18), (0.12, 0.395, 0.245), (0.265, 0.375, 0.34)], thick=0.065, out=0.17, cape=1, hair=0.4),
+    'guinevault': dict(arm=[(0.05, 0.415, 0.18), (0.12, 0.395, 0.245), (0.265, 0.375, 0.34)], thick=0.065, out=0.17, cape=1, hair=0.4, tail=(0.54, 0.26)),
     'uther': dict(arm=[(0.0, 0.365, 0.2), (0.055, 0.29, 0.25), (0.185, 0.275, 0.32)], thick=0.062, out=0.185, trim=0.345,
                   left=[(0.0, 0.36, -0.2), (0.0, 0.14, -0.245), 0.085, -0.17],
                   glove=(66, 138, 88), upper=(34, 92, 62), cuff=(206, 170, 62)),
@@ -277,7 +277,13 @@ def pack(name):
 
     n = len(pos)
     q = (np.clip(w, 0, 1) * 255).round().astype(np.uint8)
-    limbs = np.concatenate([q[:, 4:], np.zeros((n, 2), np.uint8)], 1)
+    tail = np.zeros(n)
+    if 'tail' in RIGS.get(name, {}):
+        # A plait: 0 at its root, 1 at its end.
+        top, length = RIGS[name]['tail']
+        x, y, z = pos.T
+        tail = np.clip((top - y) / length, 0, 1) * (x < -0.09) * (abs(z) < 0.1) * (c[:, 0] > c[:, 2] + 12)
+    limbs = np.concatenate([q[:, 4:], (tail * 255).round().astype(np.uint8)[:, None], np.zeros((n, 1), np.uint8)], 1)
     norm = np.concatenate([(nor * 127).round().astype(np.int8), np.zeros((n, 1), np.int8)], 1)
     assert n < 65536
     out = struct.pack('<II', n, tri.size) + pos.astype('<f4').tobytes() + norm.tobytes() + q[:, :4].tobytes() + limbs.tobytes() + uv.astype('<f4').tobytes() + tri.astype('<u2').tobytes()
