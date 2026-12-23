@@ -64,8 +64,6 @@ export const WORLD = {
 export const QUEST = {
   last: WORLD.platformsPerWorld * WORLD.count - 1,
   points: 1000,
-  // How long the hero stands before it.
-  vigil: 6.2,
 };
 
 export const RALLY = {

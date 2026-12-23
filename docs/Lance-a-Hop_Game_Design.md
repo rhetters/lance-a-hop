@@ -460,7 +460,7 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 ## 24. The quest for the Grail (owner direction, December 2026)
 
 - **The way there.** Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, Heavens. 40 platforms each.
-- **The Grail.** It floats over platform 399 (`QUEST` in `src/config.js`). Landing there pays 1,000 points, saves the best score at once, plays a fanfare, and after the vigil goes to the main menu with no results panel. The platforms before it are laid out exactly as before.
+- **The Grail.** It floats over platform 399 (`QUEST` in `src/config.js`). Landing there pays 1,000 points, saves the best score at once, plays a fanfare, and shows no results panel. The hero stays there until the player presses Return to the Kingdom, which comes up about 2 seconds after the banner is written. The hop to it is always a full charge from middle to middle; every platform before it is laid out exactly as before.
 - **Afterwards.** The save remembers it (`grail`). The Grail then floats over the valley on the main menu and over the hall in Camelot, at the height of whichever hall stands. The quest can be ridden again for a higher score. Reset progress clears it.
 - **Open drops.** All of the Heavens and two stretches of the Cinder Keep (`open` in `src/worlds.js`) have no ground. A miss there falls out of sight, flat on the front or the back and never turning over, shrinking and fading, to a falling whistle and a distant thud (`planDrop`). Everywhere else keeps the fall to the ground.
 - **Mountain weather.** Snow falls, and a gust blows across every 7 to 13 seconds. It is only for show and never moves the hero. Motion set to Less stops the gusts.

@@ -115,7 +115,7 @@ function syncOptions() {
 }
 
 function pause() {
-  if (['results', 'grail', 'done'].includes(sim.mode)) return;
+  if (['results', 'grail'].includes(sim.mode)) return;
   paused = true;
   sim.suspend();
   drainEvents();
@@ -308,7 +308,6 @@ document.addEventListener('click', (e) => {
   if (e.target.closest?.('button')) audio.cue('click');
 }, true);
 
-let questOver = false;
 
 function keepScore(e) {
   const isBest = e.score > store.best;
@@ -377,9 +376,6 @@ function handle(e) {
       ui.showIntro(false);
       ui.showGrail(e.points);
       break;
-    case 'questEnd':
-      questOver = true;
-      break;
     case 'results': {
       const isBest = keepScore(e);
       save(store);
@@ -420,11 +416,6 @@ function frame(now) {
       steps += 1;
     }
     if (steps === 8) acc = 0;
-  }
-  if (questOver) {
-    questOver = false;
-    newRun();
-    goScreen('menu');
   }
   // The painted screens cover the world, so it only draws in play, after a few frames to warm up.
   let world = worldOf(sim.cur);

@@ -116,6 +116,8 @@ export function createGenerator(seed) {
         gap = Math.min(gap, GEN.centreGapCap);
       }
     }
+    // The last hop of the quest takes a full charge, from the middle of one to the middle of the other.
+    if (n === QUEST.last) gap = JUMP.Dmax;
     if (kind !== 'long' && nextLong <= n) nextLong = n + 2;
 
     sameRun = axis === lastAxis ? sameRun + 1 : 1;

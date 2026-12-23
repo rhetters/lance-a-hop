@@ -61,6 +61,8 @@ function buildingAt(land, x, y) {
 // The banner for the Grail: a ribbon that unrolls out of a glow, written on a letter at a time.
 const WON = ['You found the Holy Grail!', 'Congratulations!'];
 const SPARKS = 16;
+// Milliseconds until the way home is offered: about 2 seconds after the last letter is down.
+const HOME_AFTER = 5600;
 
 function writeWon(at) {
   at.replaceChildren();
@@ -153,6 +155,7 @@ export function createUI(handlers) {
     menuGrail: $('menu-grail'),
     found: $('found'),
     won: $('won'),
+    wonHome: $('won-home'),
     questNote: $('quest-note'),
     peopleNote: $('people-note'),
     villageName: $('village-name'),
@@ -181,6 +184,7 @@ export function createUI(handlers) {
   let shownStreak = -1;
   let toastTimer = 0;
   let calm = false;
+  let homeTimer = 0;
   const purse = { wood: 0, stone: 0, prestige: 0 };
   const inFlight = new Set();
   const show = (node, on) => {
@@ -196,6 +200,7 @@ export function createUI(handlers) {
   on('village-back', () => handlers.onBack());
   on('again', () => handlers.onAgain());
   on('to-hall', () => handlers.onHall());
+  on('won-home', () => handlers.onHall());
   on('resume', () => handlers.onResume());
   on('restart', () => handlers.onRestart());
   on('leave', () => handlers.onLeave());
@@ -488,6 +493,8 @@ export function createUI(handlers) {
       show(el.found, true);
       writeWon(el.won);
       show(el.won, true);
+      clearTimeout(homeTimer);
+      homeTimer = setTimeout(() => show(el.wonHome, true), HOME_AFTER);
     },
 
     showPause(value) {
@@ -505,6 +512,8 @@ export function createUI(handlers) {
     hidePanels() {
       show(el.found, false);
       show(el.won, false);
+      clearTimeout(homeTimer);
+      show(el.wonHome, false);
       show(el.results, false);
       show(el.settings, false);
       show(el.pausePanel, false);

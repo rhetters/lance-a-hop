@@ -30,7 +30,7 @@ test('every gap is reachable and no platforms overlap across 10,000 platforms fr
     for (let n = 1; n < COUNT; n++) {
       const p = g.get(n);
       const gap = Math.hypot(p.x - prev.x, p.z - prev.z);
-      assert.ok(gap <= JUMP.Dmax, `seed ${seed} n ${n}: gap ${gap} beyond Dmax`);
+      assert.ok(gap <= JUMP.Dmax + 1e-9, `seed ${seed} n ${n}: gap ${gap} beyond Dmax`);
       assert.ok(gap - p.r >= JUMP.Dmin - 1e-9 || gap - p.r - prev.r > 0, 'shortest hop must not be required to be negative');
       assert.ok(gap - p.r - prev.r >= 0.45, `seed ${seed} n ${n}: rims too close or overlapping`);
       assert.ok(p.r >= GEN.rMin - 1e-9 && p.r <= 1.3 + 1e-9, `radius ${p.r}`);

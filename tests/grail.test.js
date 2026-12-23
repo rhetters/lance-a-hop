@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createSimulation } from '../src/sim/simulation.js';
 import { createGenerator } from '../src/sim/generation.js';
 import { WORLDS, isOpen } from '../src/worlds.js';
-import { QUEST, SCENE } from '../src/config.js';
+import { JUMP, QUEST, SCENE } from '../src/config.js';
 import { hopTo, distanceToNext } from './helpers.js';
 
 function until(sim, done, limit = 900) {
@@ -24,7 +24,7 @@ test('the Grail stands on the last platform of the Heavens and nothing else does
   assert.ok(!p.pickup && !p.royal && p.kind !== 'gate');
 });
 
-test('reaching it pays 1,000 once and then ends the quest without a results panel', () => {
+test('reaching it pays 1,000 once, and the hero stays there until the player leaves', () => {
   for (const seed of [1, 2, 3, 4]) {
     const sim = createSimulation(seed, QUEST.last - 3);
     const events = [];
@@ -34,9 +34,22 @@ test('reaching it pays 1,000 once and then ends the quest without a results pane
     assert.equal(sim.score.total, earned + 1000);
     assert.equal(events.filter((e) => e.type === 'grail').length, 1);
     assert.equal(sim.pressStart(), false);
-    const rest = until(sim, (e) => e.some((x) => x.type === 'questEnd'));
-    assert.ok(rest.some((e) => e.type === 'questEnd'));
+    const rest = until(sim, () => false, 1800);
+    assert.equal(sim.mode, 'grail');
     assert.ok(!rest.some((e) => e.type === 'results'));
+  }
+});
+
+test('the hop to the Grail is a full charge from middle to middle', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const sim = createSimulation(seed, QUEST.last - 1);
+    assert.ok(Math.abs(distanceToNext(sim) - JUMP.Dmax) < 1e-6);
+    // Holding on past full makes no difference.
+    sim.pressStart();
+    sim.holdTime = JUMP.chargeTime * 2;
+    sim.pressEnd();
+    const events = until(sim, (e) => e.some((x) => x.type === 'land' || x.type === 'fall'));
+    assert.equal(events.find((e) => e.type === 'land')?.kind, 'perfect', `seed ${seed}`);
   }
 });
 

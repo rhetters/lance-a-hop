@@ -514,7 +514,7 @@ export class GameRenderer {
       sim.prev.y + (sim.pos.y - sim.prev.y) * alpha,
       sim.prev.z + (sim.pos.z - sim.prev.z) * alpha,
     );
-    const grounded = sim.mode === 'idle' || sim.mode === 'charging' || sim.mode === 'landing' || sim.mode === 'grail' || sim.mode === 'done';
+    const grounded = sim.mode === 'idle' || sim.mode === 'charging' || sim.mode === 'landing' || sim.mode === 'grail';
     const block = this.byIndex.get(sim.cur);
     this.knight.yOffset = grounded && block ? block.y : 0;
     this.knight.gust = this.gust || 0;

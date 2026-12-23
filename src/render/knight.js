@@ -376,7 +376,7 @@ export class Knight {
     this.helm.rotation.x = sim.mode === 'idle' ? tilt : 0;
 
     this.root.rotation.set(0, this.facingAngle, 0);
-    if (sim.mode === 'grail' || sim.mode === 'done') this.rejoice(sim.modeTime);
+    if (sim.mode === 'grail') this.rejoice(sim.modeTime);
     if (fall && fall.drop && fall.t >= fall.hang) this.poseDrop(fall, -pos.y);
     else if (fall) this.poseFall(fall, dt, now);
     this.updateCloth(sim, dt, now);

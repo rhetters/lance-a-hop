@@ -264,12 +264,6 @@ export function createSimulation(seed, startIndex = 0) {
         if (f.t >= f.thud + f.rest) results();
         break;
       }
-      case 'grail':
-        if (sim.modeTime >= QUEST.vigil) {
-          setMode('done');
-          emit('questEnd');
-        }
-        break;
       default:
         break;
     }
