@@ -17,7 +17,7 @@ export const HOUSES = [[22.6, 47.9, 6.6, 1], [77.6, 48.5, 7, -1], [60.9, 93.4, 7
 // The great building in the middle, one painting for each rank: hall-1 for the Village up to
 // hall-4 for the Kingdom's castle. The Hamlet's hall stands in for any not painted yet.
 // The castle takes the whole of its ring; the halls before it leave some green.
-export const hallPlot = (tier) => (tier === 4 ? [50, 61, 34.5] : PLOTS.townHall);
+export const hallPlot = (tier) => (tier === 4 ? [50.7, 61, 33.4] : PLOTS.townHall);
 
 export function hallArt(tier) {
   for (let t = tier; t > 0; t--) if (hasArt(`hall-${t}`)) return `hall-${t}`;

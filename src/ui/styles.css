@@ -400,8 +400,11 @@ button:disabled {
   left: 50%;
   width: calc(var(--u) * 0.54);
   aspect-ratio: 590 / 100;
+  /* The face of the ribbon is the upper two thirds of the picture; the tails hang below. */
+  display: grid;
+  place-content: center;
   margin: 0;
-  padding-top: calc(var(--u) * 0.023);
+  padding-bottom: calc(var(--u) * 0.0275);
   transform: translateX(-52%);
   background: url('../art/ribbon-greet.webp') center / 100% 100% no-repeat;
   color: var(--umber);
@@ -465,7 +468,7 @@ button:disabled {
 }
 
 .menu-row .side {
-  padding: 16px 0 0;
+  padding: 0;
   margin: 0;
 }
 
@@ -516,14 +519,14 @@ button:disabled {
 
 .quest {
   flex: 1.5;
-  height: 78px;
+  gap: 6px;
+  height: 84px;
   border-style: solid;
   border-width: 24px;
   border-image: url('../art/btn-quest.webp') 55 fill / 24px;
 }
 
 .quest span {
-  margin-top: -4px;
   font-family: var(--name);
   font-weight: 700;
   font-size: 34px;
@@ -533,7 +536,7 @@ button:disabled {
 .quest small {
   font-weight: 700;
   font-size: 15px;
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .quest small:empty {
