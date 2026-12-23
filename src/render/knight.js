@@ -3,19 +3,18 @@ import { POSE, JUMP, KNIGHT_SCALE } from '../config.js';
 import { Kit, box, cyl, cone, blob, dome } from './kit.js';
 import { mulberry32 } from '../sim/rng.js';
 import { HEROES } from '../heroes.js';
-import { hasModel, heroModel, paintedLance, wavePennon } from './hero-model.js';
+import { hasModel, heroModel, wavePennon } from './hero-model.js';
+import { weaponFor } from './weapons.js';
 
 const WHITE = '#FFFFFF';
 const SKIN = '#E8C3A0';
 const GOLD = '#D9A93A';
-const LANCE_LEN = 1.34;
-// Where the hand holds the shaft, measured from the butt. The same in every pose.
-const HOLD = 0.26;
 // How far the free arm swings back in the air, in radians.
 const ARM_BACK = 0.8;
-// How the lance sits in the fist when the arm is at rest. Once the lance is level the upper
+// The plain figure's lance: its length, and where the hand holds it, measured from the butt.
+const PLAIN = { length: 1.34, hold: 0.26, rest: [0.26, 1, 0.06] };
+// Once the lance is level the upper
 // arm hangs down and back, the elbow tucks in, and the wrist gives a little.
-const REST = new THREE.Vector3(0.26, 1, 0.06).normalize();
 const UPPER_ARM = new THREE.Vector3(-0.45, -0.85, 0.28).normalize();
 const TUCK = 0.3;
 const WRIST = 0.42;
@@ -61,6 +60,8 @@ export class Knight {
     // Shoulder, elbow, wrist.
     this.joints = [0, 1, 2].map(() => new THREE.Vector3());
     this.turns = [0, 1, 2].map(() => new THREE.Quaternion());
+    this.weapon = PLAIN;
+    this.rest = new THREE.Vector3(...PLAIN.rest).normalize();
     this.lowerFrom = new THREE.Vector3();
     this.lowering = false;
     this.shoulderDown = new THREE.Quaternion();
@@ -98,6 +99,8 @@ export class Knight {
     this.tabard = null;
     this.model = null;
     this.grip.set(0.08, 0.3, 0.22);
+    this.weapon = PLAIN;
+    this.rest.set(...PLAIN.rest).normalize();
     if (hasModel(id)) {
       const model = heroModel(id, () => {
         if (this.id === id) this.setSkin(skin, id);
@@ -131,12 +134,15 @@ export class Knight {
     this.joints.forEach((j, i) => uJoint.value[i].copy(j.set(...this.skin.arm[i])));
     const upper = this.tmpDir.copy(this.joints[1]).sub(this.joints[0]).normalize();
     this.shoulderDown.setFromUnitVectors(upper, UPPER_ARM);
-    this.wristAxis.copy(REST).cross(this.tmpDir.copy(this.joints[2]).sub(this.joints[1])).normalize();
+    this.weapon = weaponFor(this.id);
+    this.rest.set(...this.weapon.rest).normalize();
+    this.wristAxis.copy(this.rest).cross(this.tmpDir.copy(this.joints[2]).sub(this.joints[1])).normalize();
     model.sway.uShoulder.value.set(...this.skin.shoulder);
-    const { shaft, pennon } = paintedLance(LANCE_LEN);
+    const { shaft, pennon } = this.weapon;
     shaft.userData.shared = true;
     this.pennon = pennon;
-    this.lance.add(shaft, pennon);
+    this.lance.add(shaft);
+    if (pennon) this.lance.add(pennon);
   }
 
   buildArmor(rng) {
@@ -392,7 +398,7 @@ export class Knight {
       uAir.value += (air - uAir.value) * (1 - Math.exp(-dt * 16));
       uArm.value += (-ARM_BACK * air - uArm.value) * (1 - Math.exp(-dt * 14));
       uLand.value = land;
-      wavePennon(this.pennon, now);
+      if (this.pennon) wavePennon(this.pennon, now);
       return;
     }
     if (this.plume) {
@@ -413,11 +419,17 @@ export class Knight {
   poseArm() {
     const [shoulder, elbow, wrist] = this.turns;
     const aim = this.tmpDir.copy(this.lanceDir).applyQuaternion(this.tmpQuat.copy(this.body.quaternion).invert());
-    const level = Math.min(1, REST.angleTo(aim) / 1.31);
-    shoulder.identity().slerp(this.shoulderDown, level);
-    wrist.setFromAxisAngle(this.wristAxis, WRIST * level);
+    // 0 at ease, 1 with the lance level. A hammer also swings the other way, up past its rest.
+    const { span } = this.weapon;
+    const pitch = (v) => Math.atan2(v.y, v.x);
+    const level = span
+      ? THREE.MathUtils.clamp((pitch(this.rest) - pitch(aim)) / span, -1, 1)
+      : Math.min(1, this.rest.angleTo(aim) / 1.31);
+    shoulder.identity().slerp(this.shoulderDown, Math.abs(level));
+    if (level < 0) shoulder.invert();
+    wrist.setFromAxisAngle(this.wristAxis, WRIST * Math.max(0, level));
     // The elbow takes up whatever the other two leave over.
-    elbow.setFromUnitVectors(REST, aim).premultiply(this.tmpQuat.setFromAxisAngle(aim, TUCK * level));
+    elbow.setFromUnitVectors(this.rest, aim).premultiply(this.tmpQuat.setFromAxisAngle(aim, TUCK * Math.max(0, level)));
     elbow.premultiply(this.tmpQuat.copy(shoulder).invert()).multiply(this.tmpQuat.copy(wrist).invert());
     this.hand.copy(this.grip);
     for (let i = 2; i >= 0; i--) {
@@ -433,6 +445,7 @@ export class Knight {
   // The hand rides on the body through every squash and lean, and the lance stays in it.
   updateLance(sim, dt, now) {
     const d = this.tmpDir;
+    const { length, hold, rest, low, fly } = this.weapon;
     let rate = 9;
     if (sim.mode === 'charging') {
       // Sinks in step with the squat, from wherever it was at the press. Only a full charge
@@ -440,26 +453,26 @@ export class Knight {
       if (!this.lowering) this.lowerFrom.copy(this.lanceDir);
       const c = sim.charge;
       const from = Math.atan2(this.lowerFrom.y, this.lowerFrom.x);
-      const to = -Math.asin((this.hand.y - 0.02) / (LANCE_LEN - HOLD));
+      const to = low ?? -Math.asin((this.hand.y - 0.02) / (length - hold));
       const pitch = from + (to - from) * c;
       d.set(Math.cos(pitch), Math.sin(pitch), this.lowerFrom.z * (1 - c));
       rate = 1000;
     } else if (sim.mode === 'flying' || sim.mode === 'falling') {
-      d.set(1, 0.1, -0.04).normalize();
+      d.set(1, fly === undefined ? 0.1 : Math.tan(fly), -0.04).normalize();
       rate = 12;
     } else {
       const sway = Math.sin(now * 0.9) * 0.06 + Math.sin(now * 0.37) * 0.04;
-      d.set(0.26 + sway, 1, 0.06).normalize();
+      d.set(rest[0] + sway, rest[1], rest[2]).normalize();
     }
     this.lowering = sim.mode === 'charging';
     this.lanceDir.lerp(d, 1 - Math.exp(-dt * rate)).normalize();
     if (this.model) this.poseArm();
     else this.hand.copy(this.grip);
     this.hand.multiply(this.body.scale).applyQuaternion(this.body.quaternion);
-    this.lanceButt.copy(this.hand).addScaledVector(this.lanceDir, -HOLD);
+    this.lanceButt.copy(this.hand).addScaledVector(this.lanceDir, -hold);
     this.lance.position.copy(this.lanceButt);
     this.lance.quaternion.setFromUnitVectors(Y_AXIS, this.lanceDir);
-    if (this.model) {
+    if (this.model && this.pennon) {
       // The painted pennon turns about the shaft so its face is always toward the player.
       const v = this.tmpDir.copy(this.viewDir);
       v.applyQuaternion(this.tmpQuat.copy(this.root.quaternion).invert());
@@ -475,7 +488,7 @@ export class Knight {
   }
 
   lanceTip(out) {
-    out.copy(this.lanceDir).multiplyScalar(LANCE_LEN).add(this.lanceButt);
+    out.copy(this.lanceDir).multiplyScalar(this.weapon.length).add(this.lanceButt);
     return this.root.localToWorld(out);
   }
 }

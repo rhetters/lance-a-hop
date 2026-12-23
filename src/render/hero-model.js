@@ -54,7 +54,7 @@ async function load(id) {
   map.flipY = false;
   map.anisotropy = 4;
 
-  const sway = { uTime: { value: 0 }, uAir: { value: 0 }, uLand: { value: 0 }, uArm: { value: 0 }, 
+  const sway = { uTime: { value: 0 }, uAir: { value: 0 }, uLand: { value: 0 }, uArm: { value: 0 },
     // The lance arm: each joint has a place and a turn (axis in xyz, angle in w).
     uJoint: { value: [0, 1, 2].map(() => new THREE.Vector3()) }, uTurn: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 1, 0)) }, uShoulder: { value: new THREE.Vector3() } };
   const material = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0 });
