@@ -24,6 +24,8 @@ function clean(data) {
   if (!out.recruited.includes('lance')) out.recruited.unshift('lance');
   if (!out.recruited.includes(out.hero)) out.hero = 'lance';
   for (const k of ['wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  // Local dev server only: a full purse on every load, for testing. Never in the built game.
+  if (import.meta.env?.DEV) for (const k of ['wood', 'stone', 'prestige']) out[k] = Math.max(out[k], 999);
   return out;
 }
 
