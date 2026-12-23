@@ -117,11 +117,16 @@ test('tiers run Hamlet, Village, Town, City, Kingdom', () => {
 
 test('buildings need their tier and their cost, and are built once', () => {
   const s = fresh();
-  assert.equal(buildingState(s, 'tower'), 'short');
+  assert.equal(buildingState(s, 'stoneworks'), 'short');
   assert.equal(buildingState(s, 'bower'), 'locked');
-  bank(s, { wood: 15 });
+  bank(s, { wood: 30 });
+  assert.equal(buildingState(s, 'tower'), 'locked', 'the Mage Tower waits for the Stone Works');
+  assert.equal(build(s, 'stoneworks').ok, true);
+  assert.equal(buildingState(s, 'tower'), 'short', 'it takes stone as well as wood');
+  bank(s, { stone: 10 });
   assert.equal(build(s, 'tower').ok, true);
   assert.equal(s.wood, 0);
+  assert.equal(s.stone, 0);
   assert.equal(build(s, 'tower').reason, 'built');
   assert.equal(build(s, 'bower').reason, 'tier');
 });
@@ -130,7 +135,8 @@ test('recruiting needs the building and enough prestige, and only recruits can r
   const s = fresh();
   assert.equal(heroState(s, 'merlin'), 'locked');
   assert.equal(choose(s, 'merlin'), false);
-  bank(s, { wood: 15, prestige: 49 });
+  bank(s, { wood: 30, stone: 10, prestige: 49 });
+  build(s, 'stoneworks');
   build(s, 'tower');
   assert.equal(heroState(s, 'merlin'), 'short');
   bank(s, { prestige: 1 });
@@ -153,7 +159,7 @@ test('the count is of everything that can be built and paid for, the next rank i
   save.wood = 12;
   assert.deepEqual(buildable(save), ['lumbermill']);
   save.wood = 20;
-  assert.deepEqual(buildable(save), ['lumbermill', 'stoneworks', 'tower', 'rank1']);
+  assert.deepEqual(buildable(save), ['lumbermill', 'stoneworks', 'rank1']);
 });
 
 test('the Beacon waits for the Grail and then costs nothing', () => {

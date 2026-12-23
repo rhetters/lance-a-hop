@@ -55,7 +55,7 @@ export const HEROES = [
 export const BUILDINGS = [
   { id: 'lumbermill', name: 'Lumbermill', tier: 0, cost: { wood: 12 }, note: 'One more wood each find' },
   { id: 'stoneworks', name: 'Stone Works', tier: 0, cost: { wood: 15 }, note: 'Stone may be found' },
-  { id: 'tower', name: 'Mage Tower', tier: 0, cost: { wood: 15 } },
+  { id: 'tower', name: 'Mage Tower', tier: 0, cost: { wood: 15, stone: 10 }, needs: 'stoneworks' },
   { id: 'quarry', name: 'Quarry', tier: 1, cost: { wood: 30, stone: 15 }, needs: 'stoneworks', note: 'One more stone each find' },
   { id: 'bower', name: 'Rose Bower', tier: 1, cost: { wood: 20, stone: 15 } },
   { id: 'tiltyard', name: 'Tiltyard', tier: 1, cost: { wood: 30, stone: 10 } },
