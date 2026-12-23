@@ -1,46 +1,56 @@
-"""Draws the app icon from code-defined shapes: a knight's bucket helm above a platform.
-Flat colours only. Run: python3 scripts/make_icons.py (needs Pillow)."""
-from PIL import Image, ImageDraw
+"""Makes the app icons from the game's own paintings: Sir Lance-a-Hop before the hills of the menu.
+Run from the repo root: python scripts/make_icons.py (needs Pillow and numpy)."""
+from pathlib import Path
 
-SKY = (207, 227, 209)
-TOP = (232, 217, 168)
-SIDE = (181, 138, 75)
-STEEL = (74, 82, 92)
-STEEL_LIGHT = (104, 113, 124)
-SLIT = (28, 27, 29)
-PLUME = (217, 67, 43)
+import numpy as np
+from PIL import Image, ImageFilter
+
+ART = Path('src/art')
+OUT = Path('public/icons')
+S = 1024
 
 
-def draw(size, pad=0.0):
-    s = 4 * size
-    img = Image.new('RGB', (s, s), SKY)
-    d = ImageDraw.Draw(img)
-    k = s * (1 - 2 * pad)
-    o = s * pad
+def art(name):
+    return Image.open(ART / f'{name}.webp').convert('RGBA')
 
-    def X(v):
-        return o + v * k
 
-    # platform: drum seen from above at an angle
-    d.rectangle([X(0.16), X(0.70), X(0.84), X(0.86)], fill=SIDE)
-    d.ellipse([X(0.16), X(0.78), X(0.84), X(0.94)], fill=SIDE)
-    d.ellipse([X(0.16), X(0.60), X(0.84), X(0.80)], fill=TOP)
-    # helm
-    d.rounded_rectangle([X(0.30), X(0.22), X(0.70), X(0.70)], radius=int(k * 0.07), fill=STEEL)
-    d.rectangle([X(0.30), X(0.22), X(0.38), X(0.70)], fill=STEEL_LIGHT)
-    d.rectangle([X(0.30), X(0.41), X(0.70), X(0.465)], fill=SLIT)
-    d.rectangle([X(0.48), X(0.465), X(0.52), X(0.64)], fill=STEEL_LIGHT)
-    # worn plume
-    d.ellipse([X(0.44), X(0.10), X(0.62), X(0.26)], fill=PLUME)
-    d.ellipse([X(0.56), X(0.14), X(0.70), X(0.26)], fill=PLUME)
-    return img.resize((size, size), Image.LANCZOS)
+def knight():
+    # The menu keeps the plume and pennon apart for the wind; here they go back where they were cut.
+    body = art('lance-body')
+    for name, at in (('lance-plume', (20, 85)), ('lance-pennon', (252, 64))):
+        body.alpha_composite(art(name), at)
+    return body
+
+
+def draw(scale, middle, top):
+    """`scale` is the knight's size; `middle` and `top` say where his helm stands, from 0 to 1."""
+    hills = art('menu-bg').crop((330, 480, 1030, 1180)).resize((S, S), Image.LANCZOS)
+    img = hills.filter(ImageFilter.GaussianBlur(5))
+    yy, xx = np.mgrid[0:S, 0:S] / S
+    far = np.hypot(xx - 0.5, yy - 0.42)
+    glow = np.zeros((S, S, 4), 'uint8')
+    glow[..., :3] = (255, 226, 130)
+    glow[..., 3] = np.clip(1 - far / 0.62, 0, 1) ** 1.1 * 215
+    img.alpha_composite(Image.fromarray(glow))
+
+    k = knight()
+    k = k.resize((round(k.width * scale), round(k.height * scale)), Image.LANCZOS)
+    k = k.filter(ImageFilter.UnsharpMask(2.2, 70, 2))
+    # The middle of the helm and the top of the plume in the painting.
+    at = (round(S * middle - 150 * scale), round(S * top - 88 * scale))
+    shade = Image.new('RGBA', (S, S))
+    shade.paste((70, 40, 10, 150), (at[0] + 6, at[1] + 14), k.getchannel('A'))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(14)))
+    over = Image.new('RGBA', (S, S))
+    over.paste(k, at)
+    img.alpha_composite(over)
+    return img.convert('RGB')
 
 
 if __name__ == '__main__':
-    import os
-    out = os.path.join(os.path.dirname(__file__), '..', 'public', 'icons')
-    os.makedirs(out, exist_ok=True)
-    draw(180).save(os.path.join(out, 'apple-touch-icon.png'))
-    draw(192).save(os.path.join(out, 'icon-192.png'))
-    draw(512).save(os.path.join(out, 'icon-512.png'))
-    draw(512, pad=0.1).save(os.path.join(out, 'icon-maskable-512.png'))
+    OUT.mkdir(parents=True, exist_ok=True)
+    plain = draw(2.25, 0.365, 0.225)
+    for size, name in ((180, 'apple-touch-icon'), (192, 'icon-192'), (512, 'icon-512')):
+        plain.resize((size, size), Image.LANCZOS).save(OUT / f'{name}.png', optimize=True)
+    # Phones cut this one to a circle or a rounded square, so he keeps clear of the edges.
+    draw(1.68, 0.405, 0.3).resize((512, 512), Image.LANCZOS).save(OUT / 'icon-maskable-512.png', optimize=True)
