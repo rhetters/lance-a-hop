@@ -264,6 +264,7 @@ export function createUI(handlers) {
   return {
     setScreen(name) {
       el.app.classList.toggle('on-menu', name === 'menu');
+      $('crest').setAttribute('aria-label', name === 'menu' ? 'Settings' : 'Pause');
       el.app.classList.toggle('on-play', name === 'play');
       el.app.classList.toggle('on-page', name === 'people' || name === 'village');
       el.app.classList.toggle('on-people', name === 'people');
@@ -417,8 +418,8 @@ export function createUI(handlers) {
       }
     },
 
-    // `fresh` is the id of whatever was just raised, so it can spring up.
-    renderVillage({ heroId, tier, grail, tierName, next, have, works }, fresh = '') {
+    // `fresh` is the id of whatever was just built, so it can spring up.
+    renderVillage({ heroId, tier, tierName, next, have, works }, fresh = '') {
       el.villageTier.textContent = tierName;
       const homes = HOUSES.slice(0, tier);
       const built = works.filter((w) => w.state === 'built').map((w) => w.id);
@@ -430,10 +431,10 @@ export function createUI(handlers) {
       });
       const stand = (name, id, plot = PLOTS[id]) => el.land.append(sprite(name, plot, fresh === id ? 'building springs' : 'building'));
       stand(hallArt(tier), 'townHall', hallPlot(tier));
-      if (grail) {
+      if (built.includes('beacon')) {
         // Over the tallest point of whichever hall stands, so its height comes from the picture.
         const over = document.createElement('div');
-        over.className = 'grail grail-town';
+        over.className = fresh === 'beacon' ? 'grail grail-town lights' : 'grail grail-town';
         over.append(document.createElement('i'));
         const [x, y, w] = hallPlot(tier);
         const shape = new Image();
@@ -446,7 +447,7 @@ export function createUI(handlers) {
         shape.src = art(hallArt(tier));
         el.land.append(over);
       }
-      for (const w of works) if (w.state === 'built') stand(`b-${w.id}`, w.id);
+      for (const w of works) if (w.state === 'built' && PLOTS[w.id]) stand(`b-${w.id}`, w.id);
       for (const t of TREES) el.land.append(sprite('d-tree', t));
       el.land.append(sprite(`hero-${heroId}`, [50.5, 71, 7.5], 'rider'));
 
@@ -466,16 +467,16 @@ export function createUI(handlers) {
       for (const w of works) {
         const locked = w.state === 'locked';
         const line = locked ? `Requireth ${w.wants}` : w.note;
-        const li = row(`b-${w.id}`, w.name, line, locked);
+        const li = row(PLOTS[w.id] ? `b-${w.id}` : 'grail', w.name, line, locked);
         if (w.state === 'built') {
           const t = document.createElement('span');
           t.className = 'state-tag';
-          t.textContent = 'Raised';
+          t.textContent = 'Built';
           li.append(t);
           continue;
         }
         if (!locked) li.querySelector('.who').append(costLine(w.cost, have));
-        li.append(action('Raise', w.state === 'ready', () => handlers.onBuild(w.id)));
+        li.append(action('Build', w.state === 'ready', () => handlers.onBuild(w.id)));
       }
     },
 

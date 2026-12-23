@@ -64,6 +64,8 @@ export const BUILDINGS = [
   { id: 'vault', name: "Queen's Vault", tier: 2, cost: { wood: 40, stone: 50 } },
   { id: 'keep', name: 'Pendragon Keep', tier: 3, cost: { wood: 60, stone: 90 } },
   { id: 'roundTable', name: 'Round Table Hall', tier: 4, cost: { wood: 100, stone: 120 } },
+  // Paid for by winning the Grail. It has no plot: it lights the Grail over the great hall.
+  { id: 'beacon', name: 'Holy Grail Beacon', tier: 0, cost: {}, grail: true, note: 'Shineth over all Camelot' },
 ];
 
 // Hamlet, Village, Town, City, Kingdom. Each step is a Town Hall upgrade.

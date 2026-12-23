@@ -43,6 +43,7 @@ export function upgradeTier(save) {
 export function buildingState(save, id) {
   const b = buildingById(id);
   if (save.built.includes(id)) return 'built';
+  if (b.grail && !save.grail) return 'locked';
   if (save.tier < b.tier || (b.needs && !save.built.includes(b.needs))) return 'locked';
   return canAfford(save, b.cost) ? 'ready' : 'short';
 }
@@ -82,10 +83,24 @@ export function choose(save, id) {
   return true;
 }
 
-// Whether the save can pay for the next rank or any building right now.
-export function canRaise(save) {
+// Everything the save could build right now: buildings by id, and the next rank as rank1 to rank4.
+export function buildable(save) {
   const next = nextTier(save);
-  return (!!next && canAfford(save, next.cost)) || BUILDINGS.some((b) => buildingState(save, b.id) === 'ready');
+  const out = BUILDINGS.filter((b) => buildingState(save, b.id) === 'ready').map((b) => b.id);
+  if (next && canAfford(save, next.cost)) out.push(`rank${next.tier}`);
+  return out;
+}
+
+// Whether any of it is new since the player last looked. What can no longer be built is forgotten,
+// so it is news again when it comes back.
+export function buildNews(save) {
+  const now = buildable(save);
+  save.seen = save.seen.filter((id) => now.includes(id));
+  return save.runs > 0 && now.some((id) => !save.seen.includes(id));
+}
+
+export function markSeen(save) {
+  save.seen = buildable(save);
 }
 
 export { HEROES, BUILDINGS, TIERS };

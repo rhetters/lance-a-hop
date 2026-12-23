@@ -4,7 +4,7 @@ import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { ROYAL, WORLD } from '../src/config.js';
 import { HEROES, BUILDINGS, TIERS, heroById, pickupKind, gatherFrom } from '../src/heroes.js';
-import { bank, build, buildingState, recruit, heroState, upgradeTier, nextTier, choose, canRaise } from '../src/sim/progress.js';
+import { bank, build, buildingState, recruit, heroState, upgradeTier, nextTier, choose, buildNews, markSeen } from '../src/sim/progress.js';
 import { hopTo, distanceToNext } from './helpers.js';
 
 const fresh = () => ({ wood: 0, stone: 0, prestige: 0, tier: 0, built: [], recruited: ['lance'], hero: 'lance' });
@@ -147,10 +147,30 @@ test('every hero but the first needs a real building, and King Arthur comes last
   assert.equal(BUILDINGS.find((b) => b.id === arthur.needs).tier, TIERS.length - 1);
 });
 
-test('the village calls only when something there can be paid for', () => {
-  const save = { wood: 0, stone: 0, prestige: 0, tier: 0, built: [], recruited: ['lance'] };
-  assert.equal(canRaise(save), false);
-  assert.equal(canRaise({ ...save, wood: 999, stone: 999, prestige: 999 }), true);
-  const all = { ...save, wood: 999, stone: 999, prestige: 999, tier: TIERS.length - 1, built: BUILDINGS.map((b) => b.id) };
-  assert.equal(canRaise(all), false);
+test('the village calls once for each thing that becomes buildable', () => {
+  const save = { ...fresh(), runs: 0, seen: [], grail: false };
+  assert.equal(buildNews({ ...save, wood: 999 }), false, 'never before the first quest');
+  save.runs = 1;
+  assert.equal(buildNews(save), false);
+  save.wood = 12;
+  assert.equal(buildNews(save), true);
+  markSeen(save);
+  assert.equal(buildNews(save), false);
+  save.wood = 15;
+  assert.equal(buildNews(save), true, 'the Stone Works and the Mage Tower are new');
+  markSeen(save);
+  save.wood = 0;
+  assert.equal(buildNews(save), false);
+  save.wood = 12;
+  assert.equal(buildNews(save), true, 'news again once it can be paid for again');
+});
+
+test('the Beacon waits for the Grail and then costs nothing', () => {
+  assert.equal(BUILDINGS.at(-1).id, 'beacon');
+  const save = { ...fresh(), runs: 1, seen: [], grail: false };
+  assert.equal(buildingState({ ...save, wood: 999, stone: 999, prestige: 999, tier: 4 }, 'beacon'), 'locked');
+  save.grail = true;
+  assert.equal(buildNews(save), true);
+  assert.equal(build(save, 'beacon').ok, true);
+  assert.equal(buildNews(save), false);
 });

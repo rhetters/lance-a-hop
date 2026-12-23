@@ -5,7 +5,7 @@ import { HEROES, BUILDINGS, TIERS, heroById, buildingById, gatherFrom } from './
 import { createSimulation } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
-import { build, buildingState, heroState, recruit, choose, nextTier, upgradeTier, shortfall, canAfford, canRaise } from './sim/progress.js';
+import { build, buildingState, heroState, recruit, choose, nextTier, upgradeTier, shortfall, canAfford, buildNews, markSeen } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
@@ -55,7 +55,7 @@ function menuModel() {
     grail: store.grail,
     justWon: store.justWon,
     tier: store.tier,
-    calls: store.villageCalls,
+    calls: buildNews(store),
     tierName: TIERS[store.tier].name,
     evening: hour >= 17 || hour < 5,
     ready: HEROES.filter((h) => heroState(store, h.id) === 'ready').length,
@@ -80,7 +80,6 @@ function villageModel() {
   return {
     heroId: store.hero,
     tier: store.tier,
-    grail: store.grail,
     tierName: TIERS[store.tier].name,
     have: store,
     next: next ? { name: next.name, cost: next.cost, affordable: canAfford(store, next.cost) } : null,
@@ -89,10 +88,15 @@ function villageModel() {
       name: b.name,
       cost: b.cost,
       state: buildingState(store, b.id),
-      wants: store.tier < b.tier ? `a ${TIERS[b.tier].name}` : b.needs ? the(b.needs) : '',
+      wants: store.tier < b.tier ? `a ${TIERS[b.tier].name}` : b.needs ? the(b.needs) : b.grail ? 'the Holy Grail' : '',
       note: b.note || `Home of ${HEROES.find((h) => h.needs === b.id).name}`,
     })),
   };
+}
+
+function lookedAt() {
+  markSeen(store);
+  save(store);
 }
 
 function goScreen(name) {
@@ -137,11 +141,12 @@ const ui = createUI({
     goScreen('people');
   },
   onVillage() {
-    store.villageCalls = false;
-    save(store);
+    lookedAt();
     goScreen('village');
   },
   onBack() {
+    // Everything on the village page has been seen, with whatever was opened up while there.
+    if (screen === 'village') lookedAt();
     goScreen('menu');
   },
   onAgain: newRun,
@@ -240,7 +245,7 @@ const ui = createUI({
     audio.strum();
     applyGather();
     ui.setPurse(store);
-    ui.toast(`The ${buildingById(id).name} is raised`);
+    ui.toast(`The ${buildingById(id).name} is built`);
     ui.renderVillage(villageModel(), id);
   },
   onPoke() {
@@ -320,11 +325,6 @@ function keepScore(e) {
   return isBest;
 }
 
-// After a quest the village button glows if there is something there to raise.
-function callHome() {
-  if (canRaise(store)) store.villageCalls = true;
-}
-
 function handle(e) {
   view.onEvent(e, sim);
   switch (e.type) {
@@ -379,7 +379,6 @@ function handle(e) {
       keepScore(e);
       store.grail = true;
       store.justWon = true;
-      callHome();
       save(store);
       audio.setScene('grail');
       audio.triumph();
@@ -388,7 +387,6 @@ function handle(e) {
       break;
     case 'results': {
       const isBest = keepScore(e);
-      callHome();
       save(store);
       audio.setScene('results');
       audio.results(isBest && e.score > 0);

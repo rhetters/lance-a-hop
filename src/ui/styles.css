@@ -154,6 +154,10 @@ button:disabled {
   transition: transform 90ms ease-out;
 }
 
+.on-menu .crest {
+  background-image: url('../art/crest-cog.webp');
+}
+
 .crest:active {
   transform: translateY(2px) scale(0.93);
 }
@@ -416,6 +420,10 @@ button:disabled {
 
 .grail-town i {
   animation: none;
+}
+
+.grail-town.lights {
+  animation: won-home 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both, hover 3.4s 0.9s ease-in-out infinite;
 }
 
 @keyframes hover {
@@ -1039,8 +1047,13 @@ button:disabled {
   padding: 5px 0 5px 5px;
 }
 
+/* What is not unlocked yet is only a black shape, on a lighter ground so that it shows. */
+.works .is-locked .pic {
+  background: radial-gradient(closest-side, #6a9bcb 30%, rgba(79, 123, 168, 0.75) 62%, rgba(79, 123, 168, 0));
+}
+
 .works .is-locked .pic img {
-  filter: brightness(0.62) saturate(0.7);
+  filter: brightness(0);
 }
 
 .lock {
