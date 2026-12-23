@@ -316,15 +316,27 @@ button:disabled {
   will-change: transform;
 }
 
+/* The first run's one instruction, on a ribbon in the open ground under the hero. */
 .intro {
   position: absolute;
-  left: calc(env(safe-area-inset-left) + 28px);
-  right: 28px;
-  bottom: 29%;
+  bottom: calc(env(safe-area-inset-bottom) + 8%);
+  left: 50%;
+  width: min(88%, 430px);
+  aspect-ratio: 590 / 125;
+  display: grid;
+  place-content: center;
   margin: 0;
-  color: var(--ink);
+  /* The face of the ribbon is the upper part of the picture; the tails hang below. */
+  padding-bottom: min(5.5%, 24px);
+  translate: -50% 0;
+  background: url('../art/ribbon-greet.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-family: var(--name);
   font-weight: 700;
-  font-size: 21px;
+  font-size: clamp(18px, calc(var(--u) * 0.06), 26px);
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
   pointer-events: none;
 }
 

@@ -255,7 +255,7 @@ World names appear in the UI only on the results panel and only as plain text.
 
 The first launch only:
 - The knight stands on the first platform. Platform 2 is already visible.
-- One line of text near the bottom third: `Hold, then release`. It is the only instruction ever shown.
+- One line of text on a ribbon, centred in the open ground at the bottom: `Hold, then release`. It is the only instruction ever shown.
 - The line disappears at the first pointer down and never returns, including after reinstall of the home screen shortcut if local data persists.
 - Platforms 0 to 2 use the soft entry values (Section 7). Perfect landings on these three platforms are easier because the radius is larger, with no extra hidden assist.
 - No overlay, no arrow, no hand animation, no pause for reading.
