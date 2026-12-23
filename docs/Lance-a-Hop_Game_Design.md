@@ -353,7 +353,7 @@ Target: iPhone Safari and the home screen standalone mode, then any modern mobil
 - Persistence in `localStorage`: best score, top streak, total runs, settings, first-run flag. Wrap access in try and catch, since private browsing can throw.
 - Structure: separate modules for input, simulation (pure, no rendering, testable with a seed), generation, rendering, audio, UI, and persistence.
 - Tests: unit tests for jump math, landing resolution, generation reachability (every gap reachable with `D <= Dmax`), scoring, and Rally.
-- Debug: a hidden query flag (`?debug`) that shows frame time and seed. Not reachable from normal UI.
+- Debug: a hidden query flag (`?debug`) that shows frame time and seed. Only on the local dev server, never in the built game.
 
 ## 18. Tuning table
 

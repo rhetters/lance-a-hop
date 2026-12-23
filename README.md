@@ -36,7 +36,7 @@ Not reachable from the normal UI.
 
 | URL | Effect |
 | --- | --- |
-| `?debug` | Shows frame time, seed, and platform index |
+| `?debug` | Shows frame time, seed, and platform index. All of these work only on the local dev server |
 | `?debug&world=7` | Starts in world 7, 6 platforms past its gate (palette fully faded in) |
 | `?debug&world=7&gate` | Starts on world 7's gate platform |
 | `?debug&world=10&last` | Starts three hops from the Grail |

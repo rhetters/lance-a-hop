@@ -13,7 +13,8 @@ import { bindInput } from './platform/input.js';
 import { LEVELS, load, save, resetProgress, musicOn } from './platform/persistence.js';
 
 const params = new URLSearchParams(location.search);
-const DEBUG = params.has('debug');
+// Only on the local dev server, never in the built game.
+const DEBUG = import.meta.env.DEV && params.has('debug');
 const debugStart = DEBUG ? Math.max(0, Math.min(9, parseInt(params.get('world') || '1', 10) - 1)) * 40 + (params.has('gate') ? 0 : params.has('last') ? 36 : 6) : 0;
 const debugSeed = DEBUG && params.has('seed') ? parseInt(params.get('seed'), 10) >>> 0 : 0;
 
@@ -491,7 +492,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 
-// Hidden test hook, reachable only with ?debug.
+// Test hook, on the local dev server with ?debug.
 if (DEBUG) window.lah = { sim, view, store };
 
 drainEvents();
