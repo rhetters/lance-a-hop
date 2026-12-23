@@ -15,7 +15,6 @@ npm run build      # production build in dist/, including the offline service wo
 npm run preview    # serve the production build
 ```
 
-The dev server tops wood, stone and prestige up to 999 on every load, for testing. The built game never does.
 
 The service worker only registers in production builds. To test offline play, use `npm run build && npm run preview`.
 
