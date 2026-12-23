@@ -13,10 +13,12 @@ const LANCE_LEN = 1.34;
 const HOLD = 0.26;
 // How far the free arm swings back in the air, in radians.
 const ARM_BACK = 0.8;
-// How the lance sits in the fist when the forearm is at rest, and how far the elbow
-// tucks in toward the hip once the lance is level.
+// How the lance sits in the fist when the arm is at rest. Once the lance is level the upper
+// arm hangs down and back, the elbow tucks in, and the wrist gives a little.
 const REST = new THREE.Vector3(0.26, 1, 0.06).normalize();
-const TUCK = 0.35;
+const UPPER_ARM = new THREE.Vector3(-0.45, -0.85, 0.28).normalize();
+const TUCK = 0.3;
+const WRIST = 0.42;
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 
 function easeOutBack(t, s = 1.6) {
@@ -56,8 +58,11 @@ export class Knight {
     this.tmpDir = new THREE.Vector3();
     this.hand = new THREE.Vector3();
     this.grip = new THREE.Vector3();
-    this.elbow = new THREE.Vector3();
-    this.bend = new THREE.Quaternion();
+    // Shoulder, elbow, wrist.
+    this.joints = [0, 1, 2].map(() => new THREE.Vector3());
+    this.turns = [0, 1, 2].map(() => new THREE.Quaternion());
+    this.shoulderDown = new THREE.Quaternion();
+    this.wristAxis = new THREE.Vector3();
     this.viewDir = new THREE.Vector3(0, 0, 1);
     this.tmpQuat = new THREE.Quaternion();
     this.tabardBase = new THREE.Color();
@@ -120,8 +125,11 @@ export class Knight {
     mesh.userData.shared = true;
     this.body.add(mesh);
     this.grip.set(...this.skin.grip);
-    this.elbow.set(...this.skin.elbow);
-    model.sway.uElbow.value.copy(this.elbow);
+    const { uJoint } = model.sway;
+    this.joints.forEach((j, i) => uJoint.value[i].copy(j.set(...this.skin.arm[i])));
+    const upper = this.tmpDir.copy(this.joints[1]).sub(this.joints[0]).normalize();
+    this.shoulderDown.setFromUnitVectors(upper, UPPER_ARM);
+    this.wristAxis.copy(REST).cross(this.tmpDir.copy(this.joints[2]).sub(this.joints[1])).normalize();
     model.sway.uShoulder.value.set(...this.skin.shoulder);
     const { shaft, pennon } = paintedLance(LANCE_LEN);
     shaft.userData.shared = true;
@@ -398,19 +406,26 @@ export class Knight {
     if (this.pennon) this.pennon.rotation.y = 0.45 * Math.sin(now * 8.5) + 0.2 * gust;
   }
 
-  // Bends the arm at the elbow. Forearm, wrist, fist and lance turn as one, so the grip never
-  // changes, and the hand goes wherever that carries it.
-  bendArm() {
+  // Poses the lance arm for the way the lance points: shoulder, elbow, wrist. The fist never
+  // moves along the shaft, and the hand goes wherever the arm carries it.
+  poseArm() {
+    const [shoulder, elbow, wrist] = this.turns;
     const aim = this.tmpDir.copy(this.lanceDir).applyQuaternion(this.tmpQuat.copy(this.body.quaternion).invert());
-    this.bend.setFromUnitVectors(REST, aim);
     const level = Math.min(1, REST.angleTo(aim) / 1.31);
-    this.bend.premultiply(this.tmpQuat.setFromAxisAngle(aim, TUCK * level));
-    this.hand.copy(this.grip).sub(this.elbow).applyQuaternion(this.bend).add(this.elbow);
-    const { uBend, uBendAxis } = this.model.sway;
-    const q = this.bend;
-    const s = Math.hypot(q.x, q.y, q.z);
-    uBend.value = 2 * Math.atan2(s, q.w);
-    if (s > 1e-5) uBendAxis.value.set(q.x / s, q.y / s, q.z / s);
+    shoulder.identity().slerp(this.shoulderDown, level);
+    wrist.setFromAxisAngle(this.wristAxis, WRIST * level);
+    // The elbow takes up whatever the other two leave over.
+    elbow.setFromUnitVectors(REST, aim).premultiply(this.tmpQuat.setFromAxisAngle(aim, TUCK * level));
+    elbow.premultiply(this.tmpQuat.copy(shoulder).invert()).multiply(this.tmpQuat.copy(wrist).invert());
+    this.hand.copy(this.grip);
+    for (let i = 2; i >= 0; i--) {
+      const q = this.turns[i];
+      this.hand.sub(this.joints[i]).applyQuaternion(q).add(this.joints[i]);
+      const s = Math.hypot(q.x, q.y, q.z);
+      const turn = this.model.sway.uTurn.value[i];
+      if (s < 1e-5) turn.set(0, 0, 1, 0);
+      else turn.set(q.x / s, q.y / s, q.z / s, 2 * Math.atan2(s, q.w));
+    }
   }
 
   // The hand rides on the body through every squash and lean, and the lance stays in it.
@@ -430,7 +445,7 @@ export class Knight {
       d.set(0.26 + sway, 1, 0.06).normalize();
     }
     this.lanceDir.lerp(d, 1 - Math.exp(-dt * rate)).normalize();
-    if (this.model) this.bendArm();
+    if (this.model) this.poseArm();
     else this.hand.copy(this.grip);
     this.hand.multiply(this.body.scale).applyQuaternion(this.body.quaternion);
     this.lanceButt.copy(this.hand).addScaledVector(this.lanceDir, -HOLD);

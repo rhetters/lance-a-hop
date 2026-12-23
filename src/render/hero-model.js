@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { art } from '../ui/art.js';
 
 // Sculpted heroes, packed by scripts/pack_hero.py. One mesh each, with weights that let
-// the plume, cape, left arm and lance forearm move in the vertex shader.
+// the plume, cape and arms move in the vertex shader.
 const FILES = import.meta.glob('../models/*.{bin,webp}', { eager: true, query: '?url', import: 'default' });
 const cache = new Map();
 
@@ -46,6 +46,7 @@ async function load(id) {
   g.setAttribute('position', new THREE.BufferAttribute(take(Float32Array, points * 3), 3));
   g.setAttribute('normal', new THREE.BufferAttribute(take(Int8Array, points * 4), 4, true));
   g.setAttribute('soft', new THREE.BufferAttribute(take(Uint8Array, points * 4), 4, true));
+  g.setAttribute('limb', new THREE.BufferAttribute(take(Uint8Array, points * 4), 4, true));
   g.setAttribute('uv', new THREE.BufferAttribute(take(Float32Array, points * 2), 2));
   g.setIndex(new THREE.BufferAttribute(take(Uint16Array, corners), 1));
   g.computeBoundingSphere();
@@ -53,13 +54,16 @@ async function load(id) {
   map.flipY = false;
   map.anisotropy = 4;
 
-  const sway = { uTime: { value: 0 }, uAir: { value: 0 }, uLand: { value: 0 }, uArm: { value: 0 }, uBend: { value: 0 }, uBendAxis: { value: new THREE.Vector3(0, 0, 1) }, uElbow: { value: new THREE.Vector3() }, uShoulder: { value: new THREE.Vector3() } };
+  const sway = { uTime: { value: 0 }, uAir: { value: 0 }, uLand: { value: 0 }, uArm: { value: 0 }, 
+    // The lance arm: each joint has a place and a turn (axis in xyz, angle in w).
+    uJoint: { value: [0, 1, 2].map(() => new THREE.Vector3()) }, uTurn: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 1, 0)) }, uShoulder: { value: new THREE.Vector3() } };
   const material = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0 });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, sway);
-    shader.vertexShader = `attribute vec4 soft;
-uniform float uTime, uAir, uLand, uArm, uBend;
-uniform vec3 uBendAxis, uElbow, uShoulder;
+    shader.vertexShader = `attribute vec4 soft, limb;
+uniform float uTime, uAir, uLand, uArm;
+uniform vec3 uJoint[3], uShoulder;
+uniform vec4 uTurn[3];
 vec3 turnZ(vec3 v, float a) {
   float s = sin(a), c = cos(a);
   return vec3(v.x * c - v.y * s, v.x * s + v.y * c, v.z);
@@ -69,12 +73,14 @@ vec3 turnAbout(vec3 v, vec3 k, float a) {
   return v * c + cross(k, v) * sin(a) + k * dot(k, v) * (1.0 - c);
 }
 ${shader.vertexShader}`.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-      objectNormal = turnAbout(turnZ(objectNormal, uArm * soft.z), uBendAxis, uBend * soft.w);`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      objectNormal = turnZ(objectNormal, uArm * soft.z);
+      vec3 share = vec3(limb.x, soft.w, limb.y);
+      for (int i = 2; i >= 0; i--) objectNormal = turnAbout(objectNormal, uTurn[i].xyz, uTurn[i].w * share[i]);`).replace('#include <begin_vertex>', `#include <begin_vertex>
       // Back, and a little outward so the hand clears the cape.
       transformed.z -= abs(uArm) * soft.z * 0.4 * max(0.0, uShoulder.y - position.y);
       transformed = uShoulder + turnZ(transformed - uShoulder, uArm * soft.z);
-      // Forearm, wrist and fist turn about the elbow as one stiff piece.
-      transformed = uElbow + turnAbout(transformed - uElbow, uBendAxis, uBend * soft.w);
+      // Wrist first, then elbow, then shoulder, each carrying everything past it.
+      for (int i = 2; i >= 0; i--) transformed = uJoint[i] + turnAbout(transformed - uJoint[i], uTurn[i].xyz, uTurn[i].w * share[i]);
       float plume = soft.x;
       float cape = soft.y;
       transformed.y += plume * (0.030 * sin(uTime * 3.1 - plume * 2.6) - 0.10 * uAir + 0.07 * uLand);

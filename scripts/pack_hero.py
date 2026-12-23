@@ -3,14 +3,15 @@
 # In:  art/models/<name>.glb, uncompressed, facing +X.   Out: src/models/<name>.bin and .webp
 #
 # The figure is stood on the ground and scaled to HEIGHT. Every point also
-# gets four weights (plume, cape, left arm, forearm), so the game can move those parts
-# without a skeleton.
+# gets six weights (plume, cape, left arm, forearm, whole lance arm, wrist), so the game can
+# move those parts without a skeleton.
 import io, json, struct, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
 
 HEIGHT = 1.02
+SHOULDER = np.array([0.012, 0.375, 0.17])
 ELBOW = np.array([0.05, 0.325, 0.235])
 FOREARM = np.array([0.808, 0.0, 0.589])
 TYPES = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
@@ -78,19 +79,37 @@ def pack(name):
     off = np.linalg.norm(pos - ELBOW - along[:, None] * FOREARM, axis=1)
     hand = ramp(along, -0.022, 0.03) * (z > 0.17) * (off < 0.085) * (y < 0.398)
 
+    # The whole lance arm hangs from the shoulder. The plate on top follows only part of the way.
+    down = (ELBOW - SHOULDER) / np.linalg.norm(ELBOW - SHOULDER)
+    reach = (pos - SHOULDER) @ down
+    side = np.linalg.norm(pos - SHOULDER - reach[:, None] * down, axis=1)
+    near = (side < 0.095) & (z > 0.14) & (y > 0.24) & (y < 0.42) & (metal | (along > -0.06))
+    plate = near & (y > 0.335) & (x < 0.035)
+    limb = np.where(hand > 0, 1, np.where(plate, 0.35, ramp(reach, -0.02, 0.03) * near))
+    wrist = ramp(along, 0.07, 0.125) * hand
+
+    # Cloth that was sculpted joined to an arm is cut free there, or it would be dragged along.
+    w = np.stack([plume, cape, arm, hand, limb, wrist], 1).astype(float)
+    tri = idx.reshape(-1, 3).astype(np.int64)
+    cloth = ~metal & (hand == 0) & (y < 0.42) & (y > 0.15)
+    pulled = (np.ptp(w[tri][:, :, 2], 1) > 0.35) | ((np.ptp(w[tri][:, :, 4], 1) > 0.35) & cloth[tri].any(1))
+    at, n = tri[pulled].ravel(), len(pos)
+    still = w[at].reshape(-1, 3, 6).copy()
+    still[:, :, 2:] = still[:, :, 2:].min(1, keepdims=True)
+    tri[pulled] = np.arange(n, n + len(at)).reshape(-1, 3)
+    pos, nor, uv, c = (np.concatenate([v, v[at]]) for v in (pos, nor, uv, c))
+    w = np.concatenate([w, still.reshape(-1, 6)])
+
     n = len(pos)
-    q = lambda v: (np.clip(v, 0, 1) * 255).round().astype(np.uint8)
-    soft = np.stack([q(plume), q(cape), q(arm), q(hand)], 1)
+    q = (np.clip(w, 0, 1) * 255).round().astype(np.uint8)
+    limbs = np.concatenate([q[:, 4:], np.zeros((n, 2), np.uint8)], 1)
     norm = np.concatenate([(nor * 127).round().astype(np.int8), np.zeros((n, 1), np.int8)], 1)
     assert n < 65536
-    out = struct.pack('<II', n, len(idx)) + pos.astype('<f4').tobytes() + norm.tobytes() + soft.tobytes() + uv.astype('<f4').tobytes() + idx.astype('<u2').tobytes()
+    out = struct.pack('<II', n, tri.size) + pos.astype('<f4').tobytes() + norm.tobytes() + q[:, :4].tobytes() + limbs.tobytes() + uv.astype('<f4').tobytes() + tri.astype('<u2').tobytes()
     Path(f'src/models/{name}.bin').write_bytes(out)
     img.resize((1024, 1024), Image.LANCZOS).save(f'src/models/{name}.webp', quality=86, method=5)
-    print(name, n, 'points', len(idx) // 3, 'faces', len(out) // 1024, 'KB, x', pos[:, 0].min().round(2), pos[:, 0].max().round(2), 'z', pos[:, 2].min().round(2), pos[:, 2].max().round(2))
-    # A tear shows up as one edge whose two ends move very differently.
-    tri = idx.reshape(-1, 3)
-    print('  largest weight step on an edge: arm', np.ptp(arm[tri], 1).max().round(2), 'over', int((np.ptp(arm[tri], 1) > 0.5).sum()), 'faces, hand', np.ptp(hand[tri], 1).max().round(2))
-    return pos, c, plume, cape, arm, hand, tri
+    print(name, n, 'points', len(tri), 'faces', int(pulled.sum()), 'cut free', len(out) // 1024, 'KB')
+    return pos, c, w, tri
 
 
 if __name__ == '__main__':
