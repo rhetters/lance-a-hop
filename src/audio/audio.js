@@ -1,6 +1,6 @@
 import { WORLDS } from '../worlds.js';
 import { FALL } from '../config.js';
-import { Songs } from './songs.js';
+import { ONCE, Songs } from './songs.js';
 import { streakChord } from './tunes.js';
 import longFall from '../sounds/long-fall.mp3';
 import bigBubble from '../sounds/big-bubble.mp3';
@@ -33,6 +33,7 @@ export class Audio {
     this.loud = LOUDEST.all;
     this.musicLoud = LOUDEST.music;
     this.perfects = 0;
+    this.encore = false;
     this.nextLute = 0;
     this.luteDegree = 4;
     this.drone = null;
@@ -65,6 +66,10 @@ export class Audio {
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this.loadSamples();
       this.songs = new Songs(this.ctx, this.musicBus);
+      this.songs.onEnd = () => {
+        this.encore = false;
+        this.pickSong();
+      };
       if (this.music) this.startDrone();
       this.pickSong();
     }
@@ -109,17 +114,21 @@ export class Audio {
     this.pickSong();
   }
 
-  // Where the player is: menu, people, camelot, stage, results or grail. The Grail's song carries on
-  // over the main menu until the player goes somewhere from there.
+  // Where the player is: menu, people, camelot, stage, results or grail. Once the Grail's song has
+  // begun it plays to its end, wherever the player goes.
   setScene(name) {
-    if (name === this.scene || (this.scene === 'grail' && name === 'menu')) return;
+    if (name === this.scene) return;
     this.scene = name;
+    if (name === 'grail') {
+      this.encore = true;
+      this.songs?.forget();
+    }
     this.pickSong();
   }
 
   wantedSongs() {
-    if (this.scene !== 'stage') return [`music-${this.scene}`];
-    return [`music-stage-${String(this.world + 1).padStart(2, '0')}`];
+    const here = this.scene === 'stage' ? `music-stage-${String(this.world + 1).padStart(2, '0')}` : `music-${this.scene}`;
+    return this.encore ? [ONCE, here] : [here];
   }
 
   // The built-in lute and drone step aside while there is a song to play.
@@ -451,12 +460,12 @@ export class Audio {
     this.wind(t + 0.8, 1.5, 850, 300, 0.14);
   }
 
-  // The Grail: trumpets in three parts climb to a long chord and bells fall after it. The Grail has
-  // a song of its own, so these are for when that cannot be heard.
+  // The Grail: trumpets in three parts climb to a long chord and bells fall after it. They sound
+  // over the quiet opening of the Grail's own song, and in its key.
   triumph() {
-    if (!this.ready || (this.music && this.song && navigator.onLine)) return;
+    if (!this.ready) return;
     const t = this.ctx.currentTime + 0.15;
-    const root = 62;
+    const root = this.music && this.songs?.tune ? this.key().root : 62;
     let at = t;
     const call = [
       [0, 0.2], [0, 0.1], [0, 0.1], [4, 0.36], [0, 0.18], [4, 0.18], [7, 0.62],

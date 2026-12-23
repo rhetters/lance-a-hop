@@ -20,6 +20,12 @@ export function holeLines(gen, lo, hi) {
   return out;
 }
 
+// Whether any of a platform's foot hangs over the hole, whose edge wanders by up to 0.4. The ones
+// just before and after the broken stretch often do.
+export function overHole(gen, p) {
+  return isHoled(p) || holeGap(holeLines(gen, p.index - 3, p.index + 3), p.x, p.z) < p.r + 0.4;
+}
+
 // How far a spot is outside the hole. Less than nothing is inside it.
 export function holeGap(lines, x, z) {
   let best = Infinity;

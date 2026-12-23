@@ -104,13 +104,19 @@ export class RoyalArch {
     this.blowT = -1;
   }
 
-  place(p, nextAxis, y) {
+  // Where there is no ground to stand on, the posts are short and hold on to the platform's sides.
+  place(p, nextAxis, y, held) {
     const w = p.r + 0.16;
     this.group.visible = true;
     this.group.position.set(p.x, y, p.z);
     this.group.rotation.set(0, nextAxis === 0 ? 0 : Math.PI / 2, 0);
     this.posts[0].position.set(0, 0, -w);
     this.posts[1].position.set(0, 0, w);
+    const tall = held ? (ARCH_TOP + 0.55) / (ARCH_TOP - B) : 1;
+    for (const post of this.posts) {
+      post.scale.y = tall;
+      post.position.y = ARCH_TOP * (1 - tall);
+    }
     this.arc.scale.set(1, 0.5, w);
     this.key.position.set(0, ARCH_TOP + 0.08 + w * 0.5, 0);
     this.pole.position.set(0, ARCH_TOP + 0.2 + w * 0.5, 0);

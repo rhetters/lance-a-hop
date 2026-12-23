@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { WORLDS } from '../src/worlds.js';
 import { GATE, STAGES, kindOf, placeOf } from '../src/render/stages.js';
+import { holeGap, holeLines, isHoled, overHole } from '../src/sim/hole.js';
 import { songNames, streakChord } from '../src/audio/tunes.js';
 import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
@@ -96,4 +97,21 @@ test('a song named for several stages plays through all of them', () => {
 test('one more trumpet for each perfect landing in a row, five at most', () => {
   assert.deepEqual([1, 2, 3, 4, 5, 6, 20].map((n) => streakChord(n, true).length), [1, 2, 3, 4, 5, 5, 5]);
   assert.deepEqual(streakChord(5, false), [0, 4, 7, 12, 16]);
+});
+
+test('a platform whose foot hangs over the hole stands on a pillar', () => {
+  let edges = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const gen = createGenerator(seed);
+    for (let n = 320; n < 360; n++) {
+      const p = gen.get(n);
+      // The spots round its foot that lie clear inside the hole.
+      const lines = holeLines(gen, 320, 359);
+      let over = false;
+      for (let a = 0; a < 6.28; a += 0.2) over ||= holeGap(lines, p.x + Math.cos(a) * p.r, p.z + Math.sin(a) * p.r) < 0;
+      if (over) assert.ok(overHole(gen, p), `seed ${seed}, platform ${n}`);
+      if (over && !isHoled(p)) edges++;
+    }
+  }
+  assert.ok(edges > 40, `${edges} at the edge`);
 });

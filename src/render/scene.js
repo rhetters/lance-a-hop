@@ -6,7 +6,7 @@ import { worldOf } from '../sim/generation.js';
 import { Knight } from './knight.js';
 import { Effects } from './effects.js';
 import { RoyalArch, buildPickup } from './props.js';
-import { isHoled } from '../sim/hole.js';
+import { overHole } from '../sim/hole.js';
 import { Painted, paintedGate, paintedPlatform } from './painted.js';
 import { STAGES } from './stages.js';
 import { Chasm } from './chasm.js';
@@ -215,7 +215,7 @@ export class GameRenderer {
       if (!this.byIndex.has(i)) {
         const slot = this.pool.find((q) => q.index < 0);
         if (!slot) break;
-        const entry = paintedPlatform(p.world, WORLDS[p.world].types[p.type], isHoled(p));
+        const entry = paintedPlatform(p.world, WORLDS[p.world].types[p.type], overHole(sim.gen, p));
         const m = slot.mesh;
         m.geometry = entry.geometry;
         m.material = entry.material;
@@ -227,6 +227,7 @@ export class GameRenderer {
         m.visible = true;
         if (p.kind === 'gate') m.add(paintedGate(p.world));
         slot.index = i;
+        slot.deep = overHole(sim.gen, p);
         slot.born = fresh || i <= sim.cur ? -1e9 : now;
         slot.y = 0;
         slot.v = 0;
@@ -241,7 +242,7 @@ export class GameRenderer {
         const bulge = 1 - slot.y * SQUISH.bulge;
         slot.mesh.scale.set(slot.s * bulge, 1, slot.s * bulge);
       }
-      if (si < POOL && !isOpen(p)) {
+      if (si < POOL && !isOpen(p) && !slot?.deep) {
         const len = p.r * 2.4;
         const off = 0.45 * p.r + 0.35;
         this._p.set(p.x + SHADOW_DIR.x * off, SCENE.hazardY + 0.015, p.z + SHADOW_DIR.z * off);
@@ -304,7 +305,7 @@ export class GameRenderer {
         a.reset(i, this.celebrated.has(i));
         a.seed = sim.seed;
       }
-      a.place(p, sim.gen.get(i + 1).axis, this.topY(i));
+      a.place(p, sim.gen.get(i + 1).axis, this.topY(i), isOpen(p) || !!this.byIndex.get(i)?.deep);
     }
   }
 

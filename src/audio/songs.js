@@ -5,6 +5,8 @@ const FILES = import.meta.glob('../music/*.{mp3,ogg,m4a}', { eager: true, query:
 const SONGS = new Map(Object.entries(FILES).map(([path, url]) => [path.split('/').pop().replace(/\.\w+$/, ''), url]));
 const NAMES = songNames([...SONGS.keys()]);
 
+export const ONCE = 'music-grail';
+
 export class Songs {
   constructor(ctx, bus) {
     this.ctx = ctx;
@@ -13,6 +15,7 @@ export class Songs {
     this.now = null;
     this.on = false;
     this.broken = new Set();
+    this.onEnd = () => {};
   }
 
   // Plays the first of these there is a file for. Returns false if there is none.
@@ -39,6 +42,12 @@ export class Songs {
     return this.on ? TUNES[this.name] : null;
   }
 
+  // Lets the same song be started afresh.
+  forget() {
+    this.stop(1);
+    this.name = '';
+  }
+
   // A browser may refuse to start a song until the next tap, so each tap tries again.
   nudge() {
     if (this.on && this.now?.el.paused) this.now.el.play().catch(() => {});
@@ -47,7 +56,11 @@ export class Songs {
   start(name, fade) {
     const el = document.createElement('audio');
     el.src = SONGS.get(name);
-    el.loop = true;
+    // The Grail's song is heard once, from end to end.
+    el.loop = name !== ONCE;
+    el.addEventListener('ended', () => {
+      if (this.now?.el === el) this.onEnd();
+    });
     const gain = this.ctx.createGain();
     const t = this.ctx.currentTime;
     gain.gain.setValueAtTime(0, t);

@@ -19,7 +19,7 @@ built-in music plays instead. `.mp3`, `.ogg` and `.m4a` all work.
 | `music-stage-09.mp3` | Cinder Keep |
 | `music-stage-10.mp3` | Heavens |
 | `music-results.mp3` | After a fall |
-| `music-grail.mp3` | From reaching the Holy Grail until leaving the main menu after it |
+| `music-grail.mp3` | Once, from reaching the Holy Grail to the end of the song, on every screen |
 
 One song can run on through several stages: `music-stage-01-03.mp3` plays from stage 1 to stage 3
 without starting again.
