@@ -489,7 +489,10 @@ export function createUI(handlers) {
           continue;
         }
         if (!locked) li.querySelector('.who').append(costLine(w.cost, have));
-        li.append(action('Build', w.state === 'ready', () => handlers.onBuild(w.id)));
+        const b = action('Build', w.state === 'ready', () => handlers.onBuild(w.id));
+        // The Beacon's chime sounds alone, without the tick of a button.
+        if (w.id === 'beacon') b.dataset.quiet = 'true';
+        li.append(b);
       }
     },
 

@@ -312,7 +312,8 @@ bindInput(canvas, {
 document.addEventListener('pointerup', () => audio.unlock(), { passive: true });
 // Caught on the way down, before the button's own work can take it off the page.
 document.addEventListener('click', (e) => {
-  if (e.target.closest?.('button')) audio.cue('click');
+  const button = e.target.closest?.('button');
+  if (button && !button.dataset.quiet) audio.cue('click');
 }, true);
 
 
