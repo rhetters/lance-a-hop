@@ -19,6 +19,9 @@ export const HOUSES = [[22.6, 47.9, 6.6, 1], [77.6, 48.5, 7, -1], [60.9, 93.4, 7
 // The castle takes the whole of its ring; the halls before it leave some green.
 export const hallPlot = (tier) => (tier === 4 ? [50.7, 61, 33.4] : PLOTS.townHall);
 
+// How far the highest spire of each hall stands to the side of its middle.
+export const SPIRE = [2, -3.4, -1.7, 0, 0.9];
+
 export function hallArt(tier) {
   for (let t = tier; t > 0; t--) if (hasArt(`hall-${t}`)) return `hall-${t}`;
   return 'b-townHall';

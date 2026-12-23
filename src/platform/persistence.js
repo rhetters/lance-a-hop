@@ -15,6 +15,7 @@ const DEFAULTS = {
   built: [],
   recruited: ['lance'],
   hero: 'lance',
+  grail: false,
 };
 
 function clean(data) {
@@ -23,6 +24,7 @@ function clean(data) {
   out.recruited = Array.isArray(out.recruited) ? out.recruited.slice() : ['lance'];
   if (!out.recruited.includes('lance')) out.recruited.unshift('lance');
   if (!out.recruited.includes(out.hero)) out.hero = 'lance';
+  out.grail = out.grail === true;
   for (const k of ['wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   // Local dev server only: a full purse on every load, for testing. Never in the built game.
   if (import.meta.env?.DEV) for (const k of ['wood', 'stone', 'prestige']) out[k] = Math.max(out[k], 999);

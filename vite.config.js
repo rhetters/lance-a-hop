@@ -25,7 +25,7 @@ function precacheServiceWorker() {
     closeBundle() {
       const files = listFiles(outDir)
         .map((f) => relative(outDir, f).split('\\').join('/'))
-        .filter((f) => f !== 'sw.js' && !f.endsWith('.map'));
+        .filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !/\/music-[^/]*$/.test(f));
       const hash = createHash('sha256');
       for (const f of files.sort()) hash.update(f).update(readFileSync(join(outDir, f)));
       const version = hash.digest('hex').slice(0, 12);

@@ -368,6 +368,91 @@ button:disabled {
   width: calc(var(--u) * 0.19);
 }
 
+/* The Grail once won: over the valley on the menu, and over the hall in Camelot. */
+.grail {
+  position: absolute;
+  aspect-ratio: 360 / 460;
+  pointer-events: none;
+}
+
+.grail::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 300%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(closest-side, rgba(255, 246, 190, 1), rgba(255, 206, 70, 0.6) 34%, rgba(255, 200, 60, 0) 72%),
+    repeating-conic-gradient(rgba(255, 204, 70, 0.75) 0 8deg, rgba(255, 210, 90, 0) 14deg 30deg);
+  mask: radial-gradient(closest-side, #000 30%, transparent 96%);
+  animation: halo 40s linear infinite;
+}
+
+.grail i {
+  position: absolute;
+  inset: 0;
+  background: url('../art/grail.svg') center / contain no-repeat;
+  filter: drop-shadow(0 3px 4px rgba(90, 50, 5, 0.4));
+}
+
+.grail i,
+.grail-town {
+  animation: hover 3.4s ease-in-out infinite;
+}
+
+.grail-menu {
+  left: 11%;
+  top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.22);
+  width: calc(var(--u) * 0.16);
+}
+
+.grail-town {
+  z-index: 98;
+  width: 6.4%;
+  translate: -50% -112%;
+}
+
+.grail-town i {
+  animation: none;
+}
+
+@keyframes hover {
+  50% { transform: translateY(-7%); }
+}
+
+@keyframes halo {
+  to { transform: rotate(360deg); }
+}
+
+.found {
+  position: absolute;
+  z-index: 6;
+  top: calc(env(safe-area-inset-top) + 17%);
+  left: 50%;
+  width: min(86%, 400px);
+  aspect-ratio: 590 / 185;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding-bottom: 9.5%;
+  translate: -50% 0;
+  background: url('../art/ribbon-greet.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+  text-align: center;
+  animation: rise 260ms var(--settle);
+}
+
+.found b {
+  color: #a8321f;
+  font-size: 28px;
+}
+
 .stumps {
   position: absolute;
   left: 5%;
@@ -1276,6 +1361,10 @@ li:not(.is-riding) > .riding {
   .results,
   .page,
   .toast,
+  .grail,
+  .grail::before,
+  .grail i,
+  .found,
   .stands.springs,
   .stands.squish,
   .coin.bump,

@@ -101,7 +101,7 @@ Researched from published design critiques of AI-built interfaces and games. Eac
 3. The player releases. The knight vaults along a fixed arc to the next platform. Distance depends only on hold time.
 4. Landing within a platform's footprint continues the run and scores. Landing outside it ends the run.
 5. Landing in the centre zone is a perfect landing. Consecutive perfects form a streak. Five in a row triggers the bonus state (Rally).
-6. Platforms generate ahead without limit. Worlds change as the score climbs. After the last world the sequence loops with world 1's look and the hardest difficulty settings.
+6. Platforms generate ahead without limit. Worlds change as the score climbs. The quest ends at the Holy Grail on the last platform of the last world (Section 24).
 7. On a fall, a short beat plays, a results panel appears, and one tap starts a new run (Section 12).
 
 Direction is never chosen by the player. The next platform sits along one of two fixed world axes. The knight automatically faces and hops toward it.
@@ -228,7 +228,7 @@ Only these exist:
 
 ## 10. Worlds
 
-10 worlds. Each lasts 40 platforms (index 0 to 39 in world 1, 40 to 79 in world 2, and so on). After world 10 the cycle restarts at world 1's look.
+10 worlds. Each lasts 40 platforms (index 0 to 39 in world 1, 40 to 79 in world 2, and so on). The Holy Grail stands on platform 399 and ends the run (Section 24).
 
 Transition: a gate platform (an arch, bridge, or doorway fitted to the next world's theme) sits at the boundary. The palette cross-fades over the 6 platforms after the gate. Do not hard cut.
 
@@ -236,16 +236,16 @@ Colors are starting values.
 
 | # | Name | Platform objects | Sky | Ground / hazard | Platform top | Platform side | Accent |
 |---|---|---|---|---|---|---|---|
-| 1 | Tilting Yard | hay-bale drums, jousting barrier sections, shield stands | `#CFE3D1` | `#8DB36A` grass | `#E8D9A8` | `#B58A4B` | `#3F6FA8` |
-| 2 | Millrace | millstones, log rounds, waterwheel hubs | `#D8E6E3` | `#5E9BA0` water | `#C9A66B` | `#7A5230` | `#B5532E` |
-| 3 | Hopyard | barrels, hop-kiln roundels, stacked crates | `#E6E3B8` | `#9C7B54` ploughed soil | `#BFD27A` | `#7A5C3B` | `#D8892B` |
-| 4 | Curtain Wall | crenellated stone drums, wall-walk slabs | `#C9D3E0` | `#7C8B6A` moss and moat | `#B9B3A6` | `#8A8478` | `#D4A62A` |
-| 5 | Chapel Roofs | tile turrets, chimney caps, lead-capped gables | `#E9D5C3` | `#A58E7F` cobbles far below | `#8B5A4A` | `#5E3B33` | `#3C7A6E` |
-| 6 | Saltmarsh | reed pallets, drowned stumps, boat hulls | `#DCE3DA` | `#9AAE9E` tidal mud | `#CDBF9A` | `#8A7C5A` | `#D86B4A` |
-| 7 | Candlemine | ore-cart wheels, pit props, lamp crates | `#2E2A2B` | `#3C3436` dark shaft | `#8C7B6B` | `#55473F` | `#F0B24A` |
-| 8 | Frostmere | ice floes, snow-capped stumps, frozen casks | `#E4EEF2` | `#B8D2DC` black water gaps | `#F4F8FA` | `#9DB9C6` | `#C4553B` |
+| 1 | Village | hay-bale drums, jousting barrier sections, shield stands | `#CFE3D1` | `#8DB36A` grass | `#E8D9A8` | `#B58A4B` | `#3F6FA8` |
+| 2 | River | millstones, log rounds, waterwheel hubs | `#D8E6E3` | `#5E9BA0` water | `#C9A66B` | `#7A5230` | `#B5532E` |
+| 3 | Fields | barrels, hop-kiln roundels, stacked crates | `#E6E3B8` | `#9C7B54` ploughed soil | `#BFD27A` | `#7A5C3B` | `#D8892B` |
+| 4 | Ramparts | crenellated stone drums, wall-walk slabs | `#C9D3E0` | `#7C8B6A` moss and moat | `#B9B3A6` | `#8A8478` | `#D4A62A` |
+| 5 | Forest | mossy stumps, toadstools, sawn trunks | `#C9D9B4` | `#5E7446` forest floor | `#B4C98A` | `#6B4C33` | `#C8412E` |
+| 6 | Marsh | reed pallets, drowned stumps, boat hulls | `#DCE3DA` | `#9AAE9E` tidal mud | `#CDBF9A` | `#8A7C5A` | `#D86B4A` |
+| 7 | Mine | ore-cart wheels, pit props, lamp crates | `#2E2A2B` | `#3C3436` dark shaft | `#8C7B6B` | `#55473F` | `#F0B24A` |
+| 8 | Mountain | snowy crags, snow-capped stumps, frozen casks | `#DCE8EF` | `#D3E0E8` snow | `#F6FAFC` | `#8496A3` | `#C4553B` |
 | 9 | Cinder Keep | charred beams, broken tower bases, collapsed arches | `#4A3A36` | `#2B2321` ash and embers | `#6E5A50` | `#3E312C` | `#F26B2D` |
-| 10 | High Aerie | cloud-stone discs, banner-pole bases, bell tops | `#F1D9B6` | `#F7EEE0` cloud deck | `#E8E0D2` | `#B7A58C` | `#2F6F8F` |
+| 10 | Heavens | cloud-stone discs, banner-pole bases, bell tops | `#F1D9B6` | `#F7EEE0` cloud deck | `#E8E0D2` | `#B7A58C` | `#2F6F8F` |
 
 Per world, the builder defines: the 3 to 4 platform objects, the hazard surface and its fall effect, one set of far-background silhouettes (distant towers, mill, roofline, and so on), and the accent details on platforms. Backgrounds are low-detail silhouettes that never compete with platforms for attention.
 
@@ -456,3 +456,12 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **First world.** Painted grass, stumps, barrels and scenery (`src/render/meadow.js`). Footprints, landing height and the centre boss match the old platforms. Worlds 2 to 10 keep their earlier look for now.
 - **Save.** The save key moved to v2, so everyone starts fresh.
 - **Sculpted heroes.** All nine heroes are sculpted, painted models made from the owner's turnaround sheet. Each carries a weapon of their own as a separate piece: lances, spears, a forge hammer, a star wand, a crooked staff and the king's sword. The arm lowers it in step with the charge. Looks only; every hero hops the same.
+
+## 24. The quest for the Grail (owner direction, December 2026)
+
+- **The way there.** Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, Heavens. 40 platforms each.
+- **The Grail.** It floats over platform 399 (`QUEST` in `src/config.js`). Landing there pays 1,000 points, saves the best score at once, plays a fanfare, and after the vigil goes to the main menu with no results panel. The platforms before it are laid out exactly as before.
+- **Afterwards.** The save remembers it (`grail`). The Grail then floats over the valley on the main menu and over the hall in Camelot, at the height of whichever hall stands. The quest can be ridden again for a higher score. Reset progress clears it.
+- **Open drops.** All of the Heavens and two stretches of the Cinder Keep (`open` in `src/worlds.js`) have no ground. A miss there wobbles in the air, then falls out of sight, tumbling, shrinking and fading, to a low falling whistle in the wind (`planDrop`). Everywhere else keeps the fall to the ground.
+- **Mountain weather.** Snow falls, and a gust blows across every 7 to 13 seconds. It is only for show and never moves the hero. Motion set to Less stops the gusts.
+- **Music.** Songs are added by file name; see `src/music/README.md`. The built-in music fills any gap.

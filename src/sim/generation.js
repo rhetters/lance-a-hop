@@ -1,4 +1,4 @@
-import { GEN, JUMP, WORLD, ROYAL, PICKUP } from '../config.js';
+import { GEN, JUMP, WORLD, ROYAL, PICKUP, QUEST } from '../config.js';
 import { WORLDS } from '../worlds.js';
 import { mulberry32, hash2 } from './rng.js';
 
@@ -124,7 +124,7 @@ export function createGenerator(seed) {
     x += AXES[axis].x * gap;
     z += AXES[axis].z * gap;
     const type = kind === 'gate' ? 0 : pickType(n, world);
-    const pickup = kind !== 'gate' && n >= PICKUP.minIndex && pickupRoll < PICKUP.chance;
+    const pickup = kind !== 'gate' && n !== QUEST.last && n >= PICKUP.minIndex && pickupRoll < PICKUP.chance;
     prev = { index: n, x, z, r, axis, gap, kind, world, type, royal: false, pickup, pickupAngle, ...visual };
     return prev;
   }

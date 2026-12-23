@@ -17,7 +17,8 @@ const HAZARD_EFFECT = {
   cobble: { kind: 'puff', color: '#B9A89A' },
   mud: { kind: 'both', color: '#6F7A66' },
   shaft: { kind: 'puff', color: '#5A4E4A' },
-  icewater: { kind: 'ring', color: '#FFFFFF' },
+  leaves: { kind: 'puff', color: '#8A9A4E' },
+  snow: { kind: 'puff', color: '#FFFFFF' },
   ash: { kind: 'puff', color: '#8E8580' },
   cloud: { kind: 'puff', color: '#FFFFFF' },
 };

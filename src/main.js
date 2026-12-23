@@ -14,7 +14,7 @@ import { load, save, resetProgress, musicOn } from './platform/persistence.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
-const debugStart = DEBUG ? Math.max(0, Math.min(9, parseInt(params.get('world') || '1', 10) - 1)) * 40 + (params.has('gate') ? 0 : 6) : 0;
+const debugStart = DEBUG ? Math.max(0, Math.min(9, parseInt(params.get('world') || '1', 10) - 1)) * 40 + (params.has('gate') ? 0 : params.has('last') ? 36 : 6) : 0;
 const debugSeed = DEBUG && params.has('seed') ? parseInt(params.get('seed'), 10) >>> 0 : 0;
 
 const store = load();
@@ -51,6 +51,7 @@ function menuModel() {
     heroId: store.hero,
     heroName: heroById(store.hero).name,
     best: store.best,
+    grail: store.grail,
     tierName: TIERS[store.tier].name,
     evening: hour >= 17 || hour < 5,
     ready: HEROES.filter((h) => heroState(store, h.id) === 'ready').length,
@@ -75,6 +76,7 @@ function villageModel() {
   return {
     heroId: store.hero,
     tier: store.tier,
+    grail: store.grail,
     tierName: TIERS[store.tier].name,
     have: store,
     next: next ? { name: next.name, cost: next.cost, affordable: canAfford(store, next.cost) } : null,
@@ -92,6 +94,7 @@ function villageModel() {
 function goScreen(name) {
   screen = name;
   ui.setScreen(name);
+  audio.setScene({ village: 'camelot', play: 'stage' }[name] || name);
   if (name === 'menu') ui.renderMenu(menuModel());
   if (name === 'people') ui.renderPeople(peopleRows());
   if (name === 'village') ui.renderVillage(villageModel());
@@ -107,7 +110,7 @@ function syncOptions() {
 }
 
 function pause() {
-  if (sim.mode === 'results') return;
+  if (['results', 'grail', 'done'].includes(sim.mode)) return;
   paused = true;
   sim.suspend();
   drainEvents();
@@ -219,6 +222,10 @@ const ui = createUI({
   },
 });
 
+view.weather.onGust = () => {
+  if (screen === 'play' && !paused) audio.gust();
+};
+
 applyHero();
 applyGather();
 syncOptions();
@@ -227,6 +234,7 @@ goScreen('menu');
 
 function newRun() {
   ui.hidePanels();
+  if (screen === 'play') audio.setScene('stage');
   sim.reset(freshSeed(), DEBUG ? debugStart : 0);
   drainEvents();
   ui.setPurse(store);
@@ -269,6 +277,15 @@ document.addEventListener('click', (e) => {
   if (e.target.closest?.('button')) audio.cue('click');
 }, true);
 
+let questOver = false;
+
+function keepScore(e) {
+  const isBest = e.score > store.best;
+  if (isBest) store.best = e.score;
+  if (e.topStreak > store.topStreak) store.topStreak = e.topStreak;
+  return isBest;
+}
+
 function handle(e) {
   view.onEvent(e, sim);
   switch (e.type) {
@@ -310,17 +327,29 @@ function handle(e) {
       audio.chargeStop();
       audio.rallyEnd();
       if (e.kind === 'edge') audio.bump();
+      if (e.drop) audio.plunge(e.hang);
       break;
     case 'splash':
       audio.whack();
       audio.splash(WORLDS[e.world].hazardKind);
       break;
-    case 'results': {
-      const isBest = e.score > store.best;
-      if (isBest) store.best = e.score;
-      if (e.topStreak > store.topStreak) store.topStreak = e.topStreak;
+    case 'grail':
+      // Kept at once, so closing the game during the fanfare loses nothing.
+      keepScore(e);
+      store.grail = true;
       save(store);
       audio.rallyEnd();
+      audio.triumph();
+      ui.showGrail(e.points);
+      break;
+    case 'questEnd':
+      questOver = true;
+      break;
+    case 'results': {
+      const isBest = keepScore(e);
+      save(store);
+      audio.rallyEnd();
+      audio.setScene('results');
       audio.results(isBest && e.score > 0);
       ui.showResults({
         world: WORLDS[e.world].name,
@@ -357,6 +386,11 @@ function frame(now) {
       steps += 1;
     }
     if (steps === 8) acc = 0;
+  }
+  if (questOver) {
+    questOver = false;
+    newRun();
+    goScreen('menu');
   }
   // The painted screens cover the world, so it only draws in play, after a few frames to warm up.
   let world = worldOf(sim.cur);

@@ -1,4 +1,6 @@
 import { WORLDS } from '../worlds.js';
+import { FALL } from '../config.js';
+import { Songs } from './songs.js';
 
 // Everything is synthesised: plucked lute-like tones, hand-drum thumps, wood and stone knocks,
 // and a pair of natural trumpets used only when a Royal Arch is reached.
@@ -19,6 +21,9 @@ export class Audio {
     this.nextLute = 0;
     this.luteDegree = 4;
     this.drone = null;
+    this.scene = 'menu';
+    this.songs = null;
+    this.song = false;
   }
 
   // iOS only allows audio to start from a gesture; called on the first pointerup.
@@ -42,7 +47,9 @@ export class Audio {
       this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noise.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.songs = new Songs(this.ctx, this.musicBus);
       if (this.music) this.startDrone();
+      this.pickSong();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
   }
@@ -56,11 +63,13 @@ export class Audio {
   }
 
   suspend() {
+    if (this.songs) this.songs.play(this.wantedSongs(), false);
     if (this.ctx && this.ctx.state === 'running') this.ctx.suspend();
   }
 
   resume() {
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    this.pickSong();
   }
 
   setSound(on) {
@@ -73,11 +82,33 @@ export class Audio {
     if (!this.ctx) return;
     this.musicBus.gain.setTargetAtTime(on ? 0.5 : 0, this.ctx.currentTime, 0.2);
     if (on) this.startDrone();
+    this.pickSong();
+  }
+
+  // Where the player is: menu, people, camelot, stage or results.
+  setScene(name) {
+    if (name === this.scene) return;
+    this.scene = name;
+    this.pickSong();
+  }
+
+  wantedSongs() {
+    if (this.scene !== 'stage') return [`music-${this.scene}`];
+    const stage = `music-stage-${String(this.world + 1).padStart(2, '0')}`;
+    return this.rally ? ['music-streak', stage] : [stage];
+  }
+
+  // The built-in lute and drone step aside while there is a song to play.
+  pickSong() {
+    if (!this.songs) return;
+    this.song = this.songs.play(this.wantedSongs(), this.music);
+    if (this.drone) this.drone.gain.gain.setTargetAtTime(this.song ? 0 : 0.05, this.ctx.currentTime, 0.2);
   }
 
   setWorld(w) {
     if (w === this.world) return;
     this.world = w;
+    this.pickSong();
     if (this.drone) this.retuneDrone();
   }
 
@@ -319,6 +350,7 @@ export class Audio {
 
   rallyStart() {
     this.rally = true;
+    this.pickSong();
     if (this.ctx) {
       this.nextDrum = this.ctx.currentTime + 0.05;
       this.drumStep = 0;
@@ -326,7 +358,95 @@ export class Audio {
   }
 
   rallyEnd() {
+    if (!this.rally) return;
     this.rally = false;
+    this.pickSong();
+  }
+
+  // Down and down: a low whistle sliding away into the wind, and a very small bump at the bottom.
+  plunge(wait) {
+    if (!this.ready) return;
+    const c = this.ctx;
+    const t = c.currentTime + wait;
+    const long = FALL.plunge;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.2, t + 0.1);
+    g.gain.setValueAtTime(0.2, t + long * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.004, t + long);
+    g.connect(this.sfx);
+    const shiver = c.createOscillator();
+    const depth = c.createGain();
+    shiver.frequency.value = 6.5;
+    depth.gain.setValueAtTime(4, t);
+    depth.gain.linearRampToValueAtTime(13, t + long);
+    shiver.connect(depth);
+    for (const [type, times, level] of [['sine', 1, 1], ['triangle', 2, 0.12]]) {
+      const o = c.createOscillator();
+      const og = c.createGain();
+      og.gain.value = level;
+      o.type = type;
+      o.frequency.setValueAtTime(560 * times, t);
+      o.frequency.exponentialRampToValueAtTime(130 * times, t + long);
+      depth.connect(o.frequency);
+      o.connect(og).connect(g);
+      o.start(t);
+      o.stop(t + long + 0.05);
+    }
+    shiver.start(t);
+    shiver.stop(t + long + 0.05);
+    this.wind(t, long, 620, 190, 0.3);
+    this.thump(t + long + 0.12, 52, 0.22, 0.16);
+    this.knock(t + long + 0.12, 260, 0.8, 0.16, 0.14, 'lowpass');
+  }
+
+  // Noise through a moving band: a breath of air that swells and dies.
+  wind(when, long, from, to, gain) {
+    const c = this.ctx;
+    const s = c.createBufferSource();
+    s.buffer = this.noise;
+    s.loop = true;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 1.6;
+    f.frequency.setValueAtTime(from, when);
+    f.frequency.exponentialRampToValueAtTime(to, when + long);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(gain, when + long * 0.4);
+    g.gain.linearRampToValueAtTime(0, when + long);
+    s.connect(f).connect(g).connect(this.sfx);
+    s.start(when, Math.random() * 0.5);
+    s.stop(when + long + 0.05);
+  }
+
+  gust() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    this.wind(t, 1.2, 380, 900, 0.16);
+    this.wind(t + 0.8, 1.5, 850, 300, 0.14);
+  }
+
+  // The Grail: trumpets in three parts climb to a long chord over drums, and bells fall after it.
+  triumph() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime + 0.15;
+    const root = 62;
+    let at = t;
+    const call = [
+      [0, 0.2], [0, 0.1], [0, 0.1], [4, 0.36], [0, 0.18], [4, 0.18], [7, 0.62],
+      [7, 0.16], [9, 0.16], [11, 0.16], [12, 1.9],
+    ];
+    const under = { 0: [-5, -12], 4: [0, -8], 7: [4, -5], 9: [5, 0], 11: [7, 2], 12: [7, 4] };
+    for (const [note, dur] of call) {
+      this.horn(mtof(root + note), at, dur + 0.04, 0.1);
+      for (const low of under[note]) this.horn(mtof(root + low), at, dur + 0.04, 0.05);
+      if (dur > 0.3) this.thump(at, 73, 0.5, 0.35);
+      at += dur + 0.03;
+    }
+    const top = at - 1.93;
+    for (let i = 0; i < 10; i++) this.thump(top - 0.55 + i * 0.055, 92, 0.12 + i * 0.03, 0.1);
+    [24, 19, 16, 12, 16, 19, 24, 28].forEach((n, i) => this.pluck(mtof(root + n), top + 0.25 + i * 0.13, 0.09, 1.3));
   }
 
   // Armour against the edge of a platform.
@@ -352,7 +472,7 @@ export class Audio {
   splash(hazardKind) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
-    if (['water', 'moat', 'icewater', 'mud'].includes(hazardKind)) {
+    if (['water', 'moat', 'mud'].includes(hazardKind)) {
       this.knock(t, 1200, 0.6, 0.35, 0.35, 'lowpass');
       this.knock(t + 0.04, 3000, 1.5, 0.08, 0.25);
     } else if (hazardKind === 'cloud') {
@@ -380,7 +500,7 @@ export class Audio {
     if (this.drone || !this.ctx) return;
     const c = this.ctx;
     const g = c.createGain();
-    g.gain.value = 0.05;
+    g.gain.value = this.song ? 0 : 0.05;
     const f = c.createBiquadFilter();
     f.type = 'lowpass';
     f.frequency.value = 420;
@@ -393,7 +513,7 @@ export class Audio {
     f.connect(g).connect(this.musicBus);
     a.start();
     b.start();
-    this.drone = { a, b };
+    this.drone = { a, b, gain: g };
     this.retuneDrone();
     this.nextLute = c.currentTime + 0.5;
   }
@@ -423,7 +543,8 @@ export class Audio {
     } else if (this.ctx) {
       this.nextDrum = now;
     }
-    if (this.music && this.drone) {
+    if (this.song) this.nextLute = now + 0.5;
+    if (this.music && this.drone && !this.song) {
       while (this.nextLute < ahead) {
         const move = [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)];
         this.luteDegree = Math.max(0, Math.min(7, this.luteDegree + move));

@@ -40,6 +40,7 @@ Not reachable from the normal UI.
 | `?debug` | Shows frame time, seed, and platform index |
 | `?debug&world=7` | Starts in world 7, 6 platforms past its gate (palette fully faded in) |
 | `?debug&world=7&gate` | Starts on world 7's gate platform |
+| `?debug&world=10&last` | Starts three hops from the Grail |
 | `?debug&seed=42` | Fixed seed, for reproducing a layout |
 | `?debug&gate&seed=13` | World 1 from platform 0, with a bundle on platform 4 and a Royal Arch on platform 6 |
 
@@ -105,7 +106,7 @@ These were judgment calls. Each one is easy to revert in `src/config.js` or the 
 2. **Visible platforms.** Generation still runs 8 ahead, but only the next 2 are drawn, and each new one drops in. Your Leaplet screenshots only show the next one or two. Change `GEN.visibleAhead` to go back.
 3. **Camera framing.** The view is sized by width (9.6 units across) instead of a fixed 10-unit height, so platforms fill the screen about the way they do in the screenshots. Yaw and pitch stay at 45 and 35 degrees. The top-face ellipse in the screenshots measures about 0.58, which matches a 35 degree pitch.
 4. **Tall columns.** Platforms are columns standing in the hazard surface, like the reference. The hazard sits 1.35 units below the landing tops.
-5. **Knight contrast.** No single armour tone can hold 3:1 against both Frostmere's near-white tops and Candlemine or Cinder Keep's dark tops. The armour switches between a light steel and a dark steel per world. `tests/worlds.test.js` checks all 10 worlds.
+5. **Knight contrast.** No single armour tone can hold 3:1 against both the Mountain's near-white tops and the Mine or Cinder Keep's dark tops. The armour switches between a light steel and a dark steel per world. `tests/worlds.test.js` checks all 10 worlds.
 6. **Display font.** Spec candidates were tested. Almendra's zero reads like an eye glyph at score size, so the display face is **Grenze Gotisch**. Text is **Alegreya Sans**, which reads better than Alegreya at small sizes. Both are SIL OFL 1.1, and the licences are in `src/fonts/`.
 7. **Hop direction.** The knight aims at the next platform's centre from wherever it actually stands, so an off-centre landing does not also add a sideways miss.
 8. **Rally start.** Rally begins after the fifth perfect landing resolves. That landing is not doubled. The next 8 landings are.

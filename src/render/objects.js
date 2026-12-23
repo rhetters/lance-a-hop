@@ -30,7 +30,7 @@ function sqStrip(k, color, along, offset, y, w = 0.035, len = 1.7) {
 }
 
 const BUILDERS = {
-  // 1 Tilting Yard
+  // 1 Village
   hayDrum(k, P) {
     k.add(drum(1, -0.08, B, 0.09), P.side, { vary: 0.05 });
     k.add(drum(0.995, 0.0, -0.08, 0.06), P.top, { vary: 0.05 });
@@ -59,7 +59,7 @@ const BUILDERS = {
     k.add(dome(0.18, 0, 0.5), '#7C8288');
     return 0.6;
   },
-  // 2 Millrace
+  // 2 River
   millstone(k, P) {
     k.add(drum(1, 0, -0.38, 0.08), P.top, { vary: 0.03 });
     k.add(drum(0.72, -0.38, B, 0.04), P.side);
@@ -92,7 +92,7 @@ const BUILDERS = {
     k.add(dome(0.19, 0, 0.4), IRON);
     return 0.8;
   },
-  // 3 Hopyard
+  // 3 Fields
   barrel(k, P) {
     k.add(lathe([[0, -1.0], [0.95, -1.0], [1.03, -0.85], [1.04, -0.55], [1.02, -0.25], [0.97, -0.02], [0.94, 0], [0, 0]], 26), P.side, { vary: 0.05 });
     k.add(disc(0.92, -0.01, 0.012), P.top);
@@ -122,7 +122,7 @@ const BUILDERS = {
     k.add(box(0.26, 0.022, 0.26), '#6A6A66', { y: 0.01, ry: Math.PI / 4 });
     return 0.9;
   },
-  // 4 Curtain Wall
+  // 4 Ramparts
   crenDrum(k, P) {
     k.add(drum(1, -0.04, B, 0.04), P.side, { vary: 0.05 });
     courses(k, shade(P.side, 0.85), 1.0, -0.35, -1.3, 0.32, 0.02);
@@ -153,37 +153,38 @@ const BUILDERS = {
     k.add(disc(0.15, 0.006, 0.02), IRON);
     return 0.93;
   },
-  // 5 Chapel Roofs
-  tileTurret(k, P) {
-    const prof = [[0, -1.0]];
-    for (let y = -1.0; y < -0.12; y += 0.18) prof.push([1.06, y], [1.0, y + 0.16]);
-    prof.push([1.0, -0.06], [0.96, 0], [0, 0]);
-    k.add(lathe(prof, 24), P.side, { vary: 0.05 });
-    k.add(drum(0.9, -1.0, B, 0.03, 18), '#9C8C80');
-    k.add(disc(0.95, -0.005, 0.008), P.top);
-    k.add(ring(0.14, 0.2, 0, 0.03), P.accent);
-    k.add(dome(0.13, 0.03, 0.6), P.accent);
-    return 0.7;
+  // 5 Forest
+  mossStump(k, P) {
+    k.add(lathe([[0, B], [1.34, B], [1.2, -1.2], [1.03, -0.8], [0.99, -0.4], [1.0, -0.12], [0, -0.12]], 20), P.side, { vary: 0.08 });
+    k.add(drum(1.0, 0, -0.16, 0.07, 24), P.top, { vary: 0.03 });
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + 0.2;
+      k.add(blob(0.13, 1), shade(P.top, 0.9), { x: Math.cos(a) * 0.92, z: -Math.sin(a) * 0.92, y: -0.2 - (i % 3) * 0.05, sy: 1.5 });
+    }
+    k.add(disc(0.16, 0, 0.02), shade(P.side, 1.25));
+    return 1;
   },
-  chimneyCap(k, P) {
-    k.add(squircle(0.86, 0.64, -0.14, B), '#9B5A43', { vary: 0.07 });
-    for (let y = -0.4; y > -1.4; y -= 0.24) k.add(squircle(0.875, 0.65, y, y - 0.025), '#7E4836', { vary: 0.02 });
-    k.add(squircle(SQ.half, SQ.corner, 0, -0.14), P.top);
-    k.add(disc(0.17, 0.0, 0.01), '#2A2220');
-    k.add(box(0.32, 0.02, 0.03), IRON, { y: 0.02 });
-    k.add(box(0.03, 0.02, 0.32), IRON, { y: 0.02 });
-    return 0.88;
+  toadstool(k, P) {
+    k.add(lathe([[0, -0.5], [0.98, -0.5], [1.05, -0.36], [1.0, -0.1], [0.92, 0], [0, 0]], 26), P.accent, { vary: 0.03 });
+    k.add(lathe([[0, B], [0.5, B], [0.42, -1.0], [0.5, -0.5], [0, -0.5]], 16), '#EADFC4', { vary: 0.03 });
+    k.add(disc(0.86, -0.004, 0.006, 24), '#F0DDB4');
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.4;
+      k.add(blob(0.11, 1), '#F7EEDC', { x: Math.cos(a) * 1.0, z: -Math.sin(a) * 1.0, y: -0.24, sy: 0.8 });
+    }
+    k.add(disc(0.16, 0, 0.018), P.accent);
+    return 0.8;
   },
-  gable(k, P) {
-    k.add(squircle(SQ.half, SQ.corner, 0, -0.1), P.top, { vary: 0.02 });
-    const roof = box(1.25, 1.25, 1.9);
-    k.add(roof, P.side, { y: -0.55, rz: Math.PI / 4, sy: 0.8 });
-    k.add(squircle(0.8, 0.5, -0.9, B), '#A89586');
-    k.add(box(1.7, 0.03, 0.12), shade(P.top, 1.15), { y: 0.015 });
-    k.add(dome(0.16, 0.02, 0.5), shade(P.top, 1.25));
-    return 0.55;
+  fallenTrunk(k, P) {
+    k.add(drum(1.0, -0.02, B, 0.05, 18), P.side, { vary: 0.09 });
+    k.add(disc(0.95, -0.008, 0.01, 24), '#D9B981');
+    for (const r of [0.36, 0.6, 0.82]) k.add(ring(r, r + 0.03, 0, 0.006), '#B98F58');
+    k.add(blob(0.26, 1), P.top, { x: 0.86, z: 0.42, y: -0.18, sy: 0.7 });
+    k.add(blob(0.2, 1), P.top, { x: 0.5, z: 0.84, y: -0.3, sy: 0.9 });
+    k.add(disc(0.15, 0, 0.02), '#8A5F37');
+    return 0.95;
   },
-  // 6 Saltmarsh
+  // 6 Marsh
   reedPallet(k, P) {
     k.add(squircle(SQ.half, SQ.corner, 0, -0.3), P.top, { vary: 0.06 });
     k.add(squircle(0.75, 0.55, -0.3, B), P.side);
@@ -215,7 +216,7 @@ const BUILDERS = {
     k.add(cyl(0.12, 0.13, 0.04, 10), shade(P.side, 0.7), { y: 0.02 });
     return 0.85;
   },
-  // 7 Candlemine
+  // 7 Mine
   cartWheel(k, P) {
     k.add(drum(0.98, -0.02, -0.18, 0.02), P.top);
     k.add(drum(0.82, -0.18, B, 0.03, 16), P.side, { vary: 0.06 });
@@ -251,14 +252,16 @@ const BUILDERS = {
     k.add(ring(0.1, 0.16, 0, 0.02, 14), '#4A4542');
     return 0.9;
   },
-  // 8 Frostmere
-  iceFloe(k, P) {
-    k.add(cyl(1.02, 1.04, 0.32, 11), P.top, { y: -0.16, vary: 0.03 });
-    k.add(cyl(1.0, 0.92, -B - 0.32, 11), P.side, { y: (B - 0.32) / 2, vary: 0.06 });
-    k.add(box(0.5, 0.012, 0.025), shade(P.side, 0.95), { x: 0.45, z: 0.3, y: 0.006, ry: 0.6 });
-    k.add(box(0.4, 0.012, 0.025), shade(P.side, 0.95), { x: -0.5, z: -0.35, y: 0.006, ry: -0.4 });
-    k.add(disc(0.15, 0, 0.008, 9), shade(P.side, 1.12));
-    return 0.25;
+  // 8 Mountain
+  snowCrag(k, P) {
+    k.add(cyl(1.0, 1.24, -B - 0.2, 9), P.side, { y: (B - 0.2) / 2, vary: 0.12 });
+    k.add(cyl(0.99, 1.05, 0.22, 11), P.top, { y: -0.11, vary: 0.03 });
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + 0.5;
+      k.add(blob(0.24, 0), i % 2 ? P.top : P.side, { x: Math.cos(a) * 1.04, z: -Math.sin(a) * 1.04, y: -0.62 - (i % 3) * 0.2, vary: 0.08 });
+    }
+    k.add(disc(0.16, 0, 0.012, 9), P.side);
+    return 0.9;
   },
   snowStump(k, P) {
     k.add(drum(0.88, -0.12, B, 0.03, 18), mix(TIMBER, P.side, 0.25), { vary: 0.07 });
@@ -311,7 +314,7 @@ const BUILDERS = {
     k.add(box(0.26, 0.022, 0.26), shade(P.top, 1.22), { y: 0.01 });
     return 0.95;
   },
-  // 10 High Aerie
+  // 10 Heavens
   cloudStone(k, P) {
     k.add(drum(1, 0, -0.45, 0.1), P.top, { vary: 0.03 });
     k.add(drum(0.5, -0.45, B, 0.03, 12), P.side);
@@ -343,7 +346,7 @@ const BUILDERS = {
 
 // Gate: the next world's first object with a doorway frame across the path.
 function gateFrame(k, P, world) {
-  const stone = [3, 4, 8, 9].includes(world);
+  const stone = [3, 7, 8, 9].includes(world);
   const post = stone ? shade(P.side, 1.0) : TIMBER;
   for (const z of [-1.28, 1.28]) {
     k.add(box(0.26, 3.1 - B, 0.26), post, { z, y: (3.1 + B) / 2 });
@@ -361,7 +364,7 @@ export function buildPlatform(worldDef, worldIndex, typeName, rng, gate = false)
 }
 
 export function isSquare(typeName) {
-  return ['barrier', 'crates', 'wallSlab', 'chimneyCap', 'gable', 'reedPallet', 'lampCrate', 'collapsedArch'].includes(typeName);
+  return ['barrier', 'crates', 'wallSlab', 'reedPallet', 'lampCrate', 'collapsedArch'].includes(typeName);
 }
 
 export const TYPE_NAMES = Object.keys(BUILDERS);
@@ -400,12 +403,13 @@ const DECOR = {
     k.add(box(3.0, 1.0, 0.5), c, { y: 0.5 });
     for (let x = -1.25; x <= 1.3; x += 0.5) k.add(box(0.26, 0.22, 0.5), c, { x, y: 1.1 });
   },
-  ridge(k, c) {
-    k.add(box(1.1, 1.1, 2.8), c, { y: 0.3, rz: Math.PI / 4, sy: 0.7 });
+  pine(k, c, rng) {
+    k.add(cyl(0.1, 0.14, 0.7, 6), shade(c, 0.6), { y: 0.35 });
+    const h = rng.range(0.9, 1.15);
+    for (const [r, y] of [[0.95, 0.95], [0.74, 1.6], [0.48, 2.2]]) k.add(cone(r, 1.0, 9), shade(c, 0.66 + y * 0.1), { y: y * h, vary: 0.08 });
   },
-  spire(k, c) {
-    k.add(box(0.8, 1.0, 0.8), c, { y: 0.5 });
-    k.add(cone(0.55, 1.8, 4), shade(c, 0.9), { y: 1.9, ry: Math.PI / 4 });
+  fern(k, c) {
+    for (let i = 0; i < 7; i++) k.add(cone(0.13, 0.85, 4), shade(c, 0.86), { x: Math.cos(i * 0.9) * 0.24, z: Math.sin(i * 0.9) * 0.24, y: 0.3, rx: Math.sin(i * 0.9) * 0.7, rz: -Math.cos(i * 0.9) * 0.7 });
   },
   mooring(k, c) {
     for (const x of [-0.4, 0.4]) k.add(cyl(0.1, 0.12, 1.3, 6), c, { x, y: 0.65, rz: x * 0.15 });
@@ -417,12 +421,17 @@ const DECOR = {
     for (const x of [-0.8, 0.8]) k.add(box(0.18, 1.8, 0.18), c, { x, y: 0.9 });
     k.add(box(1.9, 0.2, 0.22), c, { y: 1.85 });
   },
-  hummock(k, c) {
-    k.add(blob(0.9, 1), c, { sy: 0.35 });
-    k.add(blob(0.6, 1), c, { x: 0.7, z: 0.3, sy: 0.3 });
+  peak(k, c, rng) {
+    k.add(cone(1.15, 1.7, 6), '#7F909C', { y: 0.8, ry: rng.next() * 3, vary: 0.12 });
+    k.add(cone(0.62, 0.9, 6), '#F6FAFC', { y: 1.24, ry: rng.next() * 3, vary: 0.03 });
+    k.add(cone(0.7, 0.8, 5), '#8D9DA8', { x: 0.95, z: 0.3, y: 0.36, vary: 0.12 });
   },
-  deadReeds(k, c, rng) {
-    for (let i = 0; i < 5; i++) k.add(box(0.04, 1.0, 0.04), c, { x: rng.range(-0.3, 0.3), z: rng.range(-0.3, 0.3), y: 0.4, rz: rng.range(-0.3, 0.3) });
+  snowPine(k, c) {
+    k.add(cyl(0.1, 0.13, 0.6, 6), '#5B4636', { y: 0.3 });
+    for (const [r, y] of [[0.85, 0.85], [0.64, 1.45], [0.42, 2.0]]) {
+      k.add(cone(r, 0.9, 9), '#55705F', { y, vary: 0.08 });
+      k.add(cone(r * 0.72, 0.66, 9), '#F6FAFC', { y: y + 0.17, vary: 0.02 });
+    }
   },
   wallStub(k, c) {
     k.add(box(2.0, 0.8, 0.5), c, { y: 0.4 });

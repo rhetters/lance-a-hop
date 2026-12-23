@@ -315,6 +315,7 @@ export class Knight {
   }
 
   onReset() {
+    this.fade(1);
     this.landT = 10;
     this.releaseT = 10;
     this.root.rotation.set(0, this.facingAngle, 0);
@@ -375,9 +376,49 @@ export class Knight {
     this.helm.rotation.x = sim.mode === 'idle' ? tilt : 0;
 
     this.root.rotation.set(0, this.facingAngle, 0);
-    if (fall) this.poseFall(fall, dt, now);
+    if (sim.mode === 'grail' || sim.mode === 'done') this.rejoice(sim.modeTime);
+    if (fall && fall.drop && (fall.kind === 'face' || fall.t >= fall.hang)) this.poseDrop(fall);
+    else if (fall) this.poseFall(fall, dt, now);
     this.updateCloth(sim, dt, now);
     this.updateLance(sim, dt, now);
+  }
+
+  // Two glad little hops before the Grail, then the hero stands and looks.
+  rejoice(t) {
+    const u = (t - 0.5) / 0.42;
+    if (u < 0 || u > 3) return;
+    const s = u % 1;
+    this.root.position.y += 4 * 0.42 * s * (1 - s);
+    const squash = 1 - 0.14 * Math.max(0, 1 - Math.min(s, 1 - s) * 7);
+    this.body.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
+  }
+
+  // A long way down: a startled wobble in mid air, then head over heels, smaller and smaller.
+  poseDrop(fall) {
+    this.body.rotation.z = 0;
+    if (fall.t < fall.hang) {
+      const u = fall.t / fall.hang;
+      this.root.rotation.z = 0.16 * Math.sin(fall.t * 58) * (1 - 0.4 * u);
+      this.body.scale.set(1 - 0.12 * u, 1 + 0.2 * u, 1 - 0.12 * u);
+      return;
+    }
+    const u = Math.min(1, (fall.t - fall.hang) / (fall.thud - fall.hang));
+    const way = fall.kind === 'edge' ? 1 : -1;
+    this.root.rotation.z = way * (0.22 + 6.6 * u * u);
+    this.body.scale.set(0.94, 1.1, 0.94);
+    const far = 1 / (1 + 1.9 * u * u);
+    this.root.scale.setScalar(Math.max(0.001, KNIGHT_SCALE * far * (1 - u ** 7)));
+    this.fade(u < 0.72 ? 1 : 1 - (u - 0.72) / 0.28);
+  }
+
+  fade(a) {
+    if (a === this.faded) return;
+    this.faded = a;
+    this.root.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material.transparent = a < 1;
+      o.material.opacity = a;
+    });
   }
 
   // Over the edge or flat on the face, then a hard stop, and there the hero stays.
@@ -433,7 +474,7 @@ export class Knight {
 
   // Wind and inertia on the soft parts: plume, cloth, cape, pennon, beard.
   updateCloth(sim, dt, now) {
-    const air = sim.mode === 'flying' ? 1 : 0;
+    const air = sim.mode === 'flying' || (sim.mode === 'falling' && sim.fall.drop) ? 1 : 0.8 * (this.gust || 0);
     const gust = Math.sin(now * 0.7) * 0.5 + Math.sin(now * 1.9 + 1.3) * 0.3;
     const land = this.landT < 0.5 ? Math.exp(-this.landT * 9) * Math.cos(this.landT * 30) : 0;
     if (this.model) {

@@ -60,6 +60,14 @@ export const WORLD = {
   crossFadePlatforms: 6,
 };
 
+// The Holy Grail waits on the last platform of the last world. Reaching it ends the run.
+export const QUEST = {
+  last: WORLD.platformsPerWorld * WORLD.count - 1,
+  points: 1000,
+  // How long the hero stands before it.
+  vigil: 6.2,
+};
+
 export const RALLY = {
   trigger: 5,
   length: 8,
@@ -89,6 +97,12 @@ export const FALL = {
   // Room to lie down in.
   length: 1.35,
   girth: 0.46,
+  // Where there is no ground: a moment to notice, then a long way down.
+  notice: 0.3,
+  plunge: 1.5,
+  depth: 12,
+  // How far from the middle of an open platform the drop reaches.
+  chasm: 2.7,
 };
 
 export const CAMERA = {

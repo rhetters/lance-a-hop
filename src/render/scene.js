@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { CAMERA, GEN, SCENE, WORLD, SQUISH, PICKUP } from '../config.js';
-import { WORLDS, armorFor } from '../worlds.js';
+import { CAMERA, GEN, SCENE, WORLD, SQUISH, PICKUP, QUEST } from '../config.js';
+import { WORLDS, armorFor, isOpen } from '../worlds.js';
 import { HEROES, gatherFrom, pickupKind } from '../heroes.js';
 import { mulberry32, hash2 } from '../sim/rng.js';
 import { worldOf } from '../sim/generation.js';
@@ -9,6 +9,9 @@ import { Knight } from './knight.js';
 import { Effects } from './effects.js';
 import { RoyalArch, buildPickup } from './props.js';
 import { Meadow, paintedPlatform } from './meadow.js';
+import { Chasm } from './chasm.js';
+import { Weather } from './weather.js';
+import { Grail } from './grail.js';
 
 const POOL = GEN.ahead + GEN.behind + 3;
 const DECOR_POOL = 18;
@@ -144,6 +147,8 @@ export class GameRenderer {
 
     this.meadow = new Meadow(this.scene, this.camOffset);
     this.gather = gatherFrom([]);
+    this.chasm = new Chasm(this.scene);
+    this.weather = new Weather(this.scene, this.meadow.facing);
 
     this.hero = HEROES[0];
     this.knight = new Knight(this.hero.skin);
@@ -152,6 +157,7 @@ export class GameRenderer {
     // Up on the screen, as a direction in the world.
     this.up = new THREE.Vector3(0, 1, 0).addScaledVector(this.knight.viewDir, -this.knight.viewDir.y).normalize();
     this.effects = new Effects(this.scene, this.knight.viewDir);
+    this.grail = new Grail(this.scene, this.meadow.facing, this.knight.viewDir);
     this.interp = new THREE.Vector3();
     this.tip = new THREE.Vector3();
     this.holdCamera = false;
@@ -219,7 +225,7 @@ export class GameRenderer {
 
   syncPlatforms(sim, now) {
     const lo = Math.max(sim.gen.base, sim.cur - GEN.behind);
-    const hi = sim.cur + GEN.visibleAhead;
+    const hi = Math.min(QUEST.last, sim.cur + GEN.visibleAhead);
     const fresh = this.seed !== sim.seed;
     for (const slot of this.pool) {
       if (slot.index >= 0 && (slot.index < lo || slot.index > hi || this.seed !== sim.seed)) {
@@ -262,7 +268,7 @@ export class GameRenderer {
         const bulge = 1 - slot.y * SQUISH.bulge;
         slot.mesh.scale.set(slot.s * bulge, 1, slot.s * bulge);
       }
-      if (si < POOL) {
+      if (si < POOL && !isOpen(p)) {
         const len = p.r * 2.4;
         const off = 0.45 * p.r + 0.35;
         this._p.set(p.x + SHADOW_DIR.x * off, SCENE.hazardY + 0.015, p.z + SHADOW_DIR.z * off);
@@ -276,7 +282,8 @@ export class GameRenderer {
     for (; si < POOL; si++) this.shadows.setMatrixAt(si, this._m);
     this.shadows.instanceMatrix.needsUpdate = true;
     this.syncDecor(sim, lo, hi);
-    this.meadow.sync(sim, lo, hi + 3);
+    this.meadow.sync(sim, lo, Math.min(QUEST.last, hi + 3));
+    this.chasm.sync(sim, lo, hi + 4);
     this.syncPickups(sim, lo, hi, now);
     this.syncArches(sim, lo, hi);
   }
@@ -341,7 +348,8 @@ export class GameRenderer {
       const rng = mulberry32(hash2(sim.seed ^ 0x5bd1e995, i));
       if (rng.next() > 0.6) continue;
       const p = sim.gen.get(i);
-      if (p.world === 0) continue;
+      const open = isOpen(p);
+      if (p.world === 0 || (open && WORLDS[p.world].hazardKind !== 'cloud')) continue;
       const side = rng.next() < 0.5 ? -1 : 1;
       const off = rng.range(3.6, 5.6);
       const x = p.x + RIGHT.x * off * side;
@@ -349,7 +357,8 @@ export class GameRenderer {
       let clear = true;
       for (let j = Math.max(sim.gen.base, i - 4); j <= i + 4; j++) {
         const q = sim.gen.get(j);
-        if (Math.hypot(q.x - x, q.z - z) < q.r + 1.8) clear = false;
+        const room = isOpen(q) && !open ? 3.9 : q.r + 1.8;
+        if (Math.hypot(q.x - x, q.z - z) < room) clear = false;
       }
       if (!clear) continue;
       const slot = this.decorPool.find((s) => !s.mesh.visible);
@@ -411,6 +420,7 @@ export class GameRenderer {
     const t = n < WORLD.platformsPerWorld ? 1 : this.fadeT;
     this.applyPalette(a, b, t);
     this.meadow.setWeight((from === 0 ? 1 - t : 0) + (w === 0 ? t : 0));
+    this.snowing = (WORLDS[from].snow ? 1 - t : 0) + (WORLDS[w].snow ? t : 0);
     return { world: t < 0.5 ? from : w, t };
   }
 
@@ -433,6 +443,7 @@ export class GameRenderer {
     switch (e.type) {
       case 'reset':
         this.effects.stars();
+        this.grail.reset();
         this.lift = 0;
         this.shake = 0;
         this.holdCamera = false;
@@ -461,6 +472,9 @@ export class GameRenderer {
         if (slot) slot.v -= e.kind === 'perfect' ? SQUISH.perfectImpulse : SQUISH.landImpulse;
         break;
       }
+      case 'grail':
+        this.grail.reach();
+        break;
       case 'pickup':
         this.collected.add(e.index);
         break;
@@ -499,12 +513,19 @@ export class GameRenderer {
     return list;
   }
 
+  // A hero far below is drawn at the spot on the ground plane straight in line with the eye:
+  // same place on the screen, but the ground does not hide the fall and nearer platforms do.
+  liftOut(y) {
+    const floor = SCENE.hazardY + 0.7;
+    if (y < floor) this.knight.root.position.addScaledVector(this.knight.viewDir, (floor - y) / this.knight.viewDir.y);
+  }
+
   // Slides the picture up while a panel covers the foot of the screen, so the hero stays in view.
   updateLift(sim, on, now) {
     const step = Math.min(0.1, Math.max(0, now - this.liftAt));
     this.liftAt = now;
     let to = 0;
-    if (on) {
+    if (on && !sim.fall?.drop) {
       const y = this._v.copy(this.knight.root.position).sub(this.focus).dot(this.up);
       to = Math.max(0, this.viewHeight * 0.17 - y);
     }
@@ -529,7 +550,7 @@ export class GameRenderer {
 
   followTarget(sim) {
     if (sim.mode === 'flying') return;
-    const next = sim.gen.get(sim.cur + 1);
+    const next = sim.gen.get(Math.min(QUEST.last, sim.cur + 1));
     const f = CAMERA.followFraction;
     this.focusTarget.set(sim.pos.x + (next.x - sim.pos.x) * f, 0, sim.pos.z + (next.z - sim.pos.z) * f);
   }
@@ -550,22 +571,25 @@ export class GameRenderer {
       sim.prev.y + (sim.pos.y - sim.prev.y) * alpha,
       sim.prev.z + (sim.pos.z - sim.prev.z) * alpha,
     );
-    const grounded = sim.mode === 'idle' || sim.mode === 'charging' || sim.mode === 'landing';
+    const grounded = sim.mode === 'idle' || sim.mode === 'charging' || sim.mode === 'landing' || sim.mode === 'grail' || sim.mode === 'done';
     const under = this.byIndex.get(sim.cur);
     this.knight.yOffset = grounded && under ? under.y : 0;
+    this.knight.gust = this.gust || 0;
     this.knight.update(sim, ip, dt, now);
+    if (sim.fall?.drop && (sim.mode === 'falling' || sim.mode === 'results')) this.liftOut(ip.y);
     this.knight.setRally(sim.score.rallyLeft > 0 ? 1 : 0, dt);
     for (const a of this.arches) a.update(dt, now);
 
     let groundY = SCENE.hazardY;
-    for (let i = Math.max(sim.gen.base, sim.cur - 1); i <= sim.cur + 3; i++) {
+    for (let i = Math.max(sim.gen.base, sim.cur - 1); i <= Math.min(QUEST.last, sim.cur + 3); i++) {
       const p = sim.gen.get(i);
       if (Math.hypot(ip.x - p.x, ip.z - p.z) < p.r * 0.98 && ip.y >= -0.05) groundY = 0;
     }
     const height = Math.max(0, ip.y - groundY);
     const ks = (sim.mode === 'falling' || sim.mode === 'results' ? 0.95 : 0.62) * Math.max(0.35, 1 - height * 0.25);
     const lying = (sim.mode === 'falling' || sim.mode === 'results') && sim.fall ? sim.fall.head : null;
-    this.knightShadow.visible = !lying || sim.fall.t > sim.fall.hang;
+    const overAir = groundY < 0 && isOpen(sim.gen.get(sim.cur));
+    this.knightShadow.visible = !overAir && (!lying || (!sim.fall.drop && sim.fall.t > sim.fall.hang));
     if (lying) this.knightShadow.position.set(ip.x + lying.x * 0.65, groundY + 0.02, ip.z + lying.z * 0.65);
     else this.knightShadow.position.set(ip.x, groundY + 0.02 + (groundY === 0 ? this.knight.yOffset : 0), ip.z);
     this.knightShadow.scale.set(ks, 1, ks);
@@ -588,6 +612,9 @@ export class GameRenderer {
     this.meadow.follow(this.hazard.position);
     this.sun.position.copy(this.focus).addScaledVector(LIGHT_DIR, 20);
     this.sun.target.position.copy(this.focus);
+    const last = this.byIndex.has(QUEST.last) ? sim.gen.get(QUEST.last) : null;
+    this.grail.update(last, last ? this.topY(QUEST.last) : 0, dt, now, this.reduceMotion);
+    this.gust = this.weather.update(this.snowing, this.focus, this.knight.viewDir, dt, this.reduceMotion, this.renderer.getPixelRatio());
     this.knight.lanceTip(this.tip);
     this.effects.update(dt, this.tip, sim.score.rallyLeft > 0 && sim.mode !== 'falling');
     this.renderer.render(this.scene, this.camera);

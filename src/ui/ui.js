@@ -1,7 +1,7 @@
 // Screens, HUD and sheets. The game talks to this module only through the API it returns.
 
 import { art } from './art.js';
-import { PLOTS, TREES, HOUSES, hallArt, hallPlot } from './plots.js';
+import { PLOTS, TREES, HOUSES, SPIRE, hallArt, hallPlot } from './plots.js';
 import { drawRoads } from './roads.js';
 import { createMenuStage } from './menu-stage.js';
 
@@ -110,6 +110,8 @@ export function createUI(handlers) {
       stone: $('purse-stone'),
     },
     greet: $('greet'),
+    menuGrail: $('menu-grail'),
+    found: $('found'),
     questNote: $('quest-note'),
     peopleNote: $('people-note'),
     villageName: $('village-name'),
@@ -304,7 +306,8 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ heroId, heroName, best, tierName, evening, ready }) {
+    renderMenu({ heroId, heroName, best, grail, tierName, evening, ready }) {
+      show(el.menuGrail, grail);
       stage.setHero(heroId);
       el.greet.textContent = `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
       el.questNote.textContent = best > 0 ? `Best ${best}` : '';
@@ -352,7 +355,7 @@ export function createUI(handlers) {
     },
 
     // `fresh` is the id of whatever was just raised, so it can spring up.
-    renderVillage({ heroId, tier, tierName, next, have, works }, fresh = '') {
+    renderVillage({ heroId, tier, grail, tierName, next, have, works }, fresh = '') {
       el.villageTier.textContent = tierName;
       const homes = HOUSES.slice(0, tier);
       const built = works.filter((w) => w.state === 'built').map((w) => w.id);
@@ -364,6 +367,22 @@ export function createUI(handlers) {
       });
       const stand = (name, id, plot = PLOTS[id]) => el.land.append(sprite(name, plot, fresh === id ? 'building springs' : 'building'));
       stand(hallArt(tier), 'townHall', hallPlot(tier));
+      if (grail) {
+        // Over the tallest point of whichever hall stands, so its height comes from the picture.
+        const over = document.createElement('div');
+        over.className = 'grail grail-town';
+        over.append(document.createElement('i'));
+        const [x, y, w] = hallPlot(tier);
+        const shape = new Image();
+        shape.onload = () => {
+          const tall = (w * shape.naturalHeight / shape.naturalWidth) * (1247 / 1063);
+          over.style.left = `${x + (SPIRE[tier] || 0)}%`;
+          // Never so high that it goes behind the counters on a phone.
+          over.style.top = `${Math.max(23.5, y - tall)}%`;
+        };
+        shape.src = art(hallArt(tier));
+        el.land.append(over);
+      }
       for (const w of works) if (w.state === 'built') stand(`b-${w.id}`, w.id);
       for (const t of TREES) el.land.append(sprite('d-tree', t));
       el.land.append(sprite(`hero-${heroId}`, [50.5, 71, 7.5], 'rider'));
@@ -416,6 +435,11 @@ export function createUI(handlers) {
       sheetMode(true);
     },
 
+    showGrail(points) {
+      $('found-points').textContent = `+${points}`;
+      show(el.found, true);
+    },
+
     showPause(value) {
       show(el.pausePanel, value);
       sheetMode(value);
@@ -429,6 +453,7 @@ export function createUI(handlers) {
     },
 
     hidePanels() {
+      show(el.found, false);
       show(el.results, false);
       show(el.settings, false);
       show(el.pausePanel, false);

@@ -1,8 +1,9 @@
-import { GEN, JUMP, LIFECYCLE, TICK, ROYAL, PICKUP } from '../config.js';
+import { FALL, GEN, JUMP, LIFECYCLE, TICK, ROYAL, PICKUP, QUEST } from '../config.js';
 import { createGenerator, worldOf } from './generation.js';
 import { chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
 import { applyLanding, createScore } from './scoring.js';
-import { fallAt, planFall } from './tumble.js';
+import { fallAt, planDrop, planFall } from './tumble.js';
+import { isOpen } from '../worlds.js';
 import { gatherFrom, pickupKind } from '../heroes.js';
 
 const emptyHaul = () => ({ wood: 0, stone: 0, prestige: 0 });
@@ -41,6 +42,12 @@ export function createSimulation(seed, startIndex = 0) {
   }
 
   function faceNext() {
+    // Nothing lies past the Grail, so the hero turns to the one watching.
+    if (sim.cur >= QUEST.last) {
+      sim.facing.x = -Math.SQRT1_2;
+      sim.facing.z = Math.SQRT1_2;
+      return;
+    }
     const next = platform(sim.cur + 1);
     const dx = next.x - sim.pos.x;
     const dz = next.z - sim.pos.z;
@@ -142,21 +149,33 @@ export function createSimulation(seed, startIndex = 0) {
     }
   }
 
+  // Is there only air where a hop came down?
+  function overDrop(x, z) {
+    for (let i = Math.max(sim.gen.base, sim.cur - 1); i <= Math.min(QUEST.last, sim.cur + 2); i++) {
+      const p = platform(i);
+      if (isOpen(p) && Math.hypot(x - p.x, z - p.z) < Math.max(FALL.chasm, p.r + 1)) return true;
+    }
+    return isOpen(platform(sim.cur)) && isOpen(platform(sim.cur + 1));
+  }
+
   function land() {
     const h = sim.hop;
     const lp = sim.landingPoint();
     sim.pos.x = lp.x;
     sim.pos.z = lp.z;
     sim.pos.y = 0;
-    const candidates = [platform(sim.cur), platform(sim.cur + 1), platform(sim.cur + 2), platform(sim.cur + 3)];
+    const candidates = [platform(sim.cur), platform(sim.cur + 1), platform(sim.cur + 2), platform(sim.cur + 3)]
+      .filter((p) => p.index <= QUEST.last);
     const forgiveness = sim.score.rallyLeft > 0 ? JUMP.edgeForgivenessRally : JUMP.edgeForgiveness;
     const res = resolveLanding(lp.x, lp.z, candidates, sim.cur, forgiveness);
     if (res.kind === 'fall') {
       const columns = [];
       for (let i = Math.max(sim.gen.base, sim.cur - 3); i <= sim.cur + 4; i++) columns.push(platform(i));
-      sim.fall = { ...planFall(lp, { x: h.dx, z: h.dz }, res.platform, columns, sim.solids()), start: lp, t: 0, down: false };
+      const dir = { x: h.dx, z: h.dz };
+      const plan = overDrop(lp.x, lp.z) ? planDrop(lp, dir, res.platform, columns) : planFall(lp, dir, res.platform, columns, sim.solids());
+      sim.fall = { ...plan, start: lp, t: 0, down: false };
       setMode('falling');
-      emit('fall', { x: lp.x, z: lp.z, kind: sim.fall.kind });
+      emit('fall', { x: lp.x, z: lp.z, kind: sim.fall.kind, drop: !!sim.fall.drop, hang: sim.fall.hang });
       return;
     }
     const prevWorld = worldOf(sim.cur);
@@ -175,6 +194,11 @@ export function createSimulation(seed, startIndex = 0) {
     if (result.rallyEnded) emit('rallyEnd');
     const w = worldOf(sim.cur);
     if (w !== prevWorld) emit('world', { world: w, index: sim.cur });
+    if (sim.cur === QUEST.last) {
+      sim.score.total += QUEST.points;
+      setMode('grail');
+      emit('grail', { index: sim.cur, points: QUEST.points, score: sim.score.total, topStreak: sim.score.topStreak });
+    }
   }
 
   function results() {
@@ -215,11 +239,18 @@ export function createSimulation(seed, startIndex = 0) {
         fallAt(f, f.t, sim.pos);
         if (!f.down && f.t >= f.thud) {
           f.down = true;
-          emit('splash', { x: sim.pos.x, z: sim.pos.z, hx: f.head.x, hz: f.head.z, kind: f.kind, world: worldOf(sim.reached) });
+          if (f.drop) emit('gone');
+          else emit('splash', { x: sim.pos.x, z: sim.pos.z, hx: f.head.x, hz: f.head.z, kind: f.kind, world: worldOf(sim.reached) });
         }
         if (f.t >= f.thud + LIFECYCLE.fallRest) results();
         break;
       }
+      case 'grail':
+        if (sim.modeTime >= QUEST.vigil) {
+          setMode('done');
+          emit('questEnd');
+        }
+        break;
       default:
         break;
     }

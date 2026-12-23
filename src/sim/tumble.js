@@ -13,8 +13,8 @@ function gap(x, z, list) {
   return best;
 }
 
-export function planFall(lp, dir, platform, columns, solids = []) {
-  const all = columns.concat(solids);
+// Whether the hop came up just short, and where the hero meets the edge or leaves the air.
+function meet(lp, dir, platform) {
   const from = { x: lp.x, z: lp.z };
   let kind = 'face';
   if (platform) {
@@ -27,6 +27,31 @@ export function planFall(lp, dir, platform, columns, solids = []) {
       from.z = platform.z + (nz / d) * (platform.r + FALL.chest);
     }
   }
+  return { kind, from };
+}
+
+// Off the edge of the world: no ground to lie on, only down.
+export function planDrop(lp, dir, platform, columns) {
+  const { kind, from } = meet(lp, dir, platform);
+  if (kind === 'face') {
+    // Clear of the platforms, so the way down is open.
+    for (let i = 0; i < 4; i++) {
+      for (const c of columns) {
+        const d = Math.hypot(from.x - c.x, from.z - c.z) || 1;
+        const short = c.r + 0.5 - d;
+        if (short <= 0) continue;
+        from.x += ((from.x - c.x) / d) * short;
+        from.z += ((from.z - c.z) / d) * short;
+      }
+    }
+  }
+  const hang = kind === 'edge' ? FALL.hang : FALL.notice;
+  return { kind, drop: true, from, to: from, face: dir, head: dir, hang, thud: hang + FALL.plunge };
+}
+
+export function planFall(lp, dir, platform, columns, solids = []) {
+  const all = columns.concat(solids);
+  const { kind, from } = meet(lp, dir, platform);
   const way = kind === 'edge' ? -1 : 1;
   const home = { x: from.x + dir.x * 0.25 * way, z: from.z + dir.z * 0.25 * way };
   const lie = Math.atan2(dir.z * way, dir.x * way);
@@ -71,6 +96,14 @@ export function planFall(lp, dir, platform, columns, solids = []) {
 
 // Where the feet are, `t` seconds into the fall.
 export function fallAt(fall, t, out) {
+  if (fall.drop && (t >= fall.hang || fall.kind === 'face')) {
+    const u = Math.min(1, Math.max(0, t - fall.hang) / FALL.plunge);
+    const go = Math.min(1, t / fall.hang);
+    out.x = fall.start.x + (fall.from.x - fall.start.x) * go;
+    out.z = fall.start.z + (fall.from.z - fall.start.z) * go;
+    out.y = (fall.kind === 'edge' ? -FALL.dangle - 0.1 : 0) - FALL.depth * u * u;
+    return out;
+  }
   if (t < fall.hang) {
     const u = Math.min(1, t / 0.06);
     out.x = fall.start.x + (fall.from.x - fall.start.x) * u;
