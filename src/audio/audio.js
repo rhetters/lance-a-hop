@@ -376,19 +376,21 @@ export class Audio {
     if (!this.ready) return;
     const t = this.ctx.currentTime + wait;
     const { rate, whistle, thud } = LONG_FALL;
-    this.sample('long-fall', t, 1.35, rate, whistle);
+    this.sample('long-fall', t, 0.95, rate, whistle, FALL.plunge);
     this.sample('long-fall', t + FALL.plunge + 0.36, 0.9, rate, thud);
   }
 
-  // One of the recorded sounds, or a stretch of it. Slower is also lower.
-  sample(name, when, gain, rate = 1, [from, to] = [0]) {
+  // One of the recorded sounds, or a stretch of it. Slower is also lower. `fade` is how long it
+  // takes to die away to nothing.
+  sample(name, when, gain, rate = 1, [from, to] = [0], fade = 0) {
     const buffer = this.samples[name];
     if (!buffer) return;
     const s = this.ctx.createBufferSource();
     const g = this.ctx.createGain();
     s.buffer = buffer;
     s.playbackRate.value = rate;
-    g.gain.value = gain;
+    g.gain.setValueAtTime(gain, when);
+    if (fade) g.gain.linearRampToValueAtTime(0, when + fade);
     s.connect(g).connect(this.sfx);
     if (to) s.start(when, from, to - from);
     else s.start(when);
@@ -486,11 +488,10 @@ export class Audio {
     o.stop(when + long + 0.06);
   }
 
-  // Into the river: a soft ba-loop under the splash, then bloop, bloop, bloop, deeper and fainter.
+  // Into the river: the splash, then bloop, bloop, bloop, deeper and fainter.
   sink() {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
-    this.blub(t, [400, 230, 250, 540], 0.16, 0.3);
     this.knock(t, 1100, 0.6, 0.55, 0.4, 'lowpass');
     this.knock(t + 0.14, 2300, 0.8, 0.16, 0.45);
     BUBBLES.forEach((at, i) => {
