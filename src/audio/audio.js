@@ -2,13 +2,14 @@ import { WORLDS } from '../worlds.js';
 import { FALL } from '../config.js';
 import { Songs } from './songs.js';
 import longFall from '../sounds/long-fall.mp3';
+import bigBubble from '../sounds/big-bubble.mp3';
 import tada from '../sounds/tada.mp3';
 
-const SAMPLES = { 'long-fall': longFall, tada };
+const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada };
 // Seconds into the recording where each part lies, and how fast to play it.
 const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
 
-// All but those two sounds is synthesised: plucked lute-like tones, hand-drum thumps, wood and stone knocks,
+// All but those sounds is synthesised: plucked lute-like tones, hand-drum thumps, wood and stone knocks,
 // and a pair of natural trumpets used only when a Royal Arch is reached.
 
 const DORIAN = [0, 2, 3, 5, 7, 9, 10, 12, 14, 15, 17, 19];
@@ -471,13 +472,13 @@ export class Audio {
     this.knock(t + 0.015, 2930, 26, 0.3, 0.22);
   }
 
-  // Into the river: the splash, and a flourish for it.
+  // Into the river: the splash, and one big bubble after it.
   sink() {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     this.knock(t, 1100, 0.6, 0.55, 0.4, 'lowpass');
     this.knock(t + 0.14, 2300, 0.8, 0.16, 0.45);
-    this.sample('tada', t + 0.45, 1);
+    this.sample('big-bubble', t + 0.45, 0.35);
   }
 
   splash(hazardKind) {

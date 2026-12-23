@@ -393,13 +393,14 @@ export class Knight {
     this.body.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
   }
 
-  // A long way down: head over heels, smaller and smaller.
+  // A long way down: tips flat on the front or the back and stays so, smaller and smaller.
   poseDrop(fall, depth) {
     this.body.rotation.z = 0;
     const u = Math.min(1, (fall.t - fall.hang) / (fall.thud - fall.hang));
     const way = fall.kind === 'edge' ? 1 : -1;
-    const spin = fall.kind === 'edge' ? 0.22 + 9 * u * u : 0.14 + 7 * u + 3 * u * u;
-    this.root.rotation.z = way * spin;
+    const from = fall.kind === 'edge' ? 0.22 : 0.14;
+    const flat = 1.25 + 0.06 * Math.sin(fall.t * 9);
+    this.root.rotation.z = way * (from + (flat - from) * (1 - Math.exp(-(fall.t - fall.hang) * 5)));
     this.body.scale.set(0.94, 1.1, 0.94);
     // Shrinks a little less than the distance would have it, to stay readable.
     const far = 1 / (1 + 0.65 * Math.max(0, depth - (fall.hang ? FALL.dangle + 0.1 : 0)) / fall.vanish);
