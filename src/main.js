@@ -236,7 +236,7 @@ const ui = createUI({
   onBuild(id) {
     if (!build(store, id).ok) return;
     save(store);
-    if (id === 'beacon') audio.ching();
+    if (id === 'beacon') audio.chime();
     else audio.strum();
     applyGather();
     ui.setPurse(store);
@@ -244,7 +244,7 @@ const ui = createUI({
     ui.renderVillage(villageModel(), id);
   },
   onBeacon() {
-    audio.ching();
+    audio.chime();
   },
   onPoke() {
     audio.bloop();

@@ -5,8 +5,9 @@ import { streakChord } from './tunes.js';
 import longFall from '../sounds/long-fall.mp3';
 import bigBubble from '../sounds/big-bubble.mp3';
 import tada from '../sounds/tada.mp3';
+import chime from '../sounds/chime.mp3';
 
-const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada };
+const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada, chime };
 // Seconds into the recording where each part lies, and how fast to play it.
 const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
 
@@ -400,39 +401,10 @@ export class Audio {
     [0, 4, 7, 9].forEach((s, i) => this.pluck(this.scaleNote(s), t + i * 0.04, 0.12, 0.9));
   }
 
-  // Struck gold: the partials of a small bell, the high ones gone first and the low ones ringing on.
-  chime(freq, when, gain, decay) {
-    const c = this.ctx;
-    for (const [ratio, level, last] of [[1, 1, 1], [2.003, 0.55, 0.75], [3.01, 0.32, 0.5], [4.17, 0.2, 0.32], [5.43, 0.13, 0.2]]) {
-      if (freq * ratio > 15000) continue;
-      const o = c.createOscillator();
-      const g = c.createGain();
-      o.type = 'sine';
-      o.frequency.value = freq * ratio;
-      g.gain.setValueAtTime(0, when);
-      g.gain.linearRampToValueAtTime(gain * level, when + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0004, when + decay * last);
-      o.connect(g).connect(this.sfx);
-      o.start(when);
-      o.stop(when + decay * last + 0.02);
-    }
-  }
-
-  // The Beacon: a royal ching, all of it chimes. A short one, a bright chord of gold, and a shimmer
-  // climbing away.
-  ching() {
+  // The Holy Grail Beacon. The recording is a quiet one, with a moment of nothing before it.
+  chime() {
     if (!this.ready) return;
-    const t = this.ctx.currentTime + 0.02;
-    const { root, minor } = this.key();
-    const third = minor ? 3 : 4;
-    this.chime(mtof(root + 19), t, 0.09, 0.35);
-    const hit = t + 0.085;
-    [[12, 0.07], [19, 0.07], [24, 0.1], [24 + third, 0.06], [31, 0.055]].forEach(([n, gain], i) => {
-      this.chime(mtof(root + n), hit + i * 0.006, gain, 2.2 - i * 0.15);
-    });
-    [24, 24 + third, 31, 36, 36 + third].forEach((n, i) => {
-      this.chime(mtof(root + n), hit + 0.2 + i * 0.075, 0.04 - i * 0.004, 0.9);
-    });
+    this.sample('chime', this.ctx.currentTime, 4, 1, [0.115, 1.46]);
   }
 
   // Down and down: the falling whistle, a little below its own pitch, and a thud far away.
