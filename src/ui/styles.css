@@ -510,7 +510,7 @@ button:disabled {
   animation: won-letter 0.45s calc(1.6s + var(--n) * 0.042s) ease-out both;
 }
 
-.won .spark {
+.spark {
   position: absolute;
   width: var(--size);
   height: var(--size);
@@ -539,7 +539,7 @@ button:disabled {
   animation: none;
 }
 
-.calm .won .spark {
+.calm .spark {
   display: none;
 }
 
@@ -699,7 +699,37 @@ button:disabled {
 }
 
 .side-village::before {
-  background-image: url('../art/badge-village.webp');
+  background-image: var(--badge);
+}
+
+/* The village button calls until it is pressed: a glow behind the painting, and sparks off it. */
+.side-village {
+  isolation: isolate;
+}
+
+.sparks {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 4px;
+  width: calc(var(--u) * 0.29);
+  height: calc(var(--u) * 0.25);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.side-village:has(.sparks:not([hidden]))::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -20px;
+  width: calc(var(--u) * 0.44);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgba(255, 250, 205, 1) 25%, rgba(255, 208, 60, 0.95) 55%, rgba(255, 176, 32, 0.45) 78%, rgba(255, 176, 32, 0) 100%);
+  pointer-events: none;
+  animation: won-breathe 2.6s ease-in-out infinite;
 }
 
 .side-name {
@@ -1565,7 +1595,7 @@ button.state:active {
   .won::before,
   .won p,
   .won .word i,
-  .won .spark,
+  .spark,
   .stands.springs,
   .stands.squish,
   .coin.bump,

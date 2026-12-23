@@ -82,4 +82,10 @@ export function choose(save, id) {
   return true;
 }
 
+// Whether the save can pay for the next rank or any building right now.
+export function canRaise(save) {
+  const next = nextTier(save);
+  return (!!next && canAfford(save, next.cost)) || BUILDINGS.some((b) => buildingState(save, b.id) === 'ready');
+}
+
 export { HEROES, BUILDINGS, TIERS };

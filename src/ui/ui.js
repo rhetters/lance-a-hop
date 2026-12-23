@@ -87,14 +87,18 @@ function writeWon(at) {
     ribbon.append(row);
   }
   at.append(ribbon);
-  for (let i = 0; i < SPARKS; i++) {
+  sparkle(at, SPARKS, 1.1);
+}
+
+// Glowing sparks spread along an element, each rising in its own time.
+function sparkle(at, count, wait) {
+  for (let i = 0; i < count; i++) {
     const s = document.createElement('i');
     s.className = 'spark';
-    // Spread along the ribbon, each rising in its own time.
-    s.style.left = `${4 + (92 * (i + 0.5)) / SPARKS}%`;
+    s.style.left = `${4 + (92 * (i + 0.5)) / count}%`;
     s.style.top = `${i % 2 ? 68 + ((i * 5) % 14) : 2 + ((i * 5) % 12)}%`;
     s.style.setProperty('--size', `${14 + ((i * 7) % 15)}px`);
-    s.style.setProperty('--wait', `${1.1 + ((i * 0.41) % 1.7)}s`);
+    s.style.setProperty('--wait', `${wait + ((i * 0.41) % 1.7)}s`);
     s.style.setProperty('--up', `${-26 - ((i * 23) % 38)}px`);
     at.append(s);
   }
@@ -159,6 +163,8 @@ export function createUI(handlers) {
     questNote: $('quest-note'),
     peopleNote: $('people-note'),
     villageName: $('village-name'),
+    toVillage: $('to-village'),
+    villageSparks: $('village-sparks'),
     land: $('land'),
     people: $('people'),
     roster: $('roster'),
@@ -359,12 +365,16 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ heroId, heroName, best, grail, justWon, tierName, evening, ready }) {
+    renderMenu({ heroId, heroName, best, grail, justWon, tier, tierName, calls, evening, ready }) {
       show(el.menuGrail, grail);
       stage.setHero(heroId);
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
       el.questNote.textContent = best > 0 ? `Best ${best}` : '';
       el.villageName.textContent = tierName;
+      // The Hamlet has the windmill; every rank after it shows its own hall.
+      el.toVillage.style.setProperty('--badge', `url("${art(tier > 0 ? `badge-place-${tier}` : 'badge-village')}")`);
+      if (calls && !el.villageSparks.childElementCount) sparkle(el.villageSparks, 18, 0);
+      show(el.villageSparks, calls);
       el.peopleNote.textContent = ready > 0 ? String(ready) : '';
       show(el.peopleNote, ready > 0);
     },

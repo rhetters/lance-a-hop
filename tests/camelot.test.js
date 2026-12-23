@@ -4,7 +4,7 @@ import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { ROYAL, WORLD } from '../src/config.js';
 import { HEROES, BUILDINGS, TIERS, heroById, pickupKind, gatherFrom } from '../src/heroes.js';
-import { bank, build, buildingState, recruit, heroState, upgradeTier, nextTier, choose } from '../src/sim/progress.js';
+import { bank, build, buildingState, recruit, heroState, upgradeTier, nextTier, choose, canRaise } from '../src/sim/progress.js';
 import { hopTo, distanceToNext } from './helpers.js';
 
 const fresh = () => ({ wood: 0, stone: 0, prestige: 0, tier: 0, built: [], recruited: ['lance'], hero: 'lance' });
@@ -145,4 +145,12 @@ test('every hero but the first needs a real building, and King Arthur comes last
   for (const h of HEROES.slice(1)) assert.ok(ids.has(h.needs), h.id);
   const arthur = heroById('arthur');
   assert.equal(BUILDINGS.find((b) => b.id === arthur.needs).tier, TIERS.length - 1);
+});
+
+test('the village calls only when something there can be paid for', () => {
+  const save = { wood: 0, stone: 0, prestige: 0, tier: 0, built: [], recruited: ['lance'] };
+  assert.equal(canRaise(save), false);
+  assert.equal(canRaise({ ...save, wood: 999, stone: 999, prestige: 999 }), true);
+  const all = { ...save, wood: 999, stone: 999, prestige: 999, tier: TIERS.length - 1, built: BUILDINGS.map((b) => b.id) };
+  assert.equal(canRaise(all), false);
 });
