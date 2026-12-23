@@ -237,6 +237,16 @@ export function createUI(handlers) {
   });
 
   el.land.addEventListener('click', (e) => {
+    // The Grail over the hall rings again whenever it is touched.
+    const beacon = el.land.querySelector('.grail-town');
+    const b = beacon?.getBoundingClientRect();
+    if (b && Math.abs(e.clientX - (b.left + b.width / 2)) < Math.max(22, b.width / 2) && Math.abs(e.clientY - (b.top + b.height / 2)) < Math.max(22, b.height / 2)) {
+      handlers.onBeacon();
+      beacon.classList.remove('lights');
+      void beacon.offsetWidth;
+      beacon.classList.add('lights');
+      return;
+    }
     const img = buildingAt(el.land, e.clientX, e.clientY);
     if (!img) return;
     handlers.onPoke();

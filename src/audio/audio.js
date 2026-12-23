@@ -400,6 +400,46 @@ export class Audio {
     [0, 4, 7, 9].forEach((s, i) => this.pluck(this.scaleNote(s), t + i * 0.04, 0.12, 0.9));
   }
 
+  // Struck gold: the partials of a small bell, the high ones gone first and the low ones ringing on.
+  chime(freq, when, gain, decay) {
+    const c = this.ctx;
+    for (const [ratio, level, last] of [[1, 1, 1], [2.003, 0.55, 0.75], [3.01, 0.32, 0.5], [4.17, 0.2, 0.32], [5.43, 0.13, 0.2]]) {
+      if (freq * ratio > 15000) continue;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq * ratio;
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(gain * level, when + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0004, when + decay * last);
+      o.connect(g).connect(this.sfx);
+      o.start(when);
+      o.stop(when + decay * last + 0.02);
+    }
+  }
+
+  // The Beacon: a royal ching. A short strike, a bright chord of gold on top of it, two soft
+  // trumpets underneath, and a shimmer climbing away.
+  ching() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime + 0.02;
+    const { root, minor } = this.key();
+    const third = minor ? 3 : 4;
+    this.knock(t, 6500, 1.2, 0.11, 0.035);
+    this.chime(mtof(root + 19), t, 0.09, 0.35);
+    const hit = t + 0.085;
+    this.knock(hit, 7800, 0.9, 0.16, 0.09);
+    this.thump(hit, 98, 0.2, 0.22);
+    [[12, 0.07], [19, 0.07], [24, 0.1], [24 + third, 0.06], [31, 0.055]].forEach(([n, gain], i) => {
+      this.chime(mtof(root + n), hit + i * 0.006, gain, 2.2 - i * 0.15);
+    });
+    this.horn(mtof(root), hit + 0.02, 1.1, 0.035);
+    this.horn(mtof(root + 7), hit + 0.02, 1.1, 0.03);
+    [24, 24 + third, 31, 36, 36 + third].forEach((n, i) => {
+      this.chime(mtof(root + n), hit + 0.2 + i * 0.075, 0.04 - i * 0.004, 0.9);
+    });
+  }
+
   // Down and down: the falling whistle, a little below its own pitch, and a thud far away.
   plunge(wait) {
     if (!this.ready) return;

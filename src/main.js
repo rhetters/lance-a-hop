@@ -242,11 +242,15 @@ const ui = createUI({
   onBuild(id) {
     if (!build(store, id).ok) return;
     save(store);
-    audio.strum();
+    if (id === 'beacon') audio.ching();
+    else audio.strum();
     applyGather();
     ui.setPurse(store);
     ui.toast(`The ${buildingById(id).name} is built`);
     ui.renderVillage(villageModel(), id);
+  },
+  onBeacon() {
+    audio.ching();
   },
   onPoke() {
     audio.bloop();
