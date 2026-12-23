@@ -9,6 +9,10 @@ const WHITE = '#FFFFFF';
 const SKIN = '#E8C3A0';
 const GOLD = '#D9A93A';
 const LANCE_LEN = 1.34;
+// Where the hand holds the shaft, measured from the butt. The same in every pose.
+const HOLD = 0.26;
+// How far the free arm swings back in the air, in radians.
+const ARM_BACK = 0.8;
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 
 function easeOutBack(t, s = 1.6) {
@@ -44,10 +48,8 @@ export class Knight {
     this.lance = new THREE.Group();
     this.root.add(this.lance);
     this.lanceDir = new THREE.Vector3(0.25, 1, 0.05).normalize();
-    this.lanceButt = new THREE.Vector3(0.02, 0.05, 0.21);
-    this.plantPoint = new THREE.Vector3(0.6, 0.01, 0.22);
+    this.lanceButt = new THREE.Vector3();
     this.tmpDir = new THREE.Vector3();
-    this.tmpButt = new THREE.Vector3();
     this.hand = new THREE.Vector3();
     this.grip = new THREE.Vector3();
     this.viewDir = new THREE.Vector3(0, 0, 1);
@@ -112,6 +114,8 @@ export class Knight {
     mesh.userData.shared = true;
     this.body.add(mesh);
     this.grip.set(...this.skin.grip);
+    model.sway.uGrip.value.copy(this.grip);
+    model.sway.uShoulder.value.set(...this.skin.shoulder);
     const { shaft, pennon } = paintedLance(LANCE_LEN);
     shaft.userData.shared = true;
     this.pennon = pennon;
@@ -356,19 +360,20 @@ export class Knight {
     } else {
       this.root.rotation.set(0, this.facingAngle, 0);
     }
-    this.updateCloth(sim, now);
-    this.updateLance(sim, sy, dt, now);
+    this.updateCloth(sim, dt, now);
+    this.updateLance(sim, dt, now);
   }
 
   // Wind and inertia on the soft parts: plume, cloth, cape, pennon, beard.
-  updateCloth(sim, now) {
+  updateCloth(sim, dt, now) {
     const air = sim.mode === 'flying' ? 1 : 0;
     const gust = Math.sin(now * 0.7) * 0.5 + Math.sin(now * 1.9 + 1.3) * 0.3;
     const land = this.landT < 0.5 ? Math.exp(-this.landT * 9) * Math.cos(this.landT * 30) : 0;
     if (this.model) {
-      const { uTime, uAir, uLand } = this.model.sway;
+      const { uTime, uAir, uLand, uArm } = this.model.sway;
       uTime.value = now % 600;
-      uAir.value += (air - uAir.value) * 0.25;
+      uAir.value += (air - uAir.value) * (1 - Math.exp(-dt * 16));
+      uArm.value += (-ARM_BACK * air - uArm.value) * (1 - Math.exp(-dt * 14));
       uLand.value = land;
       wavePennon(this.pennon, now);
       return;
@@ -386,32 +391,30 @@ export class Knight {
     if (this.pennon) this.pennon.rotation.y = 0.45 * Math.sin(now * 8.5) + 0.2 * gust;
   }
 
-  updateLance(sim, sy, dt, now) {
-    this.hand.set(this.grip.x, this.grip.y * sy, this.grip.z);
-    this.plantPoint.z = this.grip.z;
+  // The hand rides on the body through every squash and lean, and the lance pivots in it.
+  updateLance(sim, dt, now) {
+    this.hand.copy(this.grip).multiply(this.body.scale).applyQuaternion(this.body.quaternion);
     const d = this.tmpDir;
-    const b = this.tmpButt;
-    let rate = 16;
+    let rate = 9;
     if (sim.mode === 'charging') {
-      d.copy(this.plantPoint).sub(this.hand).normalize();
-      b.copy(this.plantPoint).addScaledVector(d, -LANCE_LEN);
+      // Lowered until the point is level with the platform top.
+      const drop = (this.hand.y - 0.02) / (LANCE_LEN - HOLD);
+      d.set(Math.sqrt(1 - drop * drop), -drop, 0);
       rate = 40;
     } else if (sim.mode === 'flying' || sim.mode === 'falling') {
       d.set(1, 0.1, -0.04).normalize();
-      b.copy(this.hand).addScaledVector(d, -0.36);
       rate = this.releaseT < 0.12 ? 30 : 18;
     } else {
       const sway = Math.sin(now * 0.9) * 0.06 + Math.sin(now * 0.37) * 0.04;
       d.set(0.26 + sway, 1, 0.06).normalize();
-      b.copy(this.hand).addScaledVector(d, -0.26);
-      rate = 9;
     }
-    const k = 1 - Math.exp(-dt * rate);
-    this.lanceDir.lerp(d, k).normalize();
-    this.lanceButt.lerp(b, k);
+    this.lanceDir.lerp(d, 1 - Math.exp(-dt * rate)).normalize();
+    this.lanceButt.copy(this.hand).addScaledVector(this.lanceDir, -HOLD);
     this.lance.position.copy(this.lanceButt);
     this.lance.quaternion.setFromUnitVectors(Y_AXIS, this.lanceDir);
     if (this.model) {
+      // The fist rolls with the shaft, from upright to level.
+      this.model.sway.uRoll.value = Math.atan2(this.lanceDir.y, this.lanceDir.x) - 1.32 - this.body.rotation.z;
       // The painted pennon turns about the shaft so its face is always toward the player.
       const v = this.tmpDir.copy(this.viewDir);
       v.applyQuaternion(this.tmpQuat.copy(this.root.quaternion).invert());

@@ -3,7 +3,8 @@
 # In:  art/models/<name>.glb, uncompressed, facing +X.   Out: src/models/<name>.bin and .webp
 #
 # The figure is stood on the ground and scaled to HEIGHT. Every point also
-# gets two cloth weights, plume and cape, so the game can sway them without a skeleton.
+# gets four weights (plume, cape, left arm, lance hand), so the game can move those parts
+# without a skeleton.
 import io, json, struct, sys
 from pathlib import Path
 import numpy as np
@@ -67,16 +68,25 @@ def pack(name):
     red = c[:, 0] - c[:, 1] > 30
     cape = ramp(-x, 0.09, 0.2) * ramp(HEIGHT * 0.37 - y, 0, HEIGHT * 0.3) * red * (y < HEIGHT * 0.4)
 
+    # Bare metal only, so the cape behind the arm and the tunic beside it stay put.
+    metal = c[:, 0] - c[:, 1] < 34
+    arm = ramp(0.385 - y, 0, 0.07) * metal * (z < -0.1) * (y > 0.13) * (x > -0.04)
+    # The forearm twists gradually from the elbow, and the fist turns fully. Not the cape or helmet.
+    hand = ramp(z, 0.2, 0.28) * (y > 0.26) * (y < 0.395) * (x > -0.03)
+
     n = len(pos)
     q = lambda v: (np.clip(v, 0, 1) * 255).round().astype(np.uint8)
-    soft = np.stack([q(plume), q(cape), q(plume) * 0, q(plume) * 0], 1)
+    soft = np.stack([q(plume), q(cape), q(arm), q(hand)], 1)
     norm = np.concatenate([(nor * 127).round().astype(np.int8), np.zeros((n, 1), np.int8)], 1)
     assert n < 65536
     out = struct.pack('<II', n, len(idx)) + pos.astype('<f4').tobytes() + norm.tobytes() + soft.tobytes() + uv.astype('<f4').tobytes() + idx.astype('<u2').tobytes()
     Path(f'src/models/{name}.bin').write_bytes(out)
     img.resize((1024, 1024), Image.LANCZOS).save(f'src/models/{name}.webp', quality=86, method=5)
     print(name, n, 'points', len(idx) // 3, 'faces', len(out) // 1024, 'KB, x', pos[:, 0].min().round(2), pos[:, 0].max().round(2), 'z', pos[:, 2].min().round(2), pos[:, 2].max().round(2))
-    return pos, c, plume, cape
+    # A tear shows up as one edge whose two ends move very differently.
+    tri = idx.reshape(-1, 3)
+    print('  largest weight step on an edge: arm', np.ptp(arm[tri], 1).max().round(2), 'over', int((np.ptp(arm[tri], 1) > 0.5).sum()), 'faces, hand', np.ptp(hand[tri], 1).max().round(2))
+    return pos, c, plume, cape, arm, hand, tri
 
 
 if __name__ == '__main__':

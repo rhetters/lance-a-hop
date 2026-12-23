@@ -7,7 +7,7 @@ export const MATERIALS = ['wood', 'stone'];
 export const HEROES = [
   {
     id: 'lance', name: 'Sir Lance-a-Hop', needs: null, cost: 0,
-    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#D9432B', plume: '#D9432B', cape: '#B02A22', grip: [0.14, 0.335, 0.27] },
+    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#D9432B', plume: '#D9432B', cape: '#B02A22', grip: [0.185, 0.335, 0.31], shoulder: [0.06, 0.37, -0.14] },
   },
   {
     id: 'galahop', name: 'Sir Gala-hop', needs: 'tiltyard', cost: 5,

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { art } from '../ui/art.js';
 
-// Sculpted heroes, packed by scripts/pack_hero.py. One mesh each, with cloth weights
-// that let the plume and cape sway in the vertex shader.
+// Sculpted heroes, packed by scripts/pack_hero.py. One mesh each, with weights that let
+// the plume, cape, left arm and lance hand move in the vertex shader.
 const FILES = import.meta.glob('../models/*.{bin,webp}', { eager: true, query: '?url', import: 'default' });
 const cache = new Map();
 
@@ -53,16 +53,30 @@ async function load(id) {
   map.flipY = false;
   map.anisotropy = 4;
 
-  const sway = { uTime: { value: 0 }, uAir: { value: 0 }, uLand: { value: 0 } };
+  const sway = { uTime: { value: 0 }, uAir: { value: 0 }, uLand: { value: 0 }, uArm: { value: 0 }, uRoll: { value: 0 }, uGrip: { value: new THREE.Vector3() }, uShoulder: { value: new THREE.Vector3() } };
   const material = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0 });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, sway);
-    shader.vertexShader = `attribute vec4 soft;\nuniform float uTime, uAir, uLand;\n${shader.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>
+    shader.vertexShader = `attribute vec4 soft;
+uniform float uTime, uAir, uLand, uArm, uRoll;
+uniform vec3 uGrip, uShoulder;
+vec3 turnZ(vec3 v, float a) {
+  float s = sin(a), c = cos(a);
+  return vec3(v.x * c - v.y * s, v.x * s + v.y * c, v.z);
+}
+${shader.vertexShader}`.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      objectNormal = turnZ(turnZ(objectNormal, uArm * soft.z), uRoll * soft.w);`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      // Back, and a little outward so the hand clears the cape.
+      transformed.z -= abs(uArm) * soft.z * 0.4 * max(0.0, uShoulder.y - position.y);
+      transformed = uShoulder + turnZ(transformed - uShoulder, uArm * soft.z);
+      transformed = uGrip + turnZ(transformed - uGrip, uRoll * soft.w);
       float plume = soft.x;
       float cape = soft.y;
       transformed.y += plume * (0.030 * sin(uTime * 3.1 - plume * 2.6) - 0.10 * uAir + 0.07 * uLand);
       transformed.z += plume * 0.028 * sin(uTime * 2.3 - plume * 2.0 + 0.8);
       transformed.x -= cape * (0.02 + 0.026 * sin(uTime * 2.2 - cape * 2.0) + 0.17 * uAir - 0.06 * uLand);
+      // In the air it streams in narrow behind him, clear of the arm.
+      transformed.z *= 1.0 - 0.6 * uAir * sqrt(cape);
       transformed.y += cape * (0.09 * uAir + 0.012 * sin(uTime * 2.9 + position.z * 9.0));`);
   };
   return { geometry: g, material, sway };
