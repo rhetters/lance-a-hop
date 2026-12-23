@@ -595,11 +595,27 @@ def world():
     save(cut(play.crop((1294, 1592, 1442, 1750)), green, one=True), 'd-fence')
 
 
+def river_rock():
+    import paint_river
+    paint_river.rock(OUT, rocks())
+
+
+def river_piece(i):
+    import paint_river
+    paint_river.PIECES[i](OUT)
+
+
 if __name__ == '__main__':
     import sys
+    from functools import partial
     from multiprocessing import Pool
+    import paint_river
     stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'village': village, 'results': results, 'world': world}
-    picked = [stages[n] for n in sys.argv[1:]] or list(stages.values())
+    # A painted stage is many separate pieces, done side by side.
+    painted = {'river': [river_rock] + [partial(river_piece, i) for i in range(len(paint_river.PIECES))]}
+    picked = []
+    for n in sys.argv[1:] or [*stages, *painted]:
+        picked += painted.get(n) or [stages[n]]
     with Pool(min(6, len(picked))) as pool:
         for job in [pool.apply_async(fn) for fn in picked]:
             job.get()

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { POSE, JUMP, KNIGHT_SCALE } from '../config.js';
+import { POSE, JUMP, FALL, KNIGHT_SCALE } from '../config.js';
 import { Kit, box, cyl, cone, blob, dome } from './kit.js';
 import { mulberry32 } from '../sim/rng.js';
 import { HEROES } from '../heroes.js';
@@ -377,7 +377,7 @@ export class Knight {
 
     this.root.rotation.set(0, this.facingAngle, 0);
     if (sim.mode === 'grail' || sim.mode === 'done') this.rejoice(sim.modeTime);
-    if (fall && fall.drop && (fall.kind === 'face' || fall.t >= fall.hang)) this.poseDrop(fall);
+    if (fall && fall.drop && fall.t >= fall.hang) this.poseDrop(fall, -pos.y);
     else if (fall) this.poseFall(fall, dt, now);
     this.updateCloth(sim, dt, now);
     this.updateLance(sim, dt, now);
@@ -393,22 +393,18 @@ export class Knight {
     this.body.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
   }
 
-  // A long way down: a startled wobble in mid air, then head over heels, smaller and smaller.
-  poseDrop(fall) {
+  // A long way down: head over heels, smaller and smaller.
+  poseDrop(fall, depth) {
     this.body.rotation.z = 0;
-    if (fall.t < fall.hang) {
-      const u = fall.t / fall.hang;
-      this.root.rotation.z = 0.16 * Math.sin(fall.t * 58) * (1 - 0.4 * u);
-      this.body.scale.set(1 - 0.12 * u, 1 + 0.2 * u, 1 - 0.12 * u);
-      return;
-    }
     const u = Math.min(1, (fall.t - fall.hang) / (fall.thud - fall.hang));
     const way = fall.kind === 'edge' ? 1 : -1;
-    this.root.rotation.z = way * (0.22 + 6.6 * u * u);
+    const spin = fall.kind === 'edge' ? 0.22 + 9 * u * u : 0.14 + 7 * u + 3 * u * u;
+    this.root.rotation.z = way * spin;
     this.body.scale.set(0.94, 1.1, 0.94);
-    const far = 1 / (1 + 1.9 * u * u);
-    this.root.scale.setScalar(Math.max(0.001, KNIGHT_SCALE * far * (1 - u ** 7)));
-    this.fade(u < 0.72 ? 1 : 1 - (u - 0.72) / 0.28);
+    // Shrinks a little less than the distance would have it, to stay readable.
+    const far = 1 / (1 + 0.65 * Math.max(0, depth - (fall.hang ? FALL.dangle + 0.1 : 0)) / fall.vanish);
+    this.root.scale.setScalar(Math.max(0.001, KNIGHT_SCALE * far * (1 - u ** 9)));
+    this.fade(u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4);
   }
 
   fade(a) {

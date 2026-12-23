@@ -2,8 +2,9 @@ import { FALL, GEN, JUMP, LIFECYCLE, TICK, ROYAL, PICKUP, QUEST } from '../confi
 import { createGenerator, worldOf } from './generation.js';
 import { chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
 import { applyLanding, createScore } from './scoring.js';
-import { fallAt, planDrop, planFall } from './tumble.js';
+import { fallAt, planDrop, planFall, speedOf } from './tumble.js';
 import { isOpen } from '../worlds.js';
+import { holeGap, holeLines, isHoled } from './hole.js';
 import { gatherFrom, pickupKind } from '../heroes.js';
 
 const emptyHaul = () => ({ wood: 0, stone: 0, prestige: 0 });
@@ -149,13 +150,9 @@ export function createSimulation(seed, startIndex = 0) {
     }
   }
 
-  // Is there only air where a hop came down?
-  function overDrop(x, z) {
-    for (let i = Math.max(sim.gen.base, sim.cur - 1); i <= Math.min(QUEST.last, sim.cur + 2); i++) {
-      const p = platform(i);
-      if (isOpen(p) && Math.hypot(x - p.x, z - p.z) < Math.max(FALL.chasm, p.r + 1)) return true;
-    }
-    return isOpen(platform(sim.cur)) && isOpen(platform(sim.cur + 1));
+  // In the Heavens there is no ground at all between one platform and the next.
+  function overAir() {
+    return [sim.cur, sim.cur + 1].every((i) => isOpen(platform(i)) && !isHoled(platform(i)));
   }
 
   function land() {
@@ -172,7 +169,13 @@ export function createSimulation(seed, startIndex = 0) {
       const columns = [];
       for (let i = Math.max(sim.gen.base, sim.cur - 3); i <= sim.cur + 4; i++) columns.push(platform(i));
       const dir = { x: h.dx, z: h.dz };
-      const plan = overDrop(lp.x, lp.z) ? planDrop(lp, dir, res.platform, columns) : planFall(lp, dir, res.platform, columns, sim.solids());
+      const speed = speedOf(h);
+      const lines = holeLines(sim.gen, sim.cur - 3, sim.cur + 4);
+      const hole = lines.length ? (x, z) => holeGap(lines, x, z) : null;
+      let plan;
+      if (overAir()) plan = planDrop(lp, dir, res.platform, columns, speed);
+      else if (hole && hole(lp.x, lp.z) < -FALL.rim) plan = planDrop(lp, dir, res.platform, columns, speed, hole);
+      else plan = planFall(lp, dir, res.platform, columns, sim.solids(), speed, hole);
       sim.fall = { ...plan, start: lp, t: 0, down: false };
       setMode('falling');
       emit('fall', { x: lp.x, z: lp.z, kind: sim.fall.kind, drop: !!sim.fall.drop, hang: sim.fall.hang });

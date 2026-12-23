@@ -154,7 +154,10 @@ export class Effects {
       this.ring(x, y, z, fx.color, 0.15, 0.9, 0.55, 0.6);
     }
     if (fx.kind !== 'ring') this.puff(x, y, z, fx.color, 9, 1.6, 0.13, 1.1, 0.6);
-    else this.puff(x, y, z, hazardColor, 5, 0.6, 0.08, 2.2, 0.4);
+    else {
+      this.puff(x, y, z, hazardColor, 5, 0.6, 0.08, 2.2, 0.4);
+      this.puff(x, y, z, '#F2FFFC', 12, 1.5, 0.09, 3.6, 0.55);
+    }
   }
 
   // With no place given, puts them away.

@@ -81,13 +81,12 @@ export const SCORE = {
 
 export const LIFECYCLE = {
   // How long the hero lies there before the results come up.
-  fallRest: 0.64,
+  fallRest: 0.76,
   restartMax: 0.4,
 };
 
 // A missed hop. Lengths are in world units and times in seconds.
 export const FALL = {
-  dive: 0.26,
   hang: 0.34,
   topple: 0.3,
   // How far short of a platform still catches its edge, and how the hero hangs there.
@@ -97,11 +96,14 @@ export const FALL = {
   // Room to lie down in.
   length: 1.35,
   girth: 0.46,
-  // Where there is no ground: a moment to notice, then a long way down.
-  notice: 0.3,
-  plunge: 1.5,
-  depth: 12,
-  // How far from the middle of an open platform the drop reaches.
+  // Where there is no ground: how long the way down is, and the speed it settles to.
+  plunge: 1.9,
+  speed: 6.5,
+  // How far down the screen the fall runs in open air, measured along the ground.
+  reachAir: 12,
+  // A hop has to come down this far inside a hole to go in; nearer the rim there is still ground.
+  rim: 0.35,
+  // How far from the middle of a platform the floor has fallen in.
   chasm: 2.7,
 };
 

@@ -462,6 +462,14 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **The way there.** Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, Heavens. 40 platforms each.
 - **The Grail.** It floats over platform 399 (`QUEST` in `src/config.js`). Landing there pays 1,000 points, saves the best score at once, plays a fanfare, and after the vigil goes to the main menu with no results panel. The platforms before it are laid out exactly as before.
 - **Afterwards.** The save remembers it (`grail`). The Grail then floats over the valley on the main menu and over the hall in Camelot, at the height of whichever hall stands. The quest can be ridden again for a higher score. Reset progress clears it.
-- **Open drops.** All of the Heavens and two stretches of the Cinder Keep (`open` in `src/worlds.js`) have no ground. A miss there wobbles in the air, then falls out of sight, tumbling, shrinking and fading, to a low falling whistle in the wind (`planDrop`). Everywhere else keeps the fall to the ground.
+- **Open drops.** All of the Heavens and two stretches of the Cinder Keep (`open` in `src/worlds.js`) have no ground. A miss there falls out of sight, tumbling, shrinking and fading, to a falling whistle and a distant thud (`planDrop`). Everywhere else keeps the fall to the ground.
 - **Mountain weather.** Snow falls, and a gust blows across every 7 to 13 seconds. It is only for show and never moves the hero. Motion set to Less stops the gusts.
 - **Music.** Songs are added by file name; see `src/music/README.md`. The built-in music fills any gap.
+
+## 25. Falls, sounds and the painted River (owner direction, December 2026)
+
+- **A clean miss never pauses.** It leaves the air at the speed the hop came down with (`speedOf` in `src/sim/tumble.js`). Only catching an edge hangs for a moment.
+- **The Cinder Keep hole is a real hole.** `src/sim/hole.js` says where the floor is gone, and both the drawing and the falls use it. A miss inside it goes down through it, and the ground hides whatever passes the rim. A miss beside it lands on the ground, clear of the edge.
+- **Recorded sounds** live in `src/sounds`: `long-fall.mp3` (the third whistle and thud of the owner's file, played a little slower and lower) and `new-best.mp3`. The Grail fanfare has no drums.
+- **The River is painted** by `scripts/paint_river.py` (`python scripts/prepare_art.py river`): moving water, mossy millstones, logs and roped landing stages, with boats, ducks, reeds, rocks and lily pads. The Village grass meets it at a bank just past the River's first platform, and a far bank meets the Fields. A miss in the water is a splash, and the hero floats.
+- **Next stages.** `PAINTED` in `src/render/painted.js` counts the painted stages. Later ones keep the plain look until their turn.

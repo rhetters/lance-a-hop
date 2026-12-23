@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { CAMERA, GEN, SCENE, WORLD, SQUISH, PICKUP, QUEST } from '../config.js';
+import { CAMERA, GEN, SCENE, WORLD, SQUISH, PICKUP, QUEST, FALL } from '../config.js';
 import { WORLDS, armorFor, isOpen } from '../worlds.js';
 import { HEROES, gatherFrom, pickupKind } from '../heroes.js';
 import { mulberry32, hash2 } from '../sim/rng.js';
 import { worldOf } from '../sim/generation.js';
+import { isHoled } from '../sim/hole.js';
 import { buildPlatform, buildDecor, isSquare } from './objects.js';
 import { Knight } from './knight.js';
 import { Effects } from './effects.js';
 import { RoyalArch, buildPickup } from './props.js';
-import { Meadow, paintedPlatform } from './meadow.js';
+import { PAINTED, Painted, paintedGate, paintedPlatform } from './painted.js';
 import { Chasm } from './chasm.js';
 import { Weather } from './weather.js';
 import { Grail } from './grail.js';
@@ -97,6 +98,7 @@ export class GameRenderer {
     this.hazard = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), this.hazardMat);
     this.hazard.rotation.x = -Math.PI / 2;
     this.hazard.position.y = SCENE.hazardY;
+    this.hazard.renderOrder = -2;
     this.scene.add(this.hazard);
 
     const blobTex = makeBlobTexture();
@@ -145,10 +147,10 @@ export class GameRenderer {
     this.collected = new Set();
     this.celebrated = new Set();
 
-    this.meadow = new Meadow(this.scene, this.camOffset);
+    this.painted = new Painted(this.scene, this.camOffset);
     this.gather = gatherFrom([]);
-    this.chasm = new Chasm(this.scene);
-    this.weather = new Weather(this.scene, this.meadow.facing);
+    this.chasm = new Chasm(this.scene, this.camOffset.clone().normalize());
+    this.weather = new Weather(this.scene, this.painted.facing);
 
     this.hero = HEROES[0];
     this.knight = new Knight(this.hero.skin);
@@ -157,7 +159,7 @@ export class GameRenderer {
     // Up on the screen, as a direction in the world.
     this.up = new THREE.Vector3(0, 1, 0).addScaledVector(this.knight.viewDir, -this.knight.viewDir.y).normalize();
     this.effects = new Effects(this.scene, this.knight.viewDir);
-    this.grail = new Grail(this.scene, this.meadow.facing, this.knight.viewDir);
+    this.grail = new Grail(this.scene, this.painted.facing, this.knight.viewDir);
     this.interp = new THREE.Vector3();
     this.tip = new THREE.Vector3();
     this.holdCamera = false;
@@ -210,7 +212,7 @@ export class GameRenderer {
     const key = `${p.world}:${typeName}:${gate ? 'g' : ''}`;
     let entry = this.geoCache.get(key);
     if (!entry) {
-      entry = p.world === 0 && !gate ? paintedPlatform(typeName) : buildPlatform(this.palettes[p.world], p.world, typeName, mulberry32(hash2(p.world + 11, p.type + 101)), gate);
+      entry = p.world < PAINTED ? paintedPlatform(typeName) : buildPlatform(this.palettes[p.world], p.world, typeName, mulberry32(hash2(p.world + 11, p.type + 101)), gate);
       entry.square = isSquare(typeName);
       this.geoCache.set(key, entry);
     }
@@ -232,6 +234,7 @@ export class GameRenderer {
         this.byIndex.delete(slot.index);
         slot.index = -1;
         slot.mesh.visible = false;
+        slot.mesh.clear();
       }
     }
     this.seed = sim.seed;
@@ -250,9 +253,15 @@ export class GameRenderer {
         m.position.set(p.x, 0, p.z);
         slot.s = p.r * p.sizeJitter;
         m.scale.set(slot.s, 1, slot.s);
-        if (p.kind === 'gate') m.rotation.set(0, p.axis === 0 ? 0 : Math.PI / 2, 0);
+        const turned = p.kind === 'gate' && !entry.still;
+        if (turned) m.rotation.set(0, p.axis === 0 ? 0 : Math.PI / 2, 0);
         else m.rotation.set(p.tiltX, entry.square || entry.still ? 0 : p.yaw, p.tiltZ);
         m.visible = true;
+        if (p.kind === 'gate' && entry.still) {
+          const way = paintedGate();
+          way.rotation.y = p.axis === 0 ? 0 : Math.PI / 2;
+          m.add(way);
+        }
         slot.index = i;
         slot.born = fresh || i <= sim.cur ? -1e9 : now;
         slot.y = 0;
@@ -282,10 +291,11 @@ export class GameRenderer {
     for (; si < POOL; si++) this.shadows.setMatrixAt(si, this._m);
     this.shadows.instanceMatrix.needsUpdate = true;
     this.syncDecor(sim, lo, hi);
-    this.meadow.sync(sim, lo, Math.min(QUEST.last, hi + 3));
-    this.chasm.sync(sim, lo, hi + 4);
+    this.painted.sync(sim, lo, Math.min(QUEST.last, hi + 3));
+    this.chasm.sync(sim, lo, hi, now);
     this.syncPickups(sim, lo, hi, now);
     this.syncArches(sim, lo, hi);
+    this.painted.wash(sim, lo, hi, this.posts(), now);
   }
 
   syncPickups(sim, lo, hi, now) {
@@ -348,8 +358,7 @@ export class GameRenderer {
       const rng = mulberry32(hash2(sim.seed ^ 0x5bd1e995, i));
       if (rng.next() > 0.6) continue;
       const p = sim.gen.get(i);
-      const open = isOpen(p);
-      if (p.world === 0 || (open && WORLDS[p.world].hazardKind !== 'cloud')) continue;
+      if (p.world < PAINTED || isHoled(p)) continue;
       const side = rng.next() < 0.5 ? -1 : 1;
       const off = rng.range(3.6, 5.6);
       const x = p.x + RIGHT.x * off * side;
@@ -357,7 +366,7 @@ export class GameRenderer {
       let clear = true;
       for (let j = Math.max(sim.gen.base, i - 4); j <= i + 4; j++) {
         const q = sim.gen.get(j);
-        const room = isOpen(q) && !open ? 3.9 : q.r + 1.8;
+        const room = isHoled(q) ? FALL.chasm + 1.2 : q.r + 1.8;
         if (Math.hypot(q.x - x, q.z - z) < room) clear = false;
       }
       if (!clear) continue;
@@ -419,7 +428,9 @@ export class GameRenderer {
     const b = this.palettes[w];
     const t = n < WORLD.platformsPerWorld ? 1 : this.fadeT;
     this.applyPalette(a, b, t);
-    this.meadow.setWeight((from === 0 ? 1 - t : 0) + (w === 0 ? t : 0));
+    this.onPaint = from < PAINTED || w < PAINTED;
+    // Past the far bank it is the next stage already, however far off the hero still is.
+    if (from === PAINTED - 1 || w === PAINTED - 1) this.hazardMat.color.copy(this.palettes[PAINTED].hazard);
     this.snowing = (WORLDS[from].snow ? 1 - t : 0) + (WORLDS[w].snow ? t : 0);
     return { world: t < 0.5 ? from : w, t };
   }
@@ -488,9 +499,8 @@ export class GameRenderer {
         this.holdCamera = true;
         break;
       case 'splash': {
-        const w = WORLDS[e.world];
         // Dust goes up from the middle of the body, and the stars come out round the head.
-        this.effects.splash(e.x + e.hx * 0.7, e.z + e.hz * 0.7, w.hazardKind, this.blend.hazard);
+        this.effects.splash(e.x + e.hx * 0.7, e.z + e.hz * 0.7, this.groundAt(e.x, e.z, e.world), this.blend.hazard);
         this.effects.stars(e.x + e.hx * 1.05, SCENE.hazardY + (e.kind === 'edge' ? 0.62 : 0.72), e.z + e.hz * 1.05);
         this.shake = this.reduceMotion ? 0 : 1;
         break;
@@ -501,23 +511,40 @@ export class GameRenderer {
   }
 
   solids() {
-    const list = this.meadow.solids();
+    const list = this.painted.solids();
     for (const s of this.decorPool) if (s.mesh.visible) list.push({ x: s.mesh.position.x, z: s.mesh.position.z, r: 0.9 });
+    return list.concat(this.posts());
+  }
+
+  posts() {
+    const list = [];
     for (const arch of this.arches) {
       if (arch.index < 0) continue;
       for (const post of arch.posts) {
-        const at = post.getWorldPosition(new THREE.Vector3());
+        const at = post.getWorldPosition(this._v);
         list.push({ x: at.x, z: at.z, r: 0.26 });
       }
     }
     return list;
   }
 
-  // A hero far below is drawn at the spot on the ground plane straight in line with the eye:
-  // same place on the screen, but the ground does not hide the fall and nearer platforms do.
-  liftOut(y) {
-    const floor = SCENE.hazardY + 0.7;
-    if (y < floor) this.knight.root.position.addScaledVector(this.knight.viewDir, (floor - y) / this.knight.viewDir.y);
+  // The kind of ground at a spot: water, grass, or whatever the stage is made of.
+  groundAt(x, z, world) {
+    return this.painted.underfoot(x, z, world) || WORLDS[world].hazardKind;
+  }
+
+  // The camera has no perspective, so a long fall gets its own: the further down, the slower and
+  // smaller on the screen. In a hole the hero is kept just under the floor, so the ground round
+  // the rim covers whatever goes past it. In open air nothing is there to hide the fall.
+  sink(fall, y) {
+    const top = fall.hang ? FALL.dangle + 0.1 : 0;
+    const depth = Math.max(0, -y - top);
+    const root = this.knight.root.position;
+    const { viewDir } = this.knight;
+    const far = 1 / (1 + depth / fall.vanish);
+    root.addScaledVector(this.up, (depth - depth * far) * this.up.y);
+    const to = fall.hole ? Math.max(y, SCENE.hazardY - 0.2 - 1.5 * far) : Math.max(y, SCENE.hazardY + 0.7);
+    root.addScaledVector(viewDir, (to - root.y) / viewDir.y);
   }
 
   // Slides the picture up while a panel covers the foot of the screen, so the hero stays in view.
@@ -576,7 +603,11 @@ export class GameRenderer {
     this.knight.yOffset = grounded && under ? under.y : 0;
     this.knight.gust = this.gust || 0;
     this.knight.update(sim, ip, dt, now);
-    if (sim.fall?.drop && (sim.mode === 'falling' || sim.mode === 'results')) this.liftOut(ip.y);
+    if (sim.fall?.drop && sim.fall.t >= sim.fall.hang && (sim.mode === 'falling' || sim.mode === 'results')) this.sink(sim.fall, ip.y);
+    const down = sim.fall && !sim.fall.drop && sim.fall.t >= sim.fall.thud;
+    const afloat = down && this.groundAt(ip.x, ip.z, worldOf(sim.reached)) === 'water';
+    // Face down in the river, and staying there.
+    if (afloat) this.knight.root.position.y += 0.035 * (this.reduceMotion ? 0 : Math.sin(now * 2.4)) - 0.15 * Math.min(1, (sim.fall.t - sim.fall.thud) * 6 + 0.3);
     this.knight.setRally(sim.score.rallyLeft > 0 ? 1 : 0, dt);
     for (const a of this.arches) a.update(dt, now);
 
@@ -589,7 +620,7 @@ export class GameRenderer {
     const ks = (sim.mode === 'falling' || sim.mode === 'results' ? 0.95 : 0.62) * Math.max(0.35, 1 - height * 0.25);
     const lying = (sim.mode === 'falling' || sim.mode === 'results') && sim.fall ? sim.fall.head : null;
     const overAir = groundY < 0 && isOpen(sim.gen.get(sim.cur));
-    this.knightShadow.visible = !overAir && (!lying || (!sim.fall.drop && sim.fall.t > sim.fall.hang));
+    this.knightShadow.visible = !overAir && !afloat && (!lying || (!sim.fall.drop && sim.fall.t > sim.fall.hang));
     if (lying) this.knightShadow.position.set(ip.x + lying.x * 0.65, groundY + 0.02, ip.z + lying.z * 0.65);
     else this.knightShadow.position.set(ip.x, groundY + 0.02 + (groundY === 0 ? this.knight.yOffset : 0), ip.z);
     this.knightShadow.scale.set(ks, 1, ks);
@@ -609,7 +640,8 @@ export class GameRenderer {
     this.camera.position.addScaledVector(this.up, jolt - this.lift);
     this.hazard.position.x = Math.round(this.focus.x / 10) * 10;
     this.hazard.position.z = Math.round(this.focus.z / 10) * 10;
-    this.meadow.follow(this.hazard.position);
+    this.painted.update(this.onPaint, this.hazard.position, now, this.reduceMotion);
+    this.chasm.follow(this.focus);
     this.sun.position.copy(this.focus).addScaledVector(LIGHT_DIR, 20);
     this.sun.target.position.copy(this.focus);
     const last = this.byIndex.has(QUEST.last) ? sim.gen.get(QUEST.last) : null;

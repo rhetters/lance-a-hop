@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSimulation } from '../src/sim/simulation.js';
-import { planFall } from '../src/sim/tumble.js';
+import { fallAt, planDrop, planFall, speedOf } from '../src/sim/tumble.js';
+import { holeGap, holeLines } from '../src/sim/hole.js';
+import { hopFromCharge } from '../src/sim/jump.js';
 import { FALL, SCENE } from '../src/config.js';
 
 // Every miss a player could make from the first platforms of many runs.
@@ -69,4 +71,59 @@ test('both falls end still, at ground level', () => {
     for (let i = 0; i < 30; i++) sim.step();
     assert.deepEqual(sim.pos, at);
   }
+});
+
+const DIR = { x: 1, z: 0 };
+const speeds = (plan, start) => {
+  const fall = { ...plan, start };
+  const at = [];
+  for (let t = 0; t <= fall.thud + 1e-9; t += 1 / 240) at.push({ ...fallAt(fall, t, {}) });
+  return at.slice(1).map((p, i) => (at[i].y - p.y) * 240);
+};
+
+test('a clean miss keeps the speed of the hop and never pauses in the air', () => {
+  for (const charge of [0.1, 0.5, 1]) {
+    const h = hopFromCharge(charge);
+    const speed = speedOf({ D: h.distance, T: h.flightTime, H: h.apex });
+    const lp = { x: 5, z: 0 };
+    for (const plan of [planFall(lp, DIR, null, [], [], speed), planDrop(lp, DIR, null, [], speed)]) {
+      const down = speeds(plan, lp);
+      assert.ok(Math.abs(down[0] - speed.down) < speed.down * 0.08, `starts at ${down[0]}, hop was at ${speed.down}`);
+      assert.ok(Math.min(...down) > 6, `slows to ${Math.min(...down)}`);
+    }
+  }
+});
+
+test('in the Cinder Keep a hero falls inside the hole or lies clear of it, never half and half', () => {
+  const seen = { hole: 0, ground: 0 };
+  for (let seed = 1; seed <= 30; seed++) {
+    for (const start of [327, 328, 331, 334, 336, 344, 350, 353]) {
+      for (const off of [-1.3, -0.9, -0.3, 0.3, 0.8, 1.4]) {
+        const sim = createSimulation(seed, start);
+        const [p, q] = [sim.gen.get(start), sim.gen.get(start + 1)];
+        const D = Math.hypot(q.x - p.x, q.z - p.z) + Math.sign(off) * q.r + off;
+        if (D < 0.7 || D > 4.6) continue;
+        sim.pressStart();
+        sim.holdTime = ((D - 0.7) / 3.9) * 0.85;
+        sim.pressEnd();
+        while (sim.mode === 'flying') sim.step();
+        if (sim.mode !== 'falling') continue;
+        const f = sim.fall;
+        const lines = holeLines(sim.gen, start - 4, start + 5);
+        const where = `seed ${seed} from ${start} by ${off}`;
+        if (f.drop) {
+          seen.hole++;
+          const at = fallAt(f, f.hang + 0.7, {});
+          assert.ok(holeGap(lines, at.x, at.z) < -0.45, `${where}: ${holeGap(lines, at.x, at.z)}`);
+        } else {
+          seen.ground++;
+          for (const s of [0, 0.7, 1.35]) {
+            const gap = holeGap(lines, f.to.x + f.head.x * s, f.to.z + f.head.z * s);
+            assert.ok(gap > 0.1, `${where}: lies ${gap} from the hole`);
+          }
+        }
+      }
+    }
+  }
+  assert.ok(seen.hole > 100 && seen.ground > 5, JSON.stringify(seen));
 });

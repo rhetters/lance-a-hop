@@ -1,8 +1,14 @@
 import { WORLDS } from '../worlds.js';
 import { FALL } from '../config.js';
 import { Songs } from './songs.js';
+import longFall from '../sounds/long-fall.mp3';
+import newBest from '../sounds/new-best.mp3';
 
-// Everything is synthesised: plucked lute-like tones, hand-drum thumps, wood and stone knocks,
+const SAMPLES = { 'long-fall': longFall, 'new-best': newBest };
+// Seconds into the recording where each part lies, and how fast to play it.
+const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
+
+// All but those two sounds is synthesised: plucked lute-like tones, hand-drum thumps, wood and stone knocks,
 // and a pair of natural trumpets used only when a Royal Arch is reached.
 
 const DORIAN = [0, 2, 3, 5, 7, 9, 10, 12, 14, 15, 17, 19];
@@ -24,6 +30,7 @@ export class Audio {
     this.scene = 'menu';
     this.songs = null;
     this.song = false;
+    this.samples = {};
   }
 
   // iOS only allows audio to start from a gesture; called on the first pointerup.
@@ -47,6 +54,7 @@ export class Audio {
       this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noise.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.loadSamples();
       this.songs = new Songs(this.ctx, this.musicBus);
       if (this.music) this.startDrone();
       this.pickSong();
@@ -363,41 +371,35 @@ export class Audio {
     this.pickSong();
   }
 
-  // Down and down: a low whistle sliding away into the wind, and a very small bump at the bottom.
+  // Down and down: the falling whistle, a little below its own pitch, and a thud far away.
   plunge(wait) {
     if (!this.ready) return;
-    const c = this.ctx;
-    const t = c.currentTime + wait;
-    const long = FALL.plunge;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.2, t + 0.1);
-    g.gain.setValueAtTime(0.2, t + long * 0.35);
-    g.gain.exponentialRampToValueAtTime(0.004, t + long);
-    g.connect(this.sfx);
-    const shiver = c.createOscillator();
-    const depth = c.createGain();
-    shiver.frequency.value = 6.5;
-    depth.gain.setValueAtTime(4, t);
-    depth.gain.linearRampToValueAtTime(13, t + long);
-    shiver.connect(depth);
-    for (const [type, times, level] of [['sine', 1, 1], ['triangle', 2, 0.12]]) {
-      const o = c.createOscillator();
-      const og = c.createGain();
-      og.gain.value = level;
-      o.type = type;
-      o.frequency.setValueAtTime(560 * times, t);
-      o.frequency.exponentialRampToValueAtTime(130 * times, t + long);
-      depth.connect(o.frequency);
-      o.connect(og).connect(g);
-      o.start(t);
-      o.stop(t + long + 0.05);
+    const t = this.ctx.currentTime + wait;
+    const { rate, whistle, thud } = LONG_FALL;
+    this.sample('long-fall', t, 1.35, rate, whistle);
+    this.sample('long-fall', t + FALL.plunge + 0.36, 0.9, rate, thud);
+  }
+
+  // One of the recorded sounds, or a stretch of it. Slower is also lower.
+  sample(name, when, gain, rate = 1, [from, to] = [0]) {
+    const buffer = this.samples[name];
+    if (!buffer) return;
+    const s = this.ctx.createBufferSource();
+    const g = this.ctx.createGain();
+    s.buffer = buffer;
+    s.playbackRate.value = rate;
+    g.gain.value = gain;
+    s.connect(g).connect(this.sfx);
+    if (to) s.start(when, from, to - from);
+    else s.start(when);
+  }
+
+  loadSamples() {
+    for (const [name, url] of Object.entries(SAMPLES)) {
+      fetch(url).then((r) => r.arrayBuffer()).then((b) => this.ctx.decodeAudioData(b)).then((d) => {
+        this.samples[name] = d;
+      }).catch(() => {});
     }
-    shiver.start(t);
-    shiver.stop(t + long + 0.05);
-    this.wind(t, long, 620, 190, 0.3);
-    this.thump(t + long + 0.12, 52, 0.22, 0.16);
-    this.knock(t + long + 0.12, 260, 0.8, 0.16, 0.14, 'lowpass');
   }
 
   // Noise through a moving band: a breath of air that swells and dies.
@@ -427,7 +429,7 @@ export class Audio {
     this.wind(t + 0.8, 1.5, 850, 300, 0.14);
   }
 
-  // The Grail: trumpets in three parts climb to a long chord over drums, and bells fall after it.
+  // The Grail: trumpets in three parts climb to a long chord and bells fall after it.
   triumph() {
     if (!this.ready) return;
     const t = this.ctx.currentTime + 0.15;
@@ -441,11 +443,9 @@ export class Audio {
     for (const [note, dur] of call) {
       this.horn(mtof(root + note), at, dur + 0.04, 0.1);
       for (const low of under[note]) this.horn(mtof(root + low), at, dur + 0.04, 0.05);
-      if (dur > 0.3) this.thump(at, 73, 0.5, 0.35);
       at += dur + 0.03;
     }
     const top = at - 1.93;
-    for (let i = 0; i < 10; i++) this.thump(top - 0.55 + i * 0.055, 92, 0.12 + i * 0.03, 0.1);
     [24, 19, 16, 12, 16, 19, 24, 28].forEach((n, i) => this.pluck(mtof(root + n), top + 0.25 + i * 0.13, 0.09, 1.3));
   }
 
@@ -473,7 +473,11 @@ export class Audio {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     if (['water', 'moat', 'mud'].includes(hazardKind)) {
-      this.knock(t, 1200, 0.6, 0.35, 0.35, 'lowpass');
+      // A flat smack, then the water coming back down.
+      this.knock(t, 1500, 0.6, 0.7, 0.09);
+      this.thump(t, 95, 0.7, 0.2);
+      this.knock(t, 1200, 0.6, 0.6, 0.45, 'lowpass');
+      this.knock(t + 0.18, 2400, 0.8, 0.16, 0.4);
       this.knock(t + 0.04, 3000, 1.5, 0.08, 0.25);
     } else if (hazardKind === 'cloud') {
       this.knock(t, 700, 0.5, 0.2, 0.4, 'lowpass');
@@ -486,14 +490,8 @@ export class Audio {
   results(isBest) {
     if (!this.ready) return;
     const t = this.ctx.currentTime + 0.05;
-    if (isBest) {
-      this.pluck(this.scaleNote(0), t, 0.18, 0.6);
-      this.pluck(this.scaleNote(4), t + 0.13, 0.18, 0.6);
-      this.pluck(this.scaleNote(7), t + 0.26, 0.2, 1.1);
-      this.thump(t + 0.26, 98, 0.3, 0.25);
-    } else {
-      this.pluck(this.scaleNote(0) / 2, t, 0.16, 0.9);
-    }
+    if (isBest) this.sample('new-best', t, 1);
+    else this.pluck(this.scaleNote(0) / 2, t, 0.16, 0.9);
   }
 
   startDrone() {

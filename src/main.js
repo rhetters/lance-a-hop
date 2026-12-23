@@ -329,10 +329,12 @@ function handle(e) {
       if (e.kind === 'edge') audio.bump();
       if (e.drop) audio.plunge(e.hang);
       break;
-    case 'splash':
-      audio.whack();
-      audio.splash(WORLDS[e.world].hazardKind);
+    case 'splash': {
+      const ground = view.groundAt(e.x, e.z, e.world);
+      if (ground !== 'water') audio.whack();
+      audio.splash(ground);
       break;
+    }
     case 'grail':
       // Kept at once, so closing the game during the fanfare loses nothing.
       keepScore(e);

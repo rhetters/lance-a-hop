@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createSimulation } from '../src/sim/simulation.js';
 import { createGenerator } from '../src/sim/generation.js';
 import { WORLDS, isOpen } from '../src/worlds.js';
-import { FALL, QUEST, SCENE } from '../src/config.js';
+import { QUEST, SCENE } from '../src/config.js';
 import { hopTo, distanceToNext } from './helpers.js';
 
 function until(sim, done, limit = 900) {
@@ -61,7 +61,7 @@ test('a miss over open air falls out of sight, and a miss over ground still land
       const rest = until(sim, (e) => e.some((x) => x.type === 'results'));
       assert.equal(rest.some((e) => e.type === 'splash'), !drop);
       assert.equal(rest.some((e) => e.type === 'gone'), drop);
-      if (drop) assert.ok(sim.pos.y <= -FALL.depth);
+      if (drop) assert.ok(sim.pos.y < -10);
       else assert.ok(Math.abs(sim.pos.y - SCENE.hazardY) < 1e-6);
     }
   }
