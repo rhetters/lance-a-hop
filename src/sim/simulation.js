@@ -2,7 +2,7 @@ import { GEN, JUMP, LIFECYCLE, SCENE, TICK, ROYAL, PICKUP } from '../config.js';
 import { createGenerator, worldOf } from './generation.js';
 import { chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
 import { applyLanding, createScore } from './scoring.js';
-import { HEROES, pickupKind } from '../heroes.js';
+import { gatherFrom, pickupKind } from '../heroes.js';
 
 const FALL_GRAVITY = 26;
 
@@ -27,7 +27,7 @@ export function createSimulation(seed, startIndex = 0) {
     modeTime: 0,
     fall: { vx: 0, vy: 0, vz: 0, splashed: false },
     score: createScore(),
-    hero: HEROES[0],
+    gather: gatherFrom([]),
     haul: emptyHaul(),
     started: false,
     events: [],
@@ -53,8 +53,8 @@ export function createSimulation(seed, startIndex = 0) {
     sim.modeTime = 0;
   }
 
-  sim.setHero = function setHero(hero) {
-    sim.hero = hero || HEROES[0];
+  sim.setGather = function setGather(gather) {
+    sim.gather = gather;
   };
 
   sim.reset = function reset(newSeed, start = 0) {
@@ -124,8 +124,8 @@ export function createSimulation(seed, startIndex = 0) {
   function collect(p, kind) {
     if (kind !== 'perfect' && kind !== 'landed') return;
     if (p.pickup) {
-      const material = pickupKind(sim.hero, p.index);
-      const amount = sim.hero.haul || 1;
+      const material = pickupKind(sim.gather, p.index);
+      const amount = sim.gather[material];
       sim.haul[material] += amount;
       const off = p.r * PICKUP.rimOffset;
       emit('pickup', {
@@ -134,7 +134,7 @@ export function createSimulation(seed, startIndex = 0) {
       });
     }
     if (p.royal) {
-      const amount = ROYAL.prestige + (kind === 'perfect' ? ROYAL.perfectBonus : 0) + (sim.hero.archBonus || 0);
+      const amount = ROYAL.prestige + (kind === 'perfect' ? ROYAL.perfectBonus : 0);
       sim.haul.prestige += amount;
       emit('arch', { index: p.index, amount, perfect: kind === 'perfect' });
     }

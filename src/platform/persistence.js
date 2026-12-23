@@ -1,4 +1,4 @@
-const KEY = 'lance-a-hop.v1';
+const KEY = 'lance-a-hop.v2';
 
 const DEFAULTS = {
   best: 0,

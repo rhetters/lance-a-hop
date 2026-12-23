@@ -3,66 +3,68 @@
 
 export const MATERIALS = ['wood', 'stone'];
 
+// Heroes differ in looks only. What a run gathers comes from the buildings, so anyone may ride.
 export const HEROES = [
   {
-    id: 'lance', name: 'Sir Lance-a-Hop', gathers: ['wood'], haul: 1, archBonus: 0,
-    perk: 'Gathers wood', needs: null, cost: 0,
-    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#D9432B', plume: '#B5503F' },
+    id: 'lance', name: 'Sir Lance-a-Hop', needs: null, cost: 0,
+    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#D9432B', plume: '#D9432B', cape: '#B02A22' },
   },
   {
-    id: 'merlin', name: 'Mini Merlin', gathers: ['stone'], haul: 1, archBonus: 0,
-    perk: 'Gathers stone', needs: 'tower', cost: 5,
-    skin: { body: 'robe', head: 'hat', tool: 'staff', tabard: '#2F4A6E', plume: '#E2B23A' },
+    id: 'galahop', name: 'Sir Gala-hop', needs: 'tiltyard', cost: 5,
+    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#2F8A4A', plume: '#2F9A4F' },
   },
   {
-    id: 'pounce', name: 'Princess Pounce', gathers: ['wood', 'stone'], haul: 1, archBonus: 0,
-    perk: 'Gathers both', needs: 'bower', cost: 10,
-    skin: { body: 'gown', head: 'circlet', tool: 'pennon', tabard: '#C9566B', plume: '#8A5A2B' },
+    id: 'percivault', name: 'Sir Perci-vault', needs: 'smithy', cost: 10,
+    skin: { body: 'armor', head: 'crest', tool: 'lance', tabard: '#7A4A2A', plume: '#5C636B' },
   },
   {
-    id: 'galahop', name: 'Sir Gala-hop', gathers: ['wood'], haul: 2, archBonus: 0,
-    perk: 'Twice the wood', needs: 'tiltyard', cost: 15,
-    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#E9E3D3', plume: '#4F7A3A' },
+    id: 'bounceivere', name: 'Sir Bounce-ivere', needs: 'stables', cost: 15,
+    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#2F62B8', plume: '#2F7FD6' },
   },
   {
-    id: 'percivault', name: 'Sir Perci-vault', gathers: ['stone'], haul: 2, archBonus: 0,
-    perk: 'Twice the stone', needs: 'smithy', cost: 20,
-    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#3C7A4E', plume: '#D8892B' },
+    id: 'guinevault', name: 'Guinevault', needs: 'vault', cost: 20,
+    skin: { body: 'armor', head: 'circlet', tool: 'lance', tabard: '#1F8F86', plume: '#6E4526', cape: '#CFE3E3' },
   },
   {
-    id: 'bounceivere', name: 'Sir Bounce-ivere', gathers: ['wood', 'stone'], haul: 2, archBonus: 0,
-    perk: 'Twice of both', needs: 'stables', cost: 25,
-    skin: { body: 'armor', head: 'bucket', tool: 'lance', tabard: '#3F6FA8', plume: '#E2B23A' },
+    id: 'uther', name: 'Uther Spring-dragon', needs: 'keep', cost: 30,
+    skin: { body: 'armor', head: 'crest', tool: 'lance', tabard: '#2E7D3A', plume: '#3FA04B' },
   },
   {
-    id: 'uther', name: 'Uther Spring-dragon', gathers: ['wood', 'stone'], haul: 1, archBonus: 1,
-    perk: 'Arches pay more', needs: 'keep', cost: 35,
-    skin: { body: 'armor', head: 'crest', tool: 'lance', tabard: '#6E1F24', plume: '#1C1B1D' },
+    id: 'lady', name: 'Lady of the Leap', needs: 'bower', cost: 40,
+    skin: { body: 'gown', head: 'circlet', tool: 'pennon', tabard: '#F4EFE4', plume: '#E5866B' },
   },
   {
-    id: 'arthur', name: 'King Arthur', gathers: ['wood', 'stone'], haul: 2, archBonus: 1,
-    perk: 'Twice of all', needs: 'roundTable', cost: 60,
-    skin: { body: 'armor', head: 'crown', tool: 'lance', tabard: '#1F3E7A', plume: '#E2B23A' },
+    id: 'merlin', name: 'Mini Merlin', needs: 'tower', cost: 50,
+    skin: { body: 'robe', head: 'hat', tool: 'staff', tabard: '#3247A8', plume: '#E2B23A' },
+  },
+  {
+    id: 'arthur', name: 'King Arthur', needs: 'roundTable', cost: 60,
+    skin: { body: 'armor', head: 'crown', tool: 'lance', tabard: '#F1ECE2', plume: '#E2B23A', cape: '#A8242A' },
   },
 ];
 
+// `needs` names a building that must stand first. `note` says what a working building does.
 export const BUILDINGS = [
+  { id: 'lumbermill', name: 'Lumbermill', tier: 0, cost: { wood: 12 }, note: 'One more wood each find' },
+  { id: 'stoneworks', name: 'Stone Works', tier: 0, cost: { wood: 15 }, note: 'Stone may be found' },
   { id: 'tower', name: 'Mage Tower', tier: 0, cost: { wood: 15 } },
+  { id: 'quarry', name: 'Quarry', tier: 1, cost: { wood: 30, stone: 15 }, needs: 'stoneworks', note: 'One more stone each find' },
   { id: 'bower', name: 'Rose Bower', tier: 1, cost: { wood: 20, stone: 15 } },
   { id: 'tiltyard', name: 'Tiltyard', tier: 1, cost: { wood: 30, stone: 10 } },
   { id: 'smithy', name: 'Smithy', tier: 2, cost: { wood: 30, stone: 40 } },
   { id: 'stables', name: 'Stables', tier: 2, cost: { wood: 50, stone: 30 } },
+  { id: 'vault', name: "Queen's Vault", tier: 2, cost: { wood: 40, stone: 50 } },
   { id: 'keep', name: 'Pendragon Keep', tier: 3, cost: { wood: 60, stone: 90 } },
   { id: 'roundTable', name: 'Round Table Hall', tier: 4, cost: { wood: 100, stone: 120 } },
 ];
 
 // Hamlet, Village, Town, City, Kingdom. Each step is a Town Hall upgrade.
 export const TIERS = [
-  { name: 'Hamlet', cost: null, cottages: 2 },
-  { name: 'Village', cost: { wood: 20 }, cottages: 4 },
-  { name: 'Town', cost: { wood: 45, stone: 30, prestige: 10 }, cottages: 6 },
-  { name: 'City', cost: { wood: 90, stone: 80, prestige: 25 }, cottages: 9 },
-  { name: 'Kingdom', cost: { wood: 160, stone: 150, prestige: 50 }, cottages: 12 },
+  { name: 'Hamlet', cost: null, cottages: 0 },
+  { name: 'Village', cost: { wood: 20 }, cottages: 2 },
+  { name: 'Town', cost: { wood: 45, stone: 30, prestige: 10 }, cottages: 4 },
+  { name: 'City', cost: { wood: 90, stone: 80, prestige: 25 }, cottages: 6 },
+  { name: 'Kingdom', cost: { wood: 160, stone: 150, prestige: 50 }, cottages: 8 },
 ];
 
 export function heroById(id) {
@@ -73,8 +75,16 @@ export function buildingById(id) {
   return BUILDINGS.find((b) => b.id === id) || null;
 }
 
-// Which material a given platform holds depends on who is playing.
-export function pickupKind(hero, index) {
-  const g = hero.gathers;
-  return g.length === 1 ? g[0] : g[index % g.length];
+// How much one bundle is worth, from the buildings that stand.
+export function gatherFrom(built) {
+  const has = (id) => built.includes(id);
+  return {
+    wood: has('lumbermill') ? 2 : 1,
+    stone: has('stoneworks') ? (has('quarry') ? 2 : 1) : 0,
+  };
+}
+
+// Every bundle is wood until the Stone Works stands, then wood and stone take turns.
+export function pickupKind(gather, index) {
+  return gather.stone > 0 && index % 2 === 1 ? 'stone' : 'wood';
 }

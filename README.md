@@ -46,7 +46,7 @@ Not reachable from the normal UI.
 ```
 src/
   config.js            every tuning value (spec Section 18), plus arch, pickup and squish values
-  heroes.js            the 8 heroes, 7 buildings and 5 Town Hall tiers, with their costs
+  heroes.js            the 9 heroes, 11 buildings and 5 Town Hall tiers, with their costs
   worlds.js            the 10 worlds: palettes, platform object names, audio base notes, contrast helpers
   sim/                 pure simulation, no DOM, testable with a seed
     rng.js             mulberry32 and hashing
@@ -61,9 +61,8 @@ src/
     knight.js          the knight, poses, lance planting
     effects.js         landing puffs, perfect ring, Rally ribbon, fall splash
     props.js           Royal Arch with unrolling banners, wood and stone bundles
-    village.js         the Village diorama: Town Hall tiers, buildings, cottages
-    portraits.js       hero portraits and locked silhouettes for the People page
-    scene.js           camera, lights, palette cross-fade, pooling, platform squish, village view
+    meadow.js          the first world: painted grass, wooden platforms, scenery
+    scene.js           camera, lights, palette cross-fade, pooling, platform squish
   audio/audio.js       all sound synthesised with Web Audio, no sample files
   ui/                  menu, People, Village, HUD, pause, settings, results
   platform/            input, persistence, service worker template
@@ -78,13 +77,18 @@ docs/                  design spec
 
 Built on the first build without changing the jump, camera, spacing, worlds or knight. Details are in spec Section 22.
 
-- **Main menu** over the live World 1 diorama: People, Quest, Village. Copy is short Elizabethan English.
+- **Main menu**: the painted valley with your hero on the stumps, and People, Quest and Village signs. The Village sign shows your current tier.
 - **Platform squish.** The platform sinks a little as you brace and rings after each landing.
 - **Royal Arches** every 9 to 14 platforms, always lined up with the hop in and the hop out. Landing beneath one unrolls two banners, sounds the trumpets and pays Prestige (more for a perfect landing).
 - **Wood and stone** bundles on about a third of platforms. Each one flies to its counter at the top right.
-- **People.** Eight heroes. Locked ones show as silhouettes with what they need: Mini Merlin needs a Mage Tower, Princess Pounce a Rose Bower, King Arthur the Round Table Hall, and so on. Recruiting costs Prestige.
+- **People.** Nine heroes who differ only in looks, so play as anyone. Each needs a building first, then costs Prestige.
+- **Gathering.** The Lumbermill gives +1 wood, the Stone Works lets stone appear, and the Quarry gives +1 stone.
 - **Village.** The Town Hall grows Hamlet, Village, Town, City, Kingdom, and each tier opens more buildings.
 - **HUD.** Score top centre, a shield-shaped pause control top left that also holds settings (Sound, Music, Motion, Reset).
+
+## Changing the art
+
+The paintings live in `art/source`. Replace one, then run `python scripts/prepare_art.py` (needs Pillow and numpy) to cut the pieces again into `src/art`. Spec Section 23 has the details.
 
 ## Where this build departs from the spec
 
@@ -112,6 +116,6 @@ These are spec Section 2 items that cannot be checked from text or screenshots. 
 
 ## Checked so far
 
-- 41 unit tests pass. They cover jump math, landing resolution, reachability across 10,000 platforms from 24 seeds, scoring, Rally (fires on 5 and never on 4), backgrounding in every state, knight contrast, arch placement and payouts, pickups and hero perks, building, recruiting and Town Hall tiers, save data, and a text scan for Section 3 (emoji, em dashes, banned words, exclamation marks, glyph count, CDN references, default fonts).
+- 44 unit tests pass. They cover jump math, landing resolution, reachability across 10,000 platforms from 24 seeds, scoring, Rally (fires on 5 and never on 4), backgrounding in every state, knight contrast, arch placement and payouts, pickups and what each building adds, building, recruiting and Town Hall tiers, save data, and a text scan for Section 3 (emoji, em dashes, banned words, exclamation marks, glyph count, CDN references, default fonts).
 - Production build verified in headless Chromium: menu, play, pickups flying to their counters, an arch landing with banners and Prestige, the People page with portraits and silhouettes, the Village from Hamlet to Kingdom, pause, settings, results, and hero skins.
 - **Not yet verified on a real iPhone:** 60 fps on iPhone 12 class hardware, audio output and silent-switch behaviour, home screen install, and rotation. Run those on a device before calling Section 19 done.

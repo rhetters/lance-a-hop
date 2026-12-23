@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SCENE } from '../config.js';
-import { Kit, box, cyl, cone, blob, drum, shade } from './kit.js';
+import { Kit, box, cyl, cone, blob, shade } from './kit.js';
 import { mulberry32 } from '../sim/rng.js';
 
 const B = SCENE.hazardY - 0.4;
@@ -45,6 +45,18 @@ function postGeometry(rng) {
   return k.build();
 }
 
+// Nine cut stones on a unit half circle. The mesh is stretched to the platform's width.
+function arcGeometry(rng) {
+  const k = new Kit(rng);
+  const n = 9;
+  for (let i = 0; i < n; i++) {
+    const a = ((i + 0.5) / n) * Math.PI;
+    const tone = i % 2 ? 0.93 : 1.03;
+    k.add(box(0.32, 0.36, (Math.PI / n) * 0.97), shade(STONE, tone), { z: Math.cos(a), y: Math.sin(a), rx: Math.PI / 2 - a, vary: 0.05 });
+  }
+  return k.build();
+}
+
 function trumpetGeometry(rng) {
   const k = new Kit(rng);
   k.add(cyl(0.022, 0.022, 0.42, 6), GOLD, { y: 0.21 });
@@ -65,9 +77,7 @@ export class RoyalArch {
     const cloth = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide });
     const postGeo = postGeometry(rng);
     this.posts = [new THREE.Mesh(postGeo, stoneMat), new THREE.Mesh(postGeo, stoneMat)];
-    const arcGeo = new THREE.TorusGeometry(1, 0.15, 8, 20, Math.PI);
-    arcGeo.rotateY(Math.PI / 2);
-    this.arc = new THREE.Mesh(arcGeo, new THREE.MeshStandardMaterial({ color: STONE, flatShading: true, roughness: 0.95 }));
+    this.arc = new THREE.Mesh(arcGeometry(rng), stoneMat);
     this.arc.position.y = ARCH_TOP + 0.08;
     const keyGeo = new Kit(rng).add(box(0.24, 0.3, 0.2), GOLD).build();
     const armGeo = new Kit(rng).add(box(0.07, 0.07, 0.78), '#6B4A2F').add(blob(0.05, 0), GOLD, { z: 0.39 }).build();
@@ -185,8 +195,4 @@ export function buildPickup(material) {
     k.add(blob(0.06, 0), shade(ST, 0.85), { x: -0.15, y: 0.04, z: 0.1 });
   }
   return k.build();
-}
-
-export function buildPlinth() {
-  return new Kit(mulberry32(5)).add(drum(0.2, 0.02, -0.02, 0.01, 12), '#000000').build();
 }

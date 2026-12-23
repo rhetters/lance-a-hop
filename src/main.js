@@ -1,13 +1,12 @@
 import './ui/styles.css';
 import { TICK } from './config.js';
-import { WORLDS, inkFor, ARMOR_LIGHT } from './worlds.js';
-import { HEROES, BUILDINGS, TIERS, heroById, buildingById } from './heroes.js';
+import { WORLDS, inkFor } from './worlds.js';
+import { HEROES, BUILDINGS, TIERS, heroById, buildingById, gatherFrom } from './heroes.js';
 import { createSimulation } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
 import { build, buildingState, heroState, recruit, choose, nextTier, upgradeTier, shortfall, canAfford } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
-import { renderPortraits } from './render/portraits.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { bindInput } from './platform/input.js';
@@ -29,7 +28,7 @@ audio.setMusic(musicOn(store));
 
 let screen = 'menu';
 let paused = false;
-let portraits = null;
+let warmFrames = 3;
 let acc = 0;
 let last = performance.now();
 let frameMs = 0;
@@ -37,14 +36,19 @@ let lastInk = '';
 let lastAudioWorld = -1;
 
 function applyHero() {
-  const hero = heroById(store.hero);
-  sim.setHero(hero);
-  view.setHero(hero);
+  view.setHero(heroById(store.hero));
+}
+
+function applyGather() {
+  const gather = gatherFrom(store.built);
+  sim.setGather(gather);
+  view.setGather(gather);
 }
 
 function menuModel() {
   const hour = new Date().getHours();
   return {
+    heroId: store.hero,
     heroName: heroById(store.hero).name,
     best: store.best,
     tierName: TIERS[store.tier].name,
@@ -57,7 +61,6 @@ function peopleRows() {
   return HEROES.map((h) => ({
     id: h.id,
     name: h.name,
-    perk: h.perk,
     cost: h.cost,
     building: h.needs ? buildingById(h.needs).name : '',
     state: heroState(store, h.id),
@@ -68,8 +71,12 @@ function peopleRows() {
 
 function villageModel() {
   const next = nextTier(store);
+  const the = (id) => `the ${buildingById(id).name}`;
   return {
+    heroId: store.hero,
+    tier: store.tier,
     tierName: TIERS[store.tier].name,
+    cottages: TIERS[store.tier].cottages,
     have: store,
     next: next ? { name: next.name, cost: next.cost, affordable: canAfford(store, next.cost) } : null,
     works: BUILDINGS.map((b) => ({
@@ -77,8 +84,8 @@ function villageModel() {
       name: b.name,
       cost: b.cost,
       state: buildingState(store, b.id),
-      tierName: TIERS[b.tier].name,
-      houses: (HEROES.find((h) => h.needs === b.id) || {}).name || '',
+      wants: store.tier < b.tier ? `a ${TIERS[b.tier].name}` : b.needs ? the(b.needs) : '',
+      note: b.note || `Home of ${HEROES.find((h) => h.needs === b.id).name}`,
     })),
   };
 }
@@ -86,9 +93,8 @@ function villageModel() {
 function goScreen(name) {
   screen = name;
   ui.setScreen(name);
-  view.setView(name === 'village' ? 'village' : 'game');
   if (name === 'menu') ui.renderMenu(menuModel());
-  if (name === 'people') ui.renderPeople(peopleRows(), portraits || {});
+  if (name === 'people') ui.renderPeople(peopleRows());
   if (name === 'village') ui.renderVillage(villageModel());
   if (name === 'play' && !store.introSeen) ui.showIntro(true);
 }
@@ -116,11 +122,9 @@ const ui = createUI({
     goScreen('play');
   },
   onPeople() {
-    if (!portraits) portraits = renderPortraits(HEROES, ARMOR_LIGHT);
     goScreen('people');
   },
   onVillage() {
-    view.syncVillage(store, false);
     goScreen('village');
   },
   onBack() {
@@ -171,7 +175,7 @@ const ui = createUI({
   onReset() {
     resetProgress(store);
     applyHero();
-    view.syncVillage(store, false);
+    applyGather();
     ui.setPurse(store);
     ui.renderMenu(menuModel());
   },
@@ -181,40 +185,39 @@ const ui = createUI({
     audio.strum();
     ui.setPurse(store);
     ui.toast(`${heroById(id).name} hath joined thee`);
-    ui.renderPeople(peopleRows(), portraits || {});
+    ui.renderPeople(peopleRows());
   },
   onChoose(id) {
     if (!choose(store, id)) return;
     save(store);
     applyHero();
     audio.coin();
-    ui.renderPeople(peopleRows(), portraits || {});
+    ui.renderPeople(peopleRows());
   },
   onBuild(id) {
     if (!build(store, id).ok) return;
     save(store);
     audio.strum();
-    view.syncVillage(store, true);
+    applyGather();
     ui.setPurse(store);
     ui.toast(`The ${buildingById(id).name} is raised`);
-    ui.renderVillage(villageModel());
+    ui.renderVillage(villageModel(), id);
   },
   onUpgrade() {
     const r = upgradeTier(store);
     if (!r.ok) return;
     save(store);
     audio.strum();
-    view.syncVillage(store, true);
     ui.setPurse(store);
     ui.toast(`Camelot is now a ${TIERS[store.tier].name}`);
-    ui.renderVillage(villageModel());
+    ui.renderVillage(villageModel(), 'hall');
   },
 });
 
 applyHero();
+applyGather();
 syncOptions();
 ui.setPurse(store);
-view.syncVillage(store, false);
 goScreen('menu');
 
 function newRun() {
@@ -345,10 +348,16 @@ function frame(now) {
     }
     if (steps === 8) acc = 0;
   }
-  const pal = view.render(sim, paused ? 1 : acc / TICK, paused ? 0 : dt, now / 1000);
+  // The painted screens cover the world, so it only draws in play, after a few frames to warm up.
+  let world = worldOf(sim.cur);
+  if (screen === 'play' || warmFrames > 0) {
+    world = view.render(sim, paused ? 1 : acc / TICK, paused ? 0 : dt, now / 1000).world;
+    warmFrames -= 1;
+  }
+  if (screen === 'menu') ui.drawMenu(now / 1000);
   ui.setScore(sim.score.total);
   ui.setStreak(screen === 'play' ? sim.score.streak : 0, sim.score.rallyLeft > 0);
-  const ink = inkFor(pal.world);
+  const ink = inkFor(world);
   if (ink !== lastInk) {
     ui.setInk(ink);
     lastInk = ink;

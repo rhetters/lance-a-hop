@@ -104,14 +104,16 @@ export class Knight {
     const belt = new THREE.Mesh(cyl(0.2, 0.2, 0.035, 10), this.darkMat);
     belt.position.y = 0.4;
     this.body.add(belt);
-    if (this.skin.head === 'crown') {
-      // A short royal cape hinged at the shoulders, behind the figure.
+    if (this.skin.cape) {
+      // A short cape hinged at the shoulders, behind the figure.
       const capeGeo = new THREE.PlaneGeometry(0.42, 0.42, 1, 3);
       capeGeo.translate(0, -0.21, 0);
       capeGeo.rotateY(Math.PI / 2);
-      this.cape = new THREE.Mesh(capeGeo, new THREE.MeshStandardMaterial({ color: '#8E1F2A', roughness: 0.95, side: THREE.DoubleSide, flatShading: true }));
+      this.cape = new THREE.Mesh(capeGeo, new THREE.MeshStandardMaterial({ color: this.skin.cape, roughness: 0.95, side: THREE.DoubleSide, flatShading: true }));
       this.cape.position.set(-0.17, 0.5, 0);
       this.body.add(this.cape);
+    }
+    if (this.skin.head === 'crown') {
       const trim = new THREE.Mesh(cyl(0.21, 0.21, 0.05, 12), new THREE.MeshStandardMaterial({ color: '#F1ECE2', roughness: 1 }));
       trim.position.y = 0.5;
       this.body.add(trim);
@@ -240,12 +242,6 @@ export class Knight {
       this.pennon.position.y = 1.18;
       this.lance.add(this.pennon);
     }
-  }
-
-  // Dark flat material on every part, for locked heroes in the People list.
-  setSilhouette(color) {
-    const m = new THREE.MeshBasicMaterial({ color });
-    this.root.traverse((o) => { if (o.isMesh) o.material = m; });
   }
 
   setArmor(color) {

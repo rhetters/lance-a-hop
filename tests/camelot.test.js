@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { ROYAL, WORLD } from '../src/config.js';
-import { HEROES, BUILDINGS, TIERS, heroById, pickupKind } from '../src/heroes.js';
+import { HEROES, BUILDINGS, TIERS, heroById, pickupKind, gatherFrom } from '../src/heroes.js';
 import { bank, build, buildingState, recruit, heroState, upgradeTier, nextTier, choose } from '../src/sim/progress.js';
 import { hopTo, distanceToNext } from './helpers.js';
 
@@ -37,12 +37,21 @@ test('arches and pickups never change the layout', () => {
   for (let i = 0; i < 300; i++) assert.equal(h.get(i).x + h.get(i).z * 1000, xs[i]);
 });
 
-test('landing on a pickup platform banks the hero material, landing under an arch pays prestige', () => {
-  let sawPickup = false;
+test('buildings set what a bundle is worth, and heroes never do', () => {
+  assert.deepEqual(gatherFrom([]), { wood: 1, stone: 0 });
+  assert.deepEqual(gatherFrom(['lumbermill']), { wood: 2, stone: 0 });
+  assert.deepEqual(gatherFrom(['stoneworks']), { wood: 1, stone: 1 });
+  assert.deepEqual(gatherFrom(['lumbermill', 'stoneworks', 'quarry']), { wood: 2, stone: 2 });
+  assert.deepEqual(gatherFrom(['quarry']), { wood: 1, stone: 0 });
+  for (const h of HEROES) assert.deepEqual(Object.keys(h).sort(), ['cost', 'id', 'name', 'needs', 'skin'], h.id);
+});
+
+test('landing on a pickup platform banks its material, landing under an arch pays prestige', () => {
   let sawArch = false;
-  for (const heroId of ['lance', 'merlin', 'arthur']) {
+  for (const built of [[], ['lumbermill'], ['stoneworks'], ['lumbermill', 'stoneworks', 'quarry']]) {
     const sim = createSimulation(2024);
-    sim.setHero(heroById(heroId));
+    sim.setGather(gatherFrom(built));
+    let picks = 0;
     for (let i = 0; i < 40; i++) {
       const target = sim.gen.get(sim.cur + 1);
       const ev = hopTo(sim, distanceToNext(sim));
@@ -51,23 +60,38 @@ test('landing on a pickup platform banks the hero material, landing under an arc
       const pick = ev.find((e) => e.type === 'pickup');
       assert.equal(!!pick, target.pickup);
       if (pick) {
-        sawPickup = true;
-        assert.equal(pick.material, pickupKind(sim.hero, target.index));
-        assert.equal(pick.amount, sim.hero.haul);
+        picks += 1;
+        assert.equal(pick.material, pickupKind(sim.gather, target.index));
+        assert.equal(pick.amount, sim.gather[pick.material]);
+        assert.ok(pick.amount > 0);
       }
       const arch = ev.find((e) => e.type === 'arch');
       assert.equal(!!arch, target.royal);
       if (arch) {
         sawArch = true;
-        assert.equal(arch.amount, ROYAL.prestige + ROYAL.perfectBonus + sim.hero.archBonus);
+        assert.equal(arch.amount, ROYAL.prestige + ROYAL.perfectBonus);
       }
     }
-    const h = sim.haul;
-    assert.ok(h.wood + h.stone > 0);
-    if (heroId === 'lance') assert.equal(h.stone, 0);
-    if (heroId === 'merlin') assert.equal(h.wood, 0);
+    assert.ok(picks > 0 && sim.haul.wood > 0);
+    assert.equal(sim.haul.stone > 0, built.includes('stoneworks'));
   }
-  assert.ok(sawPickup && sawArch);
+  assert.ok(sawArch);
+});
+
+test('the quarry waits for the Stone Works', () => {
+  const s = fresh();
+  bank(s, { wood: 200, stone: 200 });
+  upgradeTier(s);
+  assert.equal(buildingState(s, 'quarry'), 'locked');
+  assert.equal(build(s, 'stoneworks').ok, true);
+  assert.equal(build(s, 'quarry').ok, true);
+});
+
+test('stone never blocks the road: everything before the first stone costs only wood', () => {
+  const s = fresh();
+  bank(s, { wood: 47 });
+  for (const id of ['lumbermill', 'stoneworks']) assert.equal(build(s, id).ok, true);
+  assert.equal(upgradeTier(s).ok, true);
 });
 
 test('results carry the haul', () => {
@@ -106,7 +130,7 @@ test('recruiting needs the building and enough prestige, and only recruits can r
   const s = fresh();
   assert.equal(heroState(s, 'merlin'), 'locked');
   assert.equal(choose(s, 'merlin'), false);
-  bank(s, { wood: 15, prestige: 4 });
+  bank(s, { wood: 15, prestige: 49 });
   build(s, 'tower');
   assert.equal(heroState(s, 'merlin'), 'short');
   bank(s, { prestige: 1 });

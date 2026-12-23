@@ -1,11 +1,14 @@
 // Screens, HUD and sheets. The game talks to this module only through the API it returns.
 
+import { art } from './art.js';
+import { createMenuStage } from './menu-stage.js';
+
 const $ = (id) => document.getElementById(id);
 const RES_NAME = { wood: 'wood', stone: 'stone', prestige: 'prestige' };
 
 function tok(res) {
   const i = document.createElement('i');
-  i.className = `tok tok-${res}`;
+  i.className = `tok tok-${res === 'prestige' ? 'flag' : res}`;
   return i;
 }
 
@@ -28,6 +31,60 @@ function lacking(short) {
   return `Thou lackest ${parts.join(' and ')}`;
 }
 
+// Where each building stands in the painted village: foot point and width, in percent.
+const PLOTS = {
+  tower: [23, 59, 9.5], lumbermill: [29, 91, 12], stoneworks: [79, 60, 11], quarry: [80, 90, 12],
+  bower: [24, 40, 9], tiltyard: [65.5, 80, 22], smithy: [42.5, 88, 13], stables: [56, 99, 15],
+  vault: [35.5, 36, 10], keep: [66, 36, 14], roundTable: [78, 41, 14],
+};
+const COTTAGES = [[18, 75], [71, 99], [47, 27], [57, 27], [18, 95], [83, 74], [18, 52], [74, 28]];
+const HALL = [50, 56, 24.5];
+
+function sprite(name, [x, y, w], extra = '') {
+  const img = document.createElement('img');
+  img.alt = '';
+  img.src = art(name);
+  img.className = `stands ${extra}`;
+  img.style.cssText = `left:${x}%;top:${y}%;width:${w}%;z-index:${Math.round(y)}`;
+  return img;
+}
+
+function picture(name, locked) {
+  const box = document.createElement('div');
+  box.className = 'pic';
+  const img = document.createElement('img');
+  img.alt = '';
+  img.src = art(name);
+  box.append(img);
+  if (locked) {
+    const l = document.createElement('i');
+    l.className = 'lock';
+    box.append(l);
+  }
+  return box;
+}
+
+function action(label, enabled, fn) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'act';
+  b.disabled = !enabled;
+  b.append(label);
+  b.addEventListener('click', fn);
+  return b;
+}
+
+function words(name, line) {
+  const box = document.createElement('div');
+  box.className = 'who';
+  const b = document.createElement('b');
+  b.textContent = name;
+  const s = document.createElement('span');
+  s.textContent = line;
+  box.append(b, s);
+  return box;
+}
+
 export function createUI(handlers) {
   const el = {
     app: $('app'),
@@ -46,12 +103,12 @@ export function createUI(handlers) {
     greet: $('greet'),
     questNote: $('quest-note'),
     peopleNote: $('people-note'),
-    villageNote: $('village-note'),
+    villageName: $('village-name'),
+    land: $('land'),
     people: $('people'),
     roster: $('roster'),
     village: $('village'),
     villageTier: $('village-tier'),
-    hall: $('hall'),
     works: $('works'),
     results: $('results'),
     rWorld: $('r-world'),
@@ -66,6 +123,7 @@ export function createUI(handlers) {
     debug: $('debug'),
   };
 
+  const stage = createMenuStage($('menu-hero'), $('banner'));
   let shownScore = -1;
   let shownStreak = -1;
   let toastTimer = 0;
@@ -128,6 +186,8 @@ export function createUI(handlers) {
       el.app.classList.toggle('on-menu', name === 'menu');
       el.app.classList.toggle('on-play', name === 'play');
       el.app.classList.toggle('on-page', name === 'people' || name === 'village');
+      el.app.classList.toggle('on-people', name === 'people');
+      el.app.classList.toggle('on-village', name === 'village');
       show(el.people, name === 'people');
       show(el.village, name === 'village');
       if (name !== 'play') {
@@ -225,110 +285,83 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ heroName, best, tierName, evening, ready }) {
+    renderMenu({ heroId, heroName, best, tierName, evening, ready }) {
+      stage.setHero(heroId);
       el.greet.textContent = `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
       el.questNote.textContent = best > 0 ? `Best ${best}` : '';
-      el.villageNote.textContent = `Now a ${tierName}`;
-      el.peopleNote.textContent = ready > 0 ? `${ready} may join` : '';
+      el.villageName.textContent = tierName;
+      el.peopleNote.textContent = ready > 0 ? String(ready) : '';
+      show(el.peopleNote, ready > 0);
     },
 
-    renderPeople(rows, portraits) {
+    drawMenu(now) {
+      stage.draw(now, calm);
+    },
+
+    renderPeople(rows) {
       el.roster.replaceChildren();
       for (const r of rows) {
+        const joined = r.state === 'recruited';
         const li = document.createElement('li');
-        li.classList.toggle('is-locked', r.state === 'locked');
+        li.classList.toggle('is-locked', !joined);
         li.classList.toggle('is-riding', r.riding);
-        const p = portraits[r.id];
-        if (p) {
-          const img = document.createElement('img');
-          img.alt = '';
-          img.src = r.state === 'locked' || r.state === 'short' || r.state === 'ready' ? p.dark : p.color;
-          li.append(img);
-        } else {
-          const ph = document.createElement('div');
-          ph.className = 'noimg';
-          li.append(ph);
-        }
-        const who = document.createElement('div');
-        who.className = 'who';
-        const name = document.createElement('b');
-        name.textContent = r.name;
-        const line = document.createElement('span');
-        if (r.state === 'locked') line.textContent = `Requireth the ${r.building}`;
-        else if (r.state === 'short') line.textContent = lacking(r.short);
-        else line.textContent = r.perk;
-        who.append(name, line);
-        li.append(who);
+        let line = r.riding ? 'Rideth with thee' : 'At thy service';
+        if (r.state === 'locked') line = `Requireth the ${r.building}`;
+        else if (r.state === 'short') line = lacking(r.short);
+        else if (r.state === 'ready') line = 'Would join thee';
+        li.append(picture(`hero-${r.id}`, !joined), words(r.name, line));
         if (r.riding) {
-          const t = document.createElement('span');
-          t.className = 'state-tag';
-          t.textContent = 'Riding';
+          const t = document.createElement('i');
+          t.className = 'riding';
           li.append(t);
-        } else if (r.state === 'recruited') {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'act act-quiet';
-          b.textContent = 'Ride';
-          b.addEventListener('click', () => handlers.onChoose(r.id));
-          li.append(b);
+        } else if (joined) {
+          li.append(action('Ride', true, () => handlers.onChoose(r.id)));
         } else {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'act';
-          b.disabled = r.state !== 'ready';
-          b.append('Recruit', document.createTextNode(` ${r.cost}`), tok('prestige'));
-          b.addEventListener('click', () => handlers.onRecruit(r.id));
+          const b = action(`Recruit ${r.cost}`, r.state === 'ready', () => handlers.onRecruit(r.id));
+          const mark = document.createElement('i');
+          mark.className = 'mark';
+          b.append(mark);
           li.append(b);
         }
         el.roster.append(li);
       }
     },
 
-    renderVillage({ tierName, next, have, works }) {
+    // `fresh` is the id of whatever was just raised, so it can spring up.
+    renderVillage({ heroId, tier, tierName, cottages, next, have, works }, fresh = '') {
       el.villageTier.textContent = tierName;
-      el.hall.replaceChildren();
-      const label = document.createElement('b');
-      if (next) {
-        label.textContent = `Town Hall: grow to ${next.name}`;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'act';
-        b.textContent = 'Enlarge';
-        b.disabled = !next.affordable;
-        b.addEventListener('click', () => handlers.onUpgrade());
-        el.hall.append(label, b, costLine(next.cost, have));
-      } else {
-        label.textContent = 'Thy Kingdom standeth';
-        el.hall.append(label);
-      }
+      el.land.replaceChildren();
+      if (tier > 0) el.land.append(sprite('b-townHall', [HALL[0], HALL[1] + tier * 0.8, HALL[2] * (1 + tier * 0.07)], fresh === 'hall' ? 'springs' : ''));
+      COTTAGES.slice(0, cottages).forEach(([x, y], i) => el.land.append(sprite('b-townHall', [x, y, 8], fresh === 'hall' && i >= cottages - 2 ? 'springs' : '')));
+      for (const w of works) if (w.state === 'built') el.land.append(sprite(`b-${w.id}`, PLOTS[w.id], fresh === w.id ? 'springs' : ''));
+      el.land.append(sprite(`hero-${heroId}`, [36.5, 58.5, 6.4], 'rider'));
+
       el.works.replaceChildren();
-      for (const w of works) {
+      const row = (id, name, line, locked) => {
         const li = document.createElement('li');
-        li.classList.toggle('is-locked', w.state === 'locked');
-        const name = document.createElement('b');
-        name.textContent = w.name;
-        li.append(name);
+        li.classList.toggle('is-locked', locked);
+        li.append(picture(`b-${id}`, locked), words(name, line));
+        el.works.append(li);
+        return li;
+      };
+      const hall = row('townHall', 'Town Hall', next ? `Grow to ${next.name}` : 'Thy Kingdom standeth', false);
+      if (next) {
+        hall.querySelector('.who').append(costLine(next.cost, have));
+        hall.append(action('Enlarge', next.affordable, () => handlers.onUpgrade()));
+      }
+      for (const w of works) {
+        const locked = w.state === 'locked';
+        const line = locked ? `Requireth ${w.wants}` : w.note;
+        const li = row(w.id, w.name, line, locked);
         if (w.state === 'built') {
           const t = document.createElement('span');
           t.className = 'state-tag';
           t.textContent = 'Raised';
           li.append(t);
-        } else {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'act';
-          b.textContent = 'Raise';
-          b.disabled = w.state !== 'ready';
-          b.addEventListener('click', () => handlers.onBuild(w.id));
-          li.append(b);
+          continue;
         }
-        const note = document.createElement('div');
-        note.className = 'note';
-        if (w.state === 'locked') note.textContent = `Wanteth a ${w.tierName}`;
-        else if (w.state !== 'built') note.append(costLine(w.cost, have));
-        else note.textContent = w.houses ? `Home of ${w.houses}` : '';
-        li.append(note);
-        el.works.append(li);
+        if (!locked) li.querySelector('.who').append(costLine(w.cost, have));
+        li.append(action('Raise', w.state === 'ready', () => handlers.onBuild(w.id)));
       }
     },
 

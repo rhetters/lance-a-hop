@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { CAMERA, GEN, SCENE, WORLD, SQUISH, PICKUP } from '../config.js';
 import { WORLDS, armorFor } from '../worlds.js';
-import { HEROES, pickupKind } from '../heroes.js';
+import { HEROES, gatherFrom, pickupKind } from '../heroes.js';
 import { mulberry32, hash2 } from '../sim/rng.js';
 import { worldOf } from '../sim/generation.js';
 import { buildPlatform, buildDecor, isSquare } from './objects.js';
 import { Knight } from './knight.js';
 import { Effects } from './effects.js';
 import { RoyalArch, buildPickup } from './props.js';
-import { Village } from './village.js';
+import { Meadow, paintedPlatform } from './meadow.js';
 
 const POOL = GEN.ahead + GEN.behind + 3;
 const DECOR_POOL = 18;
@@ -18,9 +18,6 @@ const RIGHT = new THREE.Vector3(1, 0, 1).normalize();
 const SHADOW_DIR = new THREE.Vector3(0.7, 0, 1.3).normalize();
 const LIGHT_DIR = new THREE.Vector3(-0.7, 2.6, -1.3).normalize();
 const WHITE = new THREE.Color(1, 1, 1);
-const VILLAGE_ZOOM = 0.8;
-// The Village sheet covers the lower half, so the camera aims short of the village centre.
-const VILLAGE_LIFT = 10.5;
 
 function makeBlobTexture() {
   const c = document.createElement('canvas');
@@ -56,8 +53,6 @@ function smoothDamp(cur, target, vel, smoothTime, dt) {
   vel.v = (vel.v - omega * temp) * exp;
   return target + (change + temp) * exp;
 }
-
-const VILLAGE_IDLE = { mode: 'idle', charge: 0, facing: { x: 0.86, z: 0.51 }, hop: { t: 0, T: 1 } };
 
 export class GameRenderer {
   constructor(canvas) {
@@ -120,7 +115,7 @@ export class GameRenderer {
       const mesh = new THREE.Mesh(undefined, mat);
       mesh.visible = false;
       this.scene.add(mesh);
-      this.pool.push({ mesh, index: -1, y: 0, v: 0, s: 1 });
+      this.pool.push({ mesh, mat, index: -1, y: 0, v: 0, s: 1 });
     }
     this.byIndex = new Map();
 
@@ -147,8 +142,8 @@ export class GameRenderer {
     this.collected = new Set();
     this.celebrated = new Set();
 
-    this.village = new Village(this.scene);
-    this.view = 'game';
+    this.meadow = new Meadow(this.scene, this.camOffset);
+    this.gather = gatherFrom([]);
 
     this.hero = HEROES[0];
     this.knight = new Knight(this.hero.skin);
@@ -187,23 +182,14 @@ export class GameRenderer {
   setHero(hero) {
     this.hero = hero;
     this.knight.setSkin(hero.skin);
+  }
+
+  setGather(gather) {
+    this.gather = gather;
     for (const s of this.pickups) {
       s.index = -1;
       s.mesh.visible = false;
     }
-  }
-
-  setView(view) {
-    if (this.view === view) return;
-    this.view = view;
-    this.camera.zoom = view === 'village' ? VILLAGE_ZOOM : 1;
-    this.camera.updateProjectionMatrix();
-    this.snap = true;
-    this.needSnap = view === 'game';
-  }
-
-  syncVillage(save, celebrate) {
-    this.village.sync(save, celebrate);
   }
 
   platformGeometry(p) {
@@ -212,7 +198,7 @@ export class GameRenderer {
     const key = `${p.world}:${typeName}:${gate ? 'g' : ''}`;
     let entry = this.geoCache.get(key);
     if (!entry) {
-      entry = buildPlatform(this.palettes[p.world], p.world, typeName, mulberry32(hash2(p.world + 11, p.type + 101)), gate);
+      entry = p.world === 0 && !gate ? paintedPlatform(typeName) : buildPlatform(this.palettes[p.world], p.world, typeName, mulberry32(hash2(p.world + 11, p.type + 101)), gate);
       entry.square = isSquare(typeName);
       this.geoCache.set(key, entry);
     }
@@ -246,13 +232,14 @@ export class GameRenderer {
         const entry = this.platformGeometry(p);
         const m = slot.mesh;
         m.geometry = entry.geometry;
-        m.material.roughness = entry.roughness;
-        m.material.color.setScalar(p.tone);
+        m.material = entry.material || slot.mat;
+        slot.mat.roughness = entry.roughness || 1;
+        slot.mat.color.setScalar(p.tone);
         m.position.set(p.x, 0, p.z);
         slot.s = p.r * p.sizeJitter;
         m.scale.set(slot.s, 1, slot.s);
         if (p.kind === 'gate') m.rotation.set(0, p.axis === 0 ? 0 : Math.PI / 2, 0);
-        else m.rotation.set(p.tiltX, entry.square ? 0 : p.yaw, p.tiltZ);
+        else m.rotation.set(p.tiltX, entry.square || entry.still ? 0 : p.yaw, p.tiltZ);
         m.visible = true;
         slot.index = i;
         slot.born = fresh || i <= sim.cur ? -1e9 : now;
@@ -283,6 +270,7 @@ export class GameRenderer {
     for (; si < POOL; si++) this.shadows.setMatrixAt(si, this._m);
     this.shadows.instanceMatrix.needsUpdate = true;
     this.syncDecor(sim, lo, hi);
+    this.meadow.sync(sim, lo, hi + 3);
     this.syncPickups(sim, lo, hi, now);
     this.syncArches(sim, lo, hi);
   }
@@ -303,7 +291,7 @@ export class GameRenderer {
         if (!s) break;
         s.index = i;
         s.seed = sim.seed;
-        s.mesh.geometry = this.pickupGeo[pickupKind(this.hero, i)];
+        s.mesh.geometry = this.pickupGeo[pickupKind(this.gather, i)];
         s.mesh.visible = true;
       }
       const slot = this.byIndex.get(i);
@@ -347,6 +335,7 @@ export class GameRenderer {
       const rng = mulberry32(hash2(sim.seed ^ 0x5bd1e995, i));
       if (rng.next() > 0.6) continue;
       const p = sim.gen.get(i);
+      if (p.world === 0) continue;
       const side = rng.next() < 0.5 ? -1 : 1;
       const off = rng.range(3.6, 5.6);
       const x = p.x + RIGHT.x * off * side;
@@ -415,6 +404,7 @@ export class GameRenderer {
     const b = this.palettes[w];
     const t = n < WORLD.platformsPerWorld ? 1 : this.fadeT;
     this.applyPalette(a, b, t);
+    this.meadow.setWeight((from === 0 ? 1 - t : 0) + (w === 0 ? t : 0));
     return { world: t < 0.5 ? from : w, t };
   }
 
@@ -514,33 +504,7 @@ export class GameRenderer {
     this.velZ.v = 0;
   }
 
-  renderVillage(dt, now) {
-    const p = this.palettes[0];
-    this.applyPalette(p, p, 1);
-    this.village.update(dt, now);
-    this.knight.yOffset = 0;
-    this.knight.update(VILLAGE_IDLE, this.village.plaza, dt, now);
-    this.knightShadow.visible = true;
-    this.knightShadow.position.set(this.village.plaza.x, 0.02, this.village.plaza.z);
-    this.knightShadow.scale.set(0.62, 1, 0.62);
-    this._p.set(this.camOffset.x, 0, this.camOffset.z).normalize();
-    this.focus.copy(this.village.center).addScaledVector(this._p, VILLAGE_LIFT);
-    this.camera.position.copy(this.focus).add(this.camOffset);
-    this.camera.lookAt(this.focus);
-    this.hazard.position.x = Math.round(this.focus.x / 10) * 10;
-    this.hazard.position.z = Math.round(this.focus.z / 10) * 10;
-    this.sun.position.copy(this.focus).addScaledVector(LIGHT_DIR, 20);
-    this.sun.target.position.copy(this.focus);
-    this.renderer.render(this.scene, this.camera);
-    return { world: 0, t: 1 };
-  }
-
   render(sim, alpha, dt, now) {
-    if (this.view === 'village') return this.renderVillage(dt, now);
-    if (this.needSnap) {
-      this.needSnap = false;
-      this.snapCamera(sim);
-    }
     this.updateSquish(sim, dt);
     this.syncPlatforms(sim, now);
     const pal = this.updatePalette(sim, dt);
@@ -578,6 +542,7 @@ export class GameRenderer {
     this.camera.lookAt(this.focus);
     this.hazard.position.x = Math.round(this.focus.x / 10) * 10;
     this.hazard.position.z = Math.round(this.focus.z / 10) * 10;
+    this.meadow.follow(this.hazard.position);
     this.sun.position.copy(this.focus).addScaledVector(LIGHT_DIR, 20);
     this.sun.target.position.copy(this.focus);
     this.knight.lanceTip(this.tip);

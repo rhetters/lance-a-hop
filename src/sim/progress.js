@@ -43,7 +43,7 @@ export function upgradeTier(save) {
 export function buildingState(save, id) {
   const b = buildingById(id);
   if (save.built.includes(id)) return 'built';
-  if (save.tier < b.tier) return 'locked';
+  if (save.tier < b.tier || (b.needs && !save.built.includes(b.needs))) return 'locked';
   return canAfford(save, b.cost) ? 'ready' : 'short';
 }
 

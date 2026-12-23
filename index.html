@@ -16,12 +16,19 @@
     <div id="app" class="on-menu">
       <canvas id="stage"></canvas>
 
-      <button id="crest" class="crest" type="button" aria-label="Pause and settings">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <rect x="9.5" y="8" width="4.6" height="16" rx="2.3" fill="currentColor" />
-          <rect x="17.9" y="8" width="4.6" height="16" rx="2.3" fill="currentColor" />
-        </svg>
-      </button>
+      <section class="menu" id="menu">
+        <canvas class="banner" id="banner" aria-hidden="true"></canvas>
+        <div class="stumps" aria-hidden="true"><canvas id="menu-hero"></canvas></div>
+        <p class="greet" id="greet"></p>
+        <h1 class="title">Lance-a-Hop</h1>
+        <nav class="menu-row">
+          <button type="button" class="side side-people" id="to-people"><span class="side-name">People</span><small id="people-note"></small></button>
+          <button type="button" class="quest" id="to-quest"><span>Quest</span><small id="quest-note"></small></button>
+          <button type="button" class="side side-village" id="to-village"><span class="side-name" id="village-name">Hamlet</span></button>
+        </nav>
+      </section>
+
+      <button id="crest" class="crest" type="button" aria-label="Pause and settings"></button>
 
       <div class="hud-score" id="hud-score">
         <span id="score">0</span>
@@ -29,7 +36,7 @@
       </div>
 
       <div class="purse" id="purse">
-        <div class="coin" id="purse-prestige"><b>0</b><i class="tok tok-prestige"></i></div>
+        <div class="coin" id="purse-prestige"><b>0</b><i class="tok tok-flag"></i></div>
         <div class="coin" id="purse-wood"><b>0</b><i class="tok tok-wood"></i></div>
         <div class="coin" id="purse-stone"><b>0</b><i class="tok tok-stone"></i></div>
       </div>
@@ -37,16 +44,6 @@
       <p class="intro" id="intro" hidden>Hold, then release.</p>
       <p class="toast" id="toast" hidden></p>
       <div class="flyers" id="flyers"></div>
-
-      <section class="menu" id="menu">
-        <h1 class="title">Lance-a-Hop</h1>
-        <p class="greet" id="greet"></p>
-        <nav class="menu-row">
-          <button type="button" class="side" id="to-people"><span class="side-name">People</span><small id="people-note"></small></button>
-          <button type="button" class="quest" id="to-quest"><span>Quest</span><small id="quest-note"></small></button>
-          <button type="button" class="side" id="to-village"><span class="side-name">Village</span><small id="village-note"></small></button>
-        </nav>
-      </section>
 
       <section class="page" id="people" hidden>
         <header class="page-head">
@@ -57,12 +54,12 @@
       </section>
 
       <section class="page page-low" id="village" hidden>
+        <div class="scene"><div class="land" id="land"></div></div>
+        <button type="button" class="back" id="village-back">Back</button>
         <header class="page-head">
-          <button type="button" class="back" id="village-back">Back</button>
-          <h2 id="village-title">Camelot</h2>
+          <h2>Camelot</h2>
           <span class="tier" id="village-tier">Hamlet</span>
         </header>
-        <div class="hall" id="hall"></div>
         <ul class="works" id="works"></ul>
       </section>
 

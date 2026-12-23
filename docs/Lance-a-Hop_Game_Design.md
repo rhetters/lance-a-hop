@@ -439,3 +439,15 @@ What the owner asked for, and how it overrides earlier sections:
 - **Glyphs.** The HTML still holds one SVG glyph (pause). Material tokens are flat CSS shapes matching the painted meshes.
 
 Economy values live in src/heroes.js. Arch, pickup and squish values live in src/config.js.
+
+## 23. Painted look and working buildings (owner direction, December 2026)
+
+The jump, camera, spacing, platform sizes and timings are unchanged. Where this section disagrees with an earlier one, this section wins.
+
+- **Art source.** The owner's paintings in `art/source` set the look. `python scripts/prepare_art.py` cuts them into `src/art`. This overrides the Section 3 rules against raster art, outlines, sparkles and pictures beside labels, and the no-textures line in 9.1. Lettering is never baked into a picture: every word is live text.
+- **Menu.** A painted valley with the chosen hero on the stumps. Plume, cape, pennon and banner ripple in the wind (`src/ui/menu-stage.js`). The Village button is named after the current tier. Motion set to Less stills it.
+- **People.** Nine heroes, who differ in looks only: Guinevault (Queen's Vault) is new and Lady of the Leap takes the Rose Bower from Princess Pounce. Prices follow the owner's picture.
+- **Gathering.** Buildings set what a bundle is worth. Bundles are 1 wood at first. The Lumbermill adds 1 wood. The Stone Works lets stone appear, 1 at a time. The Quarry (needs the Stone Works) adds 1 stone.
+- **Village.** A painted scene. Raised buildings stand in it, and the Town Hall and its cottages grow with each tier.
+- **First world.** Painted grass, stumps, barrels and scenery (`src/render/meadow.js`). Footprints, landing height and the centre boss match the old platforms. Worlds 2 to 10 keep their earlier look for now.
+- **Save.** The save key moved to v2, so everyone starts fresh.
