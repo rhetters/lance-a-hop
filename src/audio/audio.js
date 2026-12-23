@@ -16,6 +16,9 @@ const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
 // With the slider all the way up. The volume covers everything, the music included.
 const LOUDEST = { all: 0.9, music: 0.5 };
 
+// Seconds for one stage's song to give way to the next.
+const STAGE_FADE = 5;
+
 const DORIAN = [0, 2, 3, 5, 7, 9, 10, 12, 14, 15, 17, 19];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -66,6 +69,7 @@ export class Audio {
       this.pickSong();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.songs.nudge();
   }
 
   // The very first tap is also what starts the sound, so a cue for it waits until that is done.
@@ -119,16 +123,16 @@ export class Audio {
   }
 
   // The built-in lute and drone step aside while there is a song to play.
-  pickSong() {
+  pickSong(fade) {
     if (!this.songs) return;
-    this.song = this.songs.play(this.wantedSongs(), this.music);
+    this.song = this.songs.play(this.wantedSongs(), this.music, fade);
     if (this.drone) this.drone.gain.gain.setTargetAtTime(this.song ? 0 : 0.05, this.ctx.currentTime, 0.2);
   }
 
   setWorld(w) {
     if (w === this.world) return;
     this.world = w;
-    this.pickSong();
+    this.pickSong(STAGE_FADE);
     if (this.drone) this.retuneDrone();
   }
 

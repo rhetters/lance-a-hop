@@ -16,14 +16,16 @@ export class Songs {
   }
 
   // Plays the first of these there is a file for. Returns false if there is none.
-  play(names, on) {
+  // One song sinks away over `fade` seconds while the next rises under it.
+  play(names, on, fade = 2) {
     this.wanted = names;
     this.on = on;
     const name = names.map((n) => NAMES.get(n)).find((n) => n && !this.broken.has(n)) || '';
     if (name !== this.name) {
-      this.stop();
+      const first = !this.now;
+      this.stop(fade);
       this.name = name;
-      if (name) this.now = this.start(name);
+      if (name) this.now = this.start(name, first ? 1 : fade);
     }
     if (this.now) {
       if (on) this.now.el.play().catch(() => {});
@@ -37,14 +39,22 @@ export class Songs {
     return this.on ? TUNES[this.name] : null;
   }
 
-  start(name) {
+  // A browser may refuse to start a song until the next tap, so each tap tries again.
+  nudge() {
+    if (this.on && this.now?.el.paused) this.now.el.play().catch(() => {});
+  }
+
+  start(name, fade) {
     const el = document.createElement('audio');
     el.src = SONGS.get(name);
     el.loop = true;
     const gain = this.ctx.createGain();
     const t = this.ctx.currentTime;
     gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(TUNES[name]?.level ?? 1, t + 0.8);
+    const level = TUNES[name]?.level ?? 1;
+    // Slowly at first, so that the two are not both loud halfway.
+    gain.gain.linearRampToValueAtTime(level * 0.3, t + fade * 0.5);
+    gain.gain.linearRampToValueAtTime(level, t + fade);
     this.ctx.createMediaElementSource(el).connect(gain).connect(this.bus);
     el.addEventListener('error', () => {
       this.broken.add(name);
@@ -53,18 +63,18 @@ export class Songs {
     return { el, gain };
   }
 
-  stop() {
+  stop(fade) {
     if (!this.now) return;
     const { el, gain } = this.now;
     const t = this.ctx.currentTime;
     gain.gain.cancelScheduledValues(t);
     gain.gain.setValueAtTime(gain.gain.value, t);
-    gain.gain.linearRampToValueAtTime(0, t + 0.5);
+    gain.gain.linearRampToValueAtTime(0, t + fade);
     setTimeout(() => {
       el.pause();
       el.removeAttribute('src');
       gain.disconnect();
-    }, 600);
+    }, fade * 1000 + 100);
     this.now = null;
   }
 }

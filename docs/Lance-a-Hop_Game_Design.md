@@ -494,3 +494,4 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **Streak trumpets** (overrides Section 14's drum). The first perfect landing is one trumpet, the next in a row two, then three, four and five, and five for every one after that. They play in the key of the song. Any other landing starts again from one. There is no streak music.
 - **Volume and Music sliders** (overrides Section 23's Sound switch). Volume covers everything, the music included; Music is the songs alone and starts at 60 percent. All the way down turns a slider's switch off, and moving it turns the switch on (`LEVELS` in `src/platform/persistence.js`).
 - **People not yet recruited** are shown as black silhouettes.
+- **Songs cross over** in 5 seconds between stages (`STAGE_FADE` in `src/audio/audio.js`) and 2 seconds everywhere else.
