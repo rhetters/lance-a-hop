@@ -1,10 +1,10 @@
 import { WORLDS } from '../worlds.js';
-import { BUBBLES, FALL } from '../config.js';
+import { FALL } from '../config.js';
 import { Songs } from './songs.js';
 import longFall from '../sounds/long-fall.mp3';
-import newBest from '../sounds/new-best.mp3';
+import tada from '../sounds/tada.mp3';
 
-const SAMPLES = { 'long-fall': longFall, 'new-best': newBest };
+const SAMPLES = { 'long-fall': longFall, tada };
 // Seconds into the recording where each part lies, and how fast to play it.
 const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
 
@@ -471,33 +471,13 @@ export class Audio {
     this.knock(t + 0.015, 2930, 26, 0.3, 0.22);
   }
 
-  // One bubble: a round note that slides from pitch to pitch.
-  blub(when, notes, gain, long) {
-    const c = this.ctx;
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(notes[0], when);
-    notes.slice(1).forEach((f, i) => o.frequency.exponentialRampToValueAtTime(f, when + (long * (i + 1)) / (notes.length - 1)));
-    g.gain.setValueAtTime(0, when);
-    g.gain.linearRampToValueAtTime(gain, when + 0.012);
-    g.gain.setValueAtTime(gain, when + long * 0.6);
-    g.gain.exponentialRampToValueAtTime(0.0008, when + long + 0.04);
-    o.connect(g).connect(this.sfx);
-    o.start(when);
-    o.stop(when + long + 0.06);
-  }
-
-  // Into the river: the splash, then bloop, bloop, bloop, deeper and fainter.
+  // Into the river: the splash, and a flourish for it.
   sink() {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     this.knock(t, 1100, 0.6, 0.55, 0.4, 'lowpass');
     this.knock(t + 0.14, 2300, 0.8, 0.16, 0.45);
-    BUBBLES.forEach((at, i) => {
-      const f = 330 * 0.8 ** i;
-      this.blub(t + at, [f, f * 0.8, f * 1.5], 0.17 * 0.6 ** i, 0.22);
-    });
+    this.sample('tada', t + 0.45, 1);
   }
 
   splash(hazardKind) {
@@ -517,7 +497,7 @@ export class Audio {
   results(isBest) {
     if (!this.ready) return;
     const t = this.ctx.currentTime + 0.05;
-    if (isBest) this.sample('new-best', t, 1);
+    if (isBest) this.sample('tada', t, 1);
     else this.pluck(this.scaleNote(0) / 2, t, 0.16, 0.9);
   }
 

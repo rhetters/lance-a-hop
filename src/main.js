@@ -355,7 +355,8 @@ function handle(e) {
       save(store);
       audio.rallyEnd();
       audio.setScene('results');
-      audio.results(isBest && e.score > 0);
+      // The river has had its flourish already.
+      if (!sim.fall?.wet) audio.results(isBest && e.score > 0);
       ui.showResults({
         world: WORLDS[e.world].name,
         score: e.score,

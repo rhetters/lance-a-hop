@@ -8,7 +8,7 @@ const GROW = 0.13;
 const CROWN = 0.5;
 
 // A hero goes into the river: a crown of water, drops that arc up and rain back down, and then
-// the last of the air coming up, less each time and in step with the sound of it.
+// the last of the air coming up, less each time.
 export class Splash {
   constructor(scene, facing, up) {
     const loader = new THREE.TextureLoader();
