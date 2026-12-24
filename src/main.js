@@ -30,6 +30,9 @@ audio.setLevels(store);
 audio.setSound(store.sound);
 audio.setMusic(store.music);
 
+// How long the music may take to start by itself, in milliseconds.
+const DOOR_WAIT = 600;
+
 let screen = 'menu';
 let cameFrom = 'menu';
 let paused = false;
@@ -480,6 +483,14 @@ bindInput(canvas, {
   },
 });
 
+// The menu waits without its buttons while the music is tried. Where the browser wants a tap first,
+// that tap is asked for. With the music turned off there is nothing to wait for.
+async function openDoor() {
+  const silent = !store.sound || !store.music || !store.soundLevel || !store.musicLevel;
+  if (silent || (await audio.tryNow(DOOR_WAIT))) ui.enter();
+  else ui.askToEnter(() => audio.unlock());
+}
+
 // Menu buttons are gestures too, so sound can start before the first hop.
 document.addEventListener('pointerup', () => audio.unlock(), { passive: true });
 // Caught on the way down, before the button's own work can take it off the page.
@@ -699,6 +710,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 // Test hook, on the local dev server with ?debug.
 if (DEBUG) window.lah = { sim, view, store };
 
+openDoor();
 drainEvents();
 requestAnimationFrame((t) => {
   last = t;

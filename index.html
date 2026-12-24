@@ -14,7 +14,7 @@
     <title>Lance-a-Hop</title>
   </head>
   <body>
-    <div id="app" class="on-menu">
+    <div id="app" class="on-menu on-door">
       <canvas id="stage"></canvas>
 
       <section class="menu" id="menu">
@@ -30,6 +30,9 @@
           <button type="button" class="side side-village" id="to-village"><span class="side-name" id="village-name">Hamlet</span><small id="village-note"></small><span class="sparks" id="village-sparks" aria-hidden="true" hidden></span></button>
         </nav>
       </section>
+
+      <!-- Only for browsers that keep the music silent until the first tap. -->
+      <button id="enter" class="enter" type="button" data-quiet="1" hidden><span>Tap to enter</span></button>
 
       <button id="to-map" class="to-map" type="button" aria-label="Map" hidden></button>
       <button id="crest" class="crest" type="button" aria-label="Pause and settings"></button>

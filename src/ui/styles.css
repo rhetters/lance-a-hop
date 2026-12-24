@@ -440,6 +440,62 @@ button:disabled {
   100% { opacity: 0; clip-path: inset(-10% -2%); transform: translateY(-14px); }
 }
 
+/* Before the first tap: the menu's painting and title, and one line where the buttons will be. */
+.on-door .crest,
+.on-door .notice,
+.on-door .greet,
+.on-door .purse,
+.on-door .menu-row {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.on-menu .crest,
+.on-menu .notice,
+.on-menu .greet,
+.on-menu .purse,
+.on-menu .menu-row {
+  transition: opacity 500ms ease, transform 90ms ease-out;
+}
+
+.enter {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 34px);
+  background: none;
+  outline: none;
+}
+
+.enter[hidden] {
+  display: none;
+}
+
+.enter span {
+  display: grid;
+  place-content: center;
+  width: min(76%, 320px);
+  aspect-ratio: 590 / 150;
+  padding-bottom: min(6%, 24px);
+  background: url('../art/ribbon-greet.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 27px;
+  line-height: 1;
+  animation: enter 2.2s ease-in-out infinite;
+}
+
+.calm .enter span {
+  animation: none;
+}
+
+@keyframes enter {
+  50% { scale: 1.05; }
+}
+
 /* The pinned parchment beside the settings, and the scroll that opens from it. */
 .notice {
   position: absolute;

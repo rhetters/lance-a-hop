@@ -48,7 +48,7 @@ export class Audio {
     this.samples = {};
   }
 
-  // iOS only allows audio to start from a gesture; called on the first pointerup.
+  // Many browsers only allow audio to start from a gesture; called on load and on every pointerup.
   unlock() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -85,6 +85,27 @@ export class Audio {
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.songs.nudge();
+  }
+
+  // Whether the browser lets the music be heard.
+  get heard() {
+    return this.ctx?.state === 'running' && !this.songs.now?.el.paused;
+  }
+
+  // Tries to start without a tap. Answers true once there is music, or false if none has come in `wait` ms.
+  tryNow(wait) {
+    this.unlock();
+    // Without any audio there is nothing to wait for.
+    if (!this.ctx) return Promise.resolve(true);
+    return new Promise((done) => {
+      const until = performance.now() + wait;
+      const look = () => {
+        if (this.heard) done(true);
+        else if (performance.now() > until) done(false);
+        else setTimeout(look, 40);
+      };
+      look();
+    });
   }
 
   // The very first tap is also what starts the sound, so a cue for it waits until that is done.

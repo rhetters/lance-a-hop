@@ -488,6 +488,22 @@ export function createUI(handlers) {
       el.hopsValue.textContent = String(n);
     },
 
+    // The menu's buttons come in.
+    enter() {
+      show($('enter'), false);
+      el.app.classList.remove('on-door');
+    },
+
+    askToEnter(entered) {
+      const door = $('enter');
+      door.addEventListener('click', () => {
+        entered();
+        this.enter();
+      }, { once: true });
+      show(door, true);
+      door.focus({ preventScroll: true });
+    },
+
     setVeil(drawn) {
       $('veil').classList.toggle('is-drawn', drawn);
     },

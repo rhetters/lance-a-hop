@@ -515,4 +515,5 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **Coins** are old struck gold, made by `scripts/make_coins.py`.
 - **Coin sounds** (overrides Section 27's streak trumpets) are recordings of real coins with no notes over them, cut by `scripts/make_coin_sounds.py`. A plain landing is always the same coin; perfect landings in a row add coins until they rattle; buying is a handful of gold set down.
 - **Music** starts at 100 percent (overrides Section 27). Saves still at the old 60 percent move up once.
+- **Opening.** The music is tried as the game loads. Only where the browser wants a tap first, the menu waits without its buttons under a ribbon, "Tap to enter", and that tap starts the music. With the music turned off the menu opens at once (`openDoor` in `src/main.js`).
 - **Songs** are asked for again when loading fails, and the synth plays only until one comes.
