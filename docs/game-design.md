@@ -120,6 +120,11 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
 - **Settings**: Volume (everything), Music (songs only), Motion, Reset progress with a confirm. Motion set to
   Less stills sway, shake and gusts.
+- **The coach.** The map on the menu begins a quest at any stage the player has once reached, for gold from the purse
+  (`FARES` in `src/data/heroes.js`): River 100, Fields 300, and dearer from there to 5,500 for the Heavens. It gives gold
+  a use once the town is built. A red count shows when a new stage can be paid for, until the map is opened. The
+  fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
+  place there cannot be bought.
 - **Hear ye**, the parchment on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
   tidings (improvements, in the owner's plain modern words) and the player's own deeds, the **Champions** (the
   leaderboard, this week and all time, by most gold in one quest) and a page for a **gift** to the maker.

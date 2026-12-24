@@ -1,7 +1,8 @@
 // What each screen is to show, worked out from the save. Nothing here draws or changes anything.
 import { TIDINGS } from '../data/notices.js';
 import { HEROES, TIERS, heroById, buildingById } from '../data/heroes.js';
-import { wanting, buildingState, heroState, nextTier, rankOpen, canAfford, buildable, readyPeople, worksList } from '../sim/progress.js';
+import { hasMap } from './map-spots.js';
+import { coachStops, wanting, buildingState, heroState, nextTier, rankOpen, canAfford, buildable, readyPeople, worksList } from '../sim/progress.js';
 
 // What the player has met so far.
 export function purseShown(store) {
@@ -28,6 +29,9 @@ export function signs(store) {
   };
 }
 
+// The farthest stage the player has reached and can pay the coach to.
+export const farthestPaid = (store) => coachStops(store).findLastIndex((s) => s.enough);
+
 export function menuModel(store) {
   const hour = new Date().getHours();
   return {
@@ -37,6 +41,8 @@ export function menuModel(store) {
     best: store.best,
     grail: store.grail,
     justWon: store.justWon,
+    // Stages the coach can now take the player to, and could not when the map was last opened.
+    newStops: hasMap() ? Math.max(0, farthestPaid(store) - store.coachSeen) : 0,
     news: store.heard !== TIDINGS[0],
     // The glow is kept for the Beacon.
     calls: buildingState(store, 'beacon') === 'ready',

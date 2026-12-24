@@ -45,6 +45,7 @@ Two things flow the other way: the picture tells the simulation where solid thin
 | The menu's moving picture | `src/ui/menu-stage.js` |
 | Flying coins and counters | `src/ui/coins.js` |
 | How a screen looks | its file in `src/ui/styles/` |
+| The map and the coach | `src/ui/map-page.js`; fares in `src/data/heroes.js`, rules in `src/sim/progress.js` |
 | A song's volume or key | `src/audio/tunes.js` |
 | A sound effect | `src/audio/audio.js` |
 | Anything saved | `DEFAULTS` and `clean` in `src/platform/save.js`, with a test |

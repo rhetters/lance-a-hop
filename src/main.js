@@ -7,12 +7,12 @@ import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
 import { chargeForDistance } from './sim/jump.js';
-import { freeContinues, trade, build, recruit, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
+import { coachStops, farthestStage, freeContinues, payFare, returnFare, trade, build, recruit, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
-import { menuModel, peopleModel, purseShown, signs, villageModel } from './ui/models.js';
+import { farthestPaid, menuModel, peopleModel, purseShown, signs, villageModel } from './ui/models.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
 import { leaveBoard, newKey, readBoard, sendRide } from './platform/board.js';
@@ -151,6 +151,14 @@ const ui = createUI({
     goScreen(cameFrom);
   },
   onMap() {
+    if (screen === 'menu') {
+      const best = farthestPaid(store);
+      ui.showCoach({ stops: coachStops(store), stage: best, heroId: store.hero, names: WORLDS.map((w) => w.name) });
+      store.coachSeen = Math.max(store.coachSeen, best);
+      save(store);
+      ui.renderMenu(menuModel(store));
+      return;
+    }
     if (['asking', 'results', 'grail'].includes(sim.mode)) return;
     paused = true;
     sim.suspend();
@@ -171,12 +179,22 @@ const ui = createUI({
       line: `${sim.cur - from}/${hops} to ${next ? next.name : 'the Holy Grail'}`,
       goal: next ? 'flag' : 'grail',
       heroId: store.party[sim.rider],
-      farthest: worldOf(Math.max(store.farthest, sim.reached)),
+      farthest: Math.max(farthestStage(store), worldOf(sim.reached)),
       names: WORLDS.map((w) => w.name),
     });
   },
+  onCoach(stage) {
+    ui.showMap(null);
+    if (!payFare(store, stage).ok) return;
+    if (stage > 0) audio.treasure();
+    else audio.cue('tucket');
+    save(store);
+    newRun(stage * WORLD.platformsPerWorld);
+    goScreen('play');
+  },
   onMapBack() {
     ui.showMap(null);
+    if (screen === 'menu') return;
     paused = false;
     last = performance.now();
     acc = 0;
@@ -212,9 +230,9 @@ const ui = createUI({
     save(store);
     return true;
   },
-  onAgain: newRun,
+  onAgain: () => restartRun(),
   onHall() {
-    newRun();
+    restartRun();
     goScreen('menu');
   },
   onGoOn() {
@@ -238,12 +256,12 @@ const ui = createUI({
   onRestart() {
     paused = false;
     ui.showPause(false);
-    newRun();
+    restartRun();
   },
   onLeave() {
     paused = false;
     ui.showPause(false);
-    newRun();
+    restartRun();
     goScreen('menu');
   },
   onSettingsBack() {
@@ -384,12 +402,12 @@ syncOptions();
 showPurse();
 goScreen('menu');
 
-function newRun() {
+function newRun(start = 0) {
   // Leaving in the middle of a run keeps what it has made.
   if (payGold()) save(store);
   ui.hidePanels();
   if (screen === 'play') audio.setScene('stage');
-  sim.reset(freshSeed(), DEBUG ? debugStart : 0);
+  sim.reset(freshSeed(), start || (DEBUG ? debugStart : 0));
   paid = false;
   drainEvents();
   applyParty();
@@ -397,6 +415,13 @@ function newRun() {
   if (screen === 'play') signStage();
   showPurse();
   acc = 0;
+}
+
+// From the first platform. A coach that never set off gives its fare back.
+function restartRun() {
+  returnFare(store);
+  save(store);
+  newRun();
 }
 
 // The first lesson lasts until a few hops have gone well. After that only a finger that pulls, as
@@ -467,7 +492,7 @@ function keepScore(e) {
 // The best quest not yet on the leaderboard waits in the save until the player has a name there and a
 // connection.
 function keepForBoard(score) {
-  if (debugStart || !(score > 0) || score <= (store.unsent?.score ?? 0)) return;
+  if (sim.start || !(score > 0) || score <= (store.unsent?.score ?? 0)) return;
   const { seed, party, free, holds } = sim;
   store.unsent = { score, hero: store.hero, seed, party, free, holds: holds.slice() };
 }
@@ -490,6 +515,7 @@ function handle(e) {
   switch (e.type) {
     case 'runStart':
       store.runs += 1;
+      store.fare = 0;
       store.justWon = false;
       save(store);
       break;

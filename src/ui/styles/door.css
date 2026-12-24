@@ -3,6 +3,7 @@
 /* Before the first tap: the menu's painting and title, and one line where the buttons will be. */
 .on-door .crest,
 .on-door .notice,
+.on-door .to-map,
 .on-door .greet,
 .on-door .purse,
 .on-door .menu-row {
@@ -12,6 +13,7 @@
 
 .on-menu .crest,
 .on-menu .notice,
+.on-menu .to-map,
 .on-menu .greet,
 .on-menu .purse,
 .on-menu .menu-row {

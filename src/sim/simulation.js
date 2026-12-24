@@ -20,6 +20,8 @@ export function createSimulation(seed, startIndex = 0) {
     time: 0,
     gen: null,
     seed: 0,
+    // Where the quest began: 0, or farther along by coach.
+    start: 0,
     cur: 0,
     reached: 0,
     pos: { x: 0, y: 0, z: 0 },
@@ -92,6 +94,7 @@ export function createSimulation(seed, startIndex = 0) {
   sim.reset = function reset(newSeed, start = 0) {
     sim.seed = newSeed >>> 0;
     sim.gen = createGenerator(sim.seed);
+    sim.start = start;
     sim.cur = start;
     sim.reached = start;
     const p = platform(start);

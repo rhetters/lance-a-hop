@@ -76,6 +76,10 @@ export const BUILDINGS = [
 // a great quest's gold can go straight into the town.
 export const TRADE = { wood: 2, stone: 3 };
 
+// What the coach asks, in gold from the purse, to begin a quest at each stage instead of the first. Only
+// to stages the player has once reached. A quest begun by coach does not count on the leaderboard.
+export const FARES = [0, 100, 300, 600, 1000, 1500, 2200, 3000, 4000, 5500];
+
 // Hamlet, Village, Town, City, Kingdom. Each step is a Town Hall upgrade. `party` is how many may
 // ride out together. `free`, here and on a building, is how many of a quest's continues
 // cost nothing.

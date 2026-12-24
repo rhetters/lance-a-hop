@@ -19,7 +19,7 @@
 }
 
 /* Something new to read: it pulses, with a count, until it is opened. */
-.notice.has-news {
+.has-news {
   animation: beckons 1.1s ease-in-out infinite;
 }
 

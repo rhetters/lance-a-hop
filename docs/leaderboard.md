@@ -16,6 +16,7 @@ One board for everyone, on the "Champions" page of the Hear ye scroll: this week
 - **Names** are picked from lists (`src/data/names.js`), never typed: nothing rude, nothing private, nothing to police.
   Two players may pick the same one. Lists only grow at the end, because a name is saved as three numbers.
 - **Joining is a choice.** Until a player takes a name, nothing leaves the phone. "Strike my name" wipes their line.
+- **Quests begun by coach** (`sim.start` above 0) are never sent.
 - **Offline**, the best unsent quest waits in the save.
 - **What is kept:** a hash of a random secret made on the device, the picked name, the hero, scores, platforms. No email,
   address or account. A player who loses their save starts a new line.

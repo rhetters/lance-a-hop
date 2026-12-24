@@ -110,6 +110,28 @@
   inset: -4px -5px;
 }
 
+/* On the menu it sits past the parchment. */
+.on-menu .to-map {
+  left: calc(env(safe-area-inset-left) + 131px);
+}
+
+.to-map small {
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  right: -5px;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  background: #c8321f;
+  box-shadow: 0 0 0 2px #f3cf6d;
+  color: #fff1cc;
+  font-weight: 800;
+  font-size: 15px;
+}
+
 .to-map:active {
   transform: translateY(2px) scale(0.93);
 }

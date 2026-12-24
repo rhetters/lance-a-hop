@@ -1,5 +1,6 @@
 // Pure economy rules over the saved state: building, trading, upgrading, recruiting.
-import { HEROES, BUILDINGS, TIERS, STEPS, TRADE, heroById, buildingById } from '../data/heroes.js';
+import { HEROES, BUILDINGS, FARES, TIERS, STEPS, TRADE, heroById, buildingById } from '../data/heroes.js';
+import { worldOf } from './generation.js';
 
 const RES = ['gold', 'wood', 'stone', 'prestige'];
 
@@ -176,4 +177,28 @@ export function trade(save, id) {
 
 export function readyPeople(save) {
   return HEROES.filter((h) => heroState(save, h.id) === 'ready').length;
+}
+
+// The farthest stage the player has ever set foot in.
+export function farthestStage(save) {
+  return save.grail ? FARES.length - 1 : worldOf(save.farthest);
+}
+
+// Every stage the coach goes to, and whether the purse holds enough. The first is free and always open.
+export function coachStops(save) {
+  return FARES.slice(0, farthestStage(save) + 1).map((fare) => ({ fare, enough: save.gold >= fare }));
+}
+
+// The fare is kept apart until the first hop, so that it can be given back.
+export function payFare(save, stage) {
+  const stop = coachStops(save)[stage];
+  if (!stop?.enough) return { ok: false };
+  save.gold -= stop.fare;
+  save.fare = stop.fare;
+  return { ok: true };
+}
+
+export function returnFare(save) {
+  save.gold += save.fare;
+  save.fare = 0;
 }

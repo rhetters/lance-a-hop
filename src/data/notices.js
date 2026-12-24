@@ -7,7 +7,7 @@ export const TIDINGS = [
   'The Kingdom and the Round Table Hall now make those continues free, in place of the old checkpoints.',
   'The Market lets you trade gold for the wood and stone you are missing.',
   'Quests now pay gold, and up to three heroes can ride together.',
-  'The map shows how far you have come. Tap it during a quest.',
+  'The map is now on the main menu. Pay the coach with your gold to start a quest at any stage you have already reached.',
 ];
 
 // What a tip to the maker is called, from the least to the most. The owner's prices are $1, $4 and

@@ -6,6 +6,9 @@
 .on-map .to-map,
 .on-map .riders,
 .on-map .purse,
+.on-map .menu-row,
+.on-map .notice,
+.on-map .greet,
 .on-map .stage-sign {
   visibility: hidden;
 }
@@ -152,4 +155,38 @@
   border-color: #ffe08a;
   background: #c8321f;
   color: #fff1cc;
+}
+
+/* On the menu the stages can be chosen, and the coach paid. */
+button.spot {
+  padding: 0;
+  overflow: visible;
+}
+
+button.spot::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--wide) * -0.065);
+}
+
+.map-foot {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: min(100%, 360px);
+}
+
+.map .plank {
+  margin-top: 6px;
+}
+
+.map .r-again .tok {
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  vertical-align: -4px;
+}
+
+.map .r-again:disabled {
+  filter: saturate(0.4) brightness(0.75);
 }

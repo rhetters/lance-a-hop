@@ -26,6 +26,10 @@ const DEFAULTS = {
   gold: 0,
   // Gold earned on a run that has not ended yet, kept in case the game is closed.
   onRoad: 0,
+  // What the coach was paid for a quest that has not had its first hop.
+  fare: 0,
+  // The farthest stage the player has seen the coach could take them to.
+  coachSeen: 0,
   wood: 0,
   stone: 0,
   prestige: 0,
@@ -69,10 +73,11 @@ function clean(data) {
   delete out.introSeen;
   delete out.villageCalls;
   delete out.seen;
-  for (const k of ['learned', 'farthest', 'gold', 'onRoad', 'wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  for (const k of ['learned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   out.tier = Math.min(out.tier, TIERS.length - 1);
-  out.gold += out.onRoad;
+  out.gold += out.onRoad + out.fare;
   out.onRoad = 0;
+  out.fare = 0;
   // From before a mill or a quarry grew out of anything.
   for (const b of BUILDINGS) if (b.from && out.built.includes(b.id) && !out.built.includes(b.from)) out.built.push(b.from);
   out.party = Array.isArray(out.party) ? out.party.slice() : [];

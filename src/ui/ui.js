@@ -2,7 +2,8 @@
 
 import { art } from '../assets/art.js';
 import { createMenuStage } from './menu-stage.js';
-import { SPOTS, hasMap } from './map-spots.js';
+import { hasMap } from './map-spots.js';
+import { createMap } from './map-page.js';
 import { restart, tok } from './parts.js';
 import { HOME_AFTER, sparkle, writeWon } from './grail-banner.js';
 import { createCoins } from './coins.js';
@@ -75,6 +76,7 @@ export function createUI(handlers) {
   const people = createPeoplePage(el, handlers);
   const town = createTownPage(el, handlers, coins);
   const scroll = createScroll(el, handlers);
+  const map = createMap(el, handlers);
   const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'));
   let shownScore = -1;
   let shownStreak = -1;
@@ -92,8 +94,6 @@ export function createUI(handlers) {
   const on = (id, fn) => $(id).addEventListener('click', fn);
   on('crest', () => handlers.onCrest());
   on('to-map', () => handlers.onMap());
-  // A touch anywhere on the open map puts it away, like its button.
-  on('map', () => handlers.onMapBack());
   on('to-notice', () => handlers.onNotice());
   on('notice-back', () => show(el.notice, false));
   on('to-quest', () => handlers.onQuest());
@@ -168,7 +168,7 @@ export function createUI(handlers) {
       show(el.people, name === 'people');
       show(el.village, name === 'village');
       people.forget();
-      show(el.toMap, name === 'play' && hasMap());
+      show(el.toMap, ['play', 'menu'].includes(name) && hasMap());
       if (name !== 'play') {
         show(el.stageSign, false);
         this.teach('');
@@ -242,42 +242,8 @@ export function createUI(handlers) {
       signTimer = setTimeout(() => show(el.stageSign, false), 2700);
     },
 
-    // The painted map: the hero on the stone of the stage they are in, and the names of all the
-    // stages ever reached.
-    showMap(model) {
-      show(el.map, !!model);
-      el.app.classList.toggle('on-map', !!model);
-      if (!model) return;
-      const { stage, name, line, goal, heroId, farthest, names } = model;
-      $('map-title').textContent = `Stage ${stage + 1} \u00b7 ${name}`;
-      const mark = document.createElement('i');
-      mark.className = `tok tok-${goal}`;
-      $('map-line').replaceChildren(line, mark);
-      const land = $('map-land');
-      land.style.backgroundImage = `url("${art('map')}")`;
-      land.replaceChildren();
-      SPOTS.forEach(([x, y], i) => {
-        const at = document.createElement('div');
-        at.className = i === stage ? 'spot is-here' : i > farthest ? 'spot is-ahead' : 'spot';
-        at.style.left = `${x}%`;
-        at.style.top = `${y}%`;
-        const number = document.createElement('b');
-        number.textContent = String(i + 1);
-        at.append(number);
-        if (i <= farthest) {
-          const label = document.createElement('span');
-          label.textContent = names[i];
-          at.append(label);
-        }
-        if (i === stage) {
-          const img = document.createElement('img');
-          img.src = art(`hero-${heroId}`);
-          img.alt = '';
-          at.append(img);
-        }
-        land.append(at);
-      });
-    },
+    showMap: map.show,
+    showCoach: map.showCoach,
 
     showNotice: scroll.open,
 
@@ -347,11 +313,15 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, newStops }) {
       show(el.menuGrail, grail);
       stage.setParty(party);
       dressSigns(signs);
       $('to-notice').classList.toggle('has-news', news);
+      const stops = $('to-map').firstElementChild;
+      stops.textContent = String(newStops);
+      show(stops, newStops > 0);
+      $('to-map').classList.toggle('has-news', newStops > 0);
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
       el.questNote.replaceChildren(...(best > 0 ? [`Best ${best}`, tok('gold')] : []));
       if (calls && !el.villageSparks.childElementCount) sparkle(el.villageSparks, 18, 0);
