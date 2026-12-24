@@ -121,7 +121,7 @@ Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, He
 - The Mine is dark but for a light about the hero, which always reaches the next platform. Snow falls on the
   Mountain; its gusts are only for show. Weather never moves the hero.
 - Scenery never stands in front of the top of a platform, and no gateway post crosses a hop.
-- A ribbon names each stage as the hero comes to it. The map, beside the pause shield (on the menu, between the side quests and the town), shows the way so far;
+- A ribbon names each stage as the hero comes to it. The map, beside the pause shield (on the menu, between the people and the side quests), shows the way so far;
   stages not yet reached show only a number. Setting foot in a stage for the first time puts a red count on the map,
   and a banner beside the hero there says it is unlocked. The count on the menu's map is another: a fare within reach.
 - The hop to the **Grail** is always a full charge from middle to middle. Landing there saves the best score at

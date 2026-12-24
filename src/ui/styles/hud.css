@@ -110,13 +110,14 @@
   inset: -4px -5px;
 }
 
-/* On the menu it lies between the side quests and the town. Where the screen is too narrow for that, it
-   moves up, just over the town's roof. */
+/* On the menu it lies between the people and the side quests. Up to 600px wide it has to clear the top
+   of the people's shield; beyond that there is room beside the shield. */
 .on-menu .to-map {
-  --wide: clamp(48px, calc(var(--u) * 0.1), 72px);
+  --wide: clamp(56px, calc(var(--u) * 0.115), 84px);
   top: auto;
-  left: calc(50% + max(84px, var(--u) * 0.1285 + 38px - var(--wide) / 2));
-  bottom: calc(env(safe-area-inset-bottom) + clamp(112px, 281px - var(--u) * 0.3, 152px));
+  left: auto;
+  right: calc(50% + max(84px, var(--u) * 0.1285 + 38px - var(--wide) / 2));
+  bottom: calc(env(safe-area-inset-bottom) + clamp(112px, (600px - var(--u)) * 1000, var(--u) * 0.22 + 38px));
   width: var(--wide);
   height: calc(var(--wide) * 0.84);
 }
