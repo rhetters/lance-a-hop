@@ -17,6 +17,9 @@ test('the coach goes only where the player has been, for the full fare', () => {
   assert.equal(coachStops(player({ gold: 9999 })).length, 1);
   assert.deepEqual(coachStops(player({ gold: 100, farthest: 85 })).map((s) => s.enough), [true, true, false]);
   assert.equal(coachStops(player({ grail: true })).length, WORLD.count);
+  const rich = player({ gold: 99999, farthest: 85 });
+  assert.equal(payFare(rich, 3).ok, false, 'gold does not open a stage never reached');
+  assert.equal(rich.gold, 99999);
   const p = player({ gold: 350, farthest: 85 });
   assert.equal(payFare(p, 3).ok, false);
   assert.equal(payFare(p, 2).ok, true);

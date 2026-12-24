@@ -27,8 +27,9 @@ export function createMap(el, handlers) {
     const land = $('map-land');
     land.style.backgroundImage = `url("${art('map')}")`;
     land.replaceChildren(...SPOTS.map(([x, y], i) => {
-      const at = document.createElement(pick && i <= farthest ? 'button' : 'div');
-      at.className = i === stage ? 'spot is-here' : i > farthest ? 'spot is-ahead' : 'spot';
+      const at = document.createElement(pick ? 'button' : 'div');
+      at.className = i === stage ? 'spot is-here' : 'spot';
+      at.classList.toggle('is-ahead', i > farthest);
       at.style.left = `${x}%`;
       at.style.top = `${y}%`;
       const number = document.createElement('b');
@@ -38,15 +39,19 @@ export function createMap(el, handlers) {
         const label = document.createElement('span');
         label.textContent = names[i];
         at.append(label);
-        if (pick) {
-          at.type = 'button';
-          at.addEventListener('click', (e) => {
-            e.stopPropagation();
-            pick(i);
-          });
-        }
+      } else {
+        const lock = document.createElement('i');
+        lock.className = 'lock';
+        at.append(lock);
       }
-      if (i === stage) {
+      if (pick) {
+        at.type = 'button';
+        at.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pick(i);
+        });
+      }
+      if (i === stage && i <= farthest) {
         const img = document.createElement('img');
         img.src = art(`hero-${heroId}`);
         img.alt = '';
@@ -58,8 +63,17 @@ export function createMap(el, handlers) {
 
   function choose(stage) {
     coach.stage = stage;
-    const { fare, enough } = coach.stops[stage];
     draw({ ...coach, farthest: coach.stops.length - 1 }, choose);
+    // No amount of gold opens a stage the player has not come to on their own.
+    const stop = coach.stops[stage];
+    go.style.visibility = stop ? '' : 'hidden';
+    if (!stop) {
+      $('map-title').textContent = `Stage ${stage + 1}`;
+      $('map-line').textContent = 'Reach it on foot first';
+      go.disabled = true;
+      return;
+    }
+    const { fare, enough } = stop;
     $('map-title').textContent = `Stage ${stage + 1} \u00b7 ${coach.names[stage]}`;
     $('map-line').textContent = !stage ? 'Begin on foot, for the Champions' : enough ? 'The coach will take thee there' : 'Thy purse is too light';
     go.replaceChildren(...(stage ? [String(fare), tok('gold')] : ['Quest']));
@@ -78,6 +92,7 @@ export function createMap(el, handlers) {
       $('map-close').hidden = true;
       go.textContent = 'Resume';
       go.disabled = false;
+      go.style.visibility = '';
       draw(model);
     },
 
