@@ -123,6 +123,9 @@ export function villageModel(store) {
       wants: store.tier < b.tier ? `Upgrade to a ${TIERS[b.tier].name}` : b.needs ? toBuild(b.needs) : b.grail ? 'Find the Holy Grail' : '',
     };
   };
+  // What can be worked towards now comes before what is locked.
+  const lines = ahead.map(line);
+  const isLocked = (w) => w.state === 'locked';
   return {
     heroId: store.hero,
     tier: store.tier,
@@ -130,6 +133,6 @@ export function villageModel(store) {
     have: store,
     built: store.built,
     beckon: guide(store)?.to,
-    works: [...ahead.map(line), ...(next ? [] : [{ id: 'townHall', ...hall }]), ...done.map(line)],
+    works: [...lines.filter((w) => !isLocked(w)), ...lines.filter(isLocked), ...(next ? [] : [{ id: 'townHall', ...hall }]), ...done.map(line)],
   };
 }

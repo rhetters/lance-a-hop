@@ -135,7 +135,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - The town grows Hamlet, Village, Town, City, Kingdom. Each step opens more works and adds a house, and
   needs every building that comes before it in `STEPS`.
 - Whatever is upgraded is listed by the name and picture of what it becomes, never as a Town Hall: that puzzled testers.
-- Works are offered in the order of `STEPS`, each within reach a little after the one before. The first costs
+- Works are offered in the order of `STEPS`, the open ones above the locked, each within reach a little after the one before. The first costs
   15 gold because a first run earns about that.
 - The Woodworks makes wood appear and grows into the Lumbermill (twice the wood). The Stone Works does the
   same for stone and grows into the Quarry.
