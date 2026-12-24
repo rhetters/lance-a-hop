@@ -1,6 +1,6 @@
 import { LESSON } from '../data/config.js';
 import { farthestStage, openSides, settleParty } from '../sim/progress.js';
-import { BUILDINGS, TIERS } from '../data/heroes.js';
+import { BUILDINGS, HEROES, TIERS } from '../data/heroes.js';
 import { isName } from '../data/names.js';
 
 const KEY = 'lance-a-hop.v2';
@@ -48,6 +48,10 @@ const DEFAULTS = {
   recruited: ['lance'],
   hero: 'lance',
   party: ['lance'],
+  // What each hero has learned from landings, by id.
+  xp: {},
+  // Whether the player has been shown how to joust.
+  joustLearned: false,
   // How many the player wants in the party, or 0 for as many as there is room for.
   places: 0,
   grail: false,
@@ -92,6 +96,9 @@ function clean(data) {
   // Whoever played before the map told of it knows already.
   if (data?.stageSeen === undefined) out.stageSeen = farthestStage(out);
   out.sideSeen = Array.isArray(data?.sideSeen) ? data.sideSeen.slice() : openSides(out);
+  // Whoever has won gold at it knows how already.
+  out.joustLearned = data?.joustLearned === undefined ? out.joustBest > 0 : data.joustLearned === true;
+  out.xp = Object.fromEntries(HEROES.map(({ id }) => [id, Math.max(0, Math.floor(Number(data?.xp?.[id]) || 0))]));
   out.tier = Math.min(out.tier, TIERS.length - 1);
   out.gold += out.onRoad + out.fare;
   out.onRoad = 0;

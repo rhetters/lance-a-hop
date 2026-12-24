@@ -52,12 +52,16 @@ export const HEROES = [
   },
 ];
 
+// What a hero learns from a landing, and how much the first level takes. Each level after takes `more` than
+// the one before. Levels are for pride only: they change nothing about the hop, so the leaderboard stays fair.
+export const GROWTH = { landing: 1, perfect: 2, first: 6, more: 4, most: 99 };
+
 // `needs` names a building that must stand first. `from` names the building this one grows out of,
 // on the same plot. `note` says what it brings. `the` is what to say
 // before the name where "a" sounds wrong.
 export const BUILDINGS = [
   { id: 'woodworks', name: 'Woodworks', the: 'the', tier: 0, cost: { gold: 15 }, note: 'Find wood on your quests' },
-  { id: 'market', name: 'Market', tier: 0, cost: { gold: 10 }, needs: 'woodworks', note: 'Trade gold for wood and stone' },
+  { id: 'market', name: 'Market', tier: 0, cost: { gold: 10 }, needs: 'woodworks', note: 'Buy wood and stone with gold' },
   { id: 'tiltyard', name: 'Tiltyard', tier: 1, cost: { wood: 4, gold: 15 } },
   { id: 'stoneworks', name: 'Stone Works', the: 'the', tier: 1, cost: { wood: 8, gold: 30 }, needs: 'woodworks', note: 'Find stone on your quests' },
   { id: 'lumbermill', name: 'Lumbermill', tier: 1, cost: { wood: 14, gold: 50 }, needs: 'woodworks', from: 'woodworks', note: 'Twice the wood' },

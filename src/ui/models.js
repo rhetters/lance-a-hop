@@ -3,6 +3,7 @@ import { TIDINGS } from '../data/notices.js';
 import { WORLDS } from '../data/worlds.js';
 import { HEROES, TIERS, heroById, buildingById } from '../data/heroes.js';
 import { SIDE_QUESTS } from '../data/side-quests.js';
+import { growth } from '../sim/levels.js';
 import { hasMap } from './map-spots.js';
 import { coachStops, wanting, buildingState, heroState, nextTier, rankNeeds, canAfford, buildable, readyPeople, worksList, openSides } from '../sim/progress.js';
 
@@ -33,12 +34,25 @@ export function signs(store) {
     tierName: TIERS[store.tier].name,
     toBuild: buildable(store).length + wanting(store).filter((w) => w.enough).length,
     ready: readyPeople(store),
+    sides: freshSides(store).length,
     beckon: guide(store)?.page,
   };
 }
 
 // The farthest stage the player has reached and can pay the coach to.
 export const farthestPaid = (store) => coachStops(store).findLastIndex((s) => s.enough);
+
+// Stages the coach can now take the player to, and could not when the map was last opened.
+export const newStops = (store) => (hasMap() ? Math.max(0, farthestPaid(store) - store.coachSeen) : 0);
+
+// How the party has grown since `before`, what each had learned when the quest began.
+export function grownModel(store, before) {
+  return store.party.map((id) => {
+    const then = growth(before[id]);
+    const now = growth(store.xp[id]);
+    return { id, ...now, gained: store.xp[id] - (before[id] || 0), rose: now.level > then.level };
+  });
+}
 
 // Side quests that have opened since the player last looked at the list of them.
 const freshSides = (store) => openSides(store).filter((id) => !store.sideSeen.includes(id));
@@ -65,9 +79,8 @@ export function menuModel(store) {
     best: store.best,
     grail: store.grail,
     justWon: store.justWon,
-    // Stages the coach can now take the player to, and could not when the map was last opened.
-    newStops: hasMap() ? Math.max(0, farthestPaid(store) - store.coachSeen) : 0,
-    newSides: freshSides(store).length,
+    levels: store.party.map((id) => growth(store.xp[id]).level),
+    newStops: newStops(store),
     news: store.heard !== TIDINGS[0],
     // The glow is kept for the Beacon.
     calls: buildingState(store, 'beacon') === 'ready',
@@ -83,7 +96,7 @@ export function peopleModel(store) {
     small: store.places > 0,
     slots: [0, 1, 2].map((i) => {
       const opens = TIERS.find((t) => t.party > i);
-      return { id: store.party[i], wants: TIERS[store.tier].party > i ? '' : opens.name };
+      return { id: store.party[i], level: growth(store.xp[store.party[i]]).level, wants: TIERS[store.tier].party > i ? '' : opens.name };
     }),
     rows: HEROES.map((h) => ({
       id: h.id,
@@ -92,6 +105,7 @@ export function peopleModel(store) {
       wants: h.needs ? toBuild(h.needs) : '',
       state: heroState(store, h.id),
       place: store.party.indexOf(h.id),
+      ...growth(store.xp[h.id]),
     })),
   };
 }

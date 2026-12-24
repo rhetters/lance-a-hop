@@ -5,12 +5,14 @@ import { art } from '../assets/art.js';
 import { createMenuStage } from './menu-stage.js';
 import { hasMap } from './map-spots.js';
 import { createMap } from './map-page.js';
-import { picture, restart, tok } from './parts.js';
+import { levelMark, picture, restart, tok } from './parts.js';
 import { HOME_AFTER, sparkle, writeWon } from './grail-banner.js';
 import { createCoins } from './coins.js';
 import { createPeoplePage } from './people-page.js';
 import { createTownPage } from './town-page.js';
 import { createScroll } from './scroll.js';
+
+const LESSON_WORDS = { show: 'Hold, then release.', hold: 'Hold', now: 'Let go', still: 'Hold still. No need to pull.' };
 
 const $ = (id) => document.getElementById(id);
 
@@ -65,6 +67,7 @@ export function createUI(handlers) {
     rHops: $('r-hops'),
     rStreak: $('r-streak'),
     rHaul: $('r-haul'),
+    rGrown: $('r-grown'),
     pausePanel: $('pause-panel'),
     settings: $('settings'),
     reset: $('reset-foot'),
@@ -78,7 +81,7 @@ export function createUI(handlers) {
   const town = createTownPage(el, handlers, coins);
   const scroll = createScroll(el, handlers);
   const map = createMap(el, handlers);
-  const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'));
+  const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'), [...document.querySelectorAll('.stumps b')]);
   let shownScore = -1;
   let shownStreak = 0;
   let streakTimer = 0;
@@ -147,7 +150,12 @@ export function createUI(handlers) {
 
   // The two signs, on the menu and beside a run's gold: the town as it stands, how much waits at
   // each, and which of them a new player should try.
-  function dressSigns({ tier, tierName, toBuild, ready, beckon }, quiet = false) {
+  function dressSigns({ tier, tierName, toBuild, ready, sides, beckon }, quiet = false) {
+    // New side quests are told of on the menu, and at the end of a run on the way there.
+    for (const [note, on] of [[$('side-news'), true], [$('to-hall').querySelector('small'), !quiet]]) {
+      note.textContent = String(sides);
+      show(note, sides > 0 && on);
+    }
     for (const [people, village, name] of [['to-people', 'to-village', 'village-name'], ['r-people', 'r-village', 'r-village-name']]) {
       $(name).textContent = tierName;
       // The Hamlet has the windmill; every rank after it shows its own hall.
@@ -161,8 +169,23 @@ export function createUI(handlers) {
     }
   }
 
+  // The results stay up under whatever is opened over them.
   function sheetMode(onSheet) {
-    el.app.classList.toggle('on-sheet', onSheet);
+    const over = !el.results.hidden;
+    el.app.classList.toggle('on-sheet', onSheet || over);
+    el.app.classList.toggle('on-over', over);
+  }
+
+  // The face of a hero in a ring that fills towards the next level.
+  function face(node, id, grown) {
+    const img = document.createElement('img');
+    img.src = art(`hero-${id}`);
+    img.alt = '';
+    node.append(img);
+    if (!grown) return;
+    node.classList.add('ringed');
+    node.style.setProperty('--grown', grown.u);
+    node.append(levelMark(grown.level));
   }
 
   return {
@@ -354,28 +377,43 @@ export function createUI(handlers) {
 
     // The first lesson: a gauntlet that shows the press, then answers the player's own. `how` is
     // show, hold, now or still, and `u` how much of the hold is done.
-    teach(how, u = 0) {
+    teach(how, u = 0, say = LESSON_WORDS) {
       if (how) el.lesson.style.setProperty('--held', Math.min(1, u).toFixed(3));
       if (how === taught) return;
       taught = how;
       show(el.lesson, !!how);
       if (!how) return;
       el.lesson.dataset.how = how;
-      el.intro.textContent = { show: 'Hold, then release.', hold: 'Hold', now: 'Let go', still: 'Hold still. No need to pull.' }[how];
+      el.intro.textContent = say[how];
     },
 
-    // The party and who has fallen. Nothing while the hero rides alone.
-    setRiders(ids, now) {
-      show(el.riders, ids.length > 1);
+    // The party and who has fallen. `growth` is how far along each is; without it the faces are only a count.
+    setRiders(ids, now, growth) {
+      show(el.riders, ids.length > 0);
       el.riders.replaceChildren(...ids.map((id, i) => {
         const li = document.createElement('li');
         li.className = i < now ? 'has-fallen' : i === now ? 'is-now' : '';
-        const img = document.createElement('img');
-        img.src = art(`hero-${id}`);
-        img.alt = '';
-        li.append(img);
+        face(li, id, growth?.[i]);
         return li;
       }));
+    },
+
+    // One of them has learned something. `at` is given when it was enough for a new level.
+    grow(i, { level, u }, at) {
+      const li = el.riders.children[i];
+      if (li) {
+        li.style.setProperty('--grown', u);
+        li.querySelector('.level').textContent = String(level);
+        if (at) restart(li, 'rises');
+      }
+      if (!at) return;
+      const words = document.createElement('b');
+      words.className = 'gained';
+      words.textContent = `Level ${level}`;
+      words.style.left = `${at.x}px`;
+      words.style.top = `${at.y}px`;
+      words.addEventListener('animationend', () => words.remove());
+      el.flyers.append(words);
     },
 
     earn: coins.earn,
@@ -395,11 +433,9 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, newStops, newSides }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, newStops, levels }) {
       show(el.menuGrail, grail);
-      $('side-news').textContent = String(newSides);
-      show($('side-news'), newSides > 0);
-      stage.setParty(party);
+      stage.setParty(party, levels);
       dressSigns(signs);
       $('to-notice').classList.toggle('has-news', news);
       this.setMapNews(newStops);
@@ -424,12 +460,28 @@ export function createUI(handlers) {
 
     renderVillage: town.render,
 
-    showResults({ world, hops, score, best, topStreak, isBest, haul, signs }) {
+    showResults({ world, hops, score, best, topStreak, isBest, haul, signs, grown }) {
       el.rWorld.textContent = world;
       el.rScore.classList.toggle('is-long', score > 999);
       el.rHops.textContent = String(hops);
       el.rBest.textContent = String(best);
       el.rStreak.textContent = String(topStreak);
+      el.rGrown.replaceChildren(...grown.map((g) => {
+        const li = document.createElement('li');
+        const pic = document.createElement('div');
+        pic.className = 'face';
+        face(pic, g.id, g);
+        const text = document.createElement('span');
+        const small = document.createElement('small');
+        small.textContent = `+${g.gained} XP`;
+        const now = document.createElement('b');
+        now.textContent = g.rose ? 'Level up' : `Level ${g.level}`;
+        text.append(now, small);
+        li.classList.toggle('rises', g.rose);
+        pic.classList.toggle('rises', g.rose);
+        li.append(pic, text);
+        return li;
+      }));
       el.rHaul.replaceChildren();
       for (const res of ['wood', 'stone', 'prestige']) {
         if (el.purse[res].hidden) continue;
@@ -486,6 +538,7 @@ export function createUI(handlers) {
 
     showPause(value) {
       show(el.pausePanel, value);
+      $('resume').textContent = el.results.hidden ? 'Resume' : 'Back';
       sheetMode(value);
     },
 

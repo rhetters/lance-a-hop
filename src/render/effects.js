@@ -83,6 +83,27 @@ export class Effects {
     scene.add(this.starRing);
     this.starT = 0;
 
+    // A shaft of light round a hero who gains a level, fading out at the top.
+    const glow = document.createElement('canvas');
+    glow.width = 1;
+    glow.height = 64;
+    const g = glow.getContext('2d');
+    const fade = g.createLinearGradient(0, 0, 0, 64);
+    fade.addColorStop(0, 'rgba(255, 226, 120, 0)');
+    fade.addColorStop(1, 'rgba(255, 214, 80, 1)');
+    g.fillStyle = fade;
+    g.fillRect(0, 0, 1, 64);
+    const light = new THREE.CanvasTexture(glow);
+    light.colorSpace = THREE.SRGBColorSpace;
+    this.shaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(1, 1, 1, 32, 1, true).translate(0, 0.5, 0),
+      new THREE.MeshBasicMaterial({ map: light, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }),
+    );
+    this.shaft.visible = false;
+    this.shaft.renderOrder = 3;
+    this.shaftT = 0;
+    scene.add(this.shaft);
+
     const pos = new Float32Array(TRAIL * 2 * 3);
     const idx = [];
     for (let i = 0; i < TRAIL - 1; i++) {
@@ -144,6 +165,17 @@ export class Effects {
     this.ring(platform.x, 0.035, platform.z, color, platform.r * 0.25, platform.r * 1.12, 0.34, 0.75);
   }
 
+  // A hero has gained a level on this platform.
+  levelUp(platform) {
+    const { x, z, r } = platform;
+    this.ring(x, 0.04, z, '#FFD65A', r * 0.3, r * 1.9, 0.7, 0.95);
+    this.ring(x, 0.05, z, '#FFF3B8', r * 0.2, r * 1.3, 0.5, 0.9);
+    this.puff(x, 0.1, z, '#FFD65A', 14, 1.9, 0.1, 3.4, 0.8);
+    this.shaft.position.set(x, 0.02, z);
+    this.shaft.visible = true;
+    this.shaftT = 0;
+  }
+
   splash(x, z, hazardKind, hazardColor) {
     const fx = HAZARD_EFFECT[hazardKind] || HAZARD_EFFECT.grass;
     const y = SCENE.hazardY + 0.02;
@@ -165,6 +197,14 @@ export class Effects {
   }
 
   update(dt, tipWorld, rallyOn) {
+    if (this.shaft.visible) {
+      this.shaftT += dt / 0.95;
+      const u = Math.min(1, this.shaftT);
+      const wide = 0.72 - 0.25 * u;
+      this.shaft.scale.set(wide, 2.5 * (1 - (1 - u) ** 3), wide);
+      this.shaft.material.opacity = 0.8 * (1 - u);
+      this.shaft.visible = u < 1;
+    }
     if (this.starRing.visible) {
       this.starT += dt;
       const grow = Math.min(1, Math.max(0, this.starT - 0.12) / 0.2);

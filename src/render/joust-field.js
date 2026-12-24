@@ -291,6 +291,8 @@ export class JoustField extends Field {
       const force = run.force();
       const off = Math.abs(rival.d - run.d - JOUST.mark);
       const perfect = off <= JOUST.perfect && force >= JOUST.least;
+      // It beats while a learner is to let go.
+      this.ring.scale.setScalar(run.how() === 'now' ? 1.12 + 0.12 * Math.sin(now * 11) : 1);
       this.fill.scale.setScalar(Math.max(0.001, force * 0.92));
       this.fill.material.color.set(perfect ? GREEN : force >= JOUST.least ? '#ffcf3f' : '#f3e6c4');
       this.rim.material.color.set(perfect ? GREEN : off <= JOUST.hit ? '#ffcf3f' : '#fff1c4');

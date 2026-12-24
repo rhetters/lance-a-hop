@@ -76,3 +76,30 @@ test('only one thrust to a rival', () => {
   assert.ok(run.release());
   assert.equal(run.press(), false);
 });
+
+test('the first rivals wait for a learner, and only green counts', () => {
+  const run = createJoust(4, true);
+  const seen = [];
+  const pass = (seconds) => {
+    for (let i = 0; i < seconds * 60; i++) run.step();
+    run.drain((e) => seen.push(e.type));
+  };
+  for (let n = 0; n < JOUST.lesson.rivals; n++) {
+    pass(15);
+    assert.deepEqual([run.how(), run.falls], ['show', 0], 'waits for the press');
+    run.press();
+    pass(0.1);
+    assert.equal(run.how(), 'hold');
+    run.release();
+    assert.equal(run.how(), 'show', 'too soon only lifts the lance');
+    run.press();
+    pass(15);
+    assert.equal(run.how(), 'now', 'waits on green');
+    run.release();
+    assert.equal(run.thrown, n + 1);
+  }
+  pass(15);
+  assert.ok(seen.includes('learned'));
+  assert.equal(run.how(), '');
+  assert.ok(run.falls > 0, 'the next one does not wait');
+});

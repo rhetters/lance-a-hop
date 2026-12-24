@@ -59,6 +59,17 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 - Over the hole in the Cinder Keep and in the Heavens: down out of sight without a pause, and a far thud.
 - Nobody comes to rest inside a platform, an arch or scenery.
 
+## Levels
+
+`GROWTH` in `src/data/heroes.js`, `src/sim/levels.js`.
+
+- Every hero has a level. A good landing teaches 1, a perfect one 2, to whoever made it. The first level comes within a
+  first run, and each one after takes a little more. Side quests teach nothing.
+- **Levels change nothing about play.** They are for pride, so a grown hero has no edge on the leaderboard.
+- A new level is a shaft of light, gold rings and a run up the lute, over in a second and never in front of the next platform.
+- They show as a small gold shield: on the faces during a quest, in a ring that fills towards the next; on the People page
+  with a bar; on the stumps of the menu; and at the end of a run with what each rider learned.
+
 ## The party and continues
 
 - One rides from the Hamlet, two from the Village, three from the Town (`TIERS`). When one falls, the next
@@ -101,6 +112,8 @@ button until the list is looked at. One that has been played stays open, for pla
   it. The rivals ride faster and faster, and from the third on may spur their horses on the way.
 - The ring turns green while letting go would be a perfect hit. On the strike every hero's weapon is thrust
   steeply up and a little to the right, over the rail.
+- **The first time**, the first two rivals wait (`JOUST.lesson`): the hand shows the press, and once the rival is in the
+  ring everything stands still until the player lets go on green. Letting go too soon only lifts the lance again.
 - Its gold: 2 for a rival thrown, or 4 if perfectly, times how many in a row, up to five times. Throwing all eight
   adds 15. It lasts half a minute. Simulated, a beginner makes about 15, a middling player 36 to 55, a sharp one 90
   to 120, a flawless one 135. Numbers: `JOUST` in the same file.
@@ -140,7 +153,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - The Woodworks makes wood appear and grows into the Lumbermill (twice the wood). The Stone Works does the
   same for stone and grows into the Quarry.
 - The **Market** has no page. Once it stands, a work the player could pay for with gold in place of the missing
-  wood and stone shows Trade. That buys just what is missing, and the same button then builds. Prestige is
+  wood and stone shows Buy materials (Trade puzzled a tester). That buys just what is missing, and the same button then builds. Prestige is
   never sold.
 - Nine **heroes** differ in looks only. Each needs a building, then costs prestige, the flags of the
   Royal Arches. Gold recruits nobody. The first arch is mostly by platform 8, so the first friend comes soon.
@@ -154,12 +167,14 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - The game opens on the menu: the painted valley, the party on the stumps, and People, Quest and the town. Music
   is tried at once; only where the browser forbids it does "Tap to enter" come first.
 - **During a quest**: gold and platform at the top middle with the streak under them, pause and map top left with
-  the party's faces under them, purse top right. Nothing else.
+  the party's faces and levels under them, purse top right. Nothing else.
   The streak shows from two in a row, as a banner with the number under it. The number warms from white to flame
   until ten, and from five a fire burns behind it. Once broken, the fire fades first and then the words.
 - **The first lesson**: a pressing hand until three good landings. A finger that drags is told to hold still.
-  Nothing else in the game is explained by a tutorial.
+  The Joust has the only other one.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
+  Pause and the map stay at the top left. The map is the coach's here, and its red count tells of a new stage. Menu has a red
+  count while a new side quest has not been looked at.
 - **Settings**: Volume (everything), Music (songs only), Motion, Reset progress with a confirm. Motion set to
   Less stills sway, shake and gusts.
 - **The coach.** The map on the menu begins a quest at any stage the player has once reached, for gold from the purse

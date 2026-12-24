@@ -43,6 +43,8 @@ export const GAMES = {
     makeField: (view) => new JoustField(view),
     rivals: rivalsOf,
     charge: (run) => run.force(),
+    // What a new player is told on the first rivals.
+    lesson: { show: 'Press and hold', hold: 'Hold until the ring is green', now: 'Green. Let go' },
     // How often the hero may still fall, shown like the party on the road.
     start(hero, ui) {
       ui.setRiders(Array(JOUST.falls).fill(hero.id), 0);

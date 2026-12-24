@@ -20,7 +20,8 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
 
   function setOut() {
     hero = heroById(heroId());
-    run = game.rules(freshSeed());
+    // Only The Joust has a lesson. It is given until it has been learned once.
+    run = game.rules(freshSeed(), !!game.lesson && !store.joustLearned);
     field.fresh(hero, game.rivals?.(hero));
   }
 
@@ -38,6 +39,10 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
   function handle(e) {
     field.onEvent(e);
     game.hear(e, { audio, field, hero, ui: ui() });
+    if (e.type === 'learned') {
+      store.joustLearned = true;
+      earned();
+    }
     if (e.type !== 'over') return;
     const best = store[game.best];
     pay();
@@ -114,6 +119,12 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
 
     resize() {
       field?.resize();
+    },
+
+    // What to tell the player to do now: how, how far along, and in what words.
+    lesson() {
+      const how = on && !paused && game.lesson ? run.how() : '';
+      return [how, how ? run.force() : 0, game.lesson];
     },
 
     gold: () => run.gold,

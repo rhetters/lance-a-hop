@@ -110,17 +110,15 @@
   inset: -4px -5px;
 }
 
-/* On the menu it lies between the people and the side quests, and the parchment opposite, by the town. Up
-   to 600px wide they have to clear the tops of the shield and the town; beyond that there is room beside. */
+/* On the menu it lies between the people and the side quests, and the parchment opposite, by the town. The
+   shield is not as tall as the town, so the map may lie lower. */
 .on-menu .to-map,
 .notice {
-  --wide: clamp(62px, calc(var(--u) * 0.125), 94px);
   --aside: calc(50% + max(84px, var(--u) * 0.1285 + 38px - var(--wide) / 2));
-  --roof: 38px;
   top: auto;
   left: auto;
   right: var(--aside);
-  bottom: calc(env(safe-area-inset-bottom) + clamp(112px, (600px - var(--u)) * 1000, var(--u) * 0.22 + var(--roof)));
+  bottom: calc(env(safe-area-inset-bottom) + max(112px, var(--hang) - 20px));
   width: var(--wide);
   height: calc(var(--wide) * 0.84);
 }
@@ -158,6 +156,17 @@
 .on-sheet .to-map,
 .on-sheet .stage-sign {
   display: none;
+}
+
+/* When a run is over the shield and the map stay, so that a count on the map is seen. */
+.on-sheet.on-over .crest,
+.on-sheet.on-over .to-map:not([hidden]) {
+  display: block;
+}
+
+/* Paused from there, only the pause panel shows. */
+.on-over:has(#pause-panel:not([hidden])) :is(.results, .crest, .to-map) {
+  visibility: hidden;
 }
 
 /* Each new stage is named as the hero comes to it. */
@@ -359,6 +368,7 @@
 }
 
 .riders li {
+  position: relative;
   width: 38px;
   height: 38px;
   padding: 2px;
@@ -386,6 +396,76 @@
   scale: 0.8;
   filter: grayscale(1) brightness(0.6);
   opacity: 0.75;
+}
+
+/* How far a hero is from the next level, as a gold ring round the face, and the level on a small shield. */
+.ringed::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: conic-gradient(#ffd84f calc(var(--grown, 0) * 360deg), rgba(58, 28, 8, 0.72) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px));
+}
+
+.level {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+  box-sizing: border-box;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border: 1.5px solid #4a240b;
+  border-radius: 5px 5px 9px 9px;
+  background: linear-gradient(#ffe89a, #e9a92f);
+  color: #4a240b;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 15px;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.rises .level {
+  animation: news-pop 900ms var(--spring);
+}
+
+.rises.ringed::before {
+  animation: ring-flash 900ms ease-out;
+}
+
+@keyframes ring-flash {
+  0% { background: #fff3b0; filter: drop-shadow(0 0 9px #ffd84f); scale: 1.35; }
+}
+
+.riders:has(.level) {
+  gap: 13px;
+}
+
+/* A level gained, written under the hero. */
+.gained {
+  position: absolute;
+  translate: -50% -50%;
+  color: #ffe173;
+  -webkit-text-stroke: 7px #4a240b;
+  paint-order: stroke fill;
+  text-shadow: 0 0 14px rgba(255, 216, 79, 0.9);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  white-space: nowrap;
+  animation: gained 1.5s ease-out both;
+}
+
+@keyframes gained {
+  0% { transform: scale(0.2); opacity: 0; }
+  14% { transform: scale(1.3); opacity: 1; }
+  24% { transform: scale(1); }
+  72% { transform: translateY(-14px); opacity: 1; }
+  100% { transform: translateY(-34px); opacity: 0; }
 }
 
 /* What a landing was worth, rising from the hero's feet. */
@@ -597,6 +677,26 @@
   0% { transform: translateY(16px) scale(1.12); }
   18%, 62% { transform: translateY(0) scale(0.94); }
   70%, 100% { transform: translateY(16px) scale(1.12); }
+}
+
+/* In The Joust the hand lies low on the right, clear of the riders, and its ring turns green with the other. */
+.on-side .press {
+  left: auto;
+  right: 7%;
+  bottom: calc(env(safe-area-inset-bottom) + 12%);
+  translate: none;
+}
+
+.on-side .intro {
+  bottom: calc(env(safe-area-inset-bottom) + 2%);
+}
+
+.on-side [data-how='now'] .press-ring {
+  background: #4fd04a;
+}
+
+.on-side [data-how='now'] .intro {
+  color: #23761f;
 }
 
 [data-how='now'] .press-ring {

@@ -255,6 +255,61 @@
   gap: 1px;
 }
 
+/* Who rode, their level, and what they learned on the way. */
+.r-minor .r-grown {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-evenly;
+  margin: 0;
+  padding: 8px 4px;
+  border-radius: 9px;
+  background: rgba(9, 20, 34, 0.62);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(92, 132, 178, 0.55);
+  list-style: none;
+}
+
+.r-grown li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--cream);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.1;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.r-minor .r-grown .face {
+  position: relative;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin: 4px 0 4px 5px;
+  padding: 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #6fa0cc, #234467);
+  box-shadow: none;
+}
+
+.r-grown img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.r-grown small {
+  display: block;
+  color: #cdbb90;
+  font-size: 14px;
+}
+
+.r-grown .rises {
+  color: #ffd84f;
+}
+
 /* The foot of a panel: the main button in the middle of the wooden frame, planks at its sides. */
 .foot {
   --tall: clamp(50px, calc(var(--u) * 0.13), 61px);
@@ -305,6 +360,27 @@
   content: '';
   position: absolute;
   inset: -7px 0;
+}
+
+/* Side quests that are new, told of on the way back to the menu. */
+.plank small {
+  position: absolute;
+  z-index: 1;
+  top: -15px;
+  right: -5px;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  padding: 1px 6px;
+  border-radius: 12px;
+  background: #c8321f;
+  box-shadow: 0 0 0 2px #f3cf6d;
+  color: #fff1cc;
+  font-family: var(--text);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 21px;
+  animation: note-hop 2.2s ease-in-out infinite;
 }
 
 .to-left::before {

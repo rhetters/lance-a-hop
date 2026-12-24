@@ -100,12 +100,12 @@ export function createTownPage(el, handlers, coins) {
       } else {
         // Gold enough for the work and for what it lacks: the Market sells the rest, and then the
         // same button builds.
-        const b = w.state === 'trade' ? action('Trade', true, () => handlers.onTrade(w.id, coins.middle(b))) : action(w.grows ? 'Upgrade' : 'Build', w.state === 'ready', () => (w.id === 'townHall' ? handlers.onUpgrade() : handlers.onBuild(w.id)));
+        const b = w.state === 'trade' ? action('Buy materials', true, () => handlers.onTrade(w.id, coins.middle(b))) : action(w.grows ? 'Upgrade' : 'Build', w.state === 'ready', () => (w.id === 'townHall' ? handlers.onUpgrade() : handlers.onBuild(w.id)));
         if (w.state === 'trade') {
           const deal = document.createElement('span');
           deal.append(tok('gold'), String(w.deal));
           b.classList.add('buys');
-          b.setAttribute('aria-label', `Trade ${w.deal} gold for what the ${w.name} lacks`);
+          b.setAttribute('aria-label', `Buy the materials the ${w.name} lacks for ${w.deal} gold`);
           b.append(deal);
         }
         b.classList.toggle('beckons', beckon === w.id);

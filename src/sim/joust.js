@@ -5,7 +5,8 @@ import { mulberry32 } from './rng.js';
 
 const mix = ([a, b], u) => a + (b - a) * u;
 
-export function createJoust(seed) {
+// With `teach`, the first rivals wait for the player to do each thing right.
+export function createJoust(seed, teach = false) {
   const rng = mulberry32(seed);
   const run = {
     mode: 'playing',
@@ -22,6 +23,8 @@ export function createJoust(seed) {
     // Seconds the lance has been held, or null.
     held: null,
     down: false,
+    // Rivals left to learn on.
+    lessons: teach ? JOUST.lesson.rivals : 0,
   };
   let events = [];
   let wait = JOUST.breath;
@@ -43,6 +46,17 @@ export function createJoust(seed) {
   };
 
   const gap = () => run.rival.d - run.d;
+  const isGreen = () => Math.abs(gap() - JOUST.mark) <= JOUST.perfect && run.force() >= JOUST.least;
+
+  // What to do next while learning: show the press, hold, let go now, or nothing.
+  run.how = function how() {
+    if (!run.lessons || !run.rival || run.rival.past) return '';
+    if (run.held === null) return 'show';
+    return isGreen() ? 'now' : 'hold';
+  };
+
+  // Whether the two stand still until the player does it.
+  const waits = () => !!run.how() && gap() <= (run.held === null ? JOUST.lesson.ask : JOUST.mark + JOUST.perfect / 2);
 
   run.press = function press() {
     if (run.mode !== 'playing' || !run.rival || spent || run.held !== null || run.down) return false;
@@ -56,6 +70,11 @@ export function createJoust(seed) {
 
   run.release = function release() {
     if (run.held === null) return false;
+    // Let go too soon, a learner just lifts the lance and may try again.
+    if (run.how() === 'hold') {
+      run.held = null;
+      return true;
+    }
     const force = run.force();
     const off = Math.abs(gap() - JOUST.mark);
     run.held = null;
@@ -78,6 +97,10 @@ export function createJoust(seed) {
     run.gold += pay;
     emit('hit', { d: run.rival.d, perfect, pay, streak: run.streak });
     rest(JOUST.breath);
+    if (run.lessons) {
+      run.lessons -= 1;
+      if (!run.lessons) emit('learned');
+    }
   }
 
   // Neither falls. They ride past each other.
@@ -126,6 +149,9 @@ export function createJoust(seed) {
     if (run.mode !== 'playing') return;
     const { rival } = run;
     if (run.held !== null) run.held += TICK;
+    // A learner's arm never tires.
+    if (run.lessons && run.held !== null) run.held = Math.min(run.held, JOUST.couch);
+    if (waits()) return;
     if (rival) {
       if (!rival.past && rival.spurAt && gap() < rival.spurAt) {
         rival.spurAt = 0;

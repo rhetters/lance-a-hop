@@ -20,7 +20,7 @@
       <section class="menu" id="menu">
         <canvas class="banner" id="banner" aria-hidden="true"></canvas>
         <div class="grail grail-menu" id="menu-grail" aria-hidden="true" hidden><i></i></div>
-        <div class="stumps" aria-hidden="true"><canvas id="menu-hero"></canvas><canvas id="menu-second" hidden></canvas><canvas id="menu-third" hidden></canvas></div>
+        <div class="stumps" aria-hidden="true"><canvas id="menu-hero"></canvas><canvas id="menu-second" hidden></canvas><canvas id="menu-third" hidden></canvas><b></b><b hidden></b><b hidden></b></div>
         <button type="button" class="notice" id="to-notice" aria-label="Notices"></button>
         <p class="greet" id="greet"></p>
         <h1 class="title">Lance-a-Hop</h1>
@@ -100,10 +100,11 @@
             <div class="r-hops"><dt>Platforms</dt><dd id="r-hops">0</dd></div>
             <div class="r-tag r-tag-best"><dt>Best</dt><dd><i class="tok tok-gold"></i><span id="r-best">0</span></dd></div>
             <div class="r-tag r-tag-streak"><dt>Top streak</dt><dd id="r-streak">0</dd></div>
+            <ul class="r-grown" id="r-grown" aria-label="Levels"></ul>
             <div class="r-haul" id="r-haul-box"><dt>Gathered</dt><dd id="r-haul"></dd></div>
           </dl>
           <div class="foot">
-            <button type="button" class="plank to-left" id="to-hall">Menu</button>
+            <button type="button" class="plank to-left" id="to-hall">Menu<small hidden></small></button>
             <button type="button" class="r-again" id="again">Again</button>
           </div>
         </div>

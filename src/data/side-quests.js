@@ -63,6 +63,9 @@ export const JOUST = {
   hit: 1.35,
   perfect: 0.5,
   graze: 2.1,
+  // The first rivals a new player ever meets wait: at `ask` until the lance comes down, and in the ring until
+  // it is let go on green.
+  lesson: { rivals: 2, ask: 11 },
   // Seconds before the next rival rides, after a pass and after a fall.
   breath: 1.6,
   rise: 2,

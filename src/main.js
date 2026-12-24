@@ -9,12 +9,13 @@ import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
 import { chargeForDistance } from './sim/jump.js';
 import { coachStops, farthestStage, freeContinues, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
+import { growth, learn } from './sim/levels.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { createSideQuest } from './side-quest.js';
-import { farthestPaid, menuModel, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
+import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
 import { leaveBoard, newKey, readBoard, sendRide } from './platform/board.js';
@@ -50,6 +51,8 @@ let frameMs = 0;
 let lastInk = '';
 let lastAudioWorld = -1;
 
+// What everyone had learned when this quest began, for the end of it to show how they grew.
+let learnedBefore = { ...store.xp };
 // Gold is paid out once for each run.
 let paid = false;
 // Set while a finger is being pulled about instead of held still.
@@ -116,7 +119,7 @@ function visit(name) {
 }
 
 function showRiders() {
-  ui.setRiders(store.party, sim.rider);
+  ui.setRiders(store.party, sim.rider, store.party.map((id) => growth(store.xp[id])));
 }
 
 function signStage() {
@@ -160,7 +163,7 @@ function syncOptions() {
 }
 
 function pause() {
-  if (['asking', 'results', 'grail'].includes(sim.mode)) return;
+  if (['asking', 'grail'].includes(sim.mode)) return;
   paused = true;
   sim.suspend();
   drainEvents();
@@ -189,15 +192,16 @@ const ui = createUI({
     goScreen(cameFrom);
   },
   onMap() {
-    if (screen === 'menu') {
+    // From the menu, or once a run is over, the coach waits there for the next one.
+    if (screen === 'menu' || sim.mode === 'results') {
       const best = farthestPaid(store);
       ui.showCoach({ stops: coachStops(store), stage: best, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage() });
       store.coachSeen = Math.max(store.coachSeen, best);
       save(store);
-      ui.renderMenu(menuModel(store));
+      if (screen === 'menu') ui.renderMenu(menuModel(store));
       return;
     }
-    if (['asking', 'results', 'grail'].includes(sim.mode)) return;
+    if (['asking', 'grail'].includes(sim.mode)) return;
     paused = true;
     sim.suspend();
     drainEvents();
@@ -477,6 +481,7 @@ function newRun(start = 0) {
   if (screen === 'play') audio.setScene('stage');
   sim.reset(freshSeed(), start || (DEBUG ? debugStart : 0));
   paid = false;
+  learnedBefore = { ...store.xp };
   drainEvents();
   applyParty();
   if (screen === 'play') showRiders();
@@ -495,6 +500,7 @@ function restartRun() {
 // The first lesson lasts until a few hops have gone well. After that only a finger that pulls, as
 // if on a sling, is set right, and only in the first runs.
 function teach() {
+  if (screen === 'side') return ui.teach(...side.lesson());
   if (screen !== 'play' || paused || !['idle', 'charging', 'landing', 'flying'].includes(sim.mode)) return ui.teach('');
   const pulling = performance.now() < pulled && store.runs <= LESSON.runs;
   if (store.learned >= LESSON.hops && !pulling) return ui.teach('');
@@ -580,6 +586,18 @@ async function sendBest() {
   if (beats?.week && place && screen === 'play') ui.toast(`You are number ${place.rank} this week`);
 }
 
+// Whoever made the landing learns from it.
+function grow({ index, x, z, kind }) {
+  const id = store.party[sim.rider];
+  const rose = learn(store, id, kind === 'perfect');
+  // Written below the hero, as the next platform is above.
+  ui.grow(sim.rider, growth(store.xp[id]), rose && view.project(x, -2, z));
+  if (!rose) return;
+  save(store);
+  audio.levelUp();
+  view.levelUp(sim.gen.get(index));
+}
+
 function handle(e) {
   view.onEvent(e, sim);
   // Ground once come to stays won, however the quest ends.
@@ -604,6 +622,7 @@ function handle(e) {
       if (e.points > 0) {
         ui.earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
         if (store.learned < LESSON.hops) store.learned += 1;
+        grow(e);
       }
       break;
     case 'world':
@@ -680,6 +699,7 @@ function handle(e) {
         topStreak: e.topStreak,
         isBest: isBest && e.score > 0,
         haul: e.haul,
+        grown: grownModel(store, learnedBefore),
         signs: signs(store),
       });
       syncOptions();
@@ -723,7 +743,8 @@ function frame(now) {
   if (screen === 'side') ui.setStreak(side.streak());
   else if (screen === 'play') {
     ui.setStreak(sim.score.streak);
-    ui.setMapNews(Math.max(0, farthestStage(store) - store.stageSeen));
+    // At the end the map is the coach's, so it also tells of stages now within the purse.
+    ui.setMapNews(Math.max(0, farthestStage(store) - store.stageSeen, sim.mode === 'results' ? newStops(store) : 0));
   }
   const ink = view.inkOver(world);
   if (ink !== lastInk) {

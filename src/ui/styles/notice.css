@@ -4,8 +4,8 @@
 .notice {
   position: absolute;
   z-index: 4;
-  --roof: 58px;
   right: auto;
+  bottom: calc(env(safe-area-inset-bottom) + var(--hang));
   left: var(--aside);
   height: calc(var(--wide) * 0.95);
   background: url('../../assets/art/notice.webp') center / contain no-repeat;

@@ -447,6 +447,15 @@ export class Audio {
     this.pluck(this.scaleNote(7), t + 0.1, 0.07, 0.35);
   }
 
+  // A hero gains a level: a quick run up the lute to a held chord, over one drum.
+  levelUp() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime + 0.05;
+    [0, 2, 4, 7].forEach((step, i) => this.pluck(this.scaleNote(step), t + i * 0.065, 0.15, 0.45));
+    this.thump(t + 0.26, 120, 0.4, 0.2);
+    for (const step of [2, 4, 7]) this.pluck(this.scaleNote(step) * 2, t + 0.27, 0.1, 1);
+  }
+
   // Tucket for a Royal Arch: two trumpets in thirds, then a held fifth over a drum roll.
   fanfare() {
     if (!this.ready) return;

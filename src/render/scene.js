@@ -486,6 +486,10 @@ export class GameRenderer {
     if (!on && this.lift < 0.004) this.lift = 0;
   }
 
+  levelUp(platform) {
+    if (!this.reduceMotion) this.effects.levelUp(platform);
+  }
+
   // Screen position in CSS pixels, relative to the canvas.
   project(x, y, z) {
     const v = this._v.set(x, y, z).project(this.camera);

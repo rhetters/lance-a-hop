@@ -41,7 +41,7 @@ function ripple(ctx, img, src, x, y, tied, swing, pace, t) {
   }
 }
 
-export function createMenuStage(heroCanvases, bannerCanvas) {
+export function createMenuStage(heroCanvases, bannerCanvas, plates) {
   const banner = bannerCanvas.getContext('2d');
   for (const c of heroCanvases) {
     c.width = W;
@@ -98,8 +98,12 @@ export function createMenuStage(heroCanvases, bannerCanvas) {
   }
 
   return {
-    setParty(ids) {
+    setParty(ids, levels) {
       party = ids;
+      plates.forEach((b, i) => {
+        b.hidden = i >= ids.length;
+        b.textContent = `Level ${levels[i]}`;
+      });
       heroCanvases.forEach((c, i) => {
         c.hidden = i >= ids.length;
       });

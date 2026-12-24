@@ -1,5 +1,5 @@
 // The People page: the party at the top, and under it everyone who could ride.
-import { action, picture, price, words } from './parts.js';
+import { action, levelMark, picture, price, words } from './parts.js';
 
 const PLACE = ['first', 'second', 'third'];
 
@@ -26,7 +26,9 @@ export function createPeoplePage(el, handlers) {
       b.className = 'place';
       b.disabled = !slot.id;
       if (slot.id) {
-        b.append(picture(`hero-${slot.id}`, false));
+        const pic = picture(`hero-${slot.id}`, false);
+        pic.append(levelMark(slot.level));
+        b.append(pic);
         b.setAttribute('aria-label', joining ? `Replace ${names[slot.id]}` : `${names[slot.id]} to the front`);
         b.addEventListener('click', () => {
           const who = joining;
@@ -54,7 +56,16 @@ export function createPeoplePage(el, handlers) {
         li.classList.add('is-welcome');
         line = r.place >= 0 ? 'Rides with you' : 'Has joined you';
       }
-      li.append(picture(`hero-${r.id}`, !joined), words(r.name, line));
+      const pic = picture(`hero-${r.id}`, !joined);
+      const who = words(r.name, line);
+      if (joined) {
+        pic.append(levelMark(r.level));
+        const bar = document.createElement('i');
+        bar.className = 'bar';
+        bar.style.setProperty('--grown', r.u);
+        who.append(bar);
+      }
+      li.append(pic, who);
       if (r.place >= 0) {
         // The whole line is the button.
         const pick = document.createElement('button');

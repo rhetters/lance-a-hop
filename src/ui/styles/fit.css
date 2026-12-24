@@ -36,10 +36,20 @@
   .is-fire .blaze,
   .blaze i,
   .to-map small.pops,
+  .plank small,
+  .rises .level,
+  .rises.ringed::before,
   .leaf small,
   .spot em,
   #score.bump {
     animation: none;
+  }
+}
+
+/* Three riders side by side: the shield on each face says the level already. */
+@media (max-width: 385px) {
+  .r-grown li:not(.rises) b:not(.level) {
+    display: none;
   }
 }
 
@@ -59,6 +69,19 @@
   }
 
   .r-minor dt {
+    font-size: 13px;
+  }
+
+  .r-minor .r-grown {
+    padding-inline: 0;
+  }
+
+  .r-grown li {
+    gap: 9px;
+    font-size: 14px;
+  }
+
+  .r-grown small {
     font-size: 13px;
   }
 

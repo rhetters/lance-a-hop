@@ -57,6 +57,14 @@ export function words(name, line) {
   return box;
 }
 
+// The small gold shield with a hero's level.
+export function levelMark(level) {
+  const b = document.createElement('b');
+  b.className = 'level';
+  b.textContent = String(level);
+  return b;
+}
+
 // Plays a class's animation from the start, even if it is already on.
 export function restart(node, name) {
   node.classList.remove(name);

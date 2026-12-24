@@ -73,3 +73,13 @@ test('an older save is not told of side quests it already had', () => {
   assert.deepEqual(loadFrom({ runs: 4, farthest: 60 }).sideSeen, ['village', 'brigade']);
   assert.deepEqual(loadFrom({ runs: 4, farthest: 60, sideSeen: ['village'] }).sideSeen, ['village']);
 });
+
+test('what heroes have learned is kept, and older saves start from nothing', () => {
+  assert.equal(loadFrom({ xp: { merlin: 40 } }).xp.merlin, 40);
+  assert.equal(loadFrom({ runs: 9 }).xp.lance, 0);
+});
+
+test('whoever has won gold at The Joust is not taught it again', () => {
+  assert.equal(loadFrom(null).joustLearned, false);
+  assert.equal(loadFrom({ joustBest: 20 }).joustLearned, true);
+});

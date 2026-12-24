@@ -258,9 +258,13 @@
 
 .stumps {
   position: absolute;
-  left: 5%;
-  bottom: max(calc(env(safe-area-inset-bottom) + 18%), calc(env(safe-area-inset-bottom) + 150px));
-  width: 88%;
+  --foot: calc(var(--hang) + var(--wide) * 0.95 + 13px - var(--u) * 0.087);
+  left: 49%;
+  /* High enough that the parchment and its count hang clear below the bark. The picture ends in grass. */
+  bottom: calc(env(safe-area-inset-bottom) + max(18%, var(--foot)));
+  /* Smaller on a short screen, so that the hero stays out of the title. */
+  width: min(88%, 100dvh - var(--foot) - 140px);
+  translate: -50% 0;
   aspect-ratio: 963 / 528;
   background: url('../../assets/art/stumps.webp') center / 100% 100% no-repeat;
 }
@@ -294,6 +298,33 @@
 .stumps #menu-third {
   left: 58.4%;
   bottom: 47.3%;
+}
+
+/* The level of whoever stands there, burnt into the bark. */
+.stumps b {
+  position: absolute;
+  left: 49%;
+  bottom: 56%;
+  padding: 0 0.5em 0.08em;
+  translate: -50% 50%;
+  border-radius: 0.5em;
+  background: rgba(58, 26, 8, 0.72);
+  color: #ffe08a;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: clamp(13px, calc(var(--u) * 0.042), 22px);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.stumps b:nth-of-type(2) {
+  left: 22.6%;
+  bottom: 25%;
+}
+
+.stumps b:nth-of-type(3) {
+  left: 76.4%;
+  bottom: 30%;
 }
 
 .greet {
@@ -538,6 +569,7 @@
 
 .calm .quest::after,
 .calm .side small,
-.calm .to-side small {
+.calm .to-side small,
+.calm .plank small {
   animation: none !important;
 }
