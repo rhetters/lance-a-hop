@@ -4,7 +4,7 @@ import { paintedLance } from './hero-model.js';
 
 // What each sculpted hero carries. Every piece stands with its butt at the origin and its
 // point up. `hold` is where the fist sits, measured from the butt. `low` and `fly` are how far
-// the point is raised at full charge and in the air, in radians; `rest` is where it points at ease.
+// the point is raised at full charge and in the air, in radians; `strike` the same for a blow in the lists; `rest` is where it points at ease.
 const STEEL = '#c3c9d1';
 const STEEL_DARK = '#8f98a5';
 const BLADE = '#dbe6ee';
@@ -156,10 +156,10 @@ const MAKE = {
   bounceivere: { build: blueLance, length: 1.36, hold: 0.24 },
   guinevault: { build: queenSpear, length: 1.4, hold: 0.36 },
   uther: { build: dragonSpear, length: 1.38, hold: 0.36 },
-  lady: { build: starWand, length: 0.75, hold: 0.16, low: 0.2, fly: 0.45 },
-  merlin: { build: crookedStaff, length: 1.12, hold: 0.42, low: 0.5, fly: 0.7 },
+  lady: { build: starWand, length: 0.75, hold: 0.16, low: 0.2, fly: 0.45, strike: 0.6 },
+  merlin: { build: crookedStaff, length: 1.12, hold: 0.42, low: 0.5, fly: 0.7, strike: 0.5 },
   arthur: { build: kingSword, length: 1.12, hold: 0.17 },
-  percivault: { build: forgeHammer, length: 0.74, hold: 0.16, low: -0.12, fly: 0.8, rest: [1, 0.28, 0.04], span: 0.4 },
+  percivault: { build: forgeHammer, length: 0.74, hold: 0.16, low: -0.12, fly: 0.8, strike: 0.95, rest: [1, 0.28, 0.04], span: 0.4 },
 };
 
 const REST = [0.26, 1, 0.06];

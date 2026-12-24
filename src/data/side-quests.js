@@ -59,7 +59,7 @@ export const JOUST = {
   breath: 1.6,
   rise: 2,
   walk: 3.4,
-  // Gold: for a rival thrown, more if perfectly, and more for each in a row up to `most`. The prize is for
-  // throwing them all.
-  pay: { hit: 2, perfect: 2, streak: 1, most: 4, prize: 15 },
+  // Gold: for a rival thrown, and more if perfectly, times how many in a row, up to `most`. The prize is
+  // for throwing them all.
+  pay: { hit: 2, perfect: 2, most: 5, prize: 15 },
 };

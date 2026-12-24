@@ -16,7 +16,8 @@ const FOOT = 0.24;
 // The scenery repeats after this much.
 const SPAN = 56;
 const POST = 4;
-const HORSE = 1.12;
+const HORSE = 1.25;
+const GREEN = '#4fd04a';
 // Up to this far from the rail nothing stands.
 const EDGE = 3.55;
 // There is less to see at once than on the road, so the eye comes nearer.
@@ -38,6 +39,7 @@ export class JoustField extends Field {
 
   rider(knight, coat, shade = this.shade()) {
     knight.viewDir.copy(this.near);
+    knight.tilting = true;
     this.scene.add(knight.root);
     const horse = hobbyHorse(coat);
     horse.scale.setScalar(HORSE);
@@ -195,7 +197,7 @@ export class JoustField extends Field {
         this.effects.stars();
       }
     }
-    if (e.type === 'thrust') this.knight.onRelease();
+    if (e.type === 'thrust') this.knight.onStrike();
     if (e.type === 'hit') {
       this.topple(this.now, 1);
       this.puffAt(LANE * 0.6, 0.9, e.d, '#C9A97C', 8, 2.6, 0.11, 1.6, 0.5);
@@ -206,6 +208,7 @@ export class JoustField extends Field {
       }
       this.shake = 0.5;
     }
+    if (e.type === 'graze' || e.type === 'fall') this.now.knight.onStrike();
     if (e.type === 'graze') this.puffAt(0.4, 0.9, e.d, '#CFC8BC', 5, 1.8, 0.07, 1, 0.3);
     if (e.type === 'fall') {
       this.me.d = e.d;
@@ -246,9 +249,8 @@ export class JoustField extends Field {
       const high = Math.min(0.42, pace * 0.05) * beat;
       put(at, rider.x, high, rider.d);
       put(shade.position, rider.x, 0.02, rider.d);
-      // A little to the shield side, so that the face behind it can be seen.
-      put(horse.position, rider.x - toward * 0.16, high + 0.02, rider.d);
-      horse.rotation.set(0, Math.atan2(-stub.facing.z, stub.facing.x), 0.2 * (beat - 0.5), 'YXZ');
+      horse.position.copy(at);
+      horse.rotation.set(0, Math.atan2(-stub.facing.z, stub.facing.x), 0.1 * (beat - 0.5), 'YXZ');
     }
     shade.scale.set(1.7, 1, 1.7);
     knight.update(stub, at.clone(), dt, now);
@@ -287,10 +289,11 @@ export class JoustField extends Field {
     if (this.ring.visible) {
       put(this.ring.position, LANE, 0.04, run.d + JOUST.mark);
       const force = run.force();
-      const near = Math.abs(rival.d - run.d - JOUST.mark) <= JOUST.hit;
+      const off = Math.abs(rival.d - run.d - JOUST.mark);
+      const perfect = off <= JOUST.perfect && force >= JOUST.least;
       this.fill.scale.setScalar(Math.max(0.001, force * 0.92));
-      this.fill.material.color.set(force >= JOUST.least ? '#ffcf3f' : '#f3e6c4');
-      this.rim.material.color.set(near ? '#ffcf3f' : '#fff1c4');
+      this.fill.material.color.set(perfect ? GREEN : force >= JOUST.least ? '#ffcf3f' : '#f3e6c4');
+      this.rim.material.color.set(perfect ? GREEN : off <= JOUST.hit ? '#ffcf3f' : '#fff1c4');
     }
     this.follow(0);
     this.finish(dt, now);

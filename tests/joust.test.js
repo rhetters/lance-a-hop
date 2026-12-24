@@ -34,6 +34,15 @@ test('a steady hand throws every rival, in about a minute', () => {
   }
 });
 
+test('each rival in a row multiplies the gold, up to a limit', () => {
+  const { seen, run } = ride(3, 0);
+  const { hit, perfect, most, prize } = JOUST.pay;
+  const pays = seen.filter((e) => e.type === 'hit').map((e) => e.pay / (hit + (e.perfect ? perfect : 0)));
+  assert.deepEqual(pays, [1, 2, 3, 4, 5, 5, 5, 5]);
+  assert.equal(most, 5);
+  assert.equal(run.gold, seen.reduce((sum, e) => sum + (e.pay || 0), 0) + prize);
+});
+
 test('whoever never strikes falls three times, and earns nothing', () => {
   const run = createJoust(2);
   const seen = [];

@@ -14,6 +14,10 @@ const PLAIN_GRIP = [0.08, 0.3, 0.22];
 const UPPER_ARM = new THREE.Vector3(-0.45, -0.85, 0.28).normalize();
 const TUCK = 0.3;
 const WRIST = 0.42;
+// Lowered in the lists: near level, clear of the turf, and a little towards the rival's lane.
+const COUCHED = { low: -0.06, right: 0.2 };
+// A blow in the lists, in seconds: up and towards the rival on the right, held there, and back to rest.
+const STRIKE = { up: 0.09, till: 0.42, right: 0.55 };
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 
 function easeOutBack(t, s = 1.6) {
@@ -52,6 +56,9 @@ export class Knight {
     this.landT = 10;
     this.landPerfect = false;
     this.releaseT = 10;
+    this.strikeT = 10;
+    // Riding in the lists, where every weapon is lowered in front and struck with.
+    this.tilting = false;
     this.facingAngle = 0;
     this.down = 0;
     this.yOffset = 0;
@@ -100,7 +107,12 @@ export class Knight {
     this.releaseT = 0;
   }
 
+  onStrike() {
+    this.strikeT = 0;
+  }
+
   onReset() {
+    this.strikeT = 10;
     this.fade(1);
     this.landT = 10;
     this.releaseT = 10;
@@ -121,6 +133,7 @@ export class Knight {
     this.facingAngle += diff * turnRate;
     this.landT += dt;
     this.releaseT += dt;
+    this.strikeT += dt;
 
     let sy = 1;
     let sxz = 1;
@@ -158,6 +171,12 @@ export class Knight {
     this.body.rotation.z = -lean;
 
     this.root.rotation.set(0, this.facingAngle, 0);
+    if (this.strikeT < STRIKE.till && !fall) {
+      // The whole body goes with it.
+      const u = Math.min(1, this.strikeT / STRIKE.up) * Math.min(1, (STRIKE.till - this.strikeT) / 0.16);
+      this.root.rotation.y -= 0.3 * u;
+      this.body.rotation.z = -0.2 * u;
+    }
     if (sim.mode === 'grail') this.rejoice(sim.modeTime);
     if (fall && fall.drop && fall.t >= fall.hang) this.poseDrop(fall, -pos.y);
     else if (fall) this.poseFall(fall, dt);
@@ -306,7 +325,8 @@ export class Knight {
   // The hand rides on the body through every squash and lean, and the lance stays in it.
   updateLance(sim, dt, now) {
     const d = this.tmpDir;
-    const { length, hold, rest, low, fly } = this.weapon;
+    const { length, hold, rest, fly, strike = 0.42 } = this.weapon;
+    const low = this.tilting ? COUCHED.low : this.weapon.low;
     let rate = 9;
     if (sim.mode === 'charging') {
       // Sinks in step with the squat, from wherever it was at the press. Only a full charge
@@ -316,8 +336,11 @@ export class Knight {
       const from = Math.atan2(this.lowerFrom.y, this.lowerFrom.x);
       const to = low ?? -Math.asin((this.hand.y - 0.02) / (length - hold));
       const pitch = from + (to - from) * c;
-      d.set(Math.cos(pitch), Math.sin(pitch), this.lowerFrom.z * (1 - c));
+      d.set(Math.cos(pitch), Math.sin(pitch), this.lowerFrom.z * (1 - c) + (this.tilting ? COUCHED.right * c : 0)).normalize();
       rate = 1000;
+    } else if (this.strikeT < STRIKE.till && !isDown(sim)) {
+      d.set(1, Math.tan(strike), STRIKE.right).normalize();
+      rate = 34;
     } else if (sim.fall && isDown(sim)) {
       // On the back it still points at the sky. On the face it drops flat beside the hero.
       if (sim.fall.t < sim.fall.hang) d.set(-0.12, 1, 0.3).normalize();

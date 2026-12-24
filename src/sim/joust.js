@@ -74,7 +74,7 @@ export function createJoust(seed) {
   function win(perfect) {
     run.streak += 1;
     run.thrown += 1;
-    const pay = JOUST.pay.hit + (perfect ? JOUST.pay.perfect : 0) + Math.min(JOUST.pay.most, run.streak - 1) * JOUST.pay.streak;
+    const pay = (JOUST.pay.hit + (perfect ? JOUST.pay.perfect : 0)) * Math.min(JOUST.pay.most, run.streak);
     run.gold += pay;
     emit('hit', { d: run.rival.d, perfect, pay, streak: run.streak });
     rest(JOUST.breath);

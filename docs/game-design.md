@@ -92,9 +92,11 @@ minute than a good quest, so the road stays the best living. The button comes to
   lance and fills the ring with gold as force gathers, but the arm tires. Letting go strikes: the rival must be in the
   ring, and the ring mostly full. A near thing only grazes, and too soon or too late throws the hero. Three falls end
   it. The rivals ride faster and faster, and from the third on may spur their horses on the way.
-- Its gold: 2 for a rival thrown, 2 more if perfectly, one more for each in a row up to 4, and 15 for throwing all
-  eight. It lasts half a minute. Simulated, a beginner makes about 11, a middling player 23 to 34, a flawless one 69.
-  Numbers: `JOUST` in the same file.
+- The ring turns green while letting go would be a perfect hit. On the strike every hero's weapon swings up and to
+  the right, at the rival.
+- Its gold: 2 for a rival thrown, or 4 if perfectly, times how many in a row, up to five times. Throwing all eight
+  adds 15. It lasts half a minute. Simulated, a beginner makes about 15, a middling player 36 to 55, a sharp one 90
+  to 120, a flawless one 135. Numbers: `JOUST` in the same file.
 
 ## The stages
 
