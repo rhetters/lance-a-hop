@@ -110,14 +110,17 @@
   inset: -4px -5px;
 }
 
-/* On the menu it lies between the people and the side quests. Up to 600px wide it has to clear the top
-   of the people's shield; beyond that there is room beside the shield. */
-.on-menu .to-map {
-  --wide: clamp(56px, calc(var(--u) * 0.115), 84px);
+/* On the menu it lies between the people and the side quests, and the parchment opposite, by the town. Up
+   to 600px wide they have to clear the tops of the shield and the town; beyond that there is room beside. */
+.on-menu .to-map,
+.notice {
+  --wide: clamp(62px, calc(var(--u) * 0.125), 94px);
+  --aside: calc(50% + max(84px, var(--u) * 0.1285 + 38px - var(--wide) / 2));
+  --roof: 38px;
   top: auto;
   left: auto;
-  right: calc(50% + max(84px, var(--u) * 0.1285 + 38px - var(--wide) / 2));
-  bottom: calc(env(safe-area-inset-bottom) + clamp(112px, (600px - var(--u)) * 1000, var(--u) * 0.22 + 38px));
+  right: var(--aside);
+  bottom: calc(env(safe-area-inset-bottom) + clamp(112px, (600px - var(--u)) * 1000, var(--u) * 0.22 + var(--roof)));
   width: var(--wide);
   height: calc(var(--wide) * 0.84);
 }

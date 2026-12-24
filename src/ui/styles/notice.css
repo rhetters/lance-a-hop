@@ -1,13 +1,13 @@
 /* The Hear ye scroll. */
 
-/* The pinned parchment beside the settings, and the scroll that opens from it. */
+/* The parchment on the menu, as large as the map and placed with it in hud.css, and the scroll that opens from it. */
 .notice {
   position: absolute;
   z-index: 4;
-  top: calc(env(safe-area-inset-top) + 8px);
-  left: calc(env(safe-area-inset-left) + 70px);
-  width: 60px;
-  height: 60px;
+  --roof: 58px;
+  right: auto;
+  left: var(--aside);
+  height: calc(var(--wide) * 0.95);
   background: url('../../assets/art/notice.webp') center / contain no-repeat;
   filter: drop-shadow(0 2px 2px rgba(60, 40, 10, 0.35));
 }

@@ -167,7 +167,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   a use once the town is built. A red count shows when a new stage can be paid for, until the map is opened. The
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
-- **Hear ye**, the parchment beside the settings on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
+- **Hear ye**, the parchment on the menu between the side quests and the town, pulses with a red 1 until the newest tidings have been opened. It holds
   tidings (what is new, in the owner's words) and the player's own deeds, the **Leaderboard** (this week and all time, by most gold in one quest) and a page for a **gift** to the maker.
 
 ## Looks
