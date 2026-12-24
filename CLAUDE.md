@@ -1,12 +1,13 @@
 # Lance-a-Hop: working here
 
-A web game (three.js, plain JavaScript, Vite) that is to become a free iPhone and Android app. All code,
+A free iPhone and Android game in the making (three.js, plain JavaScript, Vite). Until the apps are out it is
+hosted on the web for the owner's testers only. All code,
 docs and most assets are made by AI. **The owner dictates and does not write code**: decide the technical
 questions yourself, keep replies short and plain, and ask only about taste, money or going live.
 
 ## Rules that must hold
 
-1. **`main` is live.** A push to it reaches players in about a minute. Work on another branch, and merge or
+1. **`main` is live.** A push to it reaches the testers in a minute or two. Work on another branch, and merge or
    push to `main` only when the owner says so.
 2. **Never change how the jumping feels** unasked: `JUMP`, `GEN`, `SCORE`, `RALLY`, `CAMERA` and `POSE` in
    `src/data/config.js`, and `src/sim/jump.js`.

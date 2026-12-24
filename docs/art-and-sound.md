@@ -42,8 +42,8 @@ All other effects are made in code in `src/audio/audio.js`. Songs were chosen by
 ## Licences
 
 - **Coin recordings:** free to use inside a game, also a paid one. They may not be handed out as sounds by themselves,
-  so never offer them as downloads or in a sound pack. This repo should move to private, or the recordings out of
-  it, if that is ever in doubt.
+  so never offer them as downloads or in a sound pack. The repo is public while testers
+  play on the web; it goes private when the apps are out (`docs/phone-apps.md`).
 - **Fonts:** Grenze, Grenze Gotisch and Alegreya Sans, all SIL Open Font License 1.1. The texts are beside them in
   `src/assets/fonts` and stay there.
 - **three.js:** MIT.

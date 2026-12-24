@@ -1,6 +1,7 @@
 # The way to the phone stores
 
-The goal is a **free** app on Google Play and the App Store. Nothing here is started: each step waits for the
+The goal is a **free** app on Google Play and the App Store. The website is only for the owner's testers while the
+game is being built, and closes once the apps are out. Nothing here is started: each step waits for the
 owner's word.
 
 ## The order
@@ -8,11 +9,12 @@ owner's word.
 1. **Leaderboards.** Needs a small server or a ready-made service, a way to name oneself, and a privacy text.
 2. **A way to leave a gift.** The button on the "Hear ye" scroll appears once `GIFT_LINK` in `src/data/notices.js` is
    set. The owner chooses the service.
-3. **The store apps**, by wrapping this same game with Capacitor. The website goes on beside them.
+3. **The store apps**, by wrapping this same game with Capacitor.
+4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.
 
-## One game, three homes
+## One game, two stores
 
-The website, the iPhone app and the Android app run the same `dist/`. Do not copy the game or fork it for a
+The iPhone app, the Android app and, until they are out, the testers' website run the same `dist/`. Do not copy the game or fork it for a
 store. Whatever must differ goes in `src/platform/`, where a function can ask which home it is in.
 
 | Subject | Now, on the web | What an app needs |
