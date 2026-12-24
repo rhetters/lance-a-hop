@@ -124,7 +124,7 @@ export function createScroll(el, handlers) {
     });
   }
 
-  const PAGES = [['Tidings', tidings, () => true], ['Champions', board, () => model.hasBoard], ['Gift', tips, () => !!model.shop]];
+  const PAGES = [['Tidings', tidings, () => true], ['Champions', board, () => true], ['Gift', tips, () => !!model.shop]];
 
   function turnTo(page) {
     for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.textContent === page[0]));

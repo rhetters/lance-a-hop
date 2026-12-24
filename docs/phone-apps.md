@@ -6,7 +6,7 @@ owner's word.
 
 ## The order
 
-1. **Leaderboard.** Built; waits to be put online (`docs/leaderboard.md`).
+1. **Leaderboard.** Done (`docs/leaderboard.md`).
 2. **A gift to the maker.** The page is built and hidden: `?debug` on the dev server shows it with pretend prices. It is
    paid through the stores, so `shop` in `src/platform/tips.js` is filled in with the apps.
 3. **The store apps**, by wrapping this same game with Capacitor.

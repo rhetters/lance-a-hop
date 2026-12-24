@@ -1,12 +1,10 @@
 // Talks to the leaderboard's server. Without a connection every call simply fails and the game goes on.
 import { RULES } from '../sim/replay.js';
 
-// Where the server lives once it is up. Empty, and the game has no leaderboard. On the dev server it is
-// the one that `npm run board` starts.
-const LIVE = '';
+// Where the server lives. On the dev server it is the one that `npm run board` starts, so trying things
+// out never touches the real board.
+const LIVE = 'https://lance-a-hop-board.lance-a-hop.workers.dev';
 const HOME = import.meta.env.DEV ? `http://${window.location.hostname}:8787` : LIVE;
-
-export const hasBoard = !!HOME;
 
 export const newKey = () => [...window.crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 

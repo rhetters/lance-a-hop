@@ -2,8 +2,7 @@
 
 One board for everyone, on the "Champions" page of the Hear ye scroll: this week, and all time.
 
-**State:** built and tested here, not yet online. `LIVE` in `src/platform/board.js` is empty, so the live game shows
-no Champions page. See "Putting it online".
+**State:** the server is online since 2026-12-24, on the owner's free Cloudflare account.
 
 ## How it works
 
@@ -37,15 +36,13 @@ The server runs a copy of `src/sim`, `src/data/config.js` and `src/data/heroes.j
 deploy the server again.** If old quests would now score differently, also raise `RULES` in `src/sim/replay.js`; quests from
 the old rules are then turned away.
 
-## Putting it online
+## Looking after the server
 
-The owner opens a free Cloudflare account, with nothing personal in its `workers.dev` name (players could see it), and signs in once in the browser window that `login` opens. Then, in `server/`:
+From the root of the repo; `npx wrangler login` first if it asks (the owner clicks Allow):
 
-1. `npx wrangler login`
-2. `npx wrangler d1 create lance-a-hop-board`, and put the id it gives in `wrangler.toml`
-3. `npx wrangler d1 execute lance-a-hop-board --remote --file schema.sql`
-4. `npx wrangler deploy`, and put the address it gives in `LIVE` in `src/platform/board.js`
-5. Play a quest on the built game, take a name, and see it on the board. Add a line to `TIDINGS`.
+- `npx wrangler deploy --config server/wrangler.toml` puts a changed server online.
+- `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --command "SELECT COUNT(*) FROM riders"`
+  asks the real database something. Players' lines live there: never drop or clear the table unasked.
 
 The free plan allows 100,000 requests a day and 10 ms of work for each; telling a whole quest again takes about 2 ms.
-Beyond that the board stops until the next day, and the game goes on without it.
+Beyond that the board stops until the next day, and the game goes on without it. Nothing is ever billed.

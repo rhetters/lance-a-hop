@@ -14,7 +14,7 @@ import { createUI } from './ui/ui.js';
 import { menuModel, peopleModel, purseShown, signs, villageModel } from './ui/models.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
-import { hasBoard, leaveBoard, newKey, readBoard, sendRide } from './platform/board.js';
+import { leaveBoard, newKey, readBoard, sendRide } from './platform/board.js';
 import { shop } from './platform/tips.js';
 import { LEVELS, load, save, resetProgress } from './platform/save.js';
 
@@ -183,7 +183,7 @@ const ui = createUI({
   onNotice() {
     const far = store.farthest;
     sendBest();
-    ui.showNotice({ hasBoard, shop, name: store.boardName, deeds: [
+    ui.showNotice({ shop, name: store.boardName, deeds: [
       // Not kept by saves from before the count, until the next run ends.
       ...(far > 0
         ? [['Farthest platform', String(far)], ['Farthest stage', `${worldOf(far) + 1}. ${WORLDS[worldOf(far)].name}`]]
@@ -452,14 +452,14 @@ function keepScore(e) {
 // The best quest not yet on the leaderboard waits in the save until the player has a name there and a
 // connection.
 function keepForBoard(score) {
-  if (!hasBoard || debugStart || !(score > 0) || score <= (store.unsent?.score ?? 0)) return;
+  if (debugStart || !(score > 0) || score <= (store.unsent?.score ?? 0)) return;
   const { seed, party, checkpoints: returns, holds } = sim;
   store.unsent = { score, hero: store.hero, seed, party, checkpoints: returns, holds: holds.slice() };
 }
 
 let sending = false;
 async function sendBest() {
-  if (!hasBoard || sending || !store.boardKey || !store.unsent) return;
+  if (sending || !store.boardKey || !store.unsent) return;
   sending = true;
   const run = store.unsent;
   const { error, beats, place } = await sendRide(store, run);
