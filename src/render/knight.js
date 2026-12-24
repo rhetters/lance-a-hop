@@ -1,20 +1,15 @@
 import * as THREE from 'three';
-import { POSE, JUMP, FALL, KNIGHT_SCALE } from '../config.js';
-import { Kit, box, cyl, cone, blob, dome } from './kit.js';
-import { mulberry32 } from '../sim/rng.js';
-import { HEROES } from '../heroes.js';
-import { hasModel, heroModel, wavePennon } from './hero-model.js';
+import { POSE, JUMP, FALL, KNIGHT_SCALE } from '../data/config.js';
+import { HEROES } from '../data/heroes.js';
+import { heroModel, wavePennon } from './hero-model.js';
+import { plainFigure } from './plain-figure.js';
 import { weaponFor } from './weapons.js';
 
-const WHITE = '#FFFFFF';
-const SKIN = '#E8C3A0';
-const GOLD = '#D9A93A';
 // How far the free arm swings back in the air, and out from the side, in degrees.
 const SWING = [46, 18];
-// The plain figure's lance: its length, and where the hand holds it, measured from the butt.
-const PLAIN = { length: 1.34, hold: 0.26, rest: [0.26, 1, 0.06] };
-// Once the lance is level the upper
-// arm hangs down and back, the elbow tucks in, and the wrist gives a little.
+// Where the plain figure's fist is.
+const PLAIN_GRIP = [0.08, 0.3, 0.22];
+// Once the lance is level the upper arm hangs down and back, the elbow tucks in, and the wrist gives a little.
 const UPPER_ARM = new THREE.Vector3(-0.45, -0.85, 0.28).normalize();
 const TUCK = 0.3;
 const WRIST = 0.42;
@@ -25,33 +20,15 @@ function easeOutBack(t, s = 1.6) {
   return 1 + u * u * ((s + 1) * u + s);
 }
 
-function disposeTree(group) {
-  for (let i = group.children.length - 1; i >= 0; i--) {
-    const c = group.children[i];
-    if (c.isMesh && !c.userData.shared) c.geometry.dispose();
-    disposeTree(c);
-    group.remove(c);
-  }
-}
-
-// One figure for every hero. Proportions, poses and timings are shared; only the
-// costume, the headwear and the tool change, so every hero moves like the first knight.
 const inAir = (sim) => sim.mode === 'flying' || sim.mode === 'joining';
 
+// One set of poses and timings for every hero, so all of them move like the first knight. Only the
+// sculpted figure, the arm it holds its weapon in and the weapon itself change.
 export class Knight {
   constructor(skin = HEROES[0].skin) {
     this.root = new THREE.Group();
     this.body = new THREE.Group();
     this.root.add(this.body);
-    this.armorMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.42, metalness: 0.35 });
-    this.tabardMat = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.9 });
-    this.darkMat = new THREE.MeshStandardMaterial({ color: '#1C1B1D', roughness: 0.8 });
-    this.plumeMat = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 1 });
-    this.clothMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 });
-    this.lanceMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.6, metalness: 0.1 });
-    this.helm = new THREE.Group();
-    this.helm.position.y = 0.5;
-    this.body.add(this.helm);
     this.lance = new THREE.Group();
     this.root.add(this.lance);
     this.lanceDir = new THREE.Vector3(0.25, 1, 0.05).normalize();
@@ -62,16 +39,14 @@ export class Knight {
     // Shoulder, elbow, wrist.
     this.joints = [0, 1, 2].map(() => new THREE.Vector3());
     this.turns = [0, 1, 2].map(() => new THREE.Quaternion());
-    this.weapon = PLAIN;
-    this.rest = new THREE.Vector3(...PLAIN.rest).normalize();
+    this.weapon = null;
+    this.rest = new THREE.Vector3();
     this.lowerFrom = new THREE.Vector3();
     this.lowering = false;
     this.shoulderDown = new THREE.Quaternion();
     this.wristAxis = new THREE.Vector3();
     this.viewDir = new THREE.Vector3(0, 0, 1);
     this.tmpQuat = new THREE.Quaternion();
-    this.tabardBase = new THREE.Color();
-    this.tabardBright = new THREE.Color();
     this.rallyGlow = 0;
     this.landT = 10;
     this.landPerfect = false;
@@ -85,226 +60,34 @@ export class Knight {
   setSkin(skin, id) {
     this.skin = skin;
     this.id = id;
-    disposeTree(this.helm);
-    for (let i = this.body.children.length - 1; i >= 0; i--) {
-      const c = this.body.children[i];
-      if (c === this.helm) continue;
-      if (c.isMesh && !c.userData.shared) c.geometry.dispose();
-      disposeTree(c);
-      this.body.remove(c);
+    this.body.clear();
+    this.lance.clear();
+    this.weapon = weaponFor(id);
+    this.rest.set(...this.weapon.rest).normalize();
+    const { shaft, pennon } = this.weapon;
+    this.pennon = pennon;
+    this.lance.add(shaft);
+    if (pennon) this.lance.add(pennon);
+    this.model = heroModel(id, () => {
+      if (this.id === id) this.setSkin(skin, id);
+    });
+    if (this.model) this.wearModel(this.model);
+    else {
+      this.grip.set(...PLAIN_GRIP);
+      this.body.add(plainFigure(skin.color));
     }
-    disposeTree(this.lance);
-    this.plume = null;
-    this.flutter = [];
-    this.cape = null;
-    this.pennon = null;
-    this.tabard = null;
-    this.model = null;
-    this.grip.set(0.08, 0.3, 0.22);
-    this.weapon = PLAIN;
-    this.rest.set(...PLAIN.rest).normalize();
-    if (hasModel(id)) {
-      const model = heroModel(id, () => {
-        if (this.id === id) this.setSkin(skin, id);
-      });
-      if (model) {
-        this.wearModel(model);
-        return;
-      }
-    }
-    const rng = mulberry32(1701);
-    this.tabardBase.set(skin.tabard);
-    this.tabardBright.set(skin.tabard).offsetHSL(0, 0.08, 0.1);
-    this.tabardMat.color.copy(this.tabardBase);
-    this.plumeMat.color.set(skin.plume);
-    if (skin.body === 'armor') this.buildArmor(rng);
-    else this.buildGown(rng, skin.body === 'robe');
-    if (skin.head === 'hat') this.buildHat(rng);
-    else if (skin.head === 'circlet') this.buildCirclet(rng);
-    else this.buildHelm(rng, skin.head);
-    this.buildTool(rng, skin.tool, skin.head === 'crown');
   }
 
-  // A sculpted figure takes the place of the plain one. Poses and timings stay the same.
   wearModel(model) {
-    this.model = model;
-    const mesh = new THREE.Mesh(model.geometry, model.material);
-    mesh.userData.shared = true;
-    this.body.add(mesh);
+    this.body.add(new THREE.Mesh(model.geometry, model.material));
     this.grip.set(...this.skin.grip);
     const { uJoint } = model.sway;
     this.joints.forEach((j, i) => uJoint.value[i].copy(j.set(...this.skin.arm[i])));
     const upper = this.tmpDir.copy(this.joints[1]).sub(this.joints[0]).normalize();
     this.shoulderDown.setFromUnitVectors(upper, UPPER_ARM);
-    this.weapon = weaponFor(this.id);
-    this.rest.set(...this.weapon.rest).normalize();
     this.wristAxis.copy(this.rest).cross(this.tmpDir.copy(this.joints[2]).sub(this.joints[1])).normalize();
     model.sway.uShoulder.value.set(...this.skin.shoulder);
     if (this.skin.tail) model.sway.uTail.value.set(...this.skin.tail);
-    const { shaft, pennon } = this.weapon;
-    shaft.userData.shared = true;
-    this.pennon = pennon;
-    this.lance.add(shaft);
-    if (pennon) this.lance.add(pennon);
-  }
-
-  buildArmor(rng) {
-    const a = new Kit(rng);
-    for (const z of [-0.08, 0.08]) a.add(box(0.12, 0.2, 0.12), WHITE, { y: 0.1, z, vary: 0.06 });
-    a.add(cyl(0.165, 0.17, 0.3, 10), WHITE, { y: 0.35 });
-    for (const z of [-0.2, 0.2]) {
-      a.add(blob(0.09, 0), WHITE, { y: 0.45, z });
-      a.add(box(0.08, 0.18, 0.08), WHITE, { y: 0.35, z: z * 1.1, x: 0.03 });
-    }
-    this.body.add(new THREE.Mesh(a.build(), this.armorMat));
-    this.tabard = new THREE.Mesh(cyl(0.19, 0.235, 0.27, 10), this.tabardMat);
-    this.tabard.position.y = 0.29;
-    this.body.add(this.tabard);
-    const belt = new THREE.Mesh(cyl(0.2, 0.2, 0.035, 10), this.darkMat);
-    belt.position.y = 0.4;
-    this.body.add(belt);
-    if (this.skin.cape) {
-      // A short cape hinged at the shoulders, behind the figure.
-      const capeGeo = new THREE.PlaneGeometry(0.42, 0.42, 1, 3);
-      capeGeo.translate(0, -0.21, 0);
-      capeGeo.rotateY(Math.PI / 2);
-      this.cape = new THREE.Mesh(capeGeo, new THREE.MeshStandardMaterial({ color: this.skin.cape, roughness: 0.95, side: THREE.DoubleSide, flatShading: true }));
-      this.cape.position.set(-0.17, 0.5, 0);
-      this.body.add(this.cape);
-    }
-    if (this.skin.head === 'crown') {
-      const trim = new THREE.Mesh(cyl(0.21, 0.21, 0.05, 12), new THREE.MeshStandardMaterial({ color: '#F1ECE2', roughness: 1 }));
-      trim.position.y = 0.5;
-      this.body.add(trim);
-    }
-  }
-
-  // Robe for the wizard, bell gown for the princess. Both hide the legs and swing a little.
-  buildGown(rng, robe) {
-    const k = new Kit(rng);
-    k.add(box(0.1, 0.08, 0.1), '#3A2A22', { y: 0.04, z: -0.07 });
-    k.add(box(0.1, 0.08, 0.1), '#3A2A22', { y: 0.04, z: 0.07 });
-    this.body.add(new THREE.Mesh(k.build(), this.clothMat));
-    this.tabard = new THREE.Mesh(robe ? cyl(0.16, 0.25, 0.44, 12) : cyl(0.15, 0.3, 0.4, 14), this.tabardMat);
-    this.tabard.position.y = robe ? 0.25 : 0.23;
-    this.body.add(this.tabard);
-    const s = new Kit(rng);
-    for (const z of [-0.19, 0.19]) {
-      s.add(blob(0.085, 0), this.skin.tabard, { y: 0.4, z });
-      s.add(blob(0.045, 0), SKIN, { y: 0.31, z: z * 1.05, x: 0.05 });
-    }
-    s.add(cyl(0.165, 0.165, 0.03, 12), robe ? GOLD : '#F1ECE2', { y: 0.38 });
-    this.body.add(new THREE.Mesh(s.build(), this.clothMat));
-  }
-
-  buildHelm(rng, head) {
-    const h = new Kit(rng);
-    h.add(cyl(0.2, 0.205, 0.38, 12), WHITE, { y: 0.19, vary: 0.05 });
-    h.add(dome(0.2, 0.38, 0.25), WHITE);
-    h.add(box(0.03, 0.16, 0.05), WHITE, { x: 0.2, y: 0.12 });
-    this.helm.add(new THREE.Mesh(h.build(), this.armorMat));
-    const slit = new THREE.Mesh(box(0.03, 0.035, 0.27), this.darkMat);
-    slit.position.set(0.195, 0.25, 0);
-    this.helm.add(slit);
-    if (head === 'crown') {
-      const c = new Kit(rng);
-      c.add(cyl(0.215, 0.215, 0.06, 14), GOLD, { y: 0.4, vary: 0.02 });
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        c.add(cone(0.035, 0.09, 5), GOLD, { x: Math.cos(a) * 0.2, z: Math.sin(a) * 0.2, y: 0.47 });
-      }
-      c.add(blob(0.03, 0), '#C4553B', { x: 0.215, y: 0.4 });
-      this.helm.add(new THREE.Mesh(c.build(), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.35, metalness: 0.6 })));
-      return;
-    }
-    const p = new Kit(rng);
-    if (head === 'crest') {
-      p.add(box(0.36, 0.16, 0.035), WHITE, { x: -0.04, y: 0.48 });
-      p.add(cone(0.05, 0.14, 4), WHITE, { x: 0.15, y: 0.5, rz: -0.9 });
-    } else {
-      p.add(blob(0.075, 0), WHITE, { x: -0.04, y: 0.45 });
-      p.add(blob(0.065, 0), WHITE, { x: -0.12, y: 0.47 });
-      p.add(blob(0.05, 0), WHITE, { x: -0.19, y: 0.43 });
-    }
-    const geo = p.build();
-    geo.translate(0.04, -0.42, 0);
-    this.plume = new THREE.Mesh(geo, this.plumeMat);
-    this.plume.position.set(-0.04, 0.42, 0);
-    this.plumeMat.vertexColors = true;
-    this.helm.add(this.plume);
-  }
-
-  buildHat(rng) {
-    const f = new Kit(rng);
-    f.add(blob(0.17, 1), SKIN, { y: 0.16, sy: 1.05 });
-    f.add(box(0.02, 0.035, 0.03), '#1C1B1D', { x: 0.16, y: 0.2, z: -0.06 });
-    f.add(box(0.02, 0.035, 0.03), '#1C1B1D', { x: 0.16, y: 0.2, z: 0.06 });
-    this.helm.add(new THREE.Mesh(f.build(), this.clothMat));
-    const b = new Kit(rng);
-    b.add(cone(0.15, 0.3, 8), '#F1ECE2', { x: 0.1, y: 0.0, rx: Math.PI, sz: 1.2 });
-    const beard = b.build();
-    beard.translate(0, -0.12, 0);
-    this.beard = new THREE.Mesh(beard, this.clothMat);
-    this.beard.position.set(0, 0.12, 0);
-    this.helm.add(this.beard);
-    const hat = new Kit(rng);
-    hat.add(cyl(0.29, 0.3, 0.035, 16), this.skin.tabard, { y: 0.3 });
-    hat.add(cyl(0.16, 0.2, 0.06, 12), GOLD, { y: 0.34 });
-    hat.add(cone(0.18, 0.34, 12), this.skin.tabard, { y: 0.52 });
-    this.helm.add(new THREE.Mesh(hat.build(), this.clothMat));
-    const tip = new Kit(rng);
-    tip.add(cone(0.075, 0.2, 8), this.skin.tabard, { y: 0.1 });
-    tip.add(blob(0.03, 0), GOLD, { y: 0.21 });
-    this.plume = new THREE.Mesh(tip.build(), this.clothMat);
-    this.plume.position.set(0, 0.62, 0);
-    this.helm.add(this.plume);
-  }
-
-  buildCirclet(rng) {
-    const f = new Kit(rng);
-    f.add(blob(0.18, 1), SKIN, { y: 0.17 });
-    f.add(box(0.02, 0.035, 0.03), '#1C1B1D', { x: 0.17, y: 0.2, z: -0.06 });
-    f.add(box(0.02, 0.035, 0.03), '#1C1B1D', { x: 0.17, y: 0.2, z: 0.06 });
-    f.add(dome(0.2, 0.17, 0.9), this.skin.plume, { x: -0.03 });
-    f.add(cyl(0.195, 0.195, 0.035, 14), GOLD, { y: 0.29 });
-    f.add(cone(0.03, 0.08, 5), GOLD, { x: 0.18, y: 0.34 });
-    this.helm.add(new THREE.Mesh(f.build(), this.clothMat));
-    // The two plaits hang from one pivot so they can swing together.
-    const p = new Kit(rng);
-    for (const z of [-0.17, 0.17]) {
-      p.add(blob(0.065, 0), this.skin.plume, { x: -0.06, y: -0.04, z });
-      p.add(blob(0.05, 0), this.skin.plume, { x: -0.07, y: -0.12, z });
-    }
-    this.plume = new THREE.Mesh(p.build(), this.clothMat);
-    this.plume.position.set(0, 0.2, 0);
-    this.helm.add(this.plume);
-  }
-
-  buildTool(rng, tool, royal) {
-    const l = new Kit(rng);
-    if (tool === 'staff') {
-      l.add(cyl(0.026, 0.03, 1.24, 6), '#6B4A2F', { y: 0.62 });
-      l.add(blob(0.075, 0), '#5A3E26', { y: 1.27 });
-      l.add(blob(0.035, 0), '#4F7A3A', { y: 1.3, x: 0.06, z: 0.02 });
-    } else {
-      l.add(cyl(0.024, 0.028, 0.3, 6), '#5E3E24', { y: 0.15 });
-      l.add(cone(0.085, 0.1, 10), royal ? GOLD : '#9AA2AA', { y: 0.33, rx: Math.PI });
-      l.add(cyl(0.016, 0.036, 0.92, 7), tool === 'pennon' ? '#E9DCC0' : '#B98A55', { y: 0.84 });
-      l.add(cone(0.02, 0.12, 6), royal ? GOLD : '#C8CED4', { y: 1.3 });
-    }
-    this.lance.add(new THREE.Mesh(l.build(), this.lanceMat));
-    if (tool === 'pennon') {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, -0.12, 0, 0.26, -0.06, 0], 3));
-      g.computeVertexNormals();
-      this.pennon = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: this.skin.tabard, side: THREE.DoubleSide, roughness: 1 }));
-      this.pennon.position.y = 1.18;
-      this.lance.add(this.pennon);
-    }
-  }
-
-  setArmor(color) {
-    this.armorMat.color.copy(color);
   }
 
   onLand(perfect) {
@@ -373,14 +156,10 @@ export class Knight {
     this.body.scale.set(sxz, sy, sxz);
     this.body.rotation.z = -lean;
 
-    const tiltPhase = (now % 5.3) / 5.3;
-    const tilt = tiltPhase > 0.82 ? Math.sin(((tiltPhase - 0.82) / 0.18) * Math.PI) * 0.16 : 0;
-    this.helm.rotation.x = sim.mode === 'idle' ? tilt : 0;
-
     this.root.rotation.set(0, this.facingAngle, 0);
     if (sim.mode === 'grail') this.rejoice(sim.modeTime);
     if (fall && fall.drop && fall.t >= fall.hang) this.poseDrop(fall, -pos.y);
-    else if (fall) this.poseFall(fall, dt, now);
+    else if (fall) this.poseFall(fall, dt);
     this.updateCloth(sim, dt, now);
     this.updateLance(sim, dt, now);
   }
@@ -421,7 +200,7 @@ export class Knight {
   }
 
   // Over the edge or flat on the face, then a hard stop, and there the hero stays.
-  poseFall(fall, dt, now) {
+  poseFall(fall, dt) {
     this.down = fall.t < fall.thud ? 0 : this.down + dt;
     const onBack = fall.kind === 'edge';
     // A face plant tips a little past level: the helm digs in and the heels stay up.
@@ -479,34 +258,20 @@ export class Knight {
     return -low - 0.02;
   }
 
-  // Wind and inertia on the soft parts: plume, cloth, cape, pennon, beard.
+  // Wind and inertia on the soft parts: plume, cape, free arm, pennon.
   updateCloth(sim, dt, now) {
+    if (this.pennon) wavePennon(this.pennon, now);
+    if (!this.model) return;
     const air = inAir(sim) || (sim.mode === 'falling' && sim.fall.drop) ? 1 : 0.8 * (this.gust || 0);
-    const gust = Math.sin(now * 0.7) * 0.5 + Math.sin(now * 1.9 + 1.3) * 0.3;
     const land = this.landT < 0.5 ? Math.exp(-this.landT * 9) * Math.cos(this.landT * 30) : 0;
-    if (this.model) {
-      const { uTime, uAir, uLand, uArm, uOut } = this.model.sway;
-      uTime.value = now % 600;
-      uAir.value += (air - uAir.value) * (1 - Math.exp(-dt * 16));
-      const [back, out] = this.skin.swing || SWING;
-      const swing = 1 - Math.exp(-dt * 14);
-      uArm.value += (-THREE.MathUtils.degToRad(back) * air - uArm.value) * swing;
-      uOut.value += (Math.tan(THREE.MathUtils.degToRad(out)) * air - uOut.value) * swing;
-      uLand.value = land;
-      if (this.pennon) wavePennon(this.pennon, now);
-      return;
-    }
-    if (this.plume) {
-      this.plume.rotation.z = 0.07 * Math.sin(now * 3.1) + 0.05 * gust + air * 0.35 - land * 0.25;
-      this.plume.rotation.x = 0.05 * Math.sin(now * 2.3 + 0.8);
-    }
-    if (this.beard) this.beard.rotation.z = 0.06 * Math.sin(now * 2.6) + air * 0.25;
-    if (this.tabard) {
-      const f = 1 + 0.025 * Math.sin(now * 5.3) * (0.4 + air) + land * 0.05;
-      this.tabard.scale.set(f, 1, 2 - f);
-    }
-    if (this.cape) this.cape.rotation.z = -0.12 - 0.06 * Math.sin(now * 2.2) - air * 0.55 + land * 0.2;
-    if (this.pennon) this.pennon.rotation.y = 0.45 * Math.sin(now * 8.5) + 0.2 * gust;
+    const { uTime, uAir, uLand, uArm, uOut } = this.model.sway;
+    uTime.value = now % 600;
+    uAir.value += (air - uAir.value) * (1 - Math.exp(-dt * 16));
+    const [back, out] = this.skin.swing || SWING;
+    const swing = 1 - Math.exp(-dt * 14);
+    uArm.value += (-THREE.MathUtils.degToRad(back) * air - uArm.value) * swing;
+    uOut.value += (Math.tan(THREE.MathUtils.degToRad(out)) * air - uOut.value) * swing;
+    uLand.value = land;
   }
 
   // Poses the lance arm for the way the lance points: shoulder, elbow, wrist. The fist never
@@ -573,7 +338,7 @@ export class Knight {
     this.lanceButt.copy(this.hand).addScaledVector(this.lanceDir, -hold);
     this.lance.position.copy(this.lanceButt);
     this.lance.quaternion.setFromUnitVectors(Y_AXIS, this.lanceDir);
-    if (this.model && this.pennon) {
+    if (this.pennon) {
       // The painted pennon turns about the shaft so its face is always toward the player.
       const v = this.tmpDir.copy(this.viewDir);
       v.applyQuaternion(this.tmpQuat.copy(this.root.quaternion).invert());
@@ -585,7 +350,6 @@ export class Knight {
   setRally(amount, dt) {
     this.rallyGlow += (amount - this.rallyGlow) * (1 - Math.exp(-dt * 8));
     if (this.model) this.model.material.emissiveIntensity = 0.14 + 0.3 * this.rallyGlow;
-    this.tabardMat.color.copy(this.tabardBase).lerp(this.tabardBright, this.rallyGlow);
   }
 
   lanceTip(out) {

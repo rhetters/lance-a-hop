@@ -1,0 +1,124 @@
+/* The Hear ye scroll. */
+
+/* The pinned parchment beside the settings, and the scroll that opens from it. */
+.notice {
+  position: absolute;
+  z-index: 4;
+  top: calc(env(safe-area-inset-top) + 11px);
+  left: calc(env(safe-area-inset-left) + 70px);
+  width: 54px;
+  height: 55px;
+  background: url('../../assets/art/notice.webp') center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(60, 40, 10, 0.35));
+}
+
+.notice::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.notice:active {
+  transform: translateY(2px) scale(0.93);
+}
+
+.on-menu.on-sheet .notice {
+  visibility: hidden;
+}
+
+.scroll {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(30, 18, 6, 0.55);
+}
+
+.scroll-page {
+  position: relative;
+  width: min(100%, 360px);
+  max-height: 100%;
+  padding: 26px 24px 18px;
+  overflow-y: auto;
+  border: 3px solid #6b431c;
+  border-width: 0 3px;
+  background: linear-gradient(90deg, #d9b77e, #fbeccb 9% 91%, #d9b77e);
+  box-shadow: inset 0 16px 12px -10px #8a5a2a, inset 0 -16px 12px -10px #8a5a2a, 0 0 0 5px #a9773c, 0 12px 22px rgba(0, 0, 0, 0.45);
+  border-radius: 12px;
+  color: var(--umber);
+  text-align: center;
+  animation: unroll 260ms var(--settle);
+}
+
+@keyframes unroll {
+  from { clip-path: inset(48% -5%); }
+  to { clip-path: inset(-5%); }
+}
+
+.scroll h2 {
+  margin: 0;
+  color: #a8321f;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1;
+}
+
+.scroll h3 {
+  margin: 14px 0 4px;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 21px;
+}
+
+.scroll ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scroll li {
+  margin-bottom: 7px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.scroll dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 17px;
+  text-align: left;
+}
+
+.scroll dt {
+  font-weight: 500;
+}
+
+.scroll dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+}
+
+.scroll .r-again {
+  --tall: 52px;
+  margin-top: 18px;
+}
+
+.gift {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 9px 16px 11px;
+  border-radius: 10px;
+  background: #c8321f;
+  box-shadow: 0 3px 0 #7c140b;
+  color: #fff1cc;
+  font-weight: 800;
+  font-size: 17px;
+  text-decoration: none;
+}

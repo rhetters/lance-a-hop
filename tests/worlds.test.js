@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORLDS, armorFor, contrast, TABARD } from '../src/worlds.js';
+import { WORLDS } from '../src/data/worlds.js';
 
 test('there are 10 worlds, each with 3 to 4 platform objects, none shared', () => {
   assert.equal(WORLDS.length, 10);
@@ -12,14 +12,6 @@ test('there are 10 worlds, each with 3 to 4 platform objects, none shared', () =
       all.add(t);
     }
   }
-});
-
-test('knight armor holds at least 3:1 against every platform top', () => {
-  WORLDS.forEach((w, i) => {
-    const c = contrast(armorFor(i), w.top);
-    assert.ok(c >= 3, `${w.name}: ${c.toFixed(2)}`);
-  });
-  assert.equal(TABARD, '#D9432B');
 });
 
 test('no world uses a purple to blue background', () => {

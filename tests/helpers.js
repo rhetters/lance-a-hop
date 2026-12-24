@@ -1,5 +1,5 @@
 import { chargeForDistance } from '../src/sim/jump.js';
-import { JUMP } from '../src/config.js';
+import { JUMP } from '../src/data/config.js';
 
 // Holds for exactly the ticks needed to cover `distance`, rounding to the nearest tick.
 export function hopTo(sim, distance) {
@@ -19,4 +19,9 @@ export function hopTo(sim, distance) {
 export function distanceToNext(sim) {
   const next = sim.gen.get(sim.cur + 1);
   return Math.hypot(next.x - sim.pos.x, next.z - sim.pos.z);
+}
+
+// Puts what a work costs into a save.
+export function bank(save, cost) {
+  for (const [res, n] of Object.entries(cost)) save[res] = (save[res] || 0) + n;
 }

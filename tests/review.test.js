@@ -1,4 +1,5 @@
-// Automates the text side of the Section 3 review. Visual checks still need screenshots.
+// Holds everything shipped to the writing and design rules in docs/game-design.md. How things look
+// still needs a look.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -41,8 +42,10 @@ test('no exclamation marks in UI strings', () => {
   const html = readFileSync('index.html', 'utf8').replace(/<!doctype[^>]*>/i, '').replace(/<!--[\s\S]*?-->/g, '');
   const visible = html.replace(/<[^>]+>/g, ' ');
   assert.ok(!visible.includes('!'), 'index.html text');
-  const ui = besides(readFileSync('src/ui/ui.js', 'utf8'));
-  for (const m of ui.matchAll(/'([^'\n]*)'/g)) assert.ok(!m[1].includes('!'), `ui string ${m[1]}`);
+  for (const f of [...files('src/ui'), 'src/data/notices.js', 'src/data/heroes.js'].filter((name) => name.endsWith('.js'))) {
+    const code = besides(readFileSync(f, 'utf8'));
+    for (const m of code.matchAll(/'([^'\n]*)'/g)) assert.ok(!m[1].includes('!'), `${f}: ${m[1]}`);
+  }
 });
 
 test('at most four custom glyphs and no icon libraries', () => {
@@ -65,8 +68,8 @@ test('no runtime CDN references', () => {
   }
 });
 
-test('no default fonts in the stylesheet', () => {
-  const css = readFileSync('src/ui/styles.css', 'utf8');
+test('no default fonts in the stylesheets', () => {
+  const css = files('src/ui/styles').map((f) => readFileSync(f, 'utf8')).join('');
   for (const f of ['Inter', 'Roboto', 'Arial', 'Open Sans', 'system-ui', '-apple-system']) {
     assert.ok(!css.includes(f), f);
   }

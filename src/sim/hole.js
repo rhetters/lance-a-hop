@@ -1,5 +1,5 @@
-import { FALL, WORLD } from '../config.js';
-import { WORLDS, isOpen } from '../worlds.js';
+import { FALL, WORLD } from '../data/config.js';
+import { WORLDS, isOpen } from '../data/worlds.js';
 
 // Where the floor has fallen in. The drawing and the falls both work from these same lines, so
 // what looks like a hole always is one. A world open from end to end has no floor to break.

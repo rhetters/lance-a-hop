@@ -1,4 +1,4 @@
-import { JUMP } from '../config.js';
+import { JUMP } from '../data/config.js';
 
 export function chargeFromHold(holdTime, cfg = JUMP) {
   if (!(holdTime > 0)) return 0;

@@ -1,4 +1,4 @@
-import { hasArt } from './art.js';
+import { hasArt } from '../assets/art.js';
 
 // Where everything stands on the painted hill: foot point and width, in percent of the picture.
 // Each stands on open ground and none covers another. A building that grows keeps its plot. Quoted keys keep it readable as JSON.

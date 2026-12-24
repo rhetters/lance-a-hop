@@ -1,11 +1,11 @@
-# Cuts the shipped pictures in src/art out of the owner's paintings in art/source.
-# Run from the repo root: python scripts/prepare_art.py   (needs Pillow and numpy)
+# Cuts the shipped pictures in src/assets/art out of the owner's paintings in art/paintings.
+# Run from the repo root: python art/tools/prepare_art.py   (needs Pillow and numpy)
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-SRC = Path('art/source')
-OUT = Path('src/art')
+SRC = Path('art/paintings')
+OUT = Path('src/assets/art')
 OUT.mkdir(parents=True, exist_ok=True)
 
 
@@ -119,10 +119,6 @@ def fit(img, size):
     return out
 
 
-def rg(r, g, b):
-    return r - g
-
-
 # ---------------------------------------------------------------- menu
 def menu():
     bg = Image.open(SRC / 'menu-background.jpg').convert('RGB')
@@ -131,8 +127,6 @@ def menu():
     a = np.asarray(mock).astype(float)
 
     # Stumps. The knight's stump gets a clean top borrowed from the left stump.
-    x0, y0, x1, y1 = 150, 1340, 1100, 1575
-    stage = (150, 1350, 1100, 1575)
     left = (364, 1637 - 300, 151, 81.5)
     mid = (618, 1451 - 300, 172, 79)
     canvas = mock.copy()

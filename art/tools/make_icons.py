@@ -1,11 +1,11 @@
 """Makes the app icons from the game's own paintings: Sir Lance-a-Hop before the hills of the menu.
-Run from the repo root: python scripts/make_icons.py (needs Pillow and numpy)."""
+Run from the repo root: python art/tools/make_icons.py (needs Pillow and numpy)."""
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
 
-ART = Path('src/art')
+ART = Path('src/assets/art')
 OUT = Path('public/icons')
 S = 1024
 

@@ -1,7 +1,7 @@
 import { TUNES, songNames } from './tunes.js';
 
-// The owner's own music, by file name. See src/music/README.md.
-const FILES = import.meta.glob('../music/*.{mp3,ogg,m4a}', { eager: true, query: '?url', import: 'default' });
+// The owner's own music, by file name. See src/assets/music/README.md.
+const FILES = import.meta.glob('../assets/music/*.{mp3,ogg,m4a}', { eager: true, query: '?url', import: 'default' });
 const SONGS = new Map(Object.entries(FILES).map(([path, url]) => [path.split('/').pop().replace(/\.\w+$/, ''), url]));
 const NAMES = songNames([...SONGS.keys()]);
 

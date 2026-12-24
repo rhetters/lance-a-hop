@@ -1,5 +1,5 @@
-import { GEN, JUMP, WORLD, ROYAL, PICKUP, QUEST } from '../config.js';
-import { WORLDS } from '../worlds.js';
+import { GEN, JUMP, WORLD, ROYAL, PICKUP, QUEST } from '../data/config.js';
+import { WORLDS } from '../data/worlds.js';
 import { mulberry32, hash2 } from './rng.js';
 
 export const AXES = [

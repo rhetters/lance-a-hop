@@ -1,4 +1,4 @@
-"""Strikes the game's gold coins: src/art/tok-gold.webp, and the bag they spill from (gold-bag.svg).
+"""Strikes the game's gold coins: src/assets/art/tok-gold.webp, and the bag they spill from (gold-bag.svg).
 
 Each coin is a relief lit from the upper left, like a real hammered one: worn, a little uneven, with
 a beaded rim and a crowned head's cross. Needs Pillow and numpy.
@@ -7,7 +7,7 @@ import base64, io, pathlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-ART = pathlib.Path(__file__).resolve().parent.parent / 'src' / 'art'
+ART = pathlib.Path(__file__).resolve().parents[2] / 'src' / 'assets' / 'art'
 N = 512
 RAMP = [(0, (52, 24, 6)), (.2, (112, 60, 12)), (.42, (176, 112, 26)), (.6, (216, 158, 48)), (.78, (240, 200, 92)), (.92, (253, 233, 160)), (1, (255, 249, 220))]
 

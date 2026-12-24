@@ -1,5 +1,7 @@
 const CACHE = 'lance-a-hop-__VERSION__';
 const FILES = __FILES__;
+// A file is the same whoever asks for it. Without this some servers' copies are not found again.
+const ANY = { ignoreSearch: true, ignoreVary: true };
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -22,10 +24,10 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   event.respondWith(
     caches.open(CACHE).then(async (c) => {
-      const hit = await c.match(req, { ignoreSearch: true });
+      const hit = await c.match(req, ANY);
       if (hit) return hit;
       if (req.mode === 'navigate') return c.match('./');
-      return (await caches.match(req, { ignoreSearch: true })) || fetch(req);
+      return (await caches.match(req, ANY)) || fetch(req);
     }),
   );
 });

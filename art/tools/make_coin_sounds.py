@@ -1,7 +1,7 @@
-"""Cuts the coin sounds in src/sounds from four recordings of real coins (CB Sound Design, Essential
+"""Cuts the coin sounds in src/assets/sounds from three recordings of real coins (CB Sound Design, Essential
 Sounds Vol.01 Coins, in the Sonniss GDC 2023 bundle, royalty-free).
 
-    python scripts/make_coin_sounds.py "<folder with the four recordings>"
+    python art/tools/make_coin_sounds.py "<folder with the three recordings>"
 
 Everything plays a little slower than recorded, which makes small change sound like heavy gold.
 """
@@ -9,7 +9,7 @@ import pathlib, sys, wave
 import numpy as np
 
 SRC = pathlib.Path(sys.argv[1])
-OUT = pathlib.Path(__file__).resolve().parent.parent / 'src' / 'sounds'
+OUT = pathlib.Path(__file__).resolve().parents[2] / 'src' / 'assets' / 'sounds'
 R = 48000
 
 
@@ -58,7 +58,7 @@ def save(name, x, drive=2.6):
     print(f'{name}: {len(x) / R:.2f}s, centre {int((s * f).sum() / s.sum())} Hz, loudness {np.sqrt((x ** 2).mean()):.3f}')
 
 
-loose, spin, hand, many = map(read, ('coins_9.wav', 'falling_coins_rotation_1.wav', 'handling_coins_7.wav', 'many_coins_12.wav'))
+loose, hand, many = map(read, ('coins_9.wav', 'handling_coins_7.wav', 'many_coins_12.wav'))
 
 # One coin, and another much like it. The owner's picks: both bright, with no thump of the table.
 for name, near, fade, speed in (('coin-1', 0.12, 0.15, 0.72), ('coin-2', 0.29, 0.1, 0.85)):

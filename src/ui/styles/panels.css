@@ -1,0 +1,483 @@
+/* Results, pause and settings. */
+
+/* Panels at the foot of the screen: results, pause, settings. All from the same painted pieces. */
+.sheet,
+.results {
+  position: absolute;
+  z-index: 7;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 7px calc(env(safe-area-inset-bottom) + 28px);
+  text-align: right;
+  animation: rise 150ms var(--settle);
+}
+
+.r-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  --side: 26px;
+  padding: 44px var(--side) 0;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(20, 14, 4, 0.45);
+}
+
+.r-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: 58px;
+  border-image: url('../../assets/art/panel.webp') 122 fill / 58px;
+}
+
+.r-panel > * {
+  position: relative;
+}
+
+.r-world {
+  position: absolute;
+  top: -31px;
+  left: 50%;
+  width: 278px;
+  height: 65px;
+  margin: 0 0 0 -139px;
+  background: url('../../assets/art/r-ribbon.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 27px;
+  line-height: 44px;
+}
+
+.r-head {
+  width: 196px;
+  height: 148px;
+  background: url('../../assets/art/r-shield.webp') center / 100% 100% no-repeat;
+}
+
+.r-score {
+  position: absolute;
+  inset: 64px 0 auto;
+  height: 42px;
+  background: linear-gradient(#fff0a8 18%, #f3bf45 52%, #b8741a 84%) center / 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 1px #3a1f08);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 42px;
+  line-height: 42px;
+  letter-spacing: -1px;
+}
+
+.r-score.is-long {
+  font-size: 36px;
+}
+
+.r-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 107px;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 27px;
+}
+
+/* The bag stands in the shield, over what it holds. */
+.r-bag {
+  position: absolute;
+  left: 50%;
+  top: 13px;
+  width: 64px;
+  aspect-ratio: 336 / 296;
+  margin-left: -32px;
+  background: url('../../assets/art/gold-bag.svg') center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(20, 10, 0, 0.5));
+  transform-origin: 50% 100%;
+}
+
+/* People and the town, one on either side of the gold. */
+.r-side {
+  position: absolute;
+  z-index: 1;
+  top: 100px;
+  /* Midway between the laurels and the gold line down the side of the panel. */
+  left: max(25px, calc(25% - 78px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 46px;
+  padding: 0;
+  border-width: 15px;
+  color: var(--cream);
+  text-shadow: 0 2px 2px rgba(50, 20, 5, 0.75);
+}
+
+.r-side.side-village {
+  right: max(25px, calc(25% - 78px));
+  left: auto;
+}
+
+.r-side::before {
+  bottom: 9px;
+  width: 66px;
+}
+
+.r-side .side-name {
+  font-size: 17px;
+}
+
+.r-side small {
+  top: -56px;
+  right: -12px;
+}
+
+.r-side:active {
+  transform: translateY(3px) scale(0.98);
+}
+
+.r-bag.bump {
+  animation: bag 150ms ease-out;
+}
+
+@keyframes bag {
+  40% { transform: scale(1.12, 0.92); }
+}
+
+.is-best .r-head {
+  filter: drop-shadow(0 0 9px rgba(255, 205, 90, 0.75));
+}
+
+.r-minor {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1.16fr;
+  gap: 16px 8px;
+  margin: 22px 0 17px;
+}
+
+.r-minor div {
+  position: relative;
+  height: 56px;
+  border-radius: 9px;
+  background: rgba(9, 20, 34, 0.62);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(92, 132, 178, 0.55);
+}
+
+.r-minor dt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -11px;
+  height: 25px;
+  color: #f3dfb0;
+  font-family: var(--name);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.r-tag dt {
+  left: 2px;
+  right: 1px;
+  color: var(--umber);
+  font-weight: 700;
+}
+
+.r-tag-best dt {
+  padding-left: 22px;
+  background: url('../../assets/art/r-best.webp') center / 100% 100% no-repeat;
+}
+
+.r-tag-streak dt {
+  padding-left: 19px;
+  background: url('../../assets/art/r-streak.webp') center / 100% 100% no-repeat;
+  line-height: 25px;
+}
+
+.r-minor dd {
+  margin: 0;
+  padding-top: 18px;
+  color: var(--cream);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 32px;
+}
+
+.r-minor .tok {
+  width: 20px;
+  height: 20px;
+}
+
+.r-tag-best .tok {
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+
+/* A line of its own under the rest. */
+.r-minor .r-haul {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+}
+
+.r-minor .r-haul dt {
+  position: static;
+  height: auto;
+}
+
+.r-haul dd {
+  flex: 1;
+  display: flex;
+  justify-content: space-around;
+  padding: 0;
+  font-size: 18px;
+}
+
+.r-haul dd span {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+/* The foot of a panel: the main button in the middle of the wooden frame, planks at its sides. */
+.foot {
+  --tall: clamp(50px, calc(var(--u) * 0.13), 61px);
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  height: var(--tall);
+  margin: 0 calc(var(--side) * -1) calc(12px - var(--tall) / 2);
+  padding: 0 29px;
+}
+
+.r-again {
+  grid-column: 2;
+  width: clamp(120px, calc(var(--u) * 0.325), 216px);
+  height: var(--tall);
+  padding-bottom: 3px;
+  background: url('../../assets/art/r-again.webp') center / 100% 100% no-repeat;
+  color: #fbeccb;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: clamp(22px, calc(var(--u) * 0.057), 27px);
+  text-shadow: 0 2px 2px rgba(50, 5, 0, 0.8);
+  white-space: nowrap;
+}
+
+.plank {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  grid-row: 1;
+  width: min(100% - 6px, 142px);
+  height: 36px;
+  padding: 0 0 2px;
+  background: url('../../assets/art/plank.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(20, 10, 2, 0.55));
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: clamp(14px, calc(var(--u) * 0.037), 18px);
+  white-space: nowrap;
+}
+
+.plank::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+
+.to-left::before {
+  content: '';
+  width: 20px;
+  height: 16px;
+  background: url('../../assets/art/plank-arrow.webp') center / contain no-repeat;
+}
+
+.plank-anew {
+  grid-column: 3;
+}
+
+@media (min-width: 560px) and (min-height: 900px) {
+  .plank-anew {
+    background-image: url('../../assets/art/r-anew.webp');
+  }
+}
+
+.r-again:active,
+.plank:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.sheet {
+  cursor: default;
+}
+
+.sheet .r-panel {
+  --side: 40px;
+  padding: 58px var(--side) 0;
+}
+
+.sheet .r-world {
+  width: 296px;
+  height: 69px;
+  margin-left: -148px;
+  line-height: 47px;
+}
+
+.sheet-pause .r-world {
+  font-size: 22px;
+}
+
+.opts {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 21px;
+}
+
+/* A sunken slot for the name, with the switch set into its right end. The whole slot is the button,
+   unless it has a slider in it. */
+.opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 46px;
+  padding: 0 6px 0 14px;
+  border-radius: 9px;
+  background: rgba(9, 20, 34, 0.62);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), 0 1.5px 0 rgba(72, 116, 164, 0.7);
+  color: #f3dfb0;
+  font-family: var(--name);
+  font-weight: 600;
+  font-size: 21px;
+  text-align: left;
+}
+
+.opt .state {
+  width: clamp(68px, calc(var(--u) * 0.215), 104px);
+  height: 43px;
+  background: url('../../assets/art/switch-cream.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 40px;
+  text-align: center;
+}
+
+.sheet-settings .opt .state {
+  width: clamp(68px, calc(var(--u) * 0.215), 98px);
+  height: 48px;
+  margin-right: -10px;
+  background-image: url('../../assets/art/switch-gold.webp');
+  line-height: 45px;
+}
+
+.opt[aria-pressed='false'] .state,
+.state[aria-pressed='false'] {
+  filter: saturate(0.35) brightness(0.72);
+}
+
+button.opt:active .state,
+button.state:active {
+  transform: scale(0.96);
+}
+
+.opt-level .opt-name {
+  flex: 0 0 68px;
+}
+
+.opt .state {
+  flex-shrink: 0;
+}
+
+.opt-level input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 44px;
+  margin: 0 8px 0 0;
+  background: none;
+  appearance: none;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.opt-level input::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #e9b94a, #f6dc8c) 0 / calc(12px + (100% - 24px) * var(--at, 1)) 100% no-repeat, #0a1624;
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(120, 160, 205, 0.45);
+}
+
+.opt-level input::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #e9b94a, #f6dc8c) 0 / calc(12px + (100% - 24px) * var(--at, 1)) 100% no-repeat, #0a1624;
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(120, 160, 205, 0.45);
+}
+
+.opt-level input::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: -7px;
+  border: 2px solid #8a5a1c;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff0b8, #ecbf52 48%, #bd8224);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  appearance: none;
+}
+
+.opt-level input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #8a5a1c;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff0b8, #ecbf52 48%, #bd8224);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.opt-level input.is-off {
+  filter: saturate(0.35) brightness(0.72);
+}
+
+#opt-reset {
+  width: clamp(142px, calc(var(--u) * 0.37), 216px);
+  font-size: clamp(17px, calc(var(--u) * 0.045), 23px);
+}
+
+.confirm {
+  align-self: stretch;
+  margin-top: -14px;
+}
+
+.confirm span {
+  display: block;
+  margin-bottom: 6px;
+  color: #f3dfb0;
+  font-family: var(--name);
+  font-weight: 600;
+  font-size: 18px;
+}

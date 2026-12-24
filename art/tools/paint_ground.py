@@ -1,6 +1,6 @@
 """Paints the ground of the stages after the River. Each is one square that repeats without a seam.
 
-Run through prepare_art.py: python scripts/prepare_art.py stages
+Run through prepare_art.py: python art/tools/prepare_art.py stages
 """
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter

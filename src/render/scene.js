@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { CAMERA, GEN, SCENE, WORLD, SQUISH, PICKUP, QUEST, FALL } from '../config.js';
-import { WORLDS, armorFor, inkFor, isOpen } from '../worlds.js';
-import { HEROES, gatherFrom, pickupKind } from '../heroes.js';
+import { CAMERA, GEN, SCENE, WORLD, SQUISH, PICKUP, QUEST, FALL } from '../data/config.js';
+import { WORLDS, inkFor, isOpen } from '../data/worlds.js';
+import { HEROES, gatherFrom, pickupKind } from '../data/heroes.js';
 import { worldOf } from '../sim/generation.js';
 import { Knight } from './knight.js';
 import { Effects } from './effects.js';
@@ -66,15 +66,12 @@ export class GameRenderer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.scene = new THREE.Scene();
-    this.palettes = WORLDS.map((w, i) => ({
+    this.palettes = WORLDS.map((w) => ({
       sky: new THREE.Color(w.sky),
       hazard: new THREE.Color(w.hazard),
       key: new THREE.Color(w.key),
-      armor: new THREE.Color(armorFor(i)),
-      accent: new THREE.Color(w.accent),
-      colors: { top: new THREE.Color(w.top), side: new THREE.Color(w.side), accent: new THREE.Color(w.accent) },
     }));
-    this.blend = { sky: new THREE.Color(), hazard: new THREE.Color(), key: new THREE.Color(), armor: new THREE.Color() };
+    this.blend = { sky: new THREE.Color(), hazard: new THREE.Color(), key: new THREE.Color() };
     this.fadeT = 1;
     this.camera = new THREE.OrthographicCamera(-5, 5, 10, -10, 0.1, 200);
     this.focus = new THREE.Vector3();
@@ -352,13 +349,11 @@ export class GameRenderer {
     bl.sky.copy(a.sky).lerp(b.sky, t);
     bl.hazard.copy(a.hazard).lerp(b.hazard, t);
     bl.key.copy(a.key).lerp(b.key, t);
-    bl.armor.copy(t < 0.5 ? a.armor : b.armor);
     this.scene.background = bl.sky;
     this.scene.fog.color.copy(bl.sky);
     this.hemi.color.copy(bl.sky).lerp(WHITE, 0.4);
     this.hemi.groundColor.copy(bl.hazard);
     this.sun.color.copy(bl.key);
-    this.knight.setArmor(bl.armor);
   }
 
   onEvent(e, sim) {
@@ -389,7 +384,7 @@ export class GameRenderer {
       case 'land': {
         const p = sim.gen.get(e.index);
         this.knight.onLand(e.kind === 'perfect');
-        this.effects.landing(e.x, e.z, p, WORLDS[p.world].landing);
+        this.effects.landing(e.x, e.z, WORLDS[p.world].landing);
         if (e.kind === 'perfect') this.effects.perfect(p, '#FFFFFF');
         const slot = this.byIndex.get(e.index);
         if (slot) slot.v -= e.kind === 'perfect' ? SQUISH.perfectImpulse : SQUISH.landImpulse;
@@ -412,7 +407,7 @@ export class GameRenderer {
       case 'joined': {
         const p = sim.gen.get(e.index);
         this.knight.onLand(false);
-        this.effects.landing(e.x, e.z, p, WORLDS[p.world].landing);
+        this.effects.landing(e.x, e.z, WORLDS[p.world].landing);
         this.effects.perfect(p, '#FFD65A');
         const slot = this.byIndex.get(e.index);
         if (slot) slot.v -= SQUISH.perfectImpulse;

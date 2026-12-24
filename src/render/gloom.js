@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAMERA, SCENE } from '../config.js';
+import { CAMERA, SCENE } from '../data/config.js';
 import { onward } from './ground.js';
 
 // The dark of the Mine, laid over the finished picture. It begins and ends where the Mine does, and

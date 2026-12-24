@@ -1,15 +1,16 @@
-import { WORLDS } from '../worlds.js';
-import { FALL } from '../config.js';
+import { WORLDS } from '../data/worlds.js';
+import { respectSilentSwitch } from '../platform/app.js';
+import { FALL } from '../data/config.js';
 import { ONCE, Songs } from './songs.js';
-import longFall from '../sounds/long-fall.mp3';
-import bigBubble from '../sounds/big-bubble.mp3';
-import tada from '../sounds/tada.mp3';
-import chime from '../sounds/chime.mp3';
-import coin1 from '../sounds/coin-1.wav';
-import coin2 from '../sounds/coin-2.wav';
-import coinsFew from '../sounds/coins-few.wav';
-import coinsSpend from '../sounds/coins-spend.wav';
-import coinsBag from '../sounds/coins-bag.wav';
+import longFall from '../assets/sounds/long-fall.mp3';
+import bigBubble from '../assets/sounds/big-bubble.mp3';
+import tada from '../assets/sounds/tada.mp3';
+import chime from '../assets/sounds/chime.mp3';
+import coin1 from '../assets/sounds/coin-1.wav';
+import coin2 from '../assets/sounds/coin-2.wav';
+import coinsFew from '../assets/sounds/coins-few.wav';
+import coinsSpend from '../assets/sounds/coins-spend.wav';
+import coinsBag from '../assets/sounds/coins-bag.wav';
 
 const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada, chime, 'coin-1': coin1, 'coin-2': coin2, 'coins-few': coinsFew, 'coins-spend': coinsSpend, 'coins-bag': coinsBag };
 // Seconds into the recording where each part lies, and how fast to play it.
@@ -53,9 +54,7 @@ export class Audio {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      try {
-        if (navigator.audioSession) navigator.audioSession.type = 'ambient';
-      } catch (e) { /* not supported */ }
+      respectSilentSwitch();
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.gain.value = this.sound ? this.loud : 0;
@@ -613,7 +612,7 @@ export class Audio {
   splash(hazardKind) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
-    if (['water', 'moat', 'mud'].includes(hazardKind)) {
+    if (['water', 'mud'].includes(hazardKind)) {
       this.knock(t, 1200, 0.6, 0.35, 0.35, 'lowpass');
       this.knock(t + 0.04, 3000, 1.5, 0.08, 0.25);
     } else if (hazardKind === 'cloud') {

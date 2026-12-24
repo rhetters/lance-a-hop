@@ -9,7 +9,7 @@ export function bindInput(el, { down, up, cancel, move }) {
     from = e;
     try {
       el.setPointerCapture(e.pointerId);
-    } catch (err) { /* capture is best effort */ }
+    } catch { /* capture is best effort */ }
     e.preventDefault();
     down(e);
   });
@@ -37,9 +37,4 @@ export function bindInput(el, { down, up, cancel, move }) {
   el.addEventListener('touchstart', (e) => {
     if (e.touches.length > 1) e.preventDefault();
   }, { passive: false });
-  return {
-    reset() {
-      active = null;
-    },
-  };
 }

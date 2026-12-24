@@ -1,6 +1,6 @@
 """Paints the platforms of the stages after the River: a top and a side to each, on one sheet.
 
-Run through prepare_art.py: python scripts/prepare_art.py stages
+Run through prepare_art.py: python art/tools/prepare_art.py stages
 """
 
 import numpy as np

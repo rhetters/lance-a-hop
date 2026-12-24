@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CAMERA, FALL, QUEST, SCENE } from '../config.js';
+import { CAMERA, FALL, QUEST, SCENE } from '../data/config.js';
 import { mulberry32, hash2 } from '../sim/rng.js';
 import { worldOf } from '../sim/generation.js';
 import { isHoled } from '../sim/hole.js';
-import { WORLDS } from '../worlds.js';
-import { art } from '../ui/art.js';
+import { WORLDS } from '../data/worlds.js';
+import { art } from '../assets/art.js';
 import { Ground, across, onward } from './ground.js';
 import { AFLOAT, BOTTOM, GATE, STAGES, kindOf, placeOf } from './stages.js';
 

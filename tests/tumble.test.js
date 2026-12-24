@@ -4,7 +4,7 @@ import { createSimulation } from '../src/sim/simulation.js';
 import { fallAt, planDrop, planFall, speedOf } from '../src/sim/tumble.js';
 import { holeGap, holeLines } from '../src/sim/hole.js';
 import { hopFromCharge } from '../src/sim/jump.js';
-import { FALL, SCENE } from '../src/config.js';
+import { FALL, SCENE } from '../src/data/config.js';
 
 // Every miss a player could make from the first platforms of many runs.
 function misses(fn) {

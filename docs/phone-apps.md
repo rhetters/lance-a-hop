@@ -1,0 +1,56 @@
+# The way to the phone stores
+
+The goal is a **free** app on Google Play and the App Store. Nothing here is started: each step waits for the
+owner's word.
+
+## The order
+
+1. **Leaderboards.** Needs a small server or a ready-made service, a way to name oneself, and a privacy text.
+2. **A way to leave a gift.** The button on the "Hear ye" scroll appears once `GIFT_LINK` in `src/data/notices.js` is
+   set. The owner chooses the service.
+3. **The store apps**, by wrapping this same game with Capacitor. The website goes on beside them.
+
+## One game, three homes
+
+The website, the iPhone app and the Android app run the same `dist/`. Do not copy the game or fork it for a
+store. Whatever must differ goes in `src/platform/`, where a function can ask which home it is in.
+
+| Subject | Now, on the web | What an app needs |
+|---|---|---|
+| Saving (`save.js`) | `localStorage` | iPhones can clear it when space is short. Keep a second copy in native storage and read it back if the first is gone |
+| Leaving and returning (`app.js`) | `visibilitychange`, `pagehide` | The same, checked on real phones |
+| Offline (`app.js`) | Service worker | None: the app carries its files. `keepOffline` must do nothing there |
+| Silent switch (`app.js`) | `navigator.audioSession` | Check on an iPhone |
+| Back button | Not handled | Android expects it: close a sheet, then the page, then leave |
+| Upright only | Asked for in the manifest | Set in each native project |
+| Links out (`GIFT_LINK`) | New tab | Open in the phone's browser |
+| Buzzing on a landing | Not possible on iPhone web | Possible, if the owner wants it |
+
+## Already right
+
+- Built with relative addresses (`base: './'`), so it runs from any folder, a native app's too.
+- Everything ships inside; no outside servers, tracking or accounts.
+- One place for input, saving and lifecycle. Notches and rounded corners are allowed for in the styles.
+- Icons are remade at any size from the paintings by `art/tools/make_icons.py`.
+
+## To settle on the way
+
+- **Size.** The build is about 56 MB, 46 of it songs. That is allowed, but a lower bit rate would halve it. On the web
+  songs stream; in an app they come along, and so play offline.
+- **Native folders.** Capacitor makes `ios/` and `android/` at the root. Keep them in the repo, without build output.
+  An iPhone build needs a Mac or a cloud build service.
+- **Accounts.** Apple charges yearly and Google once. The owner opens both accounts and holds the passwords and
+  signing keys. Keys never go in this repo.
+- **Gifts inside an app.** Both stores have rules on taking money outside their own payments, Apple's the stricter. Read
+  the current ones before the button ships in an app; it may have to be left out or go through the store.
+- **Rights.** See the end of `docs/art-and-sound.md`: the songs and four sounds need their source confirmed.
+- **Store page.** Name, short text, pictures from a phone, age rating, privacy answers.
+
+## To check on real phones
+
+Not yet confirmed on an iPhone:
+
+- a steady 60 frames a second on an iPhone 12 or older
+- "Tap to enter" and the music after it; the silent switch; a call in the middle of a quest
+- adding to the home screen, playing offline, turning the phone on its side
+- how the hop feels beside Leaplet on the same phone (`JUMP` and `CAMERA`; the owner decides)

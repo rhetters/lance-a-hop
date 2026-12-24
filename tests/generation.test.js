@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGenerator, worldOf } from '../src/sim/generation.js';
-import { GEN, JUMP, WORLD } from '../src/config.js';
-import { WORLDS } from '../src/worlds.js';
+import { GEN, JUMP, WORLD } from '../src/data/config.js';
+import { WORLDS } from '../src/data/worlds.js';
 
 const SEEDS = Array.from({ length: 24 }, (_, i) => 1 + i * 7919);
 const COUNT = 10000;

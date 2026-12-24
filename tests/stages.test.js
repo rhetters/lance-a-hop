@@ -1,16 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { WORLDS } from '../src/worlds.js';
+import { WORLDS } from '../src/data/worlds.js';
 import { GATE, STAGES, kindOf, placeOf } from '../src/render/stages.js';
 import { holeGap, holeLines, isHoled, overHole } from '../src/sim/hole.js';
 import { songNames } from '../src/audio/tunes.js';
 import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
-import { FALL, JUMP } from '../src/config.js';
+import { FALL, JUMP } from '../src/data/config.js';
 import { chargeForDistance } from '../src/sim/jump.js';
 
-const painted = (name) => existsSync(new URL(`../src/art/${name}.webp`, import.meta.url));
+const painted = (name) => existsSync(new URL(`../src/assets/art/${name}.webp`, import.meta.url));
 
 test('every stage is painted: ground, platforms, gateway and scenery', () => {
   assert.equal(STAGES.length, WORLDS.length);

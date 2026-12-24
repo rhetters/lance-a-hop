@@ -1,4 +1,4 @@
-import { art } from './art.js';
+import { art } from '../assets/art.js';
 
 // The painted party on the menu, one to a stump. Plume, cape, pennon and banner are drawn in thin
 // upright slices, each shifted a little, so cloth ripples from where it is tied.

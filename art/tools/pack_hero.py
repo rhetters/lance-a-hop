@@ -1,6 +1,6 @@
 # Packs a hero model into the small file the game loads.
-# Run from the repo root: python scripts/pack_hero.py lance   (needs Pillow and numpy)
-# In:  art/models/<name>.glb, uncompressed, facing +X.   Out: src/models/<name>.bin and .webp
+# Run from the repo root: python art/tools/pack_hero.py lance   (needs Pillow and numpy)
+# In:  art/models/<name>.glb, uncompressed, facing +X.   Out: src/assets/models/<name>.bin and .webp
 #
 # The figure is stood on the ground and scaled to HEIGHT. Every point also
 # gets six weights (plume, cape, left arm, forearm, whole lance arm, wrist), so the game can
@@ -287,8 +287,8 @@ def pack(name):
     norm = np.concatenate([(nor * 127).round().astype(np.int8), np.zeros((n, 1), np.int8)], 1)
     assert n < 65536
     out = struct.pack('<II', n, tri.size) + pos.astype('<f4').tobytes() + norm.tobytes() + q[:, :4].tobytes() + limbs.tobytes() + uv.astype('<f4').tobytes() + tri.astype('<u2').tobytes()
-    Path(f'src/models/{name}.bin').write_bytes(out)
-    img.resize((1024, 1024), Image.LANCZOS).save(f'src/models/{name}.webp', quality=86, method=5)
+    Path(f'src/assets/models/{name}.bin').write_bytes(out)
+    img.resize((1024, 1024), Image.LANCZOS).save(f'src/assets/models/{name}.webp', quality=86, method=5)
     print(name, n, 'points', len(tri), 'faces', int(pulled.sum()), 'cut free', len(out) // 1024, 'KB')
     return pos, c, w, tri
 

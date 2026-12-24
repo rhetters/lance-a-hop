@@ -67,12 +67,6 @@ export class Kit {
   }
 }
 
-// Solid of revolution from a bottom-to-top profile of [radius, y] pairs.
-export function lathe(profile, segments = 28) {
-  const pts = profile.map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y));
-  return new THREE.LatheGeometry(pts, segments);
-}
-
 export function dome(r, y, flat = 0.45) {
   const g = new THREE.SphereGeometry(r, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);
   g.scale(1, flat, 1);

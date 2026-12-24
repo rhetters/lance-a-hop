@@ -1,6 +1,6 @@
 """Paints the River stage in the manner of the Village: water, three platforms and what floats by.
 
-Run through prepare_art.py: python scripts/prepare_art.py river
+Run through prepare_art.py: python art/tools/prepare_art.py river
 """
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -153,7 +153,6 @@ def water(out):
 def ring(out):
     """The wash round a platform, seen from straight above."""
     n = 512
-    rng = np.random.default_rng(4)
     yy, xx = np.mgrid[0:n, 0:n]
     x, y = (xx - n / 2) / (n / 2), (yy - n / 2) / (n / 2)
     r, a = np.hypot(x, y), np.arctan2(y, x)

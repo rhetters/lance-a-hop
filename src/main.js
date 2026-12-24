@@ -1,18 +1,20 @@
-import './ui/styles.css';
-import { QUEST, LESSON, TICK, WORLD } from './config.js';
-import { WORLDS } from './worlds.js';
-import { HEROES, TIERS, heroById, buildingById, gatherFrom } from './heroes.js';
+import './ui/styles/index.css';
+import { QUEST, LESSON, TICK, WORLD } from './data/config.js';
+import { WORLDS } from './data/worlds.js';
+import { TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
 import { createSimulation } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
 import { chargeForDistance } from './sim/jump.js';
-import { checkpoints, trade, wanting, build, buildingState, heroState, recruit, lead as rideFirst, swapIn, nextTier, rankOpen, upgradeTier, canAfford, buildable, readyPeople, worksList } from './sim/progress.js';
+import { checkpoints, trade, build, recruit, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
-import { hasModel, heroModel } from './render/hero-model.js';
+import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
+import { menuModel, peopleModel, purseShown, signs, villageModel } from './ui/models.js';
 import { bindInput } from './platform/input.js';
-import { LEVELS, load, save, resetProgress } from './platform/persistence.js';
+import { keepOffline, onAwayAndBack } from './platform/app.js';
+import { LEVELS, load, save, resetProgress } from './platform/save.js';
 
 const params = new URLSearchParams(location.search);
 // Only on the local dev server, never in the built game.
@@ -54,17 +56,11 @@ function applyParty() {
   // Whoever has fallen lies there as they are, even if the party changes meanwhile.
   if (sim.mode !== 'results') view.setHero(heroById(store.party[sim.rider] || store.hero));
   // Fetched now, so whoever takes over is ready.
-  for (const id of store.party) if (hasModel(id)) heroModel(id);
-}
-
-// What the player has met so far.
-function purseShown() {
-  const has = (id) => store.built.includes(id);
-  return ['gold', ...['wood', 'stone', 'prestige'].filter((r) => store[r] > 0 || { wood: has('woodworks'), stone: has('stoneworks'), prestige: store.tier > 1 }[r])];
+  for (const id of store.party) heroModel(id);
 }
 
 function showPurse() {
-  ui.setPurse(store, purseShown());
+  ui.setPurse(store, purseShown(store));
 }
 
 function payGold() {
@@ -75,101 +71,10 @@ function payGold() {
   return sim.score.total;
 }
 
-// Leads a new player by the hand, once to the first building and once to the first recruit.
-function guide() {
-  if (buildingState(store, 'woodworks') === 'ready') return { page: 'village', to: 'woodworks' };
-  // With a purse this full, the Market is the quickest way on.
-  if (store.gold >= 60 && buildingState(store, 'market') === 'ready') return { page: 'village', to: 'market' };
-  if (store.recruited.length === 1 && heroState(store, 'galahop') === 'ready') return { page: 'people', to: 'galahop' };
-  return null;
-}
-
-function signs() {
-  return {
-    tier: store.tier,
-    tierName: TIERS[store.tier].name,
-    toBuild: buildable(store).length + wanting(store).filter((w) => w.enough).length,
-    ready: readyPeople(store),
-    beckon: guide()?.page,
-  };
-}
-
 function applyGather() {
   const gather = gatherFrom(store.built);
   sim.setGather(gather);
   view.setGather(gather);
-}
-
-function menuModel() {
-  const hour = new Date().getHours();
-  return {
-    party: store.party,
-    signs: signs(),
-    heroName: heroById(store.hero).name,
-    best: store.best,
-    grail: store.grail,
-    justWon: store.justWon,
-    // The glow is kept for the Beacon.
-    calls: buildingState(store, 'beacon') === 'ready',
-    evening: hour >= 17 || hour < 5,
-  };
-}
-
-function peopleModel() {
-  return {
-    have: store,
-    beckon: guide()?.to,
-    slots: [0, 1, 2].map((i) => {
-      const opens = TIERS.find((t) => t.party > i);
-      return { id: store.party[i], wants: TIERS[store.tier].party > i ? '' : opens.name };
-    }),
-    rows: HEROES.map((h) => ({
-      id: h.id,
-      name: h.name,
-      cost: h.cost,
-      building: h.needs ? buildingById(h.needs).name : '',
-      state: heroState(store, h.id),
-      place: store.party.indexOf(h.id),
-    })),
-  };
-}
-
-function villageModel() {
-  const next = nextTier(store);
-  const { ahead, done } = worksList(store);
-  const the = (id) => `the ${buildingById(id).name}`;
-  const homeOf = (id) => `Home of ${HEROES.find((h) => h.needs === id)?.name}`;
-  // What the Market asks for all that a work lacks, where there is gold enough for both.
-  const deals = new Map(wanting(store).filter((w) => w.enough).map((w) => [w.id, w.price]));
-  const hall = next
-    ? { name: 'Town Hall', cost: next.cost, grows: true, note: `Become a ${next.name}: ${next.note}`, wants: next.needs && the(next.needs), state: !rankOpen(store) ? 'locked' : canAfford(store, next.cost) ? 'ready' : deals.has(`rank${next.tier}`) ? 'trade' : 'short', deal: deals.get(`rank${next.tier}`) }
-    : { name: 'Town Hall', state: 'built', note: 'Thy Kingdom giveth a checkpoint' };
-  const line = (id) => {
-    if (id.startsWith('rank')) return { id: 'townHall', stands: 'townHall', ...hall };
-    const b = buildingById(id);
-    const state = deals.has(id) ? 'trade' : buildingState(store, id);
-    const note = b.note || homeOf(id);
-    return {
-      id,
-      cost: b.cost,
-      state,
-      deal: deals.get(id),
-      stands: state === 'built' ? id : b.from,
-      grows: !!b.from,
-      name: b.from && state !== 'built' ? buildingById(b.from).name : b.name,
-      note: b.from && state !== 'built' ? `Become a ${b.name}: ${note.toLowerCase()}` : note,
-      wants: store.tier < b.tier ? `a ${TIERS[b.tier].name}` : b.needs ? the(b.needs) : b.grail ? 'the Holy Grail' : '',
-    };
-  };
-  return {
-    heroId: store.hero,
-    tier: store.tier,
-    tierName: TIERS[store.tier].name,
-    have: store,
-    built: store.built,
-    beckon: guide()?.to,
-    works: [...ahead.map(line), ...(next ? [] : [{ id: 'townHall', ...hall }]), ...done.map(line)],
-  };
 }
 
 // Back leads to wherever the player came from: the menu, or the end of a run.
@@ -194,11 +99,11 @@ function goScreen(name) {
   audio.setScene({ village: 'camelot', play: over ? 'results' : 'stage' }[name] || name);
   if (over) {
     showPurse();
-    ui.settleResults(sim.score.total, signs());
+    ui.settleResults(sim.score.total, signs(store));
   }
-  if (name === 'menu') ui.renderMenu(menuModel());
-  if (name === 'people') ui.renderPeople(peopleModel());
-  if (name === 'village') ui.renderVillage(villageModel());
+  if (name === 'menu') ui.renderMenu(menuModel(store));
+  if (name === 'people') ui.renderPeople(peopleModel(store));
+  if (name === 'village') ui.renderVillage(villageModel(store));
   if (name === 'play') {
     showRiders();
     if (!over) signStage();
@@ -358,7 +263,7 @@ const ui = createUI({
     applyParty();
     applyGather();
     showPurse();
-    ui.renderMenu(menuModel());
+    ui.renderMenu(menuModel(store));
   },
   onRecruit(id) {
     if (!recruit(store, id).ok) return;
@@ -367,7 +272,7 @@ const ui = createUI({
     applyParty();
     showPurse();
     ui.toast(`${heroById(id).name} ${store.party.includes(id) ? 'rideth with thee' : 'hath joined thee'}`);
-    ui.renderPeople(peopleModel());
+    ui.renderPeople(peopleModel(store));
   },
   onLead(id) {
     if (!rideFirst(store, id)) return;
@@ -397,7 +302,7 @@ const ui = createUI({
     applyGather();
     showPurse();
     ui.toast(`The ${buildingById(id).name} is built`);
-    ui.renderVillage(villageModel(), id);
+    ui.renderVillage(villageModel(store), id);
   },
   onTrade(id, from) {
     const before = { ...store };
@@ -406,9 +311,9 @@ const ui = createUI({
     save(store);
     audio.treasure();
     // The goods are counted as they fly up to their counters.
-    ui.setPurse({ ...store, wood: before.wood, stone: before.stone }, purseShown());
+    ui.setPurse({ ...store, wood: before.wood, stone: before.stone }, purseShown(store));
     for (const res of Object.keys(bought.goods)) ui.fly(res, from, bought.goods[res]);
-    ui.renderVillage({ ...villageModel(), beckon: id });
+    ui.renderVillage({ ...villageModel(store), beckon: id });
   },
   onBeacon() {
     audio.chime();
@@ -424,7 +329,7 @@ const ui = createUI({
     applyParty();
     showPurse();
     ui.toast(`Camelot is now a ${TIERS[store.tier].name}`);
-    ui.renderVillage(villageModel(), 'townHall');
+    ui.renderVillage(villageModel(store), 'townHall');
   },
 });
 
@@ -436,7 +341,7 @@ function partyChanged() {
   save(store);
   applyParty();
   audio.coin();
-  ui.renderPeople(peopleModel());
+  ui.renderPeople(peopleModel(store));
 }
 
 applyParty();
@@ -517,7 +422,6 @@ document.addEventListener('click', (e) => {
   const button = e.target.closest?.('button');
   if (button && !button.dataset.quiet) audio.cue('click');
 }, true);
-
 
 function keepScore(e) {
   const isBest = e.score > store.best;
@@ -622,7 +526,7 @@ function handle(e) {
         topStreak: e.topStreak,
         isBest: isBest && e.score > 0,
         haul: e.haul,
-        signs: signs(),
+        signs: signs(store),
       });
       syncOptions();
       break;
@@ -694,18 +598,18 @@ function leaveSafe() {
   save(store);
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    leaveSafe();
+onAwayAndBack({
+  away: leaveSafe,
+  hidden() {
     audio.chargeStop();
     audio.suspend();
-  } else {
+  },
+  back() {
     audio.resume();
     last = performance.now();
     acc = 0;
-  }
+  },
 });
-window.addEventListener('pagehide', leaveSafe);
 
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
@@ -720,11 +624,7 @@ canvas.addEventListener('webglcontextrestored', () => {
   resize();
 });
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
+keepOffline();
 
 // Test hook, on the local dev server with ?debug.
 if (DEBUG) window.lah = { sim, view, store };

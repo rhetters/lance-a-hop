@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chargeFromHold, hopFromCharge, arcHeight, resolveLanding, chargeForDistance } from '../src/sim/jump.js';
-import { JUMP } from '../src/config.js';
+import { JUMP } from '../src/data/config.js';
 
 test('charge is linear and clamps at full', () => {
   assert.equal(chargeFromHold(0), 0);
@@ -11,7 +11,7 @@ test('charge is linear and clamps at full', () => {
   assert.equal(chargeFromHold(JUMP.chargeTime * 3), 1);
 });
 
-test('distance, flight time and apex follow the spec formulas', () => {
+test('distance, flight time and apex follow their formulas', () => {
   const a = hopFromCharge(0);
   const b = hopFromCharge(1);
   assert.equal(a.distance, JUMP.Dmin);

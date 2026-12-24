@@ -1,9 +1,9 @@
-// Pure economy rules over the saved state: banking a run, building, upgrading, recruiting.
-import { HEROES, BUILDINGS, TIERS, STEPS, TRADE, heroById, buildingById } from '../heroes.js';
+// Pure economy rules over the saved state: building, trading, upgrading, recruiting.
+import { HEROES, BUILDINGS, TIERS, STEPS, TRADE, heroById, buildingById } from '../data/heroes.js';
 
 const RES = ['gold', 'wood', 'stone', 'prestige'];
 
-export function shortfall(save, cost) {
+function shortfall(save, cost) {
   const out = [];
   if (!cost) return out;
   for (const r of RES) {
@@ -19,11 +19,6 @@ export function canAfford(save, cost) {
 
 function pay(save, cost) {
   for (const r of RES) save[r] = (save[r] || 0) - (cost[r] || 0);
-}
-
-export function bank(save, haul) {
-  for (const r of RES) save[r] = (save[r] || 0) + (haul[r] || 0);
-  return save;
 }
 
 export function nextTier(save) {
@@ -182,5 +177,3 @@ export function trade(save, id) {
 export function readyPeople(save) {
   return HEROES.filter((h) => heroState(save, h.id) === 'ready').length;
 }
-
-export { HEROES, BUILDINGS, TIERS };

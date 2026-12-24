@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSimulation } from '../src/sim/simulation.js';
 import { createGenerator } from '../src/sim/generation.js';
-import { WORLDS, isOpen } from '../src/worlds.js';
-import { JUMP, QUEST, SCENE } from '../src/config.js';
+import { WORLDS, isOpen } from '../src/data/worlds.js';
+import { JUMP, QUEST, SCENE } from '../src/data/config.js';
 import { hopTo, distanceToNext } from './helpers.js';
 
 function until(sim, done, limit = 900) {

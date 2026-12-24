@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
-import { QUEST, ROYAL, WORLD } from '../src/config.js';
-import { HEROES, BUILDINGS, TIERS, STEPS, heroById, buildingById, pickupKind, gatherFrom } from '../src/heroes.js';
-import { bank, build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, partySize, worksList, trade, wanting } from '../src/sim/progress.js';
-import { hopTo, distanceToNext } from './helpers.js';
+import { QUEST, ROYAL, WORLD } from '../src/data/config.js';
+import { HEROES, BUILDINGS, TIERS, STEPS, heroById, buildingById, pickupKind, gatherFrom } from '../src/data/heroes.js';
+import { build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, partySize, worksList, trade, wanting } from '../src/sim/progress.js';
+import { bank, hopTo, distanceToNext } from './helpers.js';
 
 const rich = { gold: 9999, wood: 9999, stone: 9999, prestige: 999 };
 const fresh = () => ({ gold: 0, wood: 0, stone: 0, prestige: 0, tier: 0, built: [], recruited: ['lance'], hero: 'lance', party: ['lance'] });

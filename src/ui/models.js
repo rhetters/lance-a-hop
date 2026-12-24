@@ -1,0 +1,100 @@
+// What each screen is to show, worked out from the save. Nothing here draws or changes anything.
+import { HEROES, TIERS, heroById, buildingById } from '../data/heroes.js';
+import { wanting, buildingState, heroState, nextTier, rankOpen, canAfford, buildable, readyPeople, worksList } from '../sim/progress.js';
+
+// What the player has met so far.
+export function purseShown(store) {
+  const has = (id) => store.built.includes(id);
+  return ['gold', ...['wood', 'stone', 'prestige'].filter((r) => store[r] > 0 || { wood: has('woodworks'), stone: has('stoneworks'), prestige: store.tier > 1 }[r])];
+}
+
+// Leads a new player by the hand, once to the first building and once to the first recruit.
+function guide(store) {
+  if (buildingState(store, 'woodworks') === 'ready') return { page: 'village', to: 'woodworks' };
+  // With a purse this full, the Market is the quickest way on.
+  if (store.gold >= 60 && buildingState(store, 'market') === 'ready') return { page: 'village', to: 'market' };
+  if (store.recruited.length === 1 && heroState(store, 'galahop') === 'ready') return { page: 'people', to: 'galahop' };
+  return null;
+}
+
+export function signs(store) {
+  return {
+    tier: store.tier,
+    tierName: TIERS[store.tier].name,
+    toBuild: buildable(store).length + wanting(store).filter((w) => w.enough).length,
+    ready: readyPeople(store),
+    beckon: guide(store)?.page,
+  };
+}
+
+export function menuModel(store) {
+  const hour = new Date().getHours();
+  return {
+    party: store.party,
+    signs: signs(store),
+    heroName: heroById(store.hero).name,
+    best: store.best,
+    grail: store.grail,
+    justWon: store.justWon,
+    // The glow is kept for the Beacon.
+    calls: buildingState(store, 'beacon') === 'ready',
+    evening: hour >= 17 || hour < 5,
+  };
+}
+
+export function peopleModel(store) {
+  return {
+    have: store,
+    beckon: guide(store)?.to,
+    slots: [0, 1, 2].map((i) => {
+      const opens = TIERS.find((t) => t.party > i);
+      return { id: store.party[i], wants: TIERS[store.tier].party > i ? '' : opens.name };
+    }),
+    rows: HEROES.map((h) => ({
+      id: h.id,
+      name: h.name,
+      cost: h.cost,
+      building: h.needs ? buildingById(h.needs).name : '',
+      state: heroState(store, h.id),
+      place: store.party.indexOf(h.id),
+    })),
+  };
+}
+
+export function villageModel(store) {
+  const next = nextTier(store);
+  const { ahead, done } = worksList(store);
+  const the = (id) => `the ${buildingById(id).name}`;
+  const homeOf = (id) => `Home of ${HEROES.find((h) => h.needs === id)?.name}`;
+  // What the Market asks for all that a work lacks, where there is gold enough for both.
+  const deals = new Map(wanting(store).filter((w) => w.enough).map((w) => [w.id, w.price]));
+  const hall = next
+    ? { name: 'Town Hall', cost: next.cost, grows: true, note: `Become a ${next.name}: ${next.note}`, wants: next.needs && the(next.needs), state: !rankOpen(store) ? 'locked' : canAfford(store, next.cost) ? 'ready' : deals.has(`rank${next.tier}`) ? 'trade' : 'short', deal: deals.get(`rank${next.tier}`) }
+    : { name: 'Town Hall', state: 'built', note: 'Thy Kingdom giveth a checkpoint' };
+  const line = (id) => {
+    if (id.startsWith('rank')) return { id: 'townHall', stands: 'townHall', ...hall };
+    const b = buildingById(id);
+    const state = deals.has(id) ? 'trade' : buildingState(store, id);
+    const note = b.note || homeOf(id);
+    return {
+      id,
+      cost: b.cost,
+      state,
+      deal: deals.get(id),
+      stands: state === 'built' ? id : b.from,
+      grows: !!b.from,
+      name: b.from && state !== 'built' ? buildingById(b.from).name : b.name,
+      note: b.from && state !== 'built' ? `Become a ${b.name}: ${note.toLowerCase()}` : note,
+      wants: store.tier < b.tier ? `a ${TIERS[b.tier].name}` : b.needs ? the(b.needs) : b.grail ? 'the Holy Grail' : '',
+    };
+  };
+  return {
+    heroId: store.hero,
+    tier: store.tier,
+    tierName: TIERS[store.tier].name,
+    have: store,
+    built: store.built,
+    beckon: guide(store)?.to,
+    works: [...ahead.map(line), ...(next ? [] : [{ id: 'townHall', ...hall }]), ...done.map(line)],
+  };
+}

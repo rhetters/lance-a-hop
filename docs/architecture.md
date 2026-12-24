@@ -1,0 +1,60 @@
+# How the code fits together
+
+Plain JavaScript modules, three.js for the 3D picture, ordinary HTML and CSS for everything laid over it.
+Vite builds it. There is no framework and no server.
+
+## The layers
+
+```
+data  <-  sim  <-  render, ui, audio, platform  <-  main.js
+```
+
+- **`data`** holds facts and imports nothing outside itself.
+- **`sim`** holds the rules. It never touches the page, the clock or `Math.random` (except to pick a seed), so
+  tests can play whole quests.
+- **`render`**, **`ui`** and **`audio`** show what happened. They change neither the run nor the save. `ui` is told
+  what to show and calls back through the handlers given to `createUI`.
+- **`platform`** is everything that depends on the device.
+- **`main.js`** is the only file that knows all of them. A new button or event is joined up there.
+
+## One frame
+
+1. `main.js` steps the simulation in fixed ticks of 1/60 s, so the game is the same on every screen.
+2. The simulation puts what happened in `sim.events` (`land`, `fall`, `arch` and so on).
+3. `drainEvents` in `main.js` passes each on to the picture, the sound, the counters and the save.
+4. `GameRenderer` draws, sliding between the last two ticks.
+
+Modes of a run (`sim.mode`): `idle`, `charging`, `flying`, `landing`, `falling`, `joining` (the next of the party hops in), then `results` or `grail`.
+
+Two things flow the other way: the picture tells the simulation where solid things, rivers and open sky are
+(`sim.solids`, `sim.river`, `sim.sky`), so a fallen hero lies somewhere sensible.
+
+## Where to make a change
+
+| To change | Go to |
+|---|---|
+| A price, a hero, a building, a rank | `src/data/heroes.js`; a plot on the hill in `src/ui/plots.js` |
+| Tidings on the scroll, the gift link | `src/data/notices.js` |
+| What a stage is painted with | `src/render/stages.js` |
+| How a stage meets the next | `src/render/ground.js` |
+| What building, trading or recruiting does | `src/sim/progress.js` |
+| Falls | `src/sim/tumble.js`, `src/sim/hole.js` |
+| What a page shows | `src/ui/models.js` decides, `people-page.js` and `town-page.js` draw |
+| The menu's moving picture | `src/ui/menu-stage.js` |
+| Flying coins and counters | `src/ui/coins.js` |
+| How a screen looks | its file in `src/ui/styles/` |
+| A song's volume or key | `src/audio/tunes.js` |
+| A sound effect | `src/audio/audio.js` |
+| Anything saved | `DEFAULTS` and `clean` in `src/platform/save.js`, with a test |
+
+## Things that are easy to break
+
+- **Order of the styles.** `styles/index.css` loads them in an order that counts: later wins, and `fit.css` (small
+  and wide screens) stays last.
+- **Hero models** come from `art/tools/pack_hero.py`, which stores weights for plume, cape and arms. The joints
+  are in `RIGS` there and in `skin` in `heroes.js`, and must agree. Until a model has loaded, or if it never
+  does, `plain-figure.js` stands in.
+- **Pictures load a stage ahead** (`src/render/painted.js`). Only the first two are fetched at the start.
+- **The service worker** is written at build time from `src/platform/sw-template.js` with a list of every file but
+  the songs. Players get a new version on the visit after the one that fetched it.
+- **Sound needs a tap** on iPhones. `openDoor` in `main.js` handles the browsers that insist.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { load, resetProgress } from '../src/platform/persistence.js';
+import { load, resetProgress } from '../src/platform/save.js';
 
 function loadFrom(saved) {
   globalThis.window = { localStorage: { getItem: () => (saved ? JSON.stringify(saved) : null), setItem() {} } };

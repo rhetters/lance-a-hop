@@ -1,0 +1,143 @@
+/* Fonts, colours, and what every screen stands on. */
+
+@font-face {
+  font-family: 'Grenze Gotisch';
+  src: url('../../assets/fonts/grenze-gotisch-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Grenze Gotisch';
+  src: url('../../assets/fonts/grenze-gotisch-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('../../assets/fonts/alegreya-sans-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('../../assets/fonts/alegreya-sans-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('../../assets/fonts/alegreya-sans-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Grenze';
+  src: url('../../assets/fonts/grenze-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Grenze';
+  src: url('../../assets/fonts/grenze-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  --u: min(100vw, calc(100dvh * 0.62));
+  --scene: min(48dvh, calc(var(--u) * 0.8525));
+  --cream: #f6e3b4;
+  --umber: #4a2c17;
+  --name: 'Grenze', 'Alegreya Sans', serif;
+  --ink: #1e2a33;
+  --sky: #cfe3d1;
+  --woad: #22384f;
+  --linen: #f4efe6;
+  --tabard: #d9432b;
+  --gild: #e2b23a;
+  --display: 'Grenze Gotisch', 'Alegreya Sans', serif;
+  --text: 'Alegreya Sans', 'Grenze Gotisch', serif;
+  --spring: cubic-bezier(0.2, 0.9, 0.3, 1.35);
+  --settle: cubic-bezier(0.15, 0.8, 0.3, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--sky);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--text);
+  color: var(--linen);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  position: relative;
+  height: 100dvh;
+  width: min(100vw, calc(100dvh * 0.62));
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--gild);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+/* Screen visibility. One class on #app decides what shows. */
+.on-menu .hud-score,
+.on-page .hud-score,
+.on-page .crest,
+.on-page .menu,
+.on-page .results,
+.on-page .riders,
+.on-play .menu,
+.on-sheet .intro,
+.on-sheet .crest {
+  display: none;
+}

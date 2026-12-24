@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAMERA, SCENE, WORLD } from '../config.js';
+import { CAMERA, SCENE, WORLD } from '../data/config.js';
 import { createGenerator } from '../sim/generation.js';
 import { STAGES } from './stages.js';
 

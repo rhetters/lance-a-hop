@@ -1,0 +1,146 @@
+# Game design
+
+What the game is now. When the owner decides something new, change the passage here; do not add a section
+that overrides another. Numbers live in `src/data` and are named here, not repeated, unless the number is the point.
+
+## The game in short
+
+A small knight hops along platforms. The player controls one thing: how long they hold. Ten painted stages
+of 40 platforms lead to the Holy Grail on the last. The score of a quest becomes gold, and gold with wood,
+stone and prestige builds Camelot, which brings more heroes, a party and checkpoints.
+
+It is for phones held upright, one thumb, sound on or off. The hop and camera follow the feel of Leaplet
+(leaplet.co.uk). Everything seen and heard is our own; never copy its art, names, layout or its word "Fever".
+
+## Hopping
+
+*Not to be changed unasked.* `JUMP` in `src/data/config.js`, `src/sim/jump.js`.
+
+- Press anywhere to brace, release to hop. Distance depends only on the hold, evenly, up to a full charge at
+  0.85 s; holding longer changes nothing. The direction is never chosen: the hero aims at the middle of the
+  next platform from wherever they stand.
+- No steering in the air. The path is a plain arc, and a longer hop is higher and takes longer.
+- Within a fifth of the radius from the middle is a **perfect** landing. A little past the rim still counts.
+  Coming down on the platform after next counts too. Coming down on the same platform is safe, pays nothing
+  and ends the streak.
+- A press cut off by the phone (a call, a system gesture) is dropped without a hop.
+- Leaving the app pauses the game. It comes back with the hero standing, never in mid-air.
+
+## The road
+
+`GEN`, `ROYAL`, `PICKUP`; `src/sim/generation.js`. The same seed always gives the same road.
+
+- Platforms lie along two diagonals, never more than three in a row the same way. They shrink and spread
+  slowly until platform 160, then hold.
+- The first three are wide and close. Now and then comes a breather (wide, near) or a long span (far, wide).
+- Every gap can be reached. A test walks 10,000 platforms to prove it.
+- Bundles, arches and looks draw from their own random streams, so adding one never moves a platform.
+- **Royal Arches** stand every 9 to 14 platforms where the way in and out is straight. Landing under one
+  unrolls two banners and pays prestige, more for a perfect landing.
+- **Bundles** of wood or stone lie on about a third of platforms, once the works that gather them stand.
+
+## Score
+
+`SCORE`, `RALLY`; `src/sim/scoring.js`.
+
+- A landing pays 1. Perfect landings in a row pay 2, 4, 6, 8 and so on.
+- Five perfect in a row start a Rally: eight landings pay double, and the rim forgives more. A ribbon
+  follows the lance. When it ends the streak starts over.
+- Reaching the Grail pays 1,000.
+- The score is counted as gold on screen and paid into the purse when the run ends, however it ends.
+
+## Missing
+
+`FALL`; `src/sim/tumble.js`, `src/sim/hole.js`.
+
+- Just short of a platform: the hero hits the edge, hangs, and topples flat on the back.
+- Any other miss: flat on the face. Both are a hard whack with stars about the head and a small shake.
+- In the River and the Ramparts' moat: a splash, under, and a few last bubbles.
+- Over the hole in the Cinder Keep and in the Heavens: down out of sight without a pause, and a far thud.
+- Nobody comes to rest inside a platform, an arch or scenery.
+
+## The party and checkpoints
+
+- One rides from the Hamlet, two from the Village, three from the Town (`TIERS`). When one falls, the next
+  jumps in at that spot and the score carries on.
+- The Kingdom gives one checkpoint for each quest and the Round Table Hall a second. When all have fallen,
+  the party rides again from the start of that stage on the same road, keeping its gold. Landings pay again;
+  a bundle or an arch pays once.
+- The first recruits join by themselves. Later ones ask whose place to take.
+
+## The stages
+
+Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, Heavens. Data in
+`src/data/worlds.js`, looks in `src/render/stages.js`.
+
+- Each stage has its own three platforms, gateway, ground, scenery and landing sound. No two share a platform.
+- Where one ends and the next begins is a place: a river bank, a moat, a cliff edge. Never a fade.
+- The Mine is dark but for a light about the hero, which always reaches the next platform. Snow falls on the
+  Mountain; its gusts are only for show. Weather never moves the hero.
+- Scenery never stands in front of the top of a platform, and no gateway post crosses a hop.
+- A ribbon names each stage as the hero comes to it. The map, beside the pause shield, shows the way so far;
+  stages not yet reached show only a number.
+- The hop to the **Grail** is always a full charge from middle to middle. Landing there saves the best score at
+  once, plays its song and writes the banner. The hero stays until the player returns. The Grail then floats
+  over the menu, and the quest can be ridden again.
+
+## Camelot
+
+Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
+
+- The Town Hall grows Hamlet, Village, Town, City, Kingdom. Each step opens more works and adds a house.
+- Works are offered in the order of `STEPS`, each within reach a little after the one before. The first costs
+  15 gold because a first run earns about that.
+- The Woodworks makes wood appear and grows into the Lumbermill (twice the wood). The Stone Works does the
+  same for stone and grows into the Quarry.
+- The **Market** has no page. Once it stands, a work the player could pay for with gold in place of the missing
+  wood and stone shows Trade. That buys just what is missing, and the same button then builds. Prestige is
+  never sold.
+- Nine **heroes** differ in looks only. Each needs a building, then costs gold (the first two) or prestige.
+  Those not yet recruited are black silhouettes.
+- The Holy Grail Beacon costs nothing and waits for the Grail. It lights the Grail over the great hall.
+- Red counts on the People and town buttons say how many things can be done there now. Back always leads to
+  where the player came from: the menu or the end of a run.
+
+## Screens
+
+- The game opens on the menu: the painted valley, the party on the stumps, and People, Quest and the town. Music
+  is tried at once; only where the browser forbids it does "Tap to enter" come first.
+- **During a quest**: gold and platform at the top middle with the streak under them, pause and map top left with
+  the party's faces under them, purse top right. Nothing else.
+- **The first lesson**: a pressing hand until three good landings. A finger that drags is told to hold still.
+  Nothing else in the game is explained by a tutorial.
+- **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
+- **Settings**: Volume (everything), Music (songs only), Motion, Reset progress with a confirm. Motion set to
+  Less stills sway, shake and gusts.
+- **Hear ye**, the parchment on the menu, holds tidings and the player's own deeds.
+
+## Looks
+
+- The owner's paintings set the look: warm, storybook, thick dark outlines. New art must sit beside them unnoticed.
+- No lettering inside pictures; all words are live text. Fonts: Grenze Gotisch for titles and numbers, Grenze
+  for signs, Alegreya Sans for reading.
+- The knight's proportions, poses and timings are the same for all heroes.
+- Effects only where something happened: a landing, a perfect landing, a Rally, a fall, something bought or won.
+
+## Sound
+
+- Coins are recordings of real ones, heavy and old. A plain landing is always the same coin; perfect landings in
+  a row add coins until they rattle. Buying is a handful of gold set down.
+- Other effects are made in code: lute-like plucks, drum thumps, wood and stone knocks, in the key of the song.
+  Trumpets are kept for arches, setting out and the Grail.
+- Songs are the owner's. They cross over between stages, and the built-in music plays wherever one is missing.
+- No sound on every little thing, and no "turn on sound" message.
+
+## Words
+
+- Light Elizabethan English in short phrases: "Good morrow", "Requireth", "Thou lackest".
+- No exclamation marks, except the owner's own words for winning the Grail. No emoji. No em dashes.
+- No hype ("epic", "amazing", "unlock"), no stock fantasy ("realm", "ancient", "mystic"). Names are plain and
+  could have been real. The full list is in `tests/review.test.js`.
+- Numbers are digits. Buttons are one or two words.
+
+## Not in the game
+
+No ads, no energy or daily timers, no chests, nothing sold that changes play. Leaderboards and a way to leave a
+gift are wanted, and come before the store apps (`docs/phone-apps.md`).

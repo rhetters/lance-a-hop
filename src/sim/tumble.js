@@ -1,4 +1,4 @@
-import { CAMERA, FALL, SCENE } from '../config.js';
+import { CAMERA, FALL, SCENE } from '../data/config.js';
 
 // Works out how a missed hop ends. A hop that comes up just short meets the edge, hangs there
 // and goes over backwards. Any other miss is flat on the face. Either way the hero needs a clear

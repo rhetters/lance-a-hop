@@ -1,0 +1,51 @@
+# Art and sound
+
+`src/assets` is what ships. `art/` is what it is made from, and never ships. Most files in `src/assets/art` are
+written by a script: change the painting or the script and run it again, not the output.
+
+The tools need Python 3 with Pillow and numpy. Run them from the root of the repo.
+
+## Pictures
+
+| Made by | What |
+|---|---|
+| `python art/tools/prepare_art.py` | Everything cut or painted for `src/assets/art`. Add names to do only part: `menu heroes frame buildings woodworks market village results world map river stages` |
+| `python art/tools/make_coins.py` | The gold coin and the bag |
+| `python art/tools/make_icons.py` | App icons in `public/icons` |
+
+- `art/paintings` holds the owner's paintings as delivered. `*-mock.jpg` are pictures of whole screens, and pieces
+  are cut from them too.
+- `paint_river.py`, `paint_ground.py`, `paint_platforms.py` and `paint_scenery.py` paint stages 2 to 10 in the same
+  manner. `prepare_art.py` runs them.
+- The code finds a picture by its file name through `src/assets/art.js`. Starts of names: `hero-` portraits, `b-`
+  buildings and `hall-` the great hall, `btn-` buttons, `r-` the end panel, `tok-` counters, `g-` ground. Scenery has a
+  letter for its stage, listed in `src/render/stages.js` (`d-` Village, `w-` River, `f-` Fields and so on).
+- Running a script on another computer can change a few files by a hair, because Pillow versions differ. Commit
+  only the pictures you meant to change.
+
+## Heroes
+
+`art/models/<id>.glb` is the sculpted figure, uncompressed and facing +X.
+`python art/tools/pack_hero.py <id>` packs it into `src/assets/models`. The joints are in `RIGS` in that script and in
+`skin` in `src/data/heroes.js`. Weapons are built in code (`src/render/weapons.js`).
+
+## Sounds
+
+| File in `src/assets/sounds` | From |
+|---|---|
+| `coin-1`, `coin-2`, `coins-few`, `coins-bag`, `coins-spend` | Recordings by CB Sound Design, "Essential Sounds Vol.01 Coins", in the Sonniss GDC 2023 bundle. Cut by `art/tools/make_coin_sounds.py` from the originals, which are not in the repo |
+| `long-fall`, `chime`, `tada`, `big-bubble` | Files supplied by the owner |
+
+All other effects are made in code in `src/audio/audio.js`. Songs are the owner's; how to name and add one is in
+`src/assets/music/README.md`.
+
+## Licences
+
+- **Coin recordings:** free to use inside a game, also a paid one. They may not be handed out as sounds by themselves,
+  so never offer them as downloads or in a sound pack. This repo should move to private, or the recordings out of
+  it, if that is ever in doubt.
+- **Fonts:** Grenze, Grenze Gotisch and Alegreya Sans, all SIL Open Font License 1.1. The texts are beside them in
+  `src/assets/fonts` and stay there.
+- **three.js:** MIT.
+- **Before a store release**, confirm with the owner where the four supplied sounds and the songs came from, and
+  that they may be used in a published app. Nothing in the repo records it.

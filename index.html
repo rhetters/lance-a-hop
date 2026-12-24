@@ -25,9 +25,9 @@
         <p class="greet" id="greet"></p>
         <h1 class="title">Lance-a-Hop</h1>
         <nav class="menu-row">
-          <button type="button" class="side side-people" id="to-people"><span class="side-name">People</span><small id="people-note"></small></button>
+          <button type="button" class="side side-people" id="to-people"><span class="side-name">People</span><small></small></button>
           <button type="button" class="quest" id="to-quest"><span>Quest</span><small id="quest-note"></small></button>
-          <button type="button" class="side side-village" id="to-village"><span class="side-name" id="village-name">Hamlet</span><small id="village-note"></small><span class="sparks" id="village-sparks" aria-hidden="true" hidden></span></button>
+          <button type="button" class="side side-village" id="to-village"><span class="side-name" id="village-name">Hamlet</span><small></small><span class="sparks" id="village-sparks" aria-hidden="true" hidden></span></button>
         </nav>
       </section>
 
@@ -89,8 +89,8 @@
       <section class="results" id="results" hidden>
         <div class="r-panel">
           <h2 class="r-world" id="r-world"></h2>
-          <button type="button" class="side side-people r-side" id="r-people"><span class="side-name">People</span><small id="r-people-note" hidden></small></button>
-          <button type="button" class="side side-village r-side" id="r-village"><span class="side-name" id="r-village-name">Hamlet</span><small id="r-village-note" hidden></small></button>
+          <button type="button" class="side side-people r-side" id="r-people"><span class="side-name">People</span><small hidden></small></button>
+          <button type="button" class="side side-village r-side" id="r-village"><span class="side-name" id="r-village-name">Hamlet</span><small hidden></small></button>
           <div class="r-head">
             <span class="r-score" id="r-score">0</span>
             <span class="r-label" id="r-label">Gold</span>
@@ -137,7 +137,7 @@
             </div>
             <div class="opt opt-level">
               <span class="opt-name">Music</span>
-              <input type="range" id="p-music-level" min="0" max="100" value="60" aria-label="Music level" />
+              <input type="range" id="p-music-level" min="0" max="100" value="100" aria-label="Music level" />
               <button type="button" class="state" id="p-music" aria-pressed="true" aria-label="Music">On</button>
             </div>
             <button type="button" class="opt" id="p-motion" aria-pressed="true">Motion <span class="state">Full</span></button>
@@ -161,7 +161,7 @@
             </div>
             <div class="opt opt-level">
               <span class="opt-name">Music</span>
-              <input type="range" id="opt-music-level" min="0" max="100" value="60" aria-label="Music level" />
+              <input type="range" id="opt-music-level" min="0" max="100" value="100" aria-label="Music level" />
               <button type="button" class="state" id="opt-music" aria-pressed="true" aria-label="Music">On</button>
             </div>
             <button type="button" class="opt" id="opt-motion" aria-pressed="true">Motion <span class="state">Full</span></button>

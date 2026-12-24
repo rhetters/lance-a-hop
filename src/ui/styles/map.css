@@ -1,0 +1,155 @@
+/* The painted map of the ten stages. */
+
+/* The map lies over the game, which waits underneath. */
+.on-map .hud-score,
+.on-map .crest,
+.on-map .to-map,
+.on-map .riders,
+.on-map .purse,
+.on-map .stage-sign {
+  visibility: hidden;
+}
+
+.map {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px);
+}
+
+.map-land {
+  position: relative;
+  --wide: min(94vw, 58dvh, calc((100dvh - 136px) * 0.559));
+  width: var(--wide);
+  aspect-ratio: 977 / 1747;
+  background: center / 100% 100% no-repeat;
+  filter: drop-shadow(0 8px 12px rgba(20, 12, 0, 0.55));
+  animation: map-open 240ms var(--settle);
+}
+
+@keyframes map-open {
+  from { opacity: 0; clip-path: inset(0 46%); }
+  to { opacity: 1; clip-path: inset(0 -5%); }
+}
+
+.map footer {
+  position: relative;
+  margin-top: -20px;
+  padding: 13px 34px 15px;
+  text-align: center;
+}
+
+/* The same framed board as every other panel. */
+.map footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: 30px;
+  border-image: url('../../assets/art/panel.webp') 122 fill / 30px;
+  filter: drop-shadow(0 3px 4px rgba(20, 12, 0, 0.5));
+}
+
+.map footer > * {
+  position: relative;
+}
+
+.map h2 {
+  margin: 0;
+  color: #f7cf6a;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.55);
+}
+
+.map footer p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 3px 0 0;
+  color: #fbf0d8;
+  font-family: var(--name);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.15;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.map footer .tok {
+  width: 21px;
+  height: 21px;
+}
+
+.map .tok-grail {
+  background-image: url('../../assets/art/grail.svg');
+}
+
+.map .r-again {
+  --tall: 50px;
+  flex: none;
+  margin-top: 6px;
+}
+
+.spot {
+  position: absolute;
+  width: 0;
+  height: 0;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+}
+
+/* The number is cut into the stone. */
+.spot b {
+  position: absolute;
+  translate: -50% -56%;
+  font-size: calc(var(--wide) * 0.05);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  text-shadow: 0 1px 0 rgba(255, 250, 230, 0.7);
+}
+
+.spot.is-ahead b {
+  opacity: 0.55;
+}
+
+.spot span {
+  position: absolute;
+  top: calc(var(--wide) * 0.032);
+  padding: 0 6px 1px;
+  translate: -50% 0;
+  border: 1px solid #8a5a2a;
+  border-radius: 6px;
+  background: #f6e3b4;
+  font-size: max(11px, calc(var(--wide) * 0.038));
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.spot img {
+  position: absolute;
+  bottom: calc(var(--wide) * -0.012);
+  height: calc(var(--wide) * 0.21);
+  max-width: none;
+  translate: -50% 0;
+  filter: drop-shadow(0 0 5px #fff2a8) drop-shadow(0 2px 2px rgba(40, 20, 0, 0.5));
+  animation: hover 1.5s ease-in-out infinite;
+}
+
+.spot.is-here {
+  z-index: 2;
+}
+
+.spot.is-here span {
+  border-color: #ffe08a;
+  background: #c8321f;
+  color: #fff1cc;
+}

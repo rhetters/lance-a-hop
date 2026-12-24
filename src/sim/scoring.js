@@ -1,4 +1,4 @@
-import { RALLY, SCORE } from '../config.js';
+import { RALLY, SCORE } from '../data/config.js';
 
 export function createScore() {
   return { total: 0, streak: 0, topStreak: 0, rallyLeft: 0, landings: 0 };

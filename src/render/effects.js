@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SCENE } from '../config.js';
+import { SCENE } from '../data/config.js';
 
 const PUFF_SLOTS = 48;
 const RINGS = 4;
@@ -13,8 +13,6 @@ const HAZARD_EFFECT = {
   grass: { kind: 'puff', color: '#7E9B5C' },
   water: { kind: 'ring', color: '#E8F3F2' },
   soil: { kind: 'puff', color: '#7D6243' },
-  moat: { kind: 'ring', color: '#DCE6D4' },
-  cobble: { kind: 'puff', color: '#B9A89A' },
   mud: { kind: 'both', color: '#6F7A66' },
   shaft: { kind: 'puff', color: '#5A4E4A' },
   leaves: { kind: 'puff', color: '#8A9A4E' },
@@ -138,7 +136,7 @@ export class Effects {
     r.alpha = alpha;
   }
 
-  landing(x, z, platform, material) {
+  landing(x, z, material) {
     this.puff(x, 0, z, LANDING_COLOR[material] || '#DDD', 6, 1.3, 0.07, 0.5, 0.35);
   }
 

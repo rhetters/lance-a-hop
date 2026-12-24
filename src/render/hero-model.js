@@ -1,17 +1,14 @@
 import * as THREE from 'three';
-import { art } from '../ui/art.js';
+import { art } from '../assets/art.js';
 
-// Sculpted heroes, packed by scripts/pack_hero.py. One mesh each, with weights that let
+// Sculpted heroes, packed by art/tools/pack_hero.py. One mesh each, with weights that let
 // the plume, cape and arms move in the vertex shader.
-const FILES = import.meta.glob('../models/*.{bin,webp}', { eager: true, query: '?url', import: 'default' });
+const FILES = import.meta.glob('../assets/models/*.{bin,webp}', { eager: true, query: '?url', import: 'default' });
 const cache = new Map();
 
-export function hasModel(id) {
-  return `../models/${id}.bin` in FILES;
-}
-
-// The finished model, or null while it is still on its way.
+// The finished model, or null while it is still on its way. A hero without one has none coming.
 export function heroModel(id, onReady) {
+  if (!(`../assets/models/${id}.bin` in FILES)) return null;
   const known = cache.get(id);
   if (known) {
     if (known.model) return known.model;
@@ -29,11 +26,11 @@ export function heroModel(id, onReady) {
 
 async function load(id) {
   const [buf, map] = await Promise.all([
-    fetch(FILES[`../models/${id}.bin`]).then((r) => {
+    fetch(FILES[`../assets/models/${id}.bin`]).then((r) => {
       if (!r.ok) throw new Error(`model ${id}: ${r.status}`);
       return r.arrayBuffer();
     }),
-    new THREE.TextureLoader().loadAsync(FILES[`../models/${id}.webp`]),
+    new THREE.TextureLoader().loadAsync(FILES[`../assets/models/${id}.webp`]),
   ]);
   const [points, corners] = new Uint32Array(buf, 0, 2);
   const g = new THREE.BufferGeometry();
@@ -95,7 +92,7 @@ ${shader.vertexShader}`.replace('#include <beginnormal_vertex>', `#include <begi
   return { geometry: g, material, sway };
 }
 
-// A painted lance the same length as the plain one, butt at the origin, point up.
+// Sir Lance-a-Hop's painted lance, butt at the origin, point up.
 let lanceParts = null;
 
 export function paintedLance(length) {

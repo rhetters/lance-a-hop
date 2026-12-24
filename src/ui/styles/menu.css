@@ -1,0 +1,525 @@
+/* The main menu, its signs, and the Grail once it is won. */
+
+/* Settings lie over the menu. Only the signs under the panel are put away. */
+.on-menu.on-sheet .menu-row {
+  visibility: hidden;
+}
+
+/* What to press next, for a new player: it glows and leans in, and says nothing. */
+.beckons {
+  animation: beckons 1.1s ease-in-out infinite;
+}
+
+@keyframes beckons {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 2px rgba(255, 214, 80, 0.6)); scale: 1; }
+  50% { filter: brightness(1.16) drop-shadow(0 0 11px rgba(255, 214, 80, 1)); scale: 1.07; }
+}
+
+/* The count of what waits hops now and then. */
+.side small:not([hidden]) {
+  animation: note-hop 2.2s ease-in-out infinite;
+}
+
+@keyframes note-hop {
+  0%, 62%, 100% { transform: translateY(0) scale(1); }
+  70% { transform: translateY(-7px) scale(1.12); }
+  78% { transform: translateY(0) scale(0.96); }
+  85% { transform: translateY(-3px) scale(1.04); }
+}
+
+/* Main menu: the painted valley, a hero on the stumps, and three signs. */
+.menu {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: url('../../assets/art/menu-bg.webp') 50% 60% / cover no-repeat;
+}
+
+.banner {
+  position: absolute;
+  left: 78%;
+  bottom: 47%;
+  width: calc(var(--u) * 0.19);
+}
+
+/* The Grail once won: over the valley on the menu, and over the hall in Camelot. */
+.grail {
+  position: absolute;
+  aspect-ratio: 360 / 460;
+  pointer-events: none;
+}
+
+.grail::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 300%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(closest-side, rgba(255, 246, 190, 1), rgba(255, 206, 70, 0.6) 34%, rgba(255, 200, 60, 0) 72%),
+    repeating-conic-gradient(rgba(255, 204, 70, 0.75) 0 8deg, rgba(255, 210, 90, 0) 14deg 30deg);
+  mask: radial-gradient(closest-side, #000 30%, transparent 96%);
+  animation: halo 40s linear infinite;
+}
+
+.grail i {
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/art/grail.svg') center / contain no-repeat;
+  filter: drop-shadow(0 3px 4px rgba(90, 50, 5, 0.4));
+}
+
+.grail i,
+.grail-town {
+  animation: hover 3.4s ease-in-out infinite;
+}
+
+.grail-menu {
+  left: 11%;
+  top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.22);
+  width: calc(var(--u) * 0.16);
+}
+
+.grail-town {
+  z-index: 98;
+  width: 6.4%;
+  translate: -50% -112%;
+}
+
+.grail-town i {
+  animation: none;
+}
+
+.grail-town.lights {
+  animation: won-home 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both, hover 3.4s 0.9s ease-in-out infinite;
+}
+
+@keyframes hover {
+  50% { transform: translateY(-7%); }
+}
+
+@keyframes halo {
+  to { transform: rotate(360deg); }
+}
+
+.found {
+  position: absolute;
+  z-index: 6;
+  top: calc(env(safe-area-inset-top) + 17%);
+  left: 50%;
+  width: min(86%, 400px);
+  aspect-ratio: 590 / 185;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  /* A share of the window, so held to the size the ribbon stops growing at. */
+  padding-bottom: min(8%, 31px);
+  translate: -50% 0;
+  background: url('../../assets/art/ribbon-greet.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+  text-align: center;
+  animation: rise 260ms var(--settle);
+}
+
+.found b {
+  color: #a8321f;
+  font-size: 28px;
+}
+
+/* The Grail's banner, under the hero. First the glow, then the ribbon out of it, then the words. */
+.won {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(env(safe-area-inset-bottom) + 13%);
+  left: 50%;
+  width: min(94%, 430px);
+  aspect-ratio: 590 / 185;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.won::before {
+  content: '';
+  position: absolute;
+  inset: -45% -12% -25%;
+  background: radial-gradient(closest-side, rgba(255, 244, 190, 1), rgba(255, 190, 48, 0.9) 48%, rgba(248, 160, 30, 0.45) 74%, rgba(248, 160, 30, 0) 100%);
+  animation: won-glow 1.5s 0.7s ease-out both, won-breathe 2.6s 2.2s ease-in-out infinite;
+}
+
+.won p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding-bottom: min(8.5%, 34px);
+  background: url('../../assets/art/ribbon-greet.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: clamp(18px, calc(var(--u) * 0.06), 27px);
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  animation: won-unroll 0.75s 1s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.won p > span {
+  display: block;
+}
+
+.won p > span + span {
+  color: #a8321f;
+}
+
+.won .word {
+  display: inline-block;
+}
+
+.won .word i {
+  display: inline-block;
+  font-style: normal;
+  animation: won-letter 0.45s calc(1.6s + var(--n) * 0.042s) ease-out both;
+}
+
+.spark {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  background: radial-gradient(circle, #ffffff 12%, #ffd84a 32%, #f09a12 75%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: won-spark 1.7s var(--wait) ease-out infinite both;
+}
+
+.r-again.won-home {
+  position: absolute;
+  z-index: 7;
+  bottom: calc(env(safe-area-inset-bottom) + 4%);
+  left: 50%;
+  width: min(72%, 300px);
+  height: 58px;
+  font-size: clamp(18px, calc(var(--u) * 0.056), 24px);
+  translate: -50% 0;
+  animation: won-home 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.calm .won-home,
+.calm .won::before,
+.calm .won p,
+.calm .won .word i {
+  animation: none;
+}
+
+.calm .spark {
+  display: none;
+}
+
+@keyframes won-home {
+  0% { opacity: 0; scale: 0.7; filter: brightness(2); }
+  100% { opacity: 1; scale: 1; filter: brightness(1); }
+}
+
+@keyframes won-glow {
+  0% { opacity: 0; transform: scale(0.1); }
+  45% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0.75; transform: scale(1); }
+}
+
+@keyframes won-breathe {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+@keyframes won-unroll {
+  0% { opacity: 0; clip-path: inset(-10% 50%); filter: brightness(2.2); }
+  25% { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(-10% -2%); filter: brightness(1); }
+}
+
+@keyframes won-letter {
+  0% { opacity: 0; transform: translateY(5px) scale(1.5); color: #fff6c9; text-shadow: 0 0 10px #ffd34d; }
+  60% { opacity: 1; color: #d99a1c; }
+  100% { opacity: 1; transform: none; text-shadow: none; }
+}
+
+@keyframes won-spark {
+  0% { opacity: 0; transform: translateY(0) scale(0) rotate(0); }
+  30% { opacity: 1; transform: translateY(calc(var(--up) * 0.3)) scale(1) rotate(40deg); }
+  100% { opacity: 0; transform: translateY(var(--up)) scale(0.2) rotate(110deg); }
+}
+
+.stumps {
+  position: absolute;
+  left: 5%;
+  bottom: calc(env(safe-area-inset-bottom) + 18%);
+  width: 88%;
+  aspect-ratio: 963 / 528;
+  background: url('../../assets/art/stumps.webp') center / 100% 100% no-repeat;
+}
+
+.stumps::before {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 52%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(255, 246, 170, 0.75), rgba(255, 246, 170, 0));
+}
+
+.stumps canvas {
+  position: absolute;
+  /* The feet come down on the heart of each stump. */
+  left: 26.1%;
+  bottom: 74.8%;
+  width: 46.2%;
+}
+
+/* The second and third of the party, on the lower stumps. */
+.stumps #menu-second,
+.stumps #menu-third {
+  left: 4.7%;
+  bottom: 41.3%;
+  width: 36%;
+}
+
+.stumps #menu-third {
+  left: 58.4%;
+  bottom: 47.3%;
+}
+
+.greet {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 67px);
+  left: 50%;
+  width: calc(var(--u) * 0.54);
+  aspect-ratio: 590 / 100;
+  /* The face of the ribbon is the upper two thirds of the picture; the tails hang below. */
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding-bottom: calc(var(--u) * 0.0275);
+  transform: translateX(-52%);
+  background: url('../../assets/art/ribbon-greet.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 600;
+  font-size: clamp(12px, calc(var(--u) * 0.036), 19px);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.title {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + max(11%, 102px));
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: #14253f;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: calc(var(--u) * 0.168);
+  line-height: 1;
+  text-align: center;
+  -webkit-text-stroke: calc(var(--u) * 0.014) #f3cf6d;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #c98a2c, 0 4px 0 #9a5f1c, 0 6px 6px rgba(80, 50, 10, 0.35);
+}
+
+.menu-row {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 8px);
+  right: calc(env(safe-area-inset-right) + 8px);
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.menu-row button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--cream);
+  text-shadow: 0 2px 2px rgba(50, 20, 5, 0.75);
+  transition: transform 80ms ease-out;
+}
+
+.menu-row button:active {
+  transform: translateY(3px) scale(0.98);
+}
+
+.side {
+  flex: 1;
+  min-width: 0;
+  height: 58px;
+  padding-top: 24px;
+  border-style: solid;
+  border-width: 19px;
+  border-image: url('../../assets/art/btn-plank.webp') 48 fill / 19px;
+}
+
+.menu-row .side {
+  padding: 0;
+  margin: 0;
+}
+
+/* The badge rises out of the plank. */
+.side::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 13px;
+  width: calc(var(--u) * 0.2);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: center bottom / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(40, 20, 5, 0.45));
+}
+
+.side-people::before {
+  background-image: url('../../assets/art/badge-people.webp');
+}
+
+.side-village::before {
+  background-image: var(--badge);
+}
+
+/* The village button calls while the Beacon can be built: a glow behind the painting, and sparks off it. */
+.side-village {
+  isolation: isolate;
+}
+
+.sparks {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 4px;
+  width: calc(var(--u) * 0.29);
+  height: calc(var(--u) * 0.25);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.side-village:has(.sparks:not([hidden]))::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -20px;
+  width: calc(var(--u) * 0.44);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgba(255, 250, 205, 1) 25%, rgba(255, 208, 60, 0.95) 55%, rgba(255, 176, 32, 0.45) 78%, rgba(255, 176, 32, 0) 100%);
+  pointer-events: none;
+  animation: won-breathe 2.6s ease-in-out infinite;
+}
+
+.side-name {
+  position: relative;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.side small {
+  position: absolute;
+  z-index: 2;
+  top: -54px;
+  right: -14px;
+  min-width: 24px;
+  height: 24px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  background: #c8321f;
+  box-shadow: 0 0 0 2px #f3cf6d;
+  font-weight: 800;
+  font-size: 15px;
+  text-align: center;
+}
+
+.quest {
+  flex: 1.5;
+  gap: 6px;
+  height: 84px;
+  border-style: solid;
+  border-width: 24px;
+  border-image: url('../../assets/art/btn-quest.webp') 55 fill / 24px;
+}
+
+.quest span {
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 0.95;
+}
+
+.quest small {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.quest small .tok {
+  width: 17px;
+  height: 17px;
+  margin-left: 4px;
+  vertical-align: -3px;
+}
+
+.quest small:empty {
+  display: none;
+}
+
+/* Every button stands proud of what it is on, and goes down when it is pressed. */
+.quest,
+.side {
+  filter: drop-shadow(0 4px 0 #3d1c0a) drop-shadow(0 6px 5px rgba(40, 20, 5, 0.45));
+}
+
+.menu-row button:active,
+.r-side:active {
+  filter: drop-shadow(0 1px 0 #3d1c0a);
+}
+
+.menu-row .beckons,
+.r-side.beckons {
+  animation-name: beckons-proud;
+}
+
+@keyframes beckons-proud {
+  0%, 100% { filter: brightness(1) drop-shadow(0 4px 0 #3d1c0a) drop-shadow(0 0 2px rgba(255, 224, 110, 0.6)); scale: 1; }
+  50% { filter: brightness(1.14) drop-shadow(0 4px 0 #3d1c0a) drop-shadow(0 0 13px rgba(255, 234, 130, 1)); scale: 1.07; }
+}
+
+/* A light runs over the Quest button now and then. */
+.quest::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 12px;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 244, 200, 0.55) 50%, transparent 58%) 160% 0 / 260% 100% no-repeat;
+  pointer-events: none;
+  animation: gleam 4.2s ease-in-out infinite;
+}
+
+@keyframes gleam {
+  0%, 62% { background-position: 160% 0; }
+  88%, 100% { background-position: -60% 0; }
+}
+
+.calm .quest::after,
+.calm .side small {
+  animation: none !important;
+}

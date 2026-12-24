@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SCENE } from '../config.js';
+import { SCENE } from '../data/config.js';
 import { Kit, box, cyl, cone, blob, shade } from './kit.js';
 import { mulberry32 } from '../sim/rng.js';
 

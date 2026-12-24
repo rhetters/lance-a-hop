@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { BUBBLES, SCENE } from '../config.js';
-import { art } from '../ui/art.js';
+import { BUBBLES, SCENE } from '../data/config.js';
+import { art } from '../assets/art.js';
 
 const DROPS = 18;
 const PULL = 17;

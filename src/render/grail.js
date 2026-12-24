@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { art } from '../ui/art.js';
+import { art } from '../assets/art.js';
 
 const TALL = 1.15;
 const ASPECT = 360 / 460;

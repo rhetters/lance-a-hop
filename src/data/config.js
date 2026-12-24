@@ -1,8 +1,7 @@
-// Every tunable value lives here (spec Section 18). Values are starting points,
-// adjusted where the reference screenshots disagreed with the spec. See README.
+// Every number that shapes how the game feels. JUMP, GEN and SCORE are the feel of the jumping: they
+// were tuned by hand and are not changed without the owner asking. See docs/game-design.md.
 
-export const TICK_HZ = 60;
-export const TICK = 1 / TICK_HZ;
+export const TICK = 1 / 60;
 
 export const JUMP = {
   R0: 1.0,
@@ -27,7 +26,7 @@ export const GEN = {
   jitterMin: 0.88,
   jitterMax: 1.12,
   // Gaps are generated rim to rim, then converted to centre to centre.
-  // The spec's centre-gap formula made early platforms overlap (README, Deviations).
+  // (Centre to centre made the wide early platforms overlap.)
   edgeGapMin: 0.8,
   edgeGapMaxBase: 1.3,
   edgeGapGrowth: 0.02,
@@ -82,7 +81,6 @@ export const LIFECYCLE = {
   fallRest: 0.64,
   // And how long the river takes to close over one.
   sinkRest: 1.6,
-  restartMax: 0.4,
 };
 
 // The first lesson: how many good landings it stays for, how far a finger may stray before it is
@@ -142,7 +140,6 @@ export const CAMERA = {
   followFraction: 0.4,
   releaseBias: 0.75,
   responseTime: 0.25,
-  portraitMaxAspect: 0.62,
 };
 
 export const POSE = {

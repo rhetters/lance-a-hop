@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FALL, GEN, QUEST, SCENE } from '../config.js';
+import { FALL, GEN, QUEST, SCENE } from '../data/config.js';
 import { holeLines } from '../sim/hole.js';
 
 const MAX = GEN.behind + GEN.ahead + 8;
@@ -72,7 +72,6 @@ const FRAG = `
 
 export class Chasm {
   constructor(scene, viewDir) {
-    const flat = Math.hypot(viewDir.x, viewDir.z);
     this.uniforms = {
       uLines: { value: Array.from({ length: MAX }, () => new THREE.Vector4()) },
       uCount: { value: 0 },

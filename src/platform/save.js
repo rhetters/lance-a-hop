@@ -1,6 +1,6 @@
-import { LESSON } from '../config.js';
+import { LESSON } from '../data/config.js';
 import { settleParty } from '../sim/progress.js';
-import { BUILDINGS, TIERS } from '../heroes.js';
+import { BUILDINGS, TIERS } from '../data/heroes.js';
 
 const KEY = 'lance-a-hop.v2';
 
@@ -73,7 +73,7 @@ export function load() {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return clean({});
     return clean(JSON.parse(raw));
-  } catch (e) {
+  } catch {
     return clean({});
   }
 }
@@ -81,7 +81,7 @@ export function load() {
 export function save(data) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(data));
-  } catch (e) {
+  } catch {
     /* storage unavailable */
   }
 }

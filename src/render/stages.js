@@ -1,7 +1,7 @@
-import { SCENE } from '../config.js';
+import { SCENE } from '../data/config.js';
 
 // How each stage is painted: its ground, its three platforms, and what stands about in it.
-// Names are pictures in src/art. Nothing here changes where anything can be landed on.
+// Names are pictures in src/assets/art. Nothing here changes where anything can be landed on.
 const FOOT = SCENE.hazardY - 0.4;
 
 // The side of a platform from the top down: how wide, how low, and how far down its sheet.

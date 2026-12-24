@@ -1,11 +1,11 @@
-import { FALL, GEN, JUMP, LIFECYCLE, RELAY, RETURN, TICK, WORLD, ROYAL, PICKUP, QUEST } from '../config.js';
+import { FALL, GEN, JUMP, LIFECYCLE, RELAY, RETURN, TICK, WORLD, ROYAL, PICKUP, QUEST } from '../data/config.js';
 import { createGenerator, worldOf } from './generation.js';
-import { chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
+import { arcHeight, chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
 import { applyLanding, createScore } from './scoring.js';
 import { fallAt, planDrop, planFall, speedOf } from './tumble.js';
-import { isOpen } from '../worlds.js';
+import { isOpen } from '../data/worlds.js';
 import { holeGap, holeLines, isHoled } from './hole.js';
-import { gatherFrom, pickupKind } from '../heroes.js';
+import { gatherFrom, pickupKind } from '../data/heroes.js';
 
 const emptyHaul = () => ({ wood: 0, stone: 0, prestige: 0 });
 
@@ -118,7 +118,6 @@ export function createSimulation(seed, startIndex = 0) {
     sim.holdTime = -lead;
     sim.charge = 0;
     setMode('charging');
-    emit('chargeStart');
     return true;
   };
 
@@ -231,7 +230,6 @@ export function createSimulation(seed, startIndex = 0) {
     });
     collect(res.platform, res.kind);
     if (result.rallyStarted) emit('rallyStart');
-    if (result.rallyEnded) emit('rallyEnd');
     const w = worldOf(sim.cur);
     if (w !== prevWorld) emit('world', { world: w, index: sim.cur });
     if (sim.cur === QUEST.last) {
@@ -324,7 +322,7 @@ export function createSimulation(seed, startIndex = 0) {
         const s = Math.min(1, h.t / h.T);
         sim.pos.x = h.sx + h.dx * h.D * s;
         sim.pos.z = h.sz + h.dz * h.D * s;
-        sim.pos.y = 4 * h.H * s * (1 - s);
+        sim.pos.y = arcHeight(s, h.H);
         if (s >= 1) (sim.mode === 'joining' ? joined : land)();
         break;
       }
