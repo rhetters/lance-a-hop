@@ -82,6 +82,7 @@ export function createUI(handlers) {
   let signTimer = 0;
   let toastTimer = 0;
   let homeTimer = 0;
+  let askTimer = 0;
   let showing = 0;
   let taught = '';
   const show = (node, on) => {
@@ -105,6 +106,8 @@ export function createUI(handlers) {
   on('again', () => handlers.onAgain());
   on('to-hall', () => handlers.onHall());
   on('won-home', () => handlers.onHall());
+  on('go-on', () => handlers.onGoOn());
+  on('give-up', () => handlers.onGiveUp());
   on('resume', () => handlers.onResume());
   on('restart', () => handlers.onRestart());
   on('leave', () => handlers.onLeave());
@@ -212,13 +215,26 @@ export function createUI(handlers) {
       door.focus({ preventScroll: true });
     },
 
-    setVeil(drawn) {
-      $('veil').classList.toggle('is-drawn', drawn);
+    // Everyone has fallen, but the quest may go on. Shut for a moment, so a thumb still busy with the
+    // last hop spends nothing.
+    askToGoOn(offer) {
+      show($('ask'), !!offer);
+      sheetMode(!!offer);
+      if (!offer) return;
+      const { price, gold, last } = offer;
+      $('ask-line').textContent = price > 0 ? `Rise again here for ${price} of the ${gold} gold this quest hath earned.` : 'Rise again here. Thy town payeth.';
+      show($('ask-last'), last);
+      $('go-on').replaceChildren(...(price > 0 ? [String(price), tok('gold')] : ['Free']));
+      for (const id of ['go-on', 'give-up']) $(id).disabled = true;
+      clearTimeout(askTimer);
+      askTimer = setTimeout(() => {
+        for (const id of ['go-on', 'give-up']) $(id).disabled = false;
+      }, 600);
     },
 
     // A ribbon for each stage as the hero comes to it.
-    announce(number, name, words = 'Stage') {
-      el.stageSign.querySelector('small').textContent = `${words} ${number}`;
+    announce(number, name) {
+      el.stageSign.querySelector('small').textContent = `Stage ${number}`;
       el.stageSign.querySelector('span').textContent = name;
       show(el.stageSign, true);
       restart(el.stageSign, 'unrolls');
@@ -295,7 +311,7 @@ export function createUI(handlers) {
       el.intro.textContent = { show: 'Hold, then release.', hold: 'Hold', now: 'Let go', still: 'Hold still. No need to pull.' }[how];
     },
 
-    // The party, who has fallen, and under them a gate for each checkpoint. Nothing while the hero
+    // The party, who has fallen, and under them a gate for each free continue. Nothing while the hero
     // rides alone without one.
     setRiders(ids, now, gates = 0, spent = 0) {
       show(el.riders, ids.length > 1 || gates > 0);
@@ -331,10 +347,11 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news }) {
       show(el.menuGrail, grail);
       stage.setParty(party);
       dressSigns(signs);
+      $('to-notice').classList.toggle('has-news', news);
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
       el.questNote.replaceChildren(...(best > 0 ? [`Best ${best}`, tok('gold')] : []));
       if (calls && !el.villageSparks.childElementCount) sparkle(el.villageSparks, 18, 0);
@@ -437,6 +454,7 @@ export function createUI(handlers) {
       show(el.results, false);
       show(el.settings, false);
       show(el.pausePanel, false);
+      show($('ask'), false);
       sheetMode(false);
     },
 

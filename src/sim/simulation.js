@@ -1,4 +1,4 @@
-import { FALL, GEN, JUMP, LIFECYCLE, RELAY, RETURN, TICK, WORLD, ROYAL, PICKUP, QUEST } from '../data/config.js';
+import { FALL, GEN, JUMP, LIFECYCLE, RELAY, CONTINUE, TICK, ROYAL, PICKUP, QUEST } from '../data/config.js';
 import { createGenerator, worldOf } from './generation.js';
 import { arcHeight, chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
 import { applyLanding, createScore } from './scoring.js';
@@ -6,6 +6,9 @@ import { fallAt, planDrop, planFall, speedOf } from './tumble.js';
 import { isOpen } from '../data/worlds.js';
 import { holeGap, holeLines, isHoled } from './hole.js';
 import { gatherFrom, pickupKind } from '../data/heroes.js';
+
+// The hero is falling or lies fallen.
+export const isDown = (sim) => ['falling', 'asking', 'results'].includes(sim.mode);
 
 const emptyHaul = () => ({ wood: 0, stone: 0, prestige: 0 });
 
@@ -39,11 +42,9 @@ export function createSimulation(seed, startIndex = 0) {
     // How many ride out together, and which of them is on the road now.
     party: 1,
     rider: 0,
-    // How often the party may go on from the start of a stage, and how often it has.
-    checkpoints: 0,
-    returned: 0,
-    // Platforms whose bundle or arch has been had, so that none pays twice.
-    had: new Set(),
+    // How many of the continues are free, and how many have been used.
+    free: 0,
+    continued: 0,
     started: false,
     // How long each hop of this run was held, in seconds. The whole run can be told again from these.
     holds: [],
@@ -84,8 +85,8 @@ export function createSimulation(seed, startIndex = 0) {
     sim.party = count;
   };
 
-  sim.setCheckpoints = function setCheckpoints(count) {
-    sim.checkpoints = count;
+  sim.setFree = function setFree(count) {
+    sim.free = count;
   };
 
   sim.reset = function reset(newSeed, start = 0) {
@@ -102,8 +103,7 @@ export function createSimulation(seed, startIndex = 0) {
     sim.score = createScore();
     sim.haul = emptyHaul();
     sim.rider = 0;
-    sim.returned = 0;
-    sim.had.clear();
+    sim.continued = 0;
     sim.started = false;
     sim.holds = [];
     sim.holdTime = 0;
@@ -159,8 +159,6 @@ export function createSimulation(seed, startIndex = 0) {
 
   function collect(p, kind) {
     if (kind !== 'perfect' && kind !== 'landed') return;
-    if (sim.had.has(p.index)) return;
-    sim.had.add(p.index);
     const material = p.pickup ? pickupKind(sim.gather, p.index) : null;
     if (material) {
       const amount = sim.gather[material];
@@ -277,28 +275,33 @@ export function createSimulation(seed, startIndex = 0) {
     emit('joined', { rider: sim.rider, index: sim.cur, x: p.x, z: p.z });
   }
 
-  // The whole party rides again from the first platform of the stage they fell in.
-  function goBack() {
-    sim.returned += 1;
-    sim.cur = worldOf(sim.cur) * WORLD.platformsPerWorld;
-    // The road behind was let go of, so it is laid again. The same seed lays it the same way.
-    sim.gen = createGenerator(sim.seed);
-    platform(sim.cur);
-    sim.gen.release(sim.cur - GEN.behind);
-    emit('return', { index: sim.cur, left: sim.checkpoints - sim.returned });
-    relay(0);
+  // What the next continue costs, or null if there are no more or the quest has not earned enough.
+  function nextPrice() {
+    if (sim.continued >= CONTINUE.prices.length) return null;
+    const price = sim.continued < sim.free ? 0 : CONTINUE.prices[sim.continued];
+    return sim.score.total >= price ? price : null;
   }
 
   function endFall() {
-    if (sim.rider + 1 < sim.party) relay(sim.rider + 1);
-    else if (sim.returned >= sim.checkpoints) results();
-    else if (!sim.fall.veiled) {
-      // Everything stays as it lies until the veil is drawn.
-      sim.fall.veiled = true;
-      sim.fall.rest += RETURN.veil;
-      emit('veil');
-    } else goBack();
+    if (sim.rider + 1 < sim.party) return relay(sim.rider + 1);
+    const price = nextPrice();
+    if (price === null) return results();
+    // Waits for the player: goOn or giveUp.
+    setMode('asking');
+    emit('ask', { price, gold: sim.score.total, last: sim.continued + 1 === CONTINUE.prices.length });
   }
+
+  // The whole party rides again from where the last of them fell.
+  sim.goOn = function goOn() {
+    if (sim.mode !== 'asking') return;
+    sim.score.total -= nextPrice();
+    sim.continued += 1;
+    relay(0);
+  };
+
+  sim.giveUp = function giveUp() {
+    if (sim.mode === 'asking') results();
+  };
 
   function results() {
     setMode('results');
@@ -363,7 +366,6 @@ export function createSimulation(seed, startIndex = 0) {
       sim.fall.down = true;
       fallAt(sim.fall, sim.fall.t, sim.pos);
       endFall();
-      if (sim.mode === 'falling') endFall();
     }
     if (sim.mode === 'joining') joined();
     if (sim.mode === 'landing') setMode('idle');

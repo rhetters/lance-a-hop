@@ -1,12 +1,13 @@
 import './ui/styles/index.css';
 import { QUEST, LESSON, TICK, WORLD } from './data/config.js';
 import { WORLDS } from './data/worlds.js';
+import { TIDINGS } from './data/notices.js';
 import { TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
-import { createSimulation } from './sim/simulation.js';
+import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
 import { chargeForDistance } from './sim/jump.js';
-import { checkpoints, trade, build, recruit, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
+import { freeContinues, trade, build, recruit, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
@@ -54,9 +55,9 @@ let pulled = 0;
 
 function applyParty() {
   sim.setParty(store.party.length);
-  sim.setCheckpoints(checkpoints(store));
+  sim.setFree(freeContinues(store));
   // Whoever has fallen lies there as they are, even if the party changes meanwhile.
-  if (sim.mode !== 'results') view.setHero(heroById(store.party[sim.rider] || store.hero));
+  if (!isDown(sim)) view.setHero(heroById(store.party[sim.rider] || store.hero));
   // Fetched now, so whoever takes over is ready.
   for (const id of store.party) heroModel(id);
 }
@@ -86,7 +87,7 @@ function visit(name) {
 }
 
 function showRiders() {
-  ui.setRiders(store.party, sim.rider, sim.checkpoints, sim.returned);
+  ui.setRiders(store.party, sim.rider, sim.free, sim.continued);
 }
 
 function signStage() {
@@ -124,7 +125,7 @@ function syncOptions() {
 }
 
 function pause() {
-  if (['results', 'grail'].includes(sim.mode)) return;
+  if (['asking', 'results', 'grail'].includes(sim.mode)) return;
   paused = true;
   sim.suspend();
   drainEvents();
@@ -150,12 +151,12 @@ const ui = createUI({
     goScreen(cameFrom);
   },
   onMap() {
-    if (['results', 'grail'].includes(sim.mode)) return;
+    if (['asking', 'results', 'grail'].includes(sim.mode)) return;
     paused = true;
     sim.suspend();
     drainEvents();
     // A fall that was still going on may just have ended the run.
-    if (sim.mode === 'results') {
+    if (['asking', 'results'].includes(sim.mode)) {
       paused = false;
       return;
     }
@@ -183,6 +184,9 @@ const ui = createUI({
   onNotice() {
     const far = store.farthest;
     sendBest();
+    store.heard = TIDINGS[0];
+    save(store);
+    ui.renderMenu(menuModel(store));
     ui.showNotice({ shop, name: store.boardName, deeds: [
       // Not kept by saves from before the count, until the next run ends.
       ...(far > 0
@@ -212,6 +216,18 @@ const ui = createUI({
   onHall() {
     newRun();
     goScreen('menu');
+  },
+  onGoOn() {
+    if (sim.mode !== 'asking') return;
+    ui.askToGoOn(null);
+    sim.goOn();
+    audio.treasure();
+    drainEvents();
+  },
+  onGiveUp() {
+    ui.askToGoOn(null);
+    sim.giveUp();
+    drainEvents();
   },
   onResume() {
     paused = false;
@@ -378,7 +394,6 @@ function newRun() {
   drainEvents();
   applyParty();
   if (screen === 'play') showRiders();
-  ui.setVeil(false);
   if (screen === 'play') signStage();
   showPurse();
   acc = 0;
@@ -453,8 +468,8 @@ function keepScore(e) {
 // connection.
 function keepForBoard(score) {
   if (debugStart || !(score > 0) || score <= (store.unsent?.score ?? 0)) return;
-  const { seed, party, checkpoints: returns, holds } = sim;
-  store.unsent = { score, hero: store.hero, seed, party, checkpoints: returns, holds: holds.slice() };
+  const { seed, party, free, holds } = sim;
+  store.unsent = { score, hero: store.hero, seed, party, free, holds: holds.slice() };
 }
 
 let sending = false;
@@ -495,12 +510,8 @@ function handle(e) {
       audio.arrive();
       signStage();
       break;
-    case 'veil':
-      ui.setVeil(true);
-      break;
-    case 'return':
-      ui.setVeil(false);
-      ui.announce(worldOf(e.index) + 1, WORLDS[worldOf(e.index)].name, 'Back to stage');
+    case 'ask':
+      ui.askToGoOn(e);
       break;
     case 'relay':
       applyParty();
@@ -601,7 +612,7 @@ function frame(now) {
   // The painted screens cover the world, so it only draws in play, after a few frames to warm up.
   let world = worldOf(sim.cur);
   if (screen === 'play' || warmFrames > 0) {
-    world = view.render(sim, paused ? 1 : acc / TICK, paused ? 0 : dt, now / 1000, sim.mode === 'results').world;
+    world = view.render(sim, paused ? 1 : acc / TICK, paused ? 0 : dt, now / 1000, ['asking', 'results'].includes(sim.mode)).world;
     warmFrames -= 1;
   }
   if (screen === 'menu') ui.drawMenu(now / 1000);
@@ -638,6 +649,8 @@ function leaveSafe() {
   sim.suspend();
   drainEvents();
   store.onRoad = paid ? 0 : sim.score.total;
+  // Closed at the question, the quest would never reach its end.
+  if (sim.mode === 'asking') keepScore({ score: sim.score.total, topStreak: sim.score.topStreak });
   save(store);
 }
 

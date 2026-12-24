@@ -7,6 +7,7 @@ import { Knight } from './knight.js';
 import { Effects } from './effects.js';
 import { RoyalArch, buildPickup } from './props.js';
 import { overHole } from '../sim/hole.js';
+import { isDown } from '../sim/simulation.js';
 import { Painted, paintedGate, paintedPlatform } from './painted.js';
 import { STAGES } from './stages.js';
 import { Chasm } from './chasm.js';
@@ -390,10 +391,6 @@ export class GameRenderer {
         if (slot) slot.v -= e.kind === 'perfect' ? SQUISH.perfectImpulse : SQUISH.landImpulse;
         break;
       }
-      case 'return':
-        this.snap = true;
-        this.snapCamera(sim);
-        break;
       case 'relay':
         this.effects.stars();
         this.splash.stop();
@@ -540,7 +537,7 @@ export class GameRenderer {
     this.knight.yOffset = grounded && block ? block.y : 0;
     this.knight.gust = this.gust || 0;
     this.knight.update(sim, ip, dt, now);
-    if (sim.fall?.drop && sim.fall.t >= sim.fall.hang && (sim.mode === 'falling' || sim.mode === 'results')) this.sink(sim.fall, ip.y);
+    if (sim.fall?.drop && sim.fall.t >= sim.fall.hang && isDown(sim)) this.sink(sim.fall, ip.y);
     // A dark shape fades below a hero on the way to the river bed.
     const under = sim.fall?.wet ? sim.fall.t - sim.fall.thud : -1;
     this.knight.setRally(sim.score.rallyLeft > 0 ? 1 : 0, dt);
@@ -552,8 +549,8 @@ export class GameRenderer {
       if (Math.hypot(ip.x - p.x, ip.z - p.z) < p.r * 0.98 && ip.y >= -0.05) groundY = 0;
     }
     const height = Math.max(0, ip.y - groundY);
-    const ks = (sim.mode === 'falling' || sim.mode === 'results' ? 0.95 : 0.62) * Math.max(0.35, 1 - height * 0.25);
-    const lying = (sim.mode === 'falling' || sim.mode === 'results') && sim.fall ? sim.fall.head : null;
+    const ks = (isDown(sim) ? 0.95 : 0.62) * Math.max(0.35, 1 - height * 0.25);
+    const lying = isDown(sim) && sim.fall ? sim.fall.head : null;
     const overAir = groundY < 0 && isOpen(sim.gen.get(sim.cur));
     this.knightShadow.visible = !overAir && under < 1 && (!lying || (!sim.fall.drop && sim.fall.t > sim.fall.hang));
     if (lying) this.knightShadow.position.set(ip.x + lying.x * 0.65, groundY + 0.02, ip.z + lying.z * 0.65);

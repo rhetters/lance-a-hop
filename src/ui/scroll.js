@@ -36,7 +36,7 @@ export function createScroll(el, handlers) {
     const deeds = make('dl');
     for (const [name, value] of model.deeds) deeds.append(make('dt', '', name), make('dd', '', value));
     fill(
-      make('h3', '', 'Tidings'), make('ul', '', ...TIDINGS.map((line) => make('li', '', line))),
+      make('h3', '', 'Tidings'), make('ul', 'tidings', ...TIDINGS.map((line) => make('li', '', line))),
       make('h3', '', 'Thy deeds'), deeds,
     );
   }

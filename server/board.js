@@ -31,8 +31,12 @@ async function idOf(key) {
 }
 
 const isCount = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
-const isRun = (r) => !!r && isCount(r.seed, 0, 0xffffffff) && isCount(r.party, 1, 3) && isCount(r.checkpoints, 0, 2)
+const isRun = (r) => !!r && isCount(r.seed, 0, 0xffffffff) && isCount(r.party, 1, 3) && isCount(r.free, 0, 2)
   && Array.isArray(r.holds) && r.holds.length <= MAX_HOPS && r.holds.every((h) => Number.isFinite(h));
+
+// Phones run a saved copy of the game for one visit after an update, so quests under the first rules
+// still come in. Those had checkpoints; without any, a quest comes out the same under either.
+const asNow = (rules, run) => (rules === 1 && run?.checkpoints === 0 ? { ...run, free: 0 } : rules === RULES ? run : null);
 
 async function placeOf(db, id, span, now) {
   const { score, hops, where, bind } = SPANS[span];
@@ -53,9 +57,9 @@ const ROUTES = {
   },
 
   // A finished quest. The score is worked out here from how it was played.
-  async '/ride'({ name, hero, rules, run }, db, id, now) {
+  async '/ride'({ name, hero, rules, run: sent }, db, id, now) {
     if (!id || !isName(name) || !HEROES.some((h) => h.id === hero)) return refuse('rider');
-    if (rules !== RULES) return refuse('rules');
+    const run = asNow(rules, sent);
     const told = isRun(run) && replay(run);
     if (!told || !(told.score > 0)) return refuse('run');
     const week = weekOf(now);

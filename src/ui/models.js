@@ -1,4 +1,5 @@
 // What each screen is to show, worked out from the save. Nothing here draws or changes anything.
+import { TIDINGS } from '../data/notices.js';
 import { HEROES, TIERS, heroById, buildingById } from '../data/heroes.js';
 import { wanting, buildingState, heroState, nextTier, rankOpen, canAfford, buildable, readyPeople, worksList } from '../sim/progress.js';
 
@@ -36,6 +37,7 @@ export function menuModel(store) {
     best: store.best,
     grail: store.grail,
     justWon: store.justWon,
+    news: store.heard !== TIDINGS[0],
     // The glow is kept for the Beacon.
     calls: buildingState(store, 'beacon') === 'ready',
     evening: hour >= 17 || hour < 5,
@@ -70,7 +72,7 @@ export function villageModel(store) {
   const deals = new Map(wanting(store).filter((w) => w.enough).map((w) => [w.id, w.price]));
   const hall = next
     ? { name: 'Town Hall', cost: next.cost, grows: true, note: `Become a ${next.name}: ${next.note}`, wants: next.needs && the(next.needs), state: !rankOpen(store) ? 'locked' : canAfford(store, next.cost) ? 'ready' : deals.has(`rank${next.tier}`) ? 'trade' : 'short', deal: deals.get(`rank${next.tier}`) }
-    : { name: 'Town Hall', state: 'built', note: 'Thy Kingdom giveth a checkpoint' };
+    : { name: 'Town Hall', state: 'built', note: 'Thy Kingdom giveth a free continue' };
   const line = (id) => {
     if (id.startsWith('rank')) return { id: 'townHall', stands: 'townHall', ...hall };
     const b = buildingById(id);

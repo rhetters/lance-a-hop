@@ -21,5 +21,5 @@ async function ask(path, body) {
 
 export const readBoard = (span, key) => ask('/board', { span, key });
 export const leaveBoard = (key) => ask('/leave', { key });
-export const sendRide = ({ boardKey, boardName }, { hero, seed, party, checkpoints, holds }) =>
-  ask('/ride', { key: boardKey, name: boardName, hero, rules: RULES, run: { seed, party, checkpoints, holds } });
+export const sendRide = ({ boardKey, boardName }, { hero, seed, party, free, holds }) =>
+  ask('/ride', { key: boardKey, name: boardName, hero, rules: RULES, run: { seed, party, free, holds } });

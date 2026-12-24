@@ -37,6 +37,8 @@ const DEFAULTS = {
   grail: false,
   // From winning the Grail until the first hop of the next quest.
   justWon: false,
+  // The newest of the tidings the player has opened the scroll on.
+  heard: '',
   // The leaderboard: a secret only this device knows, the name picked, and the best run not yet sent.
   boardKey: '',
   boardName: null,
@@ -58,6 +60,10 @@ function clean(data) {
   out.justWon = out.justWon === true;
   if (!isName(out.boardName) || !out.boardKey) Object.assign(out, { boardKey: '', boardName: null });
   if (!Array.isArray(out.unsent?.holds)) out.unsent = null;
+  // A quest from the days of checkpoints is still good if it had none.
+  if (out.unsent?.checkpoints === 0) out.unsent = { ...out.unsent, free: 0, checkpoints: undefined };
+  if (out.unsent && !Number.isInteger(out.unsent.free)) out.unsent = null;
+  if (typeof out.heard !== 'string') out.heard = '';
   if (out.introSeen) out.learned = LESSON.hops;
   // Left by earlier versions.
   delete out.introSeen;
@@ -94,7 +100,7 @@ export function save(data) {
 }
 
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, learned: data.learned, boardKey: data.boardKey, boardName: data.boardName };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, learned: data.learned, boardKey: data.boardKey, boardName: data.boardName, heard: data.heard };
   Object.assign(data, clean(keep));
   save(data);
   return data;

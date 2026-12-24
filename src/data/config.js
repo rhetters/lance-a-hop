@@ -98,9 +98,11 @@ export const RELAY = {
   apex: 1.7,
 };
 
-// Going back to a checkpoint: how long the veil takes to be drawn before the party is there.
-export const RETURN = {
-  veil: 0.42,
+// Riding on after the whole party has fallen: what each time costs, out of the gold of that quest, and
+// so how many times at most. The Kingdom and the Round Table make them free, first one first; they do
+// not add more. Chosen by simulating thousands of quests; see docs/game-design.md.
+export const CONTINUE = {
+  prices: [250, 750],
 };
 
 // A missed hop. Lengths are in world units and times in seconds.

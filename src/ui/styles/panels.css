@@ -344,6 +344,31 @@
   line-height: 47px;
 }
 
+/* The whole party has fallen: ride on, or end it here. */
+.sheet-ask p {
+  margin: 4px 0 18px;
+  color: #f3dfb0;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.sheet-ask .ask-last {
+  margin-top: -12px;
+  color: #ffd65a;
+}
+
+.sheet-ask .tok {
+  width: 25px;
+  height: 25px;
+  margin-left: 6px;
+  vertical-align: -4px;
+}
+
+.sheet-ask button:disabled {
+  filter: saturate(0.5) brightness(0.75);
+}
+
 .sheet-pause .r-world {
   font-size: 22px;
 }

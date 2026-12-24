@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { POSE, JUMP, FALL, KNIGHT_SCALE } from '../data/config.js';
 import { HEROES } from '../data/heroes.js';
+import { isDown } from '../sim/simulation.js';
 import { heroModel, wavePennon } from './hero-model.js';
 import { plainFigure } from './plain-figure.js';
 import { weaponFor } from './weapons.js';
@@ -110,7 +111,7 @@ export class Knight {
     this.root.position.copy(pos);
     this.root.position.y += this.yOffset;
     this.root.scale.setScalar(KNIGHT_SCALE);
-    const fall = sim.mode === 'falling' || sim.mode === 'results' ? sim.fall : null;
+    const fall = isDown(sim) ? sim.fall : null;
     const toward = fall && fall.t >= fall.hang ? fall.face : sim.facing;
     const target = Math.atan2(-toward.z, toward.x);
     let diff = target - this.facingAngle;
@@ -317,7 +318,7 @@ export class Knight {
       const pitch = from + (to - from) * c;
       d.set(Math.cos(pitch), Math.sin(pitch), this.lowerFrom.z * (1 - c));
       rate = 1000;
-    } else if (sim.fall && (sim.mode === 'falling' || sim.mode === 'results')) {
+    } else if (sim.fall && isDown(sim)) {
       // On the back it still points at the sky. On the face it drops flat beside the hero.
       if (sim.fall.t < sim.fall.hang) d.set(-0.12, 1, 0.3).normalize();
       else if (sim.fall.kind === 'edge') d.set(1, 0.25, 0.1).normalize();

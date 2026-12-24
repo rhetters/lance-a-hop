@@ -10,14 +10,17 @@ import { handle, weekOf } from '../server/board.js';
 import { localDatabase } from '../server/local.js';
 
 // Plays a run tick by tick as the game does, with holds that fall between ticks.
-function play(seed, party, checkpoints, hops, miss = 0.05) {
+function play(seed, party, free, hops, miss = 0.05) {
   const rnd = mulberry32(seed + 99).next;
   const sim = createSimulation(seed);
   sim.setParty(party);
-  sim.setCheckpoints(checkpoints);
+  sim.setFree(free);
   const over = () => ['results', 'grail'].includes(sim.mode);
   for (let i = 0; i < hops && !over(); i++) {
-    while (sim.mode !== 'idle' && !over()) sim.step();
+    while (sim.mode !== 'idle' && !over()) {
+      sim.step();
+      sim.goOn();
+    }
     if (over()) break;
     const next = sim.gen.get(sim.cur + 1);
     const far = Math.hypot(next.x - sim.pos.x, next.z - sim.pos.z) + (rnd() - 0.5) * (rnd() < miss ? 4 : 0.5);
@@ -26,8 +29,11 @@ function play(seed, party, checkpoints, hops, miss = 0.05) {
     while (sim.holdTime + TICK < hold) sim.step();
     sim.pressEnd(rnd() * TICK);
   }
-  while (!over() && sim.mode !== 'idle') sim.step();
-  return { score: sim.score.total, hops: sim.reached, run: { seed, party, checkpoints, holds: sim.holds } };
+  while (!over() && sim.mode !== 'idle') {
+    sim.step();
+    sim.giveUp();
+  }
+  return { score: sim.score.total, hops: sim.reached, run: { seed, party, free, holds: sim.holds } };
 }
 
 test('a run told again from its holds comes to the same score and platform', () => {
@@ -74,6 +80,15 @@ test('only a better run counts, and a new week starts afresh', async () => {
   assert.equal((await ask('/board', { span: 'week' }, later)).top[0].score, low.score);
   assert.equal((await ask('/board', { span: 'all' }, later)).top[0].score, high.score);
   assert.equal(weekOf(Date.UTC(2026, 11, 20, 23, 59)) + 1, weekOf(Date.UTC(2026, 11, 21)));
+});
+
+test('a quest from before continues still counts, unless it had checkpoints', async () => {
+  const ask = server();
+  const old = play(3, 2, 0, 10);
+  const { free, ...run } = old.run;
+  assert.equal(free, 0);
+  assert.equal((await ask('/ride', ride(KEYS[0], old, { rules: 1, run: { ...run, checkpoints: 0 } }))).score, old.score);
+  assert.equal((await ask('/ride', ride(KEYS[0], old, { rules: 1, run: { ...run, checkpoints: 1 } }))).status, 400);
 });
 
 test('nonsense is refused, and leaving wipes the rider', async () => {

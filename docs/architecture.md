@@ -24,7 +24,8 @@ data  <-  sim  <-  render, ui, audio, platform  <-  main.js
 3. `drainEvents` in `main.js` passes each on to the picture, the sound, the counters and the save.
 4. `GameRenderer` draws, sliding between the last two ticks.
 
-Modes of a run (`sim.mode`): `idle`, `charging`, `flying`, `landing`, `falling`, `joining` (the next of the party hops in), then `results` or `grail`.
+Modes of a run (`sim.mode`): `idle`, `charging`, `flying`, `landing`, `falling`, `joining` (the next of the party hops in), `asking` (all have fallen; waits for `goOn` or
+`giveUp`), then `results` or `grail`.
 
 Two things flow the other way: the picture tells the simulation where solid things, rivers and open sky are
 (`sim.solids`, `sim.river`, `sim.sky`), so a fallen hero lies somewhere sensible.

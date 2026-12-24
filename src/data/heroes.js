@@ -67,7 +67,7 @@ export const BUILDINGS = [
   { id: 'keep', name: 'Pendragon Keep', tier: 3, cost: { wood: 56, stone: 60, gold: 300 } },
   { id: 'bower', name: 'Rose Bower', tier: 3, cost: { wood: 70, stone: 50, gold: 380 } },
   { id: 'tower', name: 'Mage Tower', tier: 4, cost: { wood: 80, stone: 90, gold: 600 } },
-  { id: 'roundTable', name: 'Round Table Hall', tier: 4, cost: { wood: 110, stone: 120, gold: 900 }, note: 'A second checkpoint, and King Arthur', checkpoints: 1 },
+  { id: 'roundTable', name: 'Round Table Hall', tier: 4, cost: { wood: 110, stone: 120, gold: 900 }, note: 'A second free continue, and King Arthur', free: 1 },
   // Paid for by winning the Grail. It has no plot: it lights the Grail over the great hall.
   { id: 'beacon', name: 'Holy Grail Beacon', tier: 0, cost: {}, grail: true, note: 'Shineth over all Camelot' },
 ];
@@ -77,14 +77,14 @@ export const BUILDINGS = [
 export const TRADE = { wood: 2, stone: 3 };
 
 // Hamlet, Village, Town, City, Kingdom. Each step is a Town Hall upgrade. `party` is how many may
-// ride out together. `checkpoints`, here and on a building, is how often a quest may go on from the
-// start of a stage once everyone has fallen.
+// ride out together. `free`, here and on a building, is how many of a quest's continues
+// cost nothing.
 export const TIERS = [
   { name: 'Hamlet', cost: null, party: 1 },
   { name: 'Village', cost: { wood: 2, gold: 15 }, party: 2, needs: 'woodworks', note: 'a party of two' },
   { name: 'Town', cost: { wood: 12, stone: 4, gold: 45 }, party: 3, needs: 'stoneworks', note: 'a party of three' },
   { name: 'City', cost: { wood: 44, stone: 34, gold: 180 }, party: 3, note: 'room for nobler works' },
-  { name: 'Kingdom', cost: { wood: 80, stone: 80, gold: 500 }, party: 3, note: 'a checkpoint on each quest', checkpoints: 1 },
+  { name: 'Kingdom', cost: { wood: 80, stone: 80, gold: 500 }, party: 3, note: 'a free continue on each quest', free: 1 },
 ];
 
 // The order things are offered in, each affordable a little after the one before. `rank1` to

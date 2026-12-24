@@ -7,7 +7,7 @@ that overrides another. Numbers live in `src/data` and are named here, not repea
 
 A small knight hops along platforms. The player controls one thing: how long they hold. Ten painted stages
 of 40 platforms lead to the Holy Grail on the last. The score of a quest becomes gold, and gold with wood,
-stone and prestige builds Camelot, which brings more heroes, a party and checkpoints.
+stone and prestige builds Camelot, which brings more heroes, a party and free continues.
 
 It is for phones held upright, one thumb, sound on or off. The hop and camera follow the feel of Leaplet
 (leaplet.co.uk). Everything seen and heard is our own; never copy its art, names, layout or its word "Fever".
@@ -59,13 +59,20 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 - Over the hole in the Cinder Keep and in the Heavens: down out of sight without a pause, and a far thud.
 - Nobody comes to rest inside a platform, an arch or scenery.
 
-## The party and checkpoints
+## The party and continues
 
 - One rides from the Hamlet, two from the Village, three from the Town (`TIERS`). When one falls, the next
   jumps in at that spot and the score carries on.
-- The Kingdom gives one checkpoint for each quest and the Round Table Hall a second. When all have fallen,
-  the party rides again from the start of that stage on the same road, keeping its gold. Landings pay again;
-  a bundle or an arch pays once.
+- **Continues.** When the whole party has fallen, a quest that has earned enough may ride on from that very spot, for
+  gold taken from that quest: 250 the first time, 750 the second, never a third (`CONTINUE` in `src/data/config.js`).
+  With too little gold the quest simply ends. The Kingdom makes the first one free and the Round Table Hall the second.
+  They never add more, so a grown town does not make the Grail easier than two continues do.
+- What is spent comes off the quest's gold, and so off its place on the leaderboard. Riding on pays only for someone who
+  earns it back.
+- Why these prices: 250 is about what a middling player with a party of three has when they fall, so about half of them
+  can just afford it. A dear second one matters most to good players: with 250 and 500 a party of three reached the Grail
+  in 87 of 100 simulated quests, with 250 and 750 in 74, with none in 17. Simulated players, not real ones: watch the
+  testers and adjust.
 - The first recruits join by themselves. Later ones ask whose place to take.
 
 ## The stages
@@ -113,7 +120,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
 - **Settings**: Volume (everything), Music (songs only), Motion, Reset progress with a confirm. Motion set to
   Less stills sway, shake and gusts.
-- **Hear ye**, the parchment on the menu, holds tidings and the player's own deeds, the **Champions** (the
+- **Hear ye**, the parchment on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
+  tidings (improvements, in the owner's plain modern words) and the player's own deeds, the **Champions** (the
   leaderboard, this week and all time, by most gold in one quest) and a page for a **gift** to the maker.
 
 ## Looks
@@ -136,7 +144,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 ## Words
 
 - Light Elizabethan English in short phrases: "Good morrow", "Requireth", "Thou lackest".
-- No exclamation marks, except the owner's own words for winning the Grail. No emoji. No em dashes.
+- The tidings are the exception: they are the owner speaking to the players, in plain English.
+- No exclamation marks, except the owner's own words (listed as `OWNER` in `tests/review.test.js`). No emoji. No em dashes.
 - No hype ("epic", "amazing", "unlock"), no stock fantasy ("realm", "ancient", "mystic"). Names are plain and
   could have been real. The full list is in `tests/review.test.js`.
 - Numbers are digits. Buttons are one or two words.

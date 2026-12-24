@@ -7,7 +7,8 @@ One board for everyone, on the "Champions" page of the Hear ye scroll: this week
 ## How it works
 
 1. The game notes how long each hop of a quest was held (`sim.holds`).
-2. When a quest ends, it sends the seed, the party, the checkpoints and the holds. It never sends a score that counts.
+2. When a quest ends, it sends the seed, the party, the free continues and the holds. A hop after
+   the whole party fell means the player rode on, and the server takes the price off. It never sends a score that counts.
 3. The server tells the quest again with the game's own rules (`src/sim/replay.js`) and works out the score itself. A
    made-up number is impossible. A program that plays perfectly is not stopped by this.
 4. Only a player's best is kept, for all time and for the week. Weeks begin on Monday, midnight UTC.
@@ -34,7 +35,8 @@ One board for everyone, on the "Champions" page of the Hear ye scroll: this week
 
 The server runs a copy of `src/sim`, `src/data/config.js` and `src/data/heroes.js`. **After changing anything there,
 deploy the server again.** If old quests would now score differently, also raise `RULES` in `src/sim/replay.js`; quests from
-the old rules are then turned away.
+the old rules are then turned away, unless `asNow` in `server/board.js` can still tell them. Put the server online just
+before the game.
 
 ## Looking after the server
 

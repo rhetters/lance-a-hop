@@ -22,8 +22,8 @@ const BANNED = [
   'realm', 'fever', 'lorem', 'todo', 'certainly, here',
 ];
 
-// The owner's own words for winning the Grail.
-const OWNER = ['You found the Holy Grail!', 'Congratulations!', 'You did it, ${heroName}!'];
+// The owner's own words.
+const OWNER = ['Claim a name and set your score!', 'You found the Holy Grail!', 'Congratulations!', 'You did it, ${heroName}!'];
 const besides = (text) => OWNER.reduce((t, words) => t.replaceAll(words, ''), text);
 
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}\u{FE0F}]/u;
