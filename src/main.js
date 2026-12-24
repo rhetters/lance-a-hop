@@ -1,12 +1,12 @@
 import './ui/styles.css';
 import { LESSON, TICK, WORLD } from './config.js';
 import { WORLDS } from './worlds.js';
-import { HEROES, TIERS, heroById, buildingById, gatherFrom } from './heroes.js';
+import { HEROES, TIERS, TRADE, heroById, buildingById, gatherFrom } from './heroes.js';
 import { createSimulation } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
 import { chargeForDistance } from './sim/jump.js';
-import { checkpoints, build, buildingState, heroState, recruit, lead as rideFirst, swapIn, nextTier, rankOpen, upgradeTier, canAfford, buildable, readyPeople, worksList } from './sim/progress.js';
+import { checkpoints, trade, wanting, sells, build, buildingState, heroState, recruit, lead as rideFirst, swapIn, nextTier, rankOpen, upgradeTier, canAfford, buildable, readyPeople, worksList } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
 import { hasModel, heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
@@ -35,6 +35,8 @@ const DOOR_WAIT = 600;
 
 let screen = 'menu';
 let cameFrom = 'menu';
+// While the Market's page is open: the work that sent the player there, if any.
+let trading = null;
 let paused = false;
 let warmFrames = 3;
 let acc = 0;
@@ -78,6 +80,8 @@ function payGold() {
 // Leads a new player by the hand, once to the first building and once to the first recruit.
 function guide() {
   if (buildingState(store, 'woodworks') === 'ready') return { page: 'village', to: 'woodworks' };
+  // With a purse this full, the Market is the quickest way on.
+  if (store.gold >= 60 && buildingState(store, 'market') === 'ready') return { page: 'village', to: 'market' };
   if (store.recruited.length === 1 && heroState(store, 'galahop') === 'ready') return { page: 'people', to: 'galahop' };
   return null;
 }
@@ -86,7 +90,7 @@ function signs() {
   return {
     tier: store.tier,
     tierName: TIERS[store.tier].name,
-    toBuild: buildable(store).length,
+    toBuild: buildable(store).length + wanting(store).filter((w) => w.enough).length,
     ready: readyPeople(store),
     beckon: guide()?.page,
   };
@@ -132,18 +136,41 @@ function peopleModel() {
   };
 }
 
+// The Market's page: goods by the armful, and just what each open work still wants for.
+function marketModel() {
+  const names = Object.fromEntries(villageModel().works.map((w) => [w.id, w]));
+  const works = wanting(store).map((w) => {
+    const line = names[w.id.startsWith('rank') ? 'townHall' : w.id];
+    return { ...w, line: line.id, name: line.name, stands: line.stands, grows: line.grows };
+  });
+  const first = works.filter((w) => w.line === trading.want);
+  return {
+    gold: store.gold,
+    tier: store.tier,
+    goods: Object.entries(TRADE).map(([res, each]) => ({ res, each, open: sells(store, res) })),
+    works: [...first, ...works.filter((w) => !first.includes(w))],
+  };
+}
+
+function showTown(beckon) {
+  trading = null;
+  const model = villageModel();
+  ui.renderVillage({ ...model, beckon: beckon || model.beckon });
+}
+
 function villageModel() {
   const next = nextTier(store);
   const { ahead, done } = worksList(store);
   const the = (id) => `the ${buildingById(id).name}`;
   const homeOf = (id) => `Home of ${HEROES.find((h) => h.needs === id)?.name}`;
+  const short = new Map(wanting(store).map((w) => [w.id, w.enough]));
   const hall = next
-    ? { name: 'Town Hall', cost: next.cost, grows: true, note: `Become a ${next.name}: ${next.note}`, wants: next.needs && the(next.needs), state: !rankOpen(store) ? 'locked' : canAfford(store, next.cost) ? 'ready' : 'short' }
+    ? { name: 'Town Hall', cost: next.cost, grows: true, note: `Become a ${next.name}: ${next.note}`, wants: next.needs && the(next.needs), state: !rankOpen(store) ? 'locked' : canAfford(store, next.cost) ? 'ready' : short.get(`rank${next.tier}`) ? 'trade' : 'short' }
     : { name: 'Town Hall', state: 'built', note: 'Thy Kingdom giveth a checkpoint' };
   const line = (id) => {
     if (id.startsWith('rank')) return { id: 'townHall', stands: 'townHall', ...hall };
     const b = buildingById(id);
-    const state = buildingState(store, id);
+    const state = short.get(id) ? 'trade' : buildingState(store, id);
     const note = b.note || homeOf(id);
     return {
       id,
@@ -163,7 +190,13 @@ function villageModel() {
     have: store,
     built: store.built,
     beckon: guide()?.to,
-    works: [...ahead.map(line), ...(next ? [] : [{ id: 'townHall', ...hall }]), ...done.map(line)],
+    // The Market stays on top, as it is used again and again.
+    works: [
+      ...done.filter((id) => id === 'market').map((id) => ({ ...line(id), trades: true })),
+      ...ahead.map(line),
+      ...(next ? [] : [{ id: 'townHall', ...hall }]),
+      ...done.filter((id) => id !== 'market').map(line),
+    ],
   };
 }
 
@@ -193,7 +226,7 @@ function goScreen(name) {
   }
   if (name === 'menu') ui.renderMenu(menuModel());
   if (name === 'people') ui.renderPeople(peopleModel());
-  if (name === 'village') ui.renderVillage(villageModel());
+  if (name === 'village') showTown();
   if (name === 'play') {
     showRiders();
     if (!over) signStage();
@@ -235,6 +268,7 @@ const ui = createUI({
     visit('village');
   },
   onBack() {
+    if (screen === 'village' && trading) return showTown();
     goScreen(cameFrom);
   },
   onMap() {
@@ -390,6 +424,22 @@ const ui = createUI({
     showPurse();
     ui.toast(`The ${buildingById(id).name} is built`);
     ui.renderVillage(villageModel(), id);
+  },
+  onTrade(want = '') {
+    trading = { want };
+    ui.renderMarket(marketModel(), true);
+  },
+  onBuy(goods, from, work = '') {
+    const before = { ...store };
+    if (!trade(store, goods).ok) return;
+    save(store);
+    audio.treasure();
+    // The goods are counted as they fly up to their counters.
+    ui.setPurse({ ...store, wood: before.wood, stone: before.stone }, purseShown());
+    for (const res of Object.keys(goods)) ui.fly(res, from, goods[res]);
+    // With all it wanted for, the work itself is next.
+    if (work && villageModel().works.find((w) => w.id === work)?.state === 'ready') showTown(work);
+    else ui.renderMarket(marketModel());
   },
   onBeacon() {
     audio.chime();

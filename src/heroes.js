@@ -53,6 +53,7 @@ export const HEROES = [
 // on the same plot. `note` says what it brings.
 export const BUILDINGS = [
   { id: 'woodworks', name: 'Woodworks', tier: 0, cost: { gold: 15 }, note: 'Wood appeareth on thy quests' },
+  { id: 'market', name: 'Market', tier: 0, cost: { gold: 10 }, needs: 'woodworks', note: 'Gold buyeth wood and stone' },
   { id: 'tiltyard', name: 'Tiltyard', tier: 1, cost: { wood: 4, gold: 15 } },
   { id: 'stoneworks', name: 'Stone Works', tier: 1, cost: { wood: 8, gold: 30 }, needs: 'woodworks', note: 'Stone appeareth on thy quests' },
   { id: 'lumbermill', name: 'Lumbermill', tier: 1, cost: { wood: 14, gold: 50 }, needs: 'woodworks', from: 'woodworks', note: 'Twice the wood' },
@@ -68,6 +69,10 @@ export const BUILDINGS = [
   { id: 'beacon', name: 'Holy Grail Beacon', tier: 0, cost: {}, grail: true, note: 'Shineth over all Camelot' },
 ];
 
+// What one piece costs at the Market, in gold. A little dear, so that gathering is still worth it, but
+// a great quest's gold can go straight into the town.
+export const TRADE = { wood: 2, stone: 3 };
+
 // Hamlet, Village, Town, City, Kingdom. Each step is a Town Hall upgrade. `party` is how many may
 // ride out together. `checkpoints`, here and on a building, is how often a quest may go on from the
 // start of a stage once everyone has fallen.
@@ -82,7 +87,7 @@ export const TIERS = [
 // The order things are offered in, each affordable a little after the one before. `rank1` to
 // `rank4` are the Town Hall's own steps.
 export const STEPS = [
-  'woodworks', 'rank1', 'tiltyard', 'stoneworks', 'rank2', 'smithy', 'lumbermill', 'quarry', 'stables',
+  'woodworks', 'market', 'rank1', 'tiltyard', 'stoneworks', 'rank2', 'smithy', 'lumbermill', 'quarry', 'stables',
   'rank3', 'vault', 'keep', 'bower', 'rank4', 'tower', 'roundTable', 'beacon',
 ];
 

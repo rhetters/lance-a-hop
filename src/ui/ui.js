@@ -9,6 +9,8 @@ import { SPOTS, hasMap } from './map-spots.js';
 
 const $ = (id) => document.getElementById(id);
 const PURSE = ['gold', 'prestige', 'wood', 'stone'];
+// How many pieces the Market sells at a time.
+const LOTS = [5, 25];
 const PLACE = ['first', 'second', 'third'];
 
 function tok(res) {
@@ -274,11 +276,23 @@ export function createUI(handlers) {
     }
     const img = buildingAt(el.land, e.clientX, e.clientY);
     if (!img) return;
+    // The stall itself opens the Market too.
+    if (img.src === art('b-market') || img.src.endsWith(art('b-market'))) {
+      handlers.onPoke();
+      handlers.onTrade();
+      return;
+    }
     handlers.onPoke();
     img.classList.remove('springs', 'squish');
     void img.offsetWidth;
     img.classList.add('squish');
   });
+
+  // The town and its Market share a page: the hill above, and one list or the other below.
+  function setTownPage(title, town) {
+    el.village.querySelector('h2').textContent = title;
+    show(el.villageTier, town);
+  }
 
   function setPurseValue(res, v) {
     purse[res] = v;
@@ -775,6 +789,7 @@ export function createUI(handlers) {
       for (const t of TREES) el.land.append(sprite('d-tree', t));
       el.land.append(sprite(`hero-${heroId}`, [50.5, 71, 7.5], 'rider'));
 
+      setTownPage('Camelot', true);
       el.works.replaceChildren();
       for (const w of works) {
         const locked = w.state === 'locked';
@@ -785,13 +800,16 @@ export function createUI(handlers) {
         li.classList.toggle('is-dark', dark);
         const pic = w.id === 'townHall' ? hallArt(tier) : w.id === 'beacon' ? 'grail' : `b-${w.stands || w.id}`;
         li.append(picture(pic, dark), words(w.name, locked ? `Requireth ${w.wants}` : w.note));
-        if (w.state === 'built') {
+        if (w.trades) {
+          li.append(action('Trade', true, () => handlers.onTrade()));
+        } else if (w.state === 'built') {
           const t = document.createElement('span');
           t.className = 'state-tag';
           t.textContent = 'Built';
           li.append(t);
         } else {
-          const b = action(w.grows ? 'Upgrade' : 'Build', w.state === 'ready', () => (w.id === 'townHall' ? handlers.onUpgrade() : handlers.onBuild(w.id)));
+          // Gold enough for the work and for what it lacks: the Market is one step away.
+          const b = w.state === 'trade' ? action('Trade', true, () => handlers.onTrade(w.id)) : action(w.grows ? 'Upgrade' : 'Build', w.state === 'ready', () => (w.id === 'townHall' ? handlers.onUpgrade() : handlers.onBuild(w.id)));
           b.classList.toggle('beckons', beckon === w.id);
           // The Beacon's chime sounds alone, without the tick of a button.
           if (w.id === 'beacon') b.dataset.quiet = 'true';
@@ -799,6 +817,43 @@ export function createUI(handlers) {
         }
         el.works.append(li);
       }
+      if (beckon) el.works.querySelector('.beckons')?.closest('li').scrollIntoView({ block: 'nearest' });
+    },
+
+    // The Market's page, in the same rows as the town's. `fresh` when it has just been opened.
+    renderMarket({ gold, tier, goods, works }, fresh = false) {
+      setTownPage('Market', false);
+      if (fresh) el.works.scrollTop = 0;
+      const buy = (label, cost, open, wares, work) => {
+        const b = action('', open && gold >= cost, () => handlers.onBuy(wares, middle(b), work));
+        b.classList.add('buys');
+        const top = document.createElement('b');
+        top.textContent = label;
+        const foot = document.createElement('span');
+        foot.append(tok('gold'), String(cost));
+        b.append(top, foot);
+        return b;
+      };
+      const shelf = goods.map(({ res, each, open }) => {
+        const li = document.createElement('li');
+        li.className = open ? 'is-goods' : 'is-goods is-locked';
+        li.append(picture(`tok-${res}`, !open), words(res === 'wood' ? 'Wood' : 'Stone', open ? `${each} gold each` : 'Requireth the Stone Works'));
+        for (const n of LOTS) {
+          const b = buy(`+${n}`, n * each, open, { [res]: n });
+          b.setAttribute('aria-label', `Buy ${n} ${res} for ${n * each} gold`);
+          li.append(b);
+        }
+        return li;
+      });
+      const orders = works.map((w) => {
+        const li = document.createElement('li');
+        li.className = 'is-order';
+        const b = buy('Buy', w.price, true, w.goods, w.line);
+        b.setAttribute('aria-label', `Buy what the ${w.name} lacks for ${w.price} gold`);
+        li.append(picture(w.line === 'townHall' ? hallArt(tier) : `b-${w.stands || w.line}`), words(`For the ${w.name}`, `Then ${w.gold} gold to ${w.grows ? 'upgrade' : 'build'}`), price(w.goods, w.goods), b);
+        return li;
+      });
+      el.works.replaceChildren(...shelf, ...orders);
     },
 
     showResults({ world, hops, score, best, topStreak, isBest, haul, signs }) {

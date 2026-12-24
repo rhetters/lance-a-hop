@@ -47,6 +47,8 @@ HOUSES.forEach(([x, y, w], i) => {
     ROADS.push({ for: [`house${i + 1}`], thin: true, line });
   }
 });
+// The Market came later, so its road is laid last and leaves the others as they were.
+ROADS.push({ for: ['market'], line: [[80.4, 63.4], [77.6, 62], [74.4, 59.4], [71.6, 56], [69.2, 52.4]] });
 
 // A smooth line through the points, a step every few pixels.
 function trace(line) {

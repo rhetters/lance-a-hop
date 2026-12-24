@@ -341,6 +341,71 @@ def woodworks():
     save(fit(yard.crop(yard.getbbox()), 480), 'b-woodworks')
 
 
+# The Market: the stall out of the Tiltyard's painting under a red awning, with the masons' stone and
+# the mill's logs for sale. Outlines are in the pixels of each painting.
+STALL = [(516, 612), (526, 486), (524, 462), (538, 462), (548, 480), (600, 484), (694, 512), (640, 530), (604, 556), (552, 552), (550, 612), (700, 570), (820, 515), (896, 470),
+         (898, 372), (892, 356), (908, 348), (920, 366), (980, 386), (1036, 400), (980, 414), (950, 426), (920, 420), (918, 470), (985, 535), (1078, 594), (1080, 650), (1066, 668), (1066, 760), (1120, 768), (1136, 800),
+         (1132, 890), (1100, 902), (1066, 898), (1072, 940), (960, 990), (830, 1030), (706, 1080), (690, 1098), (672, 1092), (560, 1032), (546, 990), (512, 900)]
+AWNING = [(512, 604), (700, 560), (905, 466), (985, 530), (1080, 590), (1080, 668), (1045, 676), (985, 700), (930, 730), (850, 752), (790, 760), (738, 800), (690, 798), (600, 720), (540, 640)]
+ARMS = [[(698, 840), (735, 800), (790, 782), (850, 758), (958, 732), (964, 748), (925, 780), (962, 776), (952, 812), (912, 852), (895, 864), (845, 870), (830, 892), (800, 884), (778, 916), (706, 914), (696, 880)],
+        [(616, 878), (656, 856), (657, 870), (624, 886)]]
+LOGS = [(1424, 1092), (1556, 1130), (1560, 1108), (1572, 1092), (1590, 1090), (1597, 1108), (1624, 1118), (1628, 1140), (1650, 1150), (1655, 1175), (1640, 1199), (1610, 1199), (1590, 1221), (1565, 1221), (1548, 1241), (1520, 1247),
+        (1500, 1237), (1463, 1220), (1443, 1148), (1434, 1142), (1424, 1145)]
+BLOCKS = [(804, 1520), (806, 1512), (845, 1500), (856, 1502), (857, 1498), (890, 1481), (932, 1502), (942, 1504), (985, 1525), (987, 1584), (945, 1597), (945, 1604), (902, 1620), (855, 1596), (850, 1593), (804, 1577)]
+BARROW = [(984, 1640), (990, 1632), (1088, 1584), (1120, 1600), (1160, 1573), (1168, 1578), (1167, 1590), (1134, 1609), (1152, 1618), (1164, 1622), (1160, 1651), (1185, 1626), (1222, 1610), (1228, 1616), (1227, 1626), (1200, 1640), (1156, 1688), (1148, 1698),
+          (1149, 1728), (1140, 1734), (1130, 1728), (1128, 1706), (1110, 1704), (1080, 1721), (1042, 1741), (1035, 1752), (1020, 1771), (1005, 1777), (985, 1773), (974, 1755), (975, 1725), (985, 1708), (1002, 1694), (996, 1675), (985, 1645)]
+
+
+def market():
+    def part(file, points, size=1.0):
+        img = load(f'{file}.webp')
+        mask = Image.new('L', (img.width * 2, img.height * 2))
+        ImageDraw.Draw(mask).polygon([(x * 2, y * 2) for x, y in points], fill=255)
+        out = Image.new('RGBA', img.size)
+        out.paste(img, mask=ImageChops.multiply(mask.resize(img.size, Image.LANCZOS), img.getchannel('A')))
+        out = out.crop(out.getbbox())
+        return out.resize((round(out.width * size), round(out.height * size)), Image.LANCZOS)
+
+    stall = Image.new('RGBA', (2000, 2000))
+    cut_out = part('tiltyard', STALL)
+    stall.paste(cut_out, (min(x for x, _ in STALL), min(y for _, y in STALL)))
+    a = np.asarray(stall).astype(float)
+    # Green cloth turns red. The awning's cream and its dark outline stay.
+    cloth = Image.new('L', stall.size)
+    ImageDraw.Draw(cloth).polygon(AWNING, fill=255)
+    green = np.clip((a[..., 1] - a[..., 0] - 8) / 22, 0, 1) * (np.asarray(cloth) > 0)
+    red = np.stack([a[..., 1] * 1.32, a[..., 0] * 0.8, a[..., 0] * 0.55], -1)
+    a[..., :3] = a[..., :3] * (1 - green[..., None]) + red * green[..., None]
+    stall = Image.fromarray(a.clip(0, 255).astype('uint8'))
+    # The lances and shields come down, and wood and stone lie on the counter.
+    arms = Image.new('L', stall.size)
+    for line in ARMS:
+        ImageDraw.Draw(arms).polygon(line, fill=255)
+    top = stall.copy()
+    stall = heal(stall, np.asarray(arms) > 0)
+    stall.alpha_composite(part('lumbermill', LOGS, 0.86), (826, 728))
+    stall.alpha_composite(part('stone-works', BLOCKS, 0.86), (700, 778))
+    # The awning hangs in front of all that is for sale.
+    stall.paste(top, mask=ImageChops.multiply(cloth, top.getchannel('A')))
+
+    # Trodden earth with a ragged edge of grass.
+    rng = np.random.default_rng(8)
+    rough = lambda n: np.asarray(Image.fromarray(rng.random((n, n)).astype('float32')).resize(stall.size, Image.BICUBIC)) - 0.5
+    yy, xx = np.mgrid[0:2000, 0:2000]
+    edge = np.hypot((xx - 835) / 385, (yy - 1010) / 165) + rough(90) * 0.16 + rough(34) * 0.12
+    light = (rough(60) * 26 + rough(160) * 22)[..., None]
+    sand = np.clip((0.8 - edge) / 0.05, 0, 1)[..., None]
+    paint = np.array([122, 146, 52.]) * (1 - sand) + np.array([208, 166, 102.]) * sand + light
+    ground = Image.fromarray(np.concatenate([paint, np.clip((1 - edge) / 0.07, 0, 1)[..., None] * 255], -1).clip(0, 255).astype('uint8'), 'RGBA')
+    shade = Image.new('L', stall.size)
+    ImageDraw.Draw(shade).polygon([(560, 1040), (700, 1105), (1090, 960), (1150, 900), (1190, 925), (1120, 1000), (730, 1135)], fill=90)
+    ImageDraw.Draw(shade).ellipse((930, 1085, 1130, 1150), fill=90)
+    ground.alpha_composite(Image.merge('RGBA', [Image.new('L', stall.size, v) for v in (70, 44, 20)] + [shade.filter(ImageFilter.GaussianBlur(7))]))
+    ground.alpha_composite(stall)
+    ground.alpha_composite(part('stone-works', BARROW), (900, 945))
+    save(fit(ground.crop(ground.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()), 480), 'b-market')
+
+
 def rocks():
     out = []
     for name, box in (('menu-mock.jpg', (78, 950, 296, 1076)), ('menu-background.jpg', (70, 1445, 250, 1540)), ('menu-background.jpg', (872, 1550, 1050, 1680))):
@@ -646,7 +711,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'village': village, 'results': results, 'world': world, 'map': stage_map}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

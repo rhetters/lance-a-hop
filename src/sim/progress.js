@@ -1,5 +1,5 @@
 // Pure economy rules over the saved state: banking a run, building, upgrading, recruiting.
-import { HEROES, BUILDINGS, TIERS, STEPS, heroById, buildingById } from '../heroes.js';
+import { HEROES, BUILDINGS, TIERS, STEPS, TRADE, heroById, buildingById, gatherFrom } from '../heroes.js';
 
 const RES = ['gold', 'wood', 'stone', 'prestige'];
 
@@ -148,6 +148,41 @@ export function buildable(save) {
   const next = nextTier(save);
   const out = BUILDINGS.filter((b) => buildingState(save, b.id) === 'ready').map((b) => b.id);
   if (rankOpen(save) && canAfford(save, next.cost)) out.push(`rank${next.tier}`);
+  return out;
+}
+
+// The Market sells what the player has already learned to gather.
+export function sells(save, res) {
+  return save.built.includes('market') && gatherFrom(save.built)[res] > 0;
+}
+
+export function tradePrice(goods) {
+  return Object.entries(TRADE).reduce((sum, [res, each]) => sum + (goods[res] || 0) * each, 0);
+}
+
+export function trade(save, goods) {
+  const price = tradePrice(goods);
+  if (!price || Object.keys(TRADE).some((res) => goods[res] && !sells(save, res))) return { ok: false, reason: 'goods' };
+  if (save.gold < price) return { ok: false, reason: 'cost' };
+  save.gold -= price;
+  for (const res of Object.keys(TRADE)) save[res] += goods[res] || 0;
+  return { ok: true, price };
+}
+
+// Works that are open but want for wood or stone, which the Market has: what is missing, what that
+// costs, and whether there is gold for both the goods and the work.
+export function wanting(save) {
+  const out = [];
+  if (!save.built.includes('market')) return out;
+  for (const id of worksList(save).ahead) {
+    const rank = id.startsWith('rank');
+    if (rank ? !rankOpen(save) : buildingState(save, id) !== 'short') continue;
+    const cost = rank ? nextTier(save).cost : buildingById(id).cost;
+    const goods = {};
+    for (const { res, need } of shortfall(save, cost)) if (TRADE[res]) goods[res] = need;
+    const price = tradePrice(goods);
+    if (price) out.push({ id, goods, price, gold: cost.gold, enough: save.gold >= price + cost.gold });
+  }
   return out;
 }
 
