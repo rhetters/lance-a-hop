@@ -1,4 +1,4 @@
-// The people of Camelot, the buildings that house them, and the Town Hall tiers.
+// The people of Camelot, the buildings that house them, and the ranks of the town.
 // Pure data, shared by simulation, rendering and UI.
 
 // Heroes differ in looks only. What a run gathers comes from the buildings, so anyone may ride.
@@ -80,19 +80,19 @@ export const TRADE = { wood: 2, stone: 3 };
 // to stages the player has once reached. A quest begun by coach does not count on the leaderboard.
 export const FARES = [0, 100, 300, 600, 1000, 1500, 2200, 3000, 4000, 5500];
 
-// Hamlet, Village, Town, City, Kingdom. Each step is a Town Hall upgrade. `party` is how many may
+// Hamlet, Village, Town, City, Kingdom. Each step is an upgrade of the great hall. `party` is how many may
 // ride out together. `free`, here and on a building, is how many of a quest's continues
 // cost nothing.
 export const TIERS = [
   { name: 'Hamlet', cost: null, party: 1 },
-  { name: 'Village', cost: { wood: 2, gold: 15 }, party: 2, needs: 'woodworks', note: 'a party of two' },
-  { name: 'Town', cost: { wood: 12, stone: 4, gold: 45 }, party: 3, needs: 'stoneworks', note: 'a party of three' },
-  { name: 'City', cost: { wood: 44, stone: 34, gold: 180 }, party: 3, note: 'room for nobler works' },
-  { name: 'Kingdom', cost: { wood: 80, stone: 80, gold: 500 }, party: 3, note: 'a free continue on each quest', free: 1 },
+  { name: 'Village', cost: { wood: 2, gold: 15 }, party: 2, needs: 'woodworks', note: 'A party of two' },
+  { name: 'Town', cost: { wood: 12, stone: 4, gold: 45 }, party: 3, needs: 'stoneworks', note: 'A party of three' },
+  { name: 'City', cost: { wood: 44, stone: 34, gold: 180 }, party: 3, note: 'Room for nobler works' },
+  { name: 'Kingdom', cost: { wood: 80, stone: 80, gold: 500 }, party: 3, note: 'A free continue on each quest', free: 1 },
 ];
 
 // The order things are offered in, each affordable a little after the one before. `rank1` to
-// `rank4` are the Town Hall's own steps.
+// `rank4` are the town's own steps.
 export const STEPS = [
   'woodworks', 'market', 'rank1', 'tiltyard', 'stoneworks', 'rank2', 'smithy', 'lumbermill', 'quarry', 'stables',
   'rank3', 'vault', 'keep', 'bower', 'rank4', 'tower', 'roundTable', 'beacon',

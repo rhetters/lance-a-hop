@@ -1,8 +1,9 @@
 # Cuts the shipped pictures in src/assets/art out of the owner's paintings in art/paintings.
 # Run from the repo root: python art/tools/prepare_art.py   (needs Pillow and numpy)
+import re
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 
 SRC = Path('art/paintings')
 OUT = Path('src/assets/art')
@@ -26,6 +27,40 @@ def blue_button():
     blue = np.stack([0.2 * r + 0.4 * b, 0.5 * r + 0.4 * g, 1.12 * r], -1)
     p[..., :3] += (blue - p[..., :3]) * red
     save(Image.fromarray(np.clip(p, 0, 255).round().astype('uint8')), 'btn-blue', 92)
+
+
+def flame(tall):
+    """flame.svg as a picture, `tall` pixels high."""
+    svg = (OUT / 'flame.svg').read_text(encoding='utf-8')
+    k, out = tall / 36, Image.new('RGBA', (tall * 8 // 3, tall * 4))
+    for (top, low), path in zip((('#d92a10', '#ff7a1c'), ('#ff7a1a', '#ffb52e'), ('#ffc53a', '#fff0a0')), re.findall(r'd="(M[^"]+)"', svg)):
+        n = [float(v) for v in re.findall(r'-?[\d.]+', path)]
+        at, line = np.array(n[:2]), []
+        for c in np.array(n[2:]).reshape(-1, 3, 2):
+            for u in np.linspace(0, 1, 24):
+                line.append(tuple(k * ((1 - u) ** 3 * at + 3 * u * (1 - u) ** 2 * c[0] + 3 * u * u * (1 - u) * c[1] + u ** 3 * c[2])))
+            at = c[2]
+        mask = Image.new('L', out.size)
+        ImageDraw.Draw(mask).polygon(line, fill=255)
+        a, b = (np.array(ImageColor.getrgb(v)) for v in (top, low))
+        rows = np.linspace(0, 1, out.height)[:, None]
+        shade = np.broadcast_to((a * (1 - rows) + b * rows)[:, None, :], (out.height, out.width, 3)).astype(np.uint8)
+        out.paste(Image.fromarray(shade), (0, 0), mask)
+    return out.resize((tall * 2 // 3, tall), Image.LANCZOS)
+
+
+def side_village():
+    """The badge of Save the Village: a hut, and a burning log rolling down on it."""
+    art = lambda name: Image.open(OUT / f'{name}.webp').convert('RGBA')
+    out = Image.new('RGBA', (240, 240))
+    hut, log = art('d-hut'), art('tok-wood')
+    hut = hut.resize((round(hut.width * 204 / hut.height), 204), Image.LANCZOS)
+    log = log.resize((124, round(log.height * 124 / log.width)), Image.LANCZOS)
+    out.alpha_composite(hut, (0, 4))
+    for x, tall in ((116, 92), (184, 84), (146, 122)):
+        out.alpha_composite(flame(tall), (x, 192 - tall))
+    out.alpha_composite(log, (112, 236 - log.height))
+    save(out, 'side-village')
 
 
 def grow(mask, n=1):
@@ -717,7 +752,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'blue': blue_button, 'side': side_village}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

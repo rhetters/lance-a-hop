@@ -2,6 +2,7 @@
 // particular to each one is in side-games.js.
 import { TICK } from './data/config.js';
 import { heroById } from './data/heroes.js';
+import { SIDE_QUESTS } from './data/side-quests.js';
 import { GAMES } from './side-games.js';
 import { freshSeed } from './sim/rng.js';
 
@@ -47,12 +48,8 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
   }
 
   return {
-    choose() {
-      ui().chooseSide(Object.entries(GAMES).map(([id, g]) => ({ id, name: g.name, best: store[g.best] })));
-    },
-
     offer(id) {
-      game = GAMES[id];
+      game = { ...GAMES[id], ...SIDE_QUESTS[id] };
       field = fields[id] ||= game.makeField(view);
       setOut();
       open();

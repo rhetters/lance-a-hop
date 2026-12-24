@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { WORLD } from '../src/data/config.js';
 import { load, resetProgress } from '../src/platform/save.js';
+import { openSides } from '../src/sim/progress.js';
 
 function loadFrom(saved) {
   globalThis.window = { localStorage: { getItem: () => (saved ? JSON.stringify(saved) : null), setItem() {} } };
@@ -53,4 +55,21 @@ test('only a stage opened from now on is news on the map', () => {
   assert.equal(loadFrom({ farthest: 85 }).stageSeen, 2, 'an older save knows its stages');
   assert.equal(loadFrom({ farthest: 85, stageSeen: 1 }).stageSeen, 1);
   assert.equal(loadFrom(null).stageSeen, 0);
+});
+
+test('side quests open one by one, and one already played is never locked', () => {
+  const save = { ...loadFrom({}), runs: 0 };
+  assert.deepEqual(openSides(save), []);
+  save.runs = 1;
+  assert.deepEqual(openSides(save), ['village']);
+  save.built = ['tiltyard'];
+  assert.deepEqual(openSides(save), ['village', 'joust']);
+  save.farthest = WORLD.platformsPerWorld;
+  assert.deepEqual(openSides(save), ['village', 'joust', 'brigade']);
+  assert.deepEqual(openSides({ ...loadFrom({}), joustBest: 12 }), ['joust']);
+});
+
+test('an older save is not told of side quests it already had', () => {
+  assert.deepEqual(loadFrom({ runs: 4, farthest: 60 }).sideSeen, ['village', 'brigade']);
+  assert.deepEqual(loadFrom({ runs: 4, farthest: 60, sideSeen: ['village'] }).sideSeen, ['village']);
 });

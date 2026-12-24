@@ -12,9 +12,7 @@ const rivalsOf = (hero) => HEROES.filter((h) => h.id !== hero.id);
 
 export const GAMES = {
   village: {
-    name: 'Save the Village',
     line: 'Burning logs roll down upon the huts. Hold to aim thy lance, and let go to throw. A longer streak payeth more.',
-    best: 'villageBest',
     rules: createVillageRun,
     makeField: (view) => new VillageField(view),
     charge: (run) => (run.reach || 0) / VILLAGE.far,
@@ -40,9 +38,7 @@ export const GAMES = {
   },
 
   joust: {
-    name: 'The Joust',
     line: 'Hold to lower thy lance, and let go when thy rival rideth into the ring. Too soon or too late, and thou art thrown.',
-    best: 'joustBest',
     rules: createJoust,
     makeField: (view) => new JoustField(view),
     rivals: rivalsOf,
@@ -53,7 +49,7 @@ export const GAMES = {
     },
     hear(e, { audio, field, ui, hero }) {
       if (e.type === 'rival') {
-        ui.announce(e.round + 1, rivalsOf(hero)[e.round].name, 'Rival');
+        ui.announce(`Rival ${e.round + 1}`, rivalsOf(hero)[e.round].name);
         audio.arrive();
       }
       if (e.type === 'thrust') audio.release(e.force);
@@ -82,9 +78,7 @@ export const GAMES = {
   },
 
   brigade: {
-    name: 'Bucket Brigade',
     line: 'Thou turnest from fire to fire. Press when thou facest the one thou wouldst quench, hold to throw farther, and let go.',
-    best: 'brigadeBest',
     rules: createBrigade,
     makeField: (view) => new BrigadeField(view),
     charge: (run) => (run.reach || 0) / BRIGADE.far,

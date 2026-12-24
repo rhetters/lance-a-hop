@@ -80,6 +80,11 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 Small games of about a minute, for gold without the road. They use the same one press and release, and pay less a
 minute than a good quest, so the road stays the best living. The button comes to the menu after the first quest.
 
+They open one at a time, each by something the player is working towards anyway: Save the Village after the first quest,
+The Joust with the Tiltyard, Bucket Brigade on setting foot by the River (`SIDE_QUESTS`). A locked one shows in the list
+with what it asks for. When one opens a ribbon says so, over the road or over the town, and a red count sits on the
+button until the list is looked at. One that has been played stays open, for players from before the locks.
+
 - **Save the Village.** Burning logs roll down the hill upon three huts, seen by the road's own camera and with the
   hero who leads the party. Holding sends the aim up the hill towards the log that will be down first, and back again
   if held on, so waiting at full stretch is no use. Letting go throws the weapon, which takes a moment to get there:
@@ -125,7 +130,8 @@ Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, He
 
 Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
-- The Town Hall grows Hamlet, Village, Town, City, Kingdom. Each step opens more works and adds a house.
+- The town grows Hamlet, Village, Town, City, Kingdom. Each step opens more works and adds a house.
+- Whatever is upgraded is listed by the name and picture of what it becomes, never as a Town Hall: that puzzled testers.
 - Works are offered in the order of `STEPS`, each within reach a little after the one before. The first costs
   15 gold because a first run earns about that.
 - The Woodworks makes wood appear and grows into the Lumbermill (twice the wood). The Stone Works does the

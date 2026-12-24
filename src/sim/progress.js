@@ -1,5 +1,6 @@
 // Pure economy rules over the saved state: building, trading, upgrading, recruiting.
 import { HEROES, BUILDINGS, FARES, TIERS, STEPS, TRADE, heroById, buildingById } from '../data/heroes.js';
+import { SIDE_QUESTS } from '../data/side-quests.js';
 import { worldOf } from './generation.js';
 
 const RES = ['gold', 'wood', 'stone', 'prestige'];
@@ -182,6 +183,15 @@ export function readyPeople(save) {
 // The farthest stage the player has ever set foot in.
 export function farthestStage(save) {
   return save.grail ? FARES.length - 1 : worldOf(save.farthest);
+}
+
+// The side quests that can be played. One that has been played is never locked again, for those who had
+// them all before there were locks.
+export function openSides(save) {
+  return Object.keys(SIDE_QUESTS).filter((id) => {
+    const { best, runs = 0, building, stage = 0 } = SIDE_QUESTS[id];
+    return save[best] > 0 || (save.runs >= runs && (!building || save.built.includes(building)) && farthestStage(save) >= stage);
+  });
 }
 
 // Every stage the coach goes to, and whether the purse holds enough. The first is free and always open.

@@ -172,6 +172,11 @@
   pointer-events: none;
 }
 
+/* Over the town, for what a new building brings. */
+.on-village .stage-sign {
+  z-index: 7;
+}
+
 .stage-sign small {
   color: #a8321f;
   font-size: 17px;

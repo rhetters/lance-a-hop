@@ -16,7 +16,8 @@
 }
 
 /* The count of what waits hops now and then. */
-.side small:not([hidden]) {
+.side small:not([hidden]),
+.to-side small:not([hidden]) {
   animation: note-hop 2.2s ease-in-out infinite;
 }
 
@@ -434,7 +435,8 @@
   line-height: 1;
 }
 
-.side small {
+.side small,
+.to-side small {
   position: absolute;
   z-index: 2;
   top: -54px;
@@ -535,6 +537,7 @@
 }
 
 .calm .quest::after,
-.calm .side small {
+.calm .side small,
+.calm .to-side small {
   animation: none !important;
 }

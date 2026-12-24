@@ -90,7 +90,7 @@ export function createTownPage(el, handlers, coins) {
       const dark = locked && !w.stands;
       li.classList.toggle('is-locked', locked);
       li.classList.toggle('is-dark', dark);
-      const pic = w.id === 'townHall' ? hallArt(tier) : w.id === 'beacon' ? 'grail' : `b-${w.stands || w.id}`;
+      const pic = w.id === 'townHall' ? hallArt(w.grows ? tier + 1 : tier) : w.id === 'beacon' ? 'grail' : `b-${w.id}`;
       li.append(picture(pic, dark), words(w.name, locked ? `Requireth ${w.wants}` : w.note));
       if (w.state === 'built') {
         const t = document.createElement('span');

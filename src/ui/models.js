@@ -1,8 +1,10 @@
 // What each screen is to show, worked out from the save. Nothing here draws or changes anything.
 import { TIDINGS } from '../data/notices.js';
+import { WORLDS } from '../data/worlds.js';
 import { HEROES, TIERS, heroById, buildingById } from '../data/heroes.js';
+import { SIDE_QUESTS } from '../data/side-quests.js';
 import { hasMap } from './map-spots.js';
-import { coachStops, wanting, buildingState, heroState, nextTier, rankOpen, canAfford, buildable, readyPeople, worksList } from '../sim/progress.js';
+import { coachStops, wanting, buildingState, heroState, nextTier, rankOpen, canAfford, buildable, readyPeople, worksList, openSides } from '../sim/progress.js';
 
 // What the player has met so far.
 export function purseShown(store) {
@@ -32,6 +34,22 @@ export function signs(store) {
 // The farthest stage the player has reached and can pay the coach to.
 export const farthestPaid = (store) => coachStops(store).findLastIndex((s) => s.enough);
 
+// Side quests that have opened since the player last looked at the list of them.
+const freshSides = (store) => openSides(store).filter((id) => !store.sideSeen.includes(id));
+
+export function sidesModel(store) {
+  const open = openSides(store);
+  const fresh = freshSides(store);
+  return Object.entries(SIDE_QUESTS).map(([id, { name, best, building, stage }]) => ({
+    id,
+    name,
+    best: store[best],
+    open: open.includes(id),
+    fresh: fresh.includes(id),
+    wants: building ? `Requireth the ${buildingById(building).name}` : stage ? `Reach the ${WORLDS[stage].name}` : '',
+  }));
+}
+
 export function menuModel(store) {
   const hour = new Date().getHours();
   return {
@@ -45,6 +63,7 @@ export function menuModel(store) {
     newStops: hasMap() ? Math.max(0, farthestPaid(store) - store.coachSeen) : 0,
     // Not before the road has been tried.
     side: store.runs > 0,
+    newSides: freshSides(store).length,
     news: store.heard !== TIDINGS[0],
     // The glow is kept for the Beacon.
     calls: buildingState(store, 'beacon') === 'ready',
@@ -78,14 +97,14 @@ export function villageModel(store) {
   const homeOf = (id) => `Home of ${HEROES.find((h) => h.needs === id)?.name}`;
   // What the Market asks for all that a work lacks, where there is gold enough for both.
   const deals = new Map(wanting(store).filter((w) => w.enough).map((w) => [w.id, w.price]));
+  // Whatever grows is called by what it is to become, which is what the player pays for.
   const hall = next
-    ? { name: 'Town Hall', cost: next.cost, grows: true, note: `Become a ${next.name}: ${next.note}`, wants: next.needs && the(next.needs), state: !rankOpen(store) ? 'locked' : canAfford(store, next.cost) ? 'ready' : deals.has(`rank${next.tier}`) ? 'trade' : 'short', deal: deals.get(`rank${next.tier}`) }
-    : { name: 'Town Hall', state: 'built', note: 'Thy Kingdom giveth a free continue' };
+    ? { name: next.name, cost: next.cost, grows: true, note: next.note, wants: next.needs && the(next.needs), state: !rankOpen(store) ? 'locked' : canAfford(store, next.cost) ? 'ready' : deals.has(`rank${next.tier}`) ? 'trade' : 'short', deal: deals.get(`rank${next.tier}`) }
+    : { name: TIERS[store.tier].name, state: 'built', note: 'Thy Kingdom giveth a free continue' };
   const line = (id) => {
     if (id.startsWith('rank')) return { id: 'townHall', stands: 'townHall', ...hall };
     const b = buildingById(id);
     const state = deals.has(id) ? 'trade' : buildingState(store, id);
-    const note = b.note || homeOf(id);
     return {
       id,
       cost: b.cost,
@@ -93,8 +112,8 @@ export function villageModel(store) {
       deal: deals.get(id),
       stands: state === 'built' ? id : b.from,
       grows: !!b.from,
-      name: b.from && state !== 'built' ? buildingById(b.from).name : b.name,
-      note: b.from && state !== 'built' ? `Become a ${b.name}: ${note.toLowerCase()}` : note,
+      name: b.name,
+      note: b.note || homeOf(id),
       wants: store.tier < b.tier ? `a ${TIERS[b.tier].name}` : b.needs ? the(b.needs) : b.grail ? 'the Holy Grail' : '',
     };
   };

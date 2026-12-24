@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d4820"/><stop offset=".28" stop-color="#cf9350"/><stop offset=".6" stop-color="#a8692f"/><stop offset="1" stop-color="#5f3415"/></linearGradient>
+    <linearGradient id="i" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4d5560"/><stop offset=".3" stop-color="#c3ccd6"/><stop offset=".65" stop-color="#7d8894"/><stop offset="1" stop-color="#3c434d"/></linearGradient>
+    <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f6ff"/><stop offset=".45" stop-color="#5cc3ec"/><stop offset="1" stop-color="#1f7fbe"/></linearGradient>
+  </defs>
+  <path d="M22 58C24 20 96 20 98 58" fill="none" stroke="#2a1407" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M22 58C24 20 96 20 98 58" fill="none" stroke="#9aa5b1" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#2a1407" stroke-width="3.4" stroke-linejoin="round">
+    <path d="M17 55 L103 55 L93 108C82 117 38 117 27 108Z" fill="url(#w)"/>
+    <path d="M42 62 L46 113M60 63 L60 115M78 62 L74 113" fill="none" stroke="#5a3214" stroke-width="2.4"/>
+    <path d="M18.500 66C40 76 80 76 101.500 66L99.500 76C78 86 42 86 20.500 76Z" fill="url(#i)" stroke-width="2.800"/>
+    <path d="M23.500 92C44 101 76 101 96.500 92L95 101C76 110 44 110 25 101Z" fill="url(#i)" stroke-width="2.800"/>
+    <ellipse cx="60" cy="55" rx="43.500" ry="13" fill="#8a5527"/>
+  </g>
+  <path d="M22 55c4-6 8-5 11-13 1-7-3-11-3-16 9 3 12 9 13 15 5-3 7-9 6-17 8 4 11 9 11 17 4-3 6-8 6-14 7 5 9 10 7 18 5-1 8-4 10-9 5 7 4 12 8 16 3 2 6 2 7 4-5 11-71 11-76-1z" fill="url(#a)" stroke="#0f4f80" stroke-width="3.200" stroke-linejoin="round"/>
+  <path d="M34 55c5-3 8-7 9-12M55 53c3-4 4-8 4-12M75 53c3-3 4-6 4-9" fill="none" stroke="#eafbff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+  <g fill="url(#a)" stroke="#0f4f80" stroke-width="2.800" stroke-linejoin="round"><path d="M60 3c5 8 8 11 8 16a8 8 0 0 1-16 0c0-5 3-8 8-16z"/><path d="M88 14c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/><path d="M25 8c3 5 5 7 5 10a5 5 0 0 1-10 0c0-3 2-5 5-10z"/></g>
+</svg>

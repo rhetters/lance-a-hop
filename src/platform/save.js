@@ -1,5 +1,5 @@
 import { LESSON } from '../data/config.js';
-import { farthestStage, settleParty } from '../sim/progress.js';
+import { farthestStage, openSides, settleParty } from '../sim/progress.js';
 import { BUILDINGS, TIERS } from '../data/heroes.js';
 import { isName } from '../data/names.js';
 
@@ -38,6 +38,8 @@ const DEFAULTS = {
   coachSeen: 0,
   // The farthest stage the map has told the player is open to them.
   stageSeen: 0,
+  // The side quests the player has seen are open.
+  sideSeen: [],
   wood: 0,
   stone: 0,
   prestige: 0,
@@ -84,6 +86,7 @@ function clean(data) {
   for (const k of ['learned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   // Whoever played before the map told of it knows already.
   if (data?.stageSeen === undefined) out.stageSeen = farthestStage(out);
+  out.sideSeen = Array.isArray(data?.sideSeen) ? data.sideSeen.slice() : openSides(out);
   out.tier = Math.min(out.tier, TIERS.length - 1);
   out.gold += out.onRoad + out.fare;
   out.onRoad = 0;

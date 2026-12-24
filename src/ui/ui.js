@@ -5,7 +5,7 @@ import { art } from '../assets/art.js';
 import { createMenuStage } from './menu-stage.js';
 import { hasMap } from './map-spots.js';
 import { createMap } from './map-page.js';
-import { restart, tok } from './parts.js';
+import { picture, restart, tok } from './parts.js';
 import { HOME_AFTER, sparkle, writeWon } from './grail-banner.js';
 import { createCoins } from './coins.js';
 import { createPeoplePage } from './people-page.js';
@@ -85,6 +85,7 @@ export function createUI(handlers) {
   let shownNews = 0;
   let shownHops = -1;
   let signTimer = 0;
+  let newsTimer = 0;
   let toastTimer = 0;
   let homeTimer = 0;
   let askTimer = 0;
@@ -176,9 +177,10 @@ export function createUI(handlers) {
       show(el.people, name === 'people');
       show(el.village, name === 'village');
       people.forget();
+      clearTimeout(newsTimer);
+      show(el.stageSign, false);
       show(el.toMap, ['play', 'menu'].includes(name) && hasMap());
       if (name !== 'play') {
-        show(el.stageSign, false);
         this.teach('');
         show(el.riders, false);
         show(el.streak, false);
@@ -245,13 +247,19 @@ export function createUI(handlers) {
       show($('pick'), !!games);
       sheetMode(!!games);
       if (!games) return;
-      $('pick-list').replaceChildren(...games.map(({ id, name, best }) => {
+      $('pick-list').replaceChildren(...games.map(({ id, name, best, open, fresh, wants }) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'opt pick';
-        const mark = document.createElement('small');
-        if (best > 0) mark.append(`Best ${best}`, tok('gold'));
-        b.append(name, mark);
+        b.className = fresh ? 'opt pick is-new' : 'opt pick';
+        b.disabled = !open;
+        const text = document.createElement('span');
+        const line = document.createElement('small');
+        if (!open) line.append(wants);
+        else if (fresh) line.append('Newly unlocked');
+        else if (best > 0) line.append(`Best ${best}`, tok('gold'));
+        else line.append('Not yet tried');
+        text.append(name, line);
+        b.append(picture(`side-${id}`, !open), text);
         b.addEventListener('click', () => {
           this.chooseSide(null);
           handlers.onSidePick(id);
@@ -280,13 +288,19 @@ export function createUI(handlers) {
     },
 
     // A ribbon for each stage as the hero comes to it.
-    announce(number, name, words = 'Stage') {
-      el.stageSign.querySelector('small').textContent = `${words} ${number}`;
+    announce(words, name) {
+      el.stageSign.querySelector('small').textContent = words;
       el.stageSign.querySelector('span').textContent = name;
       show(el.stageSign, true);
       restart(el.stageSign, 'unrolls');
       clearTimeout(signTimer);
       signTimer = setTimeout(() => show(el.stageSign, false), 2700);
+    },
+
+    // The same ribbon, once whatever else is being told has been read.
+    unlocked(name) {
+      clearTimeout(newsTimer);
+      newsTimer = setTimeout(() => this.announce("You've unlocked", name), 2800);
     },
 
     showMap: map.show,
@@ -386,9 +400,11 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, newStops, side }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, newStops, side, newSides }) {
       show(el.menuGrail, grail);
       show($('to-side'), side);
+      $('side-news').textContent = String(newSides);
+      show($('side-news'), newSides > 0);
       stage.setParty(party);
       dressSigns(signs);
       $('to-notice').classList.toggle('has-news', news);

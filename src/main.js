@@ -2,18 +2,19 @@ import './ui/styles/index.css';
 import { QUEST, LESSON, TICK, WORLD } from './data/config.js';
 import { WORLDS } from './data/worlds.js';
 import { TIDINGS } from './data/notices.js';
+import { SIDE_QUESTS } from './data/side-quests.js';
 import { TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
 import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
 import { chargeForDistance } from './sim/jump.js';
-import { coachStops, farthestStage, freeContinues, payFare, returnFare, trade, build, recruit, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
+import { coachStops, farthestStage, freeContinues, openSides, payFare, returnFare, trade, build, recruit, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { createSideQuest } from './side-quest.js';
-import { farthestPaid, menuModel, peopleModel, purseShown, signs, villageModel } from './ui/models.js';
+import { farthestPaid, menuModel, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
 import { leaveBoard, newKey, readBoard, sendRide } from './platform/board.js';
@@ -120,7 +121,13 @@ function showRiders() {
 
 function signStage() {
   const w = worldOf(sim.cur);
-  ui.announce(w + 1, WORLDS[w].name);
+  ui.announce(`Stage ${w + 1}`, WORLDS[w].name);
+}
+
+// Tells of side quests that were not open before.
+function tellSides(before) {
+  const id = openSides(store).find((s) => !before.includes(s));
+  if (id) ui.unlocked(SIDE_QUESTS[id].name);
 }
 
 function goScreen(name) {
@@ -262,7 +269,12 @@ const ui = createUI({
     save(store);
     return true;
   },
-  onSide: () => side.choose(),
+  onSide() {
+    ui.chooseSide(sidesModel(store));
+    store.sideSeen = openSides(store);
+    save(store);
+    ui.renderMenu(menuModel(store));
+  },
   onSidePick: (id) => side.offer(id),
   onSideGo: () => side.begin(),
   onSideBack: () => side.quit(),
@@ -389,6 +401,7 @@ const ui = createUI({
     audio.treasure();
   },
   onBuild(id) {
+    const before = openSides(store);
     if (!build(store, id).ok) return;
     save(store);
     if (id === 'beacon') audio.chime();
@@ -397,6 +410,7 @@ const ui = createUI({
     showPurse();
     ui.toast(`The ${buildingById(id).name} is built`);
     ui.renderVillage(villageModel(store), id);
+    tellSides(before);
   },
   onTrade(id, from) {
     const before = { ...store };
@@ -557,7 +571,9 @@ async function sendBest() {
 function handle(e) {
   view.onEvent(e, sim);
   // Ground once come to stays won, however the quest ends.
+  const before = openSides(store);
   store.farthest = Math.max(store.farthest, sim.reached);
+  tellSides(before);
   switch (e.type) {
     case 'runStart':
       store.runs += 1;

@@ -100,8 +100,27 @@
   background: #a9cfe0;
 }
 
+/* The beam is thin here: the name of the town hangs over the land and not on the wood. */
 .page-low::before {
   top: var(--scene);
+  border-width: 30px 25px 20px;
+  border-image-width: 30px 25px 20px;
+}
+
+.page-low .page-head {
+  height: 26px;
+}
+
+.page-low .tier {
+  right: 14px;
+}
+
+.page-low h2,
+.page-low .tier {
+  position: absolute;
+  top: auto;
+  bottom: 28px;
+  filter: drop-shadow(0 2px 3px rgba(30, 20, 5, 0.45));
 }
 
 .land {
