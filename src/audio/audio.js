@@ -71,6 +71,11 @@ export class Audio {
         this.encore = false;
         this.pickSong();
       };
+      // The built-in lute covers for it, and the song is asked for again before long.
+      this.songs.onFail = () => {
+        this.pickSong();
+        setTimeout(() => this.pickSong(), 31000);
+      };
       if (this.music) this.startDrone();
       this.pickSong();
     }

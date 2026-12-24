@@ -38,12 +38,35 @@ function precacheServiceWorker() {
   };
 }
 
+// Songs keep the same address for ever. A phone goes on running its saved copy of the game for one
+// visit after an update, and that copy must still find its songs. These are the addresses that were
+// already out there; a song not listed is served under its own plain name.
+const SONG_FILES = {
+  'music-camelot': 'music-camelot-BF0etFtr.mp3',
+  'music-grail': 'music-grail-CNkfQYXK.mp3',
+  'music-menu': 'music-menu-BQvK0gYC.mp3',
+  'music-people': 'music-people-dIWI-pV5.mp3',
+  'music-results': 'music-results-BC6vF_qT.mp3',
+  'music-stage-01-03': 'music-stage-01-03-Dw1ACj-i.mp3',
+  'music-stage-04-06': 'music-stage-04-06-D7evKP1u.mp3',
+  'music-stage-07': 'music-stage-07-DTnsb9oT.mp3',
+  'music-stage-08': 'music-stage-08-CMo2A1dr.mp3',
+  'music-stage-09-10': 'music-stage-09-10-CxdfArem.mp3',
+};
+
+function assetName({ names, name }) {
+  const file = names?.[0] || name || '';
+  if (!/^music-.*\.(mp3|ogg|m4a)$/.test(file)) return 'assets/[name]-[hash][extname]';
+  return `assets/${SONG_FILES[file.replace(/\.\w+$/, '')] || file}`;
+}
+
 export default defineConfig({
   base: './',
   build: {
     target: 'es2020',
     assetsInlineLimit: 0,
     sourcemap: false,
+    rollupOptions: { output: { assetFileNames: assetName } },
     chunkSizeWarningLimit: 800,
   },
   plugins: [precacheServiceWorker()],

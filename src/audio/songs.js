@@ -7,6 +7,11 @@ const NAMES = songNames([...SONGS.keys()]);
 
 export const ONCE = 'music-grail';
 
+// Seconds to wait before asking again for a song that would not load, and how long to leave it be
+// once every try has failed.
+const RETRY = [0.8, 2.5, 6];
+const GIVE_UP = 30;
+
 export class Songs {
   constructor(ctx, bus) {
     this.ctx = ctx;
@@ -14,8 +19,12 @@ export class Songs {
     this.name = '';
     this.now = null;
     this.on = false;
-    this.broken = new Set();
+    // When each song that would not load may be tried again, in milliseconds.
+    this.broken = new Map();
+    this.tries = 0;
+    this.timer = 0;
     this.onEnd = () => {};
+    this.onFail = () => {};
   }
 
   // Plays the first of these there is a file for. Returns false if there is none.
@@ -23,11 +32,12 @@ export class Songs {
   play(names, on, fade = 2) {
     this.wanted = names;
     this.on = on;
-    const name = names.map((n) => NAMES.get(n)).find((n) => n && !this.broken.has(n)) || '';
+    const name = names.map((n) => NAMES.get(n)).find((n) => n && !(this.broken.get(n) > Date.now())) || '';
     if (name !== this.name) {
       const first = !this.now;
       this.stop(fade);
       this.name = name;
+      this.tries = 0;
       if (name) this.now = this.start(name, first ? 1 : fade);
     }
     if (this.now) {
@@ -53,6 +63,23 @@ export class Songs {
     if (this.on && this.now?.el.paused) this.now.el.play().catch(() => {});
   }
 
+  // One bad moment on the network must not cost the player the song.
+  failed(name) {
+    const wait = RETRY[this.tries];
+    this.tries += 1;
+    this.stop(0);
+    if (wait === undefined) {
+      this.broken.set(name, Date.now() + GIVE_UP * 1000);
+      this.play(this.wanted, this.on);
+      this.onFail();
+      return;
+    }
+    this.timer = setTimeout(() => {
+      this.now = this.start(name, 1);
+      if (this.on) this.now.el.play().catch(() => {});
+    }, wait * 1000);
+  }
+
   start(name, fade) {
     const el = document.createElement('audio');
     el.src = SONGS.get(name);
@@ -70,13 +97,16 @@ export class Songs {
     gain.gain.linearRampToValueAtTime(level, t + fade);
     this.ctx.createMediaElementSource(el).connect(gain).connect(this.bus);
     el.addEventListener('error', () => {
-      this.broken.add(name);
-      if (this.name === name) this.play(this.wanted, this.on);
+      if (this.now?.el === el) this.failed(name);
+    });
+    el.addEventListener('playing', () => {
+      this.tries = 0;
     });
     return { el, gain };
   }
 
   stop(fade) {
+    clearTimeout(this.timer);
     if (!this.now) return;
     const { el, gain } = this.now;
     const t = this.ctx.currentTime;

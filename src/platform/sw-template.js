@@ -8,7 +8,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // The one before is kept: a page opened before the update may still ask for its files.
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).slice(0, -1).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -20,10 +21,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
+    caches.open(CACHE).then(async (c) => {
+      const hit = await c.match(req, { ignoreSearch: true });
       if (hit) return hit;
-      if (req.mode === 'navigate') return caches.match('./');
-      return fetch(req);
+      if (req.mode === 'navigate') return c.match('./');
+      return (await caches.match(req, { ignoreSearch: true })) || fetch(req);
     }),
   );
 });
