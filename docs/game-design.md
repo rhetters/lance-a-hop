@@ -168,7 +168,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
 - **Hear ye**, the parchment on the menu between the side quests and the town, pulses with a red 1 until the newest tidings have been opened. It holds
-  tidings (what is new, in the owner's words) and the player's own deeds, the **Leaderboard** (this week and all time, by most gold in one quest), whose tab has a red 1 until it is first opened, and a page for a **gift** to the maker.
+  tidings (what is new, in the owner's words) and the player's own deeds, the **Leaderboard** (this week and all time, by most gold in one quest), whose tab has a red 1 until it is first opened and
+  whose Choose a name has one until there is a name, and a page for a **gift** to the maker.
 
 ## Looks
 

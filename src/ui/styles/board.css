@@ -13,6 +13,7 @@
 }
 
 .leaf {
+  position: relative;
   min-height: 44px;
   padding: 6px 14px 8px;
   border: 2px solid #a9773c;
@@ -37,7 +38,6 @@
 }
 
 .tabs .leaf {
-  position: relative;
   padding-inline: 11px;
   border-bottom: 0;
   border-radius: 10px 10px 0 0;
@@ -49,8 +49,8 @@
   color: #fff1cc;
 }
 
-/* Until it has been looked at once. */
-.tabs small {
+/* The leaderboard until it has been looked at, and the choice of a name until there is one. */
+.leaf small {
   position: absolute;
   top: -18px;
   right: -9px;
@@ -66,6 +66,12 @@
   font-size: 15px;
   line-height: 21px;
   animation: news-pop 900ms var(--spring) 3;
+}
+
+/* Clear of the words above it. */
+.board-foot .leaf small {
+  top: -7px;
+  right: -15px;
 }
 
 .spans,

@@ -20,6 +20,12 @@ function leaf(label, fn) {
   return b;
 }
 
+// With a red 1, for something still to be done there.
+function marked(button) {
+  button.append(make('small', '', '1'));
+  return button;
+}
+
 export function createScroll(el, handlers) {
   const body = $('notice-body');
   const tabs = $('notice-tabs');
@@ -76,7 +82,7 @@ export function createScroll(el, handlers) {
     if (model.name) {
       const { name, place } = nameOf(model.name);
       foot.append(make('p', '', `You are ${name} ${place}`), leaf('Remove my name', leave));
-    } else foot.append(make('p', '', 'Your name is not here yet'), leaf('Choose a name', () => choose()));
+    } else foot.append(make('p', '', 'Your name is not here yet'), marked(leaf('Choose a name', () => choose())));
     const mine = turn;
     const { error, top, me } = await handlers.onBoard(span);
     if (mine !== turn) return;
@@ -151,8 +157,7 @@ export function createScroll(el, handlers) {
       const pages = PAGES.filter((p) => p[2]());
       tabs.replaceChildren(...pages.map((p) => {
         const tab = leaf(p[0], () => turnTo(p));
-        if (p[1] === board && model.newBoard) tab.append(make('small', '', '1'));
-        return tab;
+        return p[1] === board && model.newBoard ? marked(tab) : tab;
       }));
       tabs.hidden = pages.length < 2;
       turnTo(pages[0]);
