@@ -110,14 +110,15 @@
   inset: -4px -5px;
 }
 
-/* On the menu it is larger, over the town and beside the side quests. */
+/* On the menu it lies between the side quests and the town. Where the screen is too narrow for that, it
+   moves up, just over the town's roof. */
 .on-menu .to-map {
+  --wide: clamp(48px, calc(var(--u) * 0.1), 72px);
   top: auto;
-  left: auto;
-  right: calc(env(safe-area-inset-right) + 12px);
-  bottom: calc(env(safe-area-inset-bottom) + 100px + var(--u) * 0.14);
-  width: calc(var(--u) * 0.2);
-  height: calc(var(--u) * 0.17);
+  left: calc(50% + max(84px, var(--u) * 0.1285 + 38px - var(--wide) / 2));
+  bottom: calc(env(safe-area-inset-bottom) + clamp(112px, 281px - var(--u) * 0.3, 152px));
+  width: var(--wide);
+  height: calc(var(--wide) * 0.84);
 }
 
 .to-map small {
