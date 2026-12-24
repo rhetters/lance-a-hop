@@ -432,12 +432,12 @@ li:not(.is-riding) > .riding {
 }
 
 .act:not(:disabled) {
-  filter: drop-shadow(0 3px 0 #4a0f08) drop-shadow(0 4px 3px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 3px 0 var(--lip, #4a0f08)) drop-shadow(0 4px 3px rgba(0, 0, 0, 0.45));
 }
 
 .act:not(:disabled):active {
   transform: translateY(3px);
-  filter: drop-shadow(0 0 0 #4a0f08);
+  filter: drop-shadow(0 0 0 var(--lip, #4a0f08));
 }
 
 .act:disabled {
@@ -485,6 +485,7 @@ li:not(.is-riding) > .riding {
 .act.buys {
   border-image-source: url('../../assets/art/btn-blue.webp');
   text-shadow: 0 1px 2px rgba(0, 12, 50, 0.85);
+  --lip: #0b2256;
   flex-direction: column;
   gap: 3px;
   height: 52px;
