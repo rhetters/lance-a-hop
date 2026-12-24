@@ -97,6 +97,9 @@ export function createUI(handlers) {
   on('to-notice', () => handlers.onNotice());
   on('notice-back', () => show(el.notice, false));
   on('to-quest', () => handlers.onQuest());
+  on('to-side', () => handlers.onSide());
+  on('side-go', () => handlers.onSideGo());
+  on('side-back', () => handlers.onSideBack());
   on('to-people', () => handlers.onPeople());
   on('to-village', () => handlers.onVillage());
   on('r-people', () => handlers.onPeople());
@@ -165,6 +168,8 @@ export function createUI(handlers) {
       el.app.classList.toggle('on-page', name === 'people' || name === 'village');
       el.app.classList.toggle('on-people', name === 'people');
       el.app.classList.toggle('on-village', name === 'village');
+      el.app.classList.toggle('on-side', name === 'side');
+      show($('field'), name === 'side');
       show(el.people, name === 'people');
       show(el.village, name === 'village');
       people.forget();
@@ -229,6 +234,25 @@ export function createUI(handlers) {
       clearTimeout(askTimer);
       askTimer = setTimeout(() => {
         for (const id of ['go-on', 'give-up']) $(id).disabled = false;
+      }, 600);
+    },
+
+    // The panel before and after a side quest. `pay` is what was earned; without it the quest is yet to come.
+    showSide(panel) {
+      show($('side'), !!panel);
+      sheetMode(!!panel);
+      if (!panel) return;
+      const { title, line, pay = null, go } = panel;
+      $('side-title').textContent = title;
+      $('side-line').textContent = line;
+      show($('side-pay'), pay !== null);
+      if (pay !== null) $('side-pay').replaceChildren(String(pay), tok('gold'));
+      $('side-go').textContent = go;
+      // A thumb still busy with the last throw starts nothing.
+      $('side-go').disabled = pay !== null;
+      clearTimeout(askTimer);
+      askTimer = setTimeout(() => {
+        $('side-go').disabled = false;
       }, 600);
     },
 
@@ -313,8 +337,9 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, newStops }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, newStops, side }) {
       show(el.menuGrail, grail);
+      show($('to-side'), side);
       stage.setParty(party);
       dressSigns(signs);
       $('to-notice').classList.toggle('has-news', news);

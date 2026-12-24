@@ -13,6 +13,8 @@ const OLD_MUSIC = 0.6;
 const DEFAULTS = {
   best: 0,
   topStreak: 0,
+  // The most gold from one go at Save the Village.
+  villageBest: 0,
   // The farthest platform ever reached.
   farthest: 0,
   runs: 0,
@@ -73,7 +75,7 @@ function clean(data) {
   delete out.introSeen;
   delete out.villageCalls;
   delete out.seen;
-  for (const k of ['learned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  for (const k of ['learned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'villageBest', 'wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   out.tier = Math.min(out.tier, TIERS.length - 1);
   out.gold += out.onRoad + out.fare;
   out.onRoad = 0;

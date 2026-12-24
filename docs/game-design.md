@@ -75,6 +75,17 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
   testers and adjust.
 - The first recruits join by themselves. Later ones ask whose place to take.
 
+## Side quests
+
+Small games of about a minute, for gold without the road. They use the same one press and release, and pay less a
+minute than a good quest, so the road stays the best living. The button comes to the menu after the first quest.
+
+- **Save the Village.** Burning logs roll down the hill upon three huts. Holding sends the aim up the hill towards the
+  log that will be down first, and letting go throws the lance, which takes a moment to get there: aim a little short.
+  A log stopped pays 1 gold, struck in the middle 2, and each hut left standing 8. Simulated, a shaky hand makes about
+  30 and a steady one about 55. Leaving early keeps the gold made so far, without the huts. Numbers: `VILLAGE` in
+  `src/data/side-quests.js`.
+
 ## The stages
 
 Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, Heavens. Data in

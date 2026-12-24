@@ -1,0 +1,64 @@
+/* Side quests: the button on the menu, the playing field, and the panel before and after. */
+.to-side {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 112px);
+  width: 158px;
+  height: 42px;
+  translate: -50% 0;
+  border-style: solid;
+  border-width: 15px;
+  border-image: url('../../assets/art/btn-plank.webp') 48 fill / 15px;
+  filter: drop-shadow(0 3px 0 #3d1c0a) drop-shadow(0 5px 4px rgba(40, 20, 5, 0.45));
+  color: var(--cream);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 10px;
+  white-space: nowrap;
+  text-shadow: 0 2px 2px rgba(50, 20, 5, 0.75);
+}
+
+.to-side span {
+  position: absolute;
+  inset: -15px;
+  display: grid;
+  place-content: center;
+}
+
+.to-side:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.on-menu.on-sheet .to-side,
+.on-map .to-side,
+.on-door .to-side {
+  visibility: hidden;
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.on-side .menu,
+.on-side .riders {
+  display: none;
+}
+
+.sheet-side .side-pay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffd65a;
+  font-family: var(--name);
+  font-size: 34px;
+}
+
+.sheet-side .side-pay .tok {
+  width: 34px;
+  height: 34px;
+}

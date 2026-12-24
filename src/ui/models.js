@@ -43,6 +43,8 @@ export function menuModel(store) {
     justWon: store.justWon,
     // Stages the coach can now take the player to, and could not when the map was last opened.
     newStops: hasMap() ? Math.max(0, farthestPaid(store) - store.coachSeen) : 0,
+    // Not before the road has been tried.
+    side: store.runs > 0,
     news: store.heard !== TIDINGS[0],
     // The glow is kept for the Beacon.
     calls: buildingState(store, 'beacon') === 'ready',

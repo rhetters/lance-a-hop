@@ -12,6 +12,7 @@ import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
+import { createSideQuest } from './side-quest.js';
 import { farthestPaid, menuModel, peopleModel, purseShown, signs, villageModel } from './ui/models.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
@@ -74,6 +75,23 @@ function payGold() {
   return sim.score.total;
 }
 
+// The game's own frame, input and pause go to the side quest while its screen is up.
+const side = createSideQuest({
+  store,
+  audio,
+  ui: () => ui,
+  heroId: () => store.party[0],
+  earned() {
+    save(store);
+    showPurse();
+  },
+  open() {
+    showPurse();
+    goScreen('side');
+  },
+  leave: () => goScreen('menu'),
+});
+
 function applyGather() {
   const gather = gatherFrom(store.built);
   sim.setGather(gather);
@@ -99,8 +117,8 @@ function goScreen(name) {
   screen = name;
   ui.setScreen(name);
   const over = sim.mode === 'results';
-  audio.setScene({ village: 'camelot', play: over ? 'results' : 'stage' }[name] || name);
-  if (over) {
+  audio.setScene({ village: 'camelot', side: 'stage', play: over ? 'results' : 'stage' }[name] || name);
+  if (over && name !== 'side') {
     showPurse();
     ui.settleResults(sim.score.total, signs(store));
   }
@@ -135,6 +153,9 @@ function pause() {
 const ui = createUI({
   onCrest() {
     if (screen === 'play') pause();
+    else if (screen === 'side') {
+      if (side.pause()) ui.showPause(true);
+    }
     else if (screen === 'menu') ui.showSettings(true);
   },
   onQuest() {
@@ -230,6 +251,9 @@ const ui = createUI({
     save(store);
     return true;
   },
+  onSide: () => side.offer(),
+  onSideGo: () => side.begin(),
+  onSideBack: () => side.quit(),
   onAgain: () => restartRun(),
   onHall() {
     restartRun();
@@ -248,6 +272,7 @@ const ui = createUI({
     drainEvents();
   },
   onResume() {
+    side.resume();
     paused = false;
     last = performance.now();
     acc = 0;
@@ -256,11 +281,16 @@ const ui = createUI({
   onRestart() {
     paused = false;
     ui.showPause(false);
-    restartRun();
+    if (screen === 'side') side.begin();
+    else restartRun();
   },
   onLeave() {
     paused = false;
     ui.showPause(false);
+    if (screen === 'side') {
+      side.quit();
+      return;
+    }
     restartRun();
     goScreen('menu');
   },
@@ -642,9 +672,10 @@ function frame(now) {
     warmFrames -= 1;
   }
   if (screen === 'menu') ui.drawMenu(now / 1000);
+  if (screen === 'side') side.frame(dt, now / 1000);
   teach();
-  ui.setScore(sim.score.total);
-  ui.setHops(sim.reached);
+  ui.setScore(screen === 'side' ? side.gold() : sim.score.total);
+  ui.setHops(screen === 'side' ? 0 : sim.reached);
   ui.setStreak(screen === 'play' ? sim.score.streak : 0, sim.score.rallyLeft > 0);
   const ink = view.inkOver(world);
   if (ink !== lastInk) {
@@ -656,7 +687,7 @@ function frame(now) {
     audio.setWorld(w);
     lastAudioWorld = w;
   }
-  audio.update(sim.charge);
+  audio.update(screen === 'side' ? side.charge() : sim.charge);
   if (DEBUG) ui.debug(`${frameMs.toFixed(1)} ms  seed ${sim.seed}  n ${sim.cur}`);
   requestAnimationFrame(frame);
 }
@@ -664,6 +695,7 @@ function frame(now) {
 function resize() {
   const r = app.getBoundingClientRect();
   view.resize(Math.round(r.width), Math.round(r.height));
+  side.resize();
 }
 
 new ResizeObserver(resize).observe(app);
@@ -674,7 +706,7 @@ resize();
 function leaveSafe() {
   sim.suspend();
   drainEvents();
-  store.onRoad = paid ? 0 : sim.score.total;
+  store.onRoad = (paid ? 0 : sim.score.total) + side.owed();
   // Closed at the question, the quest would never reach its end.
   if (sim.mode === 'asking') keepScore({ score: sim.score.total, topStreak: sim.score.topStreak });
   save(store);
@@ -684,6 +716,7 @@ onAwayAndBack({
   away: leaveSafe,
   hidden() {
     audio.chargeStop();
+    if (screen === 'side' && side.pause()) ui.showPause(true);
     audio.suspend();
   },
   back() {
@@ -709,7 +742,7 @@ canvas.addEventListener('webglcontextrestored', () => {
 keepOffline();
 
 // Test hook, on the local dev server with ?debug.
-if (DEBUG) window.lah = { sim, view, store };
+if (DEBUG) window.lah = { sim, view, store, side };
 
 openDoor();
 sendBest();

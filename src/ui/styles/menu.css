@@ -258,7 +258,7 @@
 .stumps {
   position: absolute;
   left: 5%;
-  bottom: calc(env(safe-area-inset-bottom) + 18%);
+  bottom: max(calc(env(safe-area-inset-bottom) + 18%), calc(env(safe-area-inset-bottom) + 150px));
   width: 88%;
   aspect-ratio: 963 / 528;
   background: url('../../assets/art/stumps.webp') center / 100% 100% no-repeat;
