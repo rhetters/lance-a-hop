@@ -29,6 +29,7 @@
   border-style: solid;
   border-width: 48px 40px 32px;
   border-image: url('../../assets/art/frame.webp') 132 128 96 fill / 48px 40px 32px;
+  background: url('../../assets/art/frame.webp') center / 100% 100% no-repeat border-box;
 }
 
 .page h2 {
@@ -268,6 +269,7 @@
   border-style: solid;
   border-width: 18px;
   border-image: url('../../assets/art/row.webp') 58 fill / 18px;
+  background: url('../../assets/art/row.webp') center / 100% 100% no-repeat border-box;
 }
 
 .is-locked::before {
@@ -412,7 +414,12 @@ li:not(.is-riding) > .riding {
   background: rgba(255, 226, 150, 0.16);
 }
 
+/* A picture drawn in nine pieces lets what is behind it through as hairlines between them. So wherever
+   there is a border-image, the same picture lies whole underneath as the background. These buttons glow,
+   which shows even the last of it on the rim, so they are drawn once more, cut in other places. */
 .act {
+  position: relative;
+  isolation: isolate;
   min-width: 78px;
   height: 44px;
   margin: 0;
@@ -423,12 +430,23 @@ li:not(.is-riding) > .riding {
   border-style: solid;
   border-width: 14px;
   border-image: url('../../assets/art/btn-red.webp') 38 fill / 14px;
+  background: url('../../assets/art/btn-red.webp') center / 100% 100% no-repeat border-box;
   color: #fbeccb;
   font-weight: 800;
   font-size: 16px;
   line-height: 1;
   white-space: nowrap;
   text-shadow: 0 1px 2px rgba(50, 5, 0, 0.8);
+}
+
+.act::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -14px;
+  border-style: solid;
+  border-width: 11.05px;
+  border-image: var(--face, url('../../assets/art/btn-red.webp')) 30 fill / 11.05px;
 }
 
 .act:not(:disabled) {
@@ -442,6 +460,8 @@ li:not(.is-riding) > .riding {
 
 .act:disabled {
   border-image-source: url('../../assets/art/btn-grey.webp');
+  background-image: url('../../assets/art/btn-grey.webp');
+  --face: url('../../assets/art/btn-grey.webp');
   color: #b9b4a8;
   transform: none;
 }
@@ -484,6 +504,8 @@ li:not(.is-riding) > .riding {
 /* A trade at the Market, in blue to tell it from building: the word, and the gold for it underneath. */
 .act.buys {
   border-image-source: url('../../assets/art/btn-blue.webp');
+  background-image: url('../../assets/art/btn-blue.webp');
+  --face: url('../../assets/art/btn-blue.webp');
   text-shadow: 0 1px 2px rgba(0, 12, 50, 0.85);
   --lip: #0b2256;
   flex-direction: column;

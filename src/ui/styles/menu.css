@@ -367,6 +367,7 @@
   border-style: solid;
   border-width: 19px;
   border-image: url('../../assets/art/btn-plank.webp') 48 fill / 19px;
+  background: url('../../assets/art/btn-plank.webp') center / 100% 100% no-repeat border-box;
 }
 
 .menu-row .side {
@@ -450,12 +451,26 @@
 }
 
 .quest {
+  position: relative;
+  isolation: isolate;
   flex: 1.5;
   gap: 6px;
   height: 84px;
   border-style: solid;
   border-width: 24px;
   border-image: url('../../assets/art/btn-quest.webp') 55 fill / 24px;
+  background: url('../../assets/art/btn-quest.webp') center / 100% 100% no-repeat border-box;
+}
+
+/* Once more, cut in other places. See .act in pages.css. */
+.quest::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -24px;
+  border-style: solid;
+  border-width: 19.64px;
+  border-image: url('../../assets/art/btn-quest.webp') 45 fill / 19.64px;
 }
 
 .quest span {
