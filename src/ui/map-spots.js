@@ -1,9 +1,10 @@
 import { hasArt } from './art.js';
 
-// Where each stage lies on the painted map (src/art/map.webp), in percent of the picture, from the
+// Where the stone of each stage lies on the painted map (src/art/map.webp), in percent of the picture, from the
 // Village to the Heavens. The game has a map only once that picture is there.
 export const SPOTS = [
-  [30, 91], [68, 83], [34, 75], [68, 66], [32, 57], [66, 48], [32, 39], [66, 30], [34, 20], [58, 9],
+  [30.7, 89.4], [57.1, 84.5], [37.1, 75.0], [63.5, 66.5], [25.5, 57.5],
+  [61.9, 51.3], [73.7, 42.6], [28.1, 36.5], [63.2, 27.1], [38.0, 18.1],
 ];
 
 export const hasMap = () => hasArt('map');

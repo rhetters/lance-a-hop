@@ -619,6 +619,18 @@ def world():
     save(cut(play.crop((1294, 1592, 1442, 1750)), green, one=True), 'd-fence')
 
 
+def stage_map():
+    """The map of the ten stages, off its white sheet, and the two icons."""
+    sheet = load('stage-map.jpg')
+    full = cut(sheet, lambda r, g, b: (r > 232) & (g > 228) & (b > 218), one=True)
+    print('map', full.size, 'from', sheet.size)
+    save(full, 'map', 86)
+    icons = load('map-icons.webp')
+    for name, box in {'map-button': (0, 0, 1050, 1125), 'notice': (1050, 0, 2000, 1125)}.items():
+        img = icons.crop(box)
+        save(fit(img.crop(img.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()), 220), name, 92)
+
+
 def river_rock():
     import paint_river
     paint_river.rock(OUT, rocks())
@@ -634,7 +646,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'village': village, 'results': results, 'world': world}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'village': village, 'results': results, 'world': world, 'map': stage_map}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

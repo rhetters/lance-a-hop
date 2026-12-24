@@ -240,9 +240,9 @@ button:disabled {
   z-index: 4;
   top: calc(env(safe-area-inset-top) + 15px);
   left: calc(env(safe-area-inset-left) + 68px);
-  width: 46px;
-  height: 46px;
-  background: url('../art/map-button.svg') center / contain no-repeat;
+  width: 58px;
+  height: 49px;
+  background: url('../art/map-button.webp') center / contain no-repeat;
   filter: drop-shadow(0 2px 2px rgba(60, 40, 10, 0.45));
 }
 
@@ -261,30 +261,50 @@ button:disabled {
   display: none;
 }
 
+/* The map lies over the game, which waits underneath. */
+.on-map .hud-score,
+.on-map .crest,
+.on-map .to-map,
+.on-map .riders,
+.on-map .purse,
+.on-map .stage-sign {
+  visibility: hidden;
+}
+
 .map {
   position: absolute;
   z-index: 9;
   inset: 0;
-  background: #cfae74;
-  animation: rise 180ms var(--settle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px);
 }
 
 .map-land {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  --wide: min(94vw, 58dvh, calc((100dvh - 124px) * 0.559));
+  width: var(--wide);
+  aspect-ratio: 977 / 1747;
   background: center / 100% 100% no-repeat;
+  filter: drop-shadow(0 8px 12px rgba(20, 12, 0, 0.55));
+  animation: map-open 240ms var(--settle);
 }
 
-.map header {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 52px);
-  left: 50%;
-  width: min(84%, 340px);
-  padding: 7px 12px 9px;
-  translate: -50% 0;
+@keyframes map-open {
+  from { opacity: 0; clip-path: inset(0 46%); }
+  to { opacity: 1; clip-path: inset(0 -5%); }
+}
+
+.map footer {
+  position: relative;
+  margin-top: -18px;
+  padding: 5px 20px 8px;
   border: 2px solid #f3cf6d;
   border-radius: 12px;
-  background: rgba(24, 42, 60, 0.92);
+  background: #182a3c;
+  box-shadow: 0 3px 6px rgba(20, 12, 0, 0.45);
   text-align: center;
 }
 
@@ -293,61 +313,67 @@ button:disabled {
   color: #f7cf6a;
   font-family: var(--name);
   font-weight: 700;
-  font-size: 23px;
+  font-size: 21px;
   line-height: 1.1;
 }
 
-.map header p {
-  margin: 2px 0 0;
+.map footer p {
+  margin: 1px 0 0;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 15px;
+  line-height: 1.2;
 }
 
-.map .back {
-  width: 108px;
-  height: 40px;
-  font-size: 20px;
+.map .r-again {
+  --tall: 50px;
+  flex: none;
+  margin-top: 6px;
 }
 
 .spot {
   position: absolute;
   width: 0;
   height: 0;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+}
+
+/* The number is cut into the stone. */
+.spot b {
+  position: absolute;
+  translate: -50% -56%;
+  font-size: calc(var(--wide) * 0.05);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  text-shadow: 0 1px 0 rgba(255, 250, 230, 0.7);
+}
+
+.spot.is-ahead b {
+  opacity: 0.55;
 }
 
 .spot span {
   position: absolute;
-  left: 0;
-  top: 0;
-  padding: 1px 9px 3px;
+  top: calc(var(--wide) * 0.032);
+  padding: 0 6px 1px;
   translate: -50% 0;
-  border: 2px solid #8a5a2a;
-  border-radius: 9px;
+  border: 1px solid #8a5a2a;
+  border-radius: 6px;
   background: #f6e3b4;
-  color: var(--umber);
-  font-family: var(--name);
-  font-weight: 700;
-  font-size: 15px;
+  font-size: max(11px, calc(var(--wide) * 0.038));
+  line-height: 1.25;
   white-space: nowrap;
 }
 
 .spot img {
   position: absolute;
-  left: 0;
-  bottom: -2px;
-  height: 78px;
+  bottom: calc(var(--wide) * -0.012);
+  height: calc(var(--wide) * 0.21);
+  max-width: none;
   translate: -50% 0;
-  filter: drop-shadow(0 0 6px #fff2a8) drop-shadow(0 3px 2px rgba(40, 20, 0, 0.5));
+  filter: drop-shadow(0 0 5px #fff2a8) drop-shadow(0 2px 2px rgba(40, 20, 0, 0.5));
   animation: hover 1.5s ease-in-out infinite;
-}
-
-.spot .tok {
-  position: absolute;
-  left: 0;
-  bottom: 2px;
-  width: 36px;
-  height: 36px;
-  translate: -30% 0;
 }
 
 .spot.is-here {
@@ -358,18 +384,6 @@ button:disabled {
   border-color: #ffe08a;
   background: #c8321f;
   color: #fff1cc;
-}
-
-.spot.is-hidden::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 60vmin;
-  max-width: 300px;
-  aspect-ratio: 1.7;
-  translate: -50% -50%;
-  background: radial-gradient(closest-side, rgba(244, 233, 206, 0.92) 40%, rgba(244, 233, 206, 0));
 }
 
 /* Each new stage is named as the hero comes to it. */
@@ -415,19 +429,26 @@ button:disabled {
   100% { opacity: 0; clip-path: inset(-10% -2%); transform: translateY(-14px); }
 }
 
-/* The notice board on the menu, and the scroll that opens from it. */
+/* The pinned parchment beside the settings, and the scroll that opens from it. */
 .notice {
   position: absolute;
-  left: 3%;
-  bottom: 47.5%;
-  width: calc(var(--u) * 0.2);
-  aspect-ratio: 240 / 330;
-  background: url('../art/notice.svg') center / contain no-repeat;
-  transform-origin: 50% 100%;
+  z-index: 4;
+  top: calc(env(safe-area-inset-top) + 11px);
+  left: calc(env(safe-area-inset-left) + 70px);
+  width: 54px;
+  height: 55px;
+  background: url('../art/notice.webp') center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(60, 40, 10, 0.35));
+}
+
+.notice::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 
 .notice:active {
-  transform: scale(0.95);
+  transform: translateY(2px) scale(0.93);
 }
 
 .on-menu.on-sheet .notice {
@@ -1168,7 +1189,7 @@ button:disabled {
 
 .greet {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 14px);
+  top: calc(env(safe-area-inset-top) + 67px);
   left: 50%;
   width: calc(var(--u) * 0.54);
   aspect-ratio: 590 / 100;
@@ -2372,6 +2393,7 @@ button.state:active {
   .quest::after,
   .stage-sign.unrolls,
   .scroll-page,
+  .map-land,
   .spot img,
   .side small:not([hidden]),
   .coin.bump,

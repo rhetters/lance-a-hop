@@ -218,7 +218,8 @@ export function createUI(handlers) {
   const on = (id, fn) => $(id).addEventListener('click', fn);
   on('crest', () => handlers.onCrest());
   on('to-map', () => handlers.onMap());
-  on('map-back', () => handlers.onMapBack());
+  // A touch anywhere on the open map puts it away, like its button.
+  on('map', () => handlers.onMapBack());
   on('to-notice', () => handlers.onNotice());
   on('notice-back', () => show(el.notice, false));
   on('to-quest', () => handlers.onQuest());
@@ -497,10 +498,11 @@ export function createUI(handlers) {
       signTimer = setTimeout(() => show(el.stageSign, false), 2700);
     },
 
-    // The painted map: the hero where they are now, a flag at the farthest stage ever reached, and
-    // mist over what nobody has seen.
+    // The painted map: the hero on the stone of the stage they are in, and the names of all the
+    // stages ever reached.
     showMap(model) {
       show(el.map, !!model);
+      el.app.classList.toggle('on-map', !!model);
       if (!model) return;
       const { stage, name, line, heroId, farthest, names } = model;
       $('map-title').textContent = `Stage ${stage + 1}: ${name}`;
@@ -510,18 +512,23 @@ export function createUI(handlers) {
       land.replaceChildren();
       SPOTS.forEach(([x, y], i) => {
         const at = document.createElement('div');
-        at.className = i === stage ? 'spot is-here' : i > farthest ? 'spot is-hidden' : 'spot';
+        at.className = i === stage ? 'spot is-here' : i > farthest ? 'spot is-ahead' : 'spot';
         at.style.left = `${x}%`;
         at.style.top = `${y}%`;
-        const label = document.createElement('span');
-        label.textContent = i > farthest ? String(i + 1) : `${i + 1}. ${names[i]}`;
-        at.append(label);
+        const number = document.createElement('b');
+        number.textContent = String(i + 1);
+        at.append(number);
+        if (i <= farthest) {
+          const label = document.createElement('span');
+          label.textContent = names[i];
+          at.append(label);
+        }
         if (i === stage) {
           const img = document.createElement('img');
           img.src = art(`hero-${heroId}`);
           img.alt = '';
           at.append(img);
-        } else if (i === farthest) at.append(tok('prestige'));
+        }
         land.append(at);
       });
     },
