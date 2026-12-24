@@ -37,6 +37,7 @@
 }
 
 .tabs .leaf {
+  position: relative;
   padding-inline: 11px;
   border-bottom: 0;
   border-radius: 10px 10px 0 0;
@@ -46,6 +47,25 @@
 .tabs .leaf[aria-pressed='true'] {
   background: #a9773c;
   color: #fff1cc;
+}
+
+/* Until it has been looked at once. */
+.tabs small {
+  position: absolute;
+  top: -18px;
+  right: -9px;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  padding: 1px 6px;
+  border-radius: 12px;
+  background: #c8321f;
+  box-shadow: 0 0 0 2px #f3cf6d;
+  color: #fff1cc;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 21px;
+  animation: news-pop 900ms var(--spring) 3;
 }
 
 .spans,

@@ -52,7 +52,7 @@ export function sidesModel(store) {
     best: store[best],
     open: open.includes(id),
     fresh: fresh.includes(id),
-    wants: building ? toBuild(building) : stage ? `Reach the ${WORLDS[stage].name}` : '',
+    wants: building ? toBuild(building) : stage ? `Reach the ${WORLDS[stage].name}` : 'Ride your first quest',
   }));
 }
 
@@ -67,8 +67,6 @@ export function menuModel(store) {
     justWon: store.justWon,
     // Stages the coach can now take the player to, and could not when the map was last opened.
     newStops: hasMap() ? Math.max(0, farthestPaid(store) - store.coachSeen) : 0,
-    // Not before the road has been tried.
-    side: store.runs > 0,
     newSides: freshSides(store).length,
     news: store.heard !== TIDINGS[0],
     // The glow is kept for the Beacon.

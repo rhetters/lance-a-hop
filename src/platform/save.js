@@ -55,6 +55,8 @@ const DEFAULTS = {
   justWon: false,
   // The newest of the tidings the player has opened the scroll on.
   heard: '',
+  // Whether the leaderboard has ever been looked at.
+  boardSeen: false,
   // The leaderboard: a secret only this device knows, the name picked, and the best run not yet sent.
   boardKey: '',
   boardName: null,
@@ -75,6 +77,7 @@ function clean(data) {
   out.grail = out.grail === true;
   out.justWon = out.justWon === true;
   if (!isName(out.boardName) || !out.boardKey) Object.assign(out, { boardKey: '', boardName: null });
+  out.boardSeen = out.boardSeen === true || !!out.boardName;
   if (!Array.isArray(out.unsent?.holds)) out.unsent = null;
   // A quest from the days of checkpoints is still good if it had none.
   if (out.unsent?.checkpoints === 0) out.unsent = { ...out.unsent, free: 0, checkpoints: undefined };
@@ -120,7 +123,7 @@ export function save(data) {
 }
 
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, learned: data.learned, boardKey: data.boardKey, boardName: data.boardName, heard: data.heard };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, learned: data.learned, boardKey: data.boardKey, boardName: data.boardName, boardSeen: data.boardSeen, heard: data.heard };
   Object.assign(data, clean(keep));
   save(data);
   return data;

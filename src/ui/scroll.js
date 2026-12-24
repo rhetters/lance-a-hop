@@ -140,7 +140,8 @@ export function createScroll(el, handlers) {
   const PAGES = [['Tidings', tidings, () => true], ['Leaderboard', board, () => true], ['Gift', tips, () => !!model.shop]];
 
   function turnTo(page) {
-    for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.textContent === page[0]));
+    for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.firstChild.data === page[0]));
+    if (page[1] === board) tabs.querySelector('small')?.remove();
     page[1]();
   }
 
@@ -148,7 +149,11 @@ export function createScroll(el, handlers) {
     open(next) {
       model = next;
       const pages = PAGES.filter((p) => p[2]());
-      tabs.replaceChildren(...pages.map((p) => leaf(p[0], () => turnTo(p))));
+      tabs.replaceChildren(...pages.map((p) => {
+        const tab = leaf(p[0], () => turnTo(p));
+        if (p[1] === board && model.newBoard) tab.append(make('small', '', '1'));
+        return tab;
+      }));
       tabs.hidden = pages.length < 2;
       turnTo(pages[0]);
       el.notice.hidden = false;

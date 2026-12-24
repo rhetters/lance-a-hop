@@ -244,7 +244,7 @@ const ui = createUI({
     store.heard = TIDINGS[0];
     save(store);
     ui.renderMenu(menuModel(store));
-    ui.showNotice({ shop, name: store.boardName, deeds: [
+    ui.showNotice({ shop, name: store.boardName, newBoard: !store.boardSeen, deeds: [
       // Not kept by saves from before the count, until the next run ends.
       ...(far > 0
         ? [['Farthest platform', String(far)], ['Farthest stage', `${worldOf(far) + 1}. ${WORLDS[worldOf(far)].name}`]]
@@ -254,7 +254,11 @@ const ui = createUI({
       ['Quests ridden', String(store.runs)],
     ] });
   },
-  onBoard: (span) => readBoard(span, store.boardKey || undefined),
+  onBoard(span) {
+    store.boardSeen = true;
+    save(store);
+    return readBoard(span, store.boardKey || undefined);
+  },
   async onJoin(name) {
     store.boardKey = newKey();
     store.boardName = name;

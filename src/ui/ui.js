@@ -395,9 +395,8 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, newStops, side, newSides }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, newStops, newSides }) {
       show(el.menuGrail, grail);
-      show($('to-side'), side);
       $('side-news').textContent = String(newSides);
       show($('side-news'), newSides > 0);
       stage.setParty(party);
