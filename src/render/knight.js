@@ -36,6 +36,8 @@ function disposeTree(group) {
 
 // One figure for every hero. Proportions, poses and timings are shared; only the
 // costume, the headwear and the tool change, so every hero moves like the first knight.
+const inAir = (sim) => sim.mode === 'flying' || sim.mode === 'joining';
+
 export class Knight {
   constructor(skin = HEROES[0].skin) {
     this.root = new THREE.Group();
@@ -331,7 +333,7 @@ export class Knight {
     let diff = target - this.facingAngle;
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    const turnRate = sim.mode === 'flying' ? 1 : fall ? 1 - Math.exp(-dt * 24) : 1 - Math.exp(-dt * 18);
+    const turnRate = inAir(sim) ? 1 : fall ? 1 - Math.exp(-dt * 24) : 1 - Math.exp(-dt * 18);
     this.facingAngle += diff * turnRate;
     this.landT += dt;
     this.releaseT += dt;
@@ -344,7 +346,7 @@ export class Knight {
       sy = 1 - (1 - POSE.chargeSquashY) * c;
       sxz = 1 + (POSE.chargeStretchXZ - 1) * c;
       lean = -0.12 * c;
-    } else if (sim.mode === 'flying') {
+    } else if (inAir(sim)) {
       const st = JUMP.launchStretchTime;
       if (this.releaseT < st) {
         sy = POSE.launchStretchY + (1 - POSE.launchStretchY) * (this.releaseT / st) * (this.releaseT / st);
@@ -479,7 +481,7 @@ export class Knight {
 
   // Wind and inertia on the soft parts: plume, cloth, cape, pennon, beard.
   updateCloth(sim, dt, now) {
-    const air = sim.mode === 'flying' || (sim.mode === 'falling' && sim.fall.drop) ? 1 : 0.8 * (this.gust || 0);
+    const air = inAir(sim) || (sim.mode === 'falling' && sim.fall.drop) ? 1 : 0.8 * (this.gust || 0);
     const gust = Math.sin(now * 0.7) * 0.5 + Math.sin(now * 1.9 + 1.3) * 0.3;
     const land = this.landT < 0.5 ? Math.exp(-this.landT * 9) * Math.cos(this.landT * 30) : 0;
     if (this.model) {
@@ -556,7 +558,7 @@ export class Knight {
       else if (sim.fall.kind === 'edge') d.set(1, 0.25, 0.1).normalize();
       else d.set(-0.02, 1, 0.5).normalize();
       rate = 16;
-    } else if (sim.mode === 'flying') {
+    } else if (inAir(sim)) {
       d.set(1, fly === undefined ? 0.1 : Math.tan(fly), -0.04).normalize();
       rate = 12;
     } else {

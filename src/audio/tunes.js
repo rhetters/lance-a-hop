@@ -1,5 +1,5 @@
 // The owner's songs: how loud each plays, so that all sit level, and the key each is in, so that
-// the game's own trumpets and chimes agree with it.
+// the game's own coins and trumpets agree with it.
 export const TUNES = {
   'music-menu': { level: 0.85, root: 60, minor: true },
   'music-people': { level: 0.57, root: 60, minor: true },
@@ -33,7 +33,7 @@ export function songNames(files) {
   return names;
 }
 
-// Perfect landings in a row: one trumpet, then two, up to five, and five from there on.
+// Perfect landings in a row: one coin, then two, up to five, and five from there on.
 export function streakChord(streak, minor) {
   const third = minor ? 3 : 4;
   return [0, third, 7, 12, 12 + third].slice(0, Math.max(0, Math.min(5, streak)));

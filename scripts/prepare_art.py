@@ -2,7 +2,7 @@
 # Run from the repo root: python scripts/prepare_art.py   (needs Pillow and numpy)
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 SRC = Path('art/source')
 OUT = Path('src/art')
@@ -317,6 +317,30 @@ def buildings():
         save(fit(img.crop(box), 680), f'hall-{tier}')
 
 
+# The Woodworks is what stood there before the mill: the saw shed and the yard out of the
+# Lumbermill's own painting, with the firewood brought round to where the wheel was.
+YARD = [(852, 986), (1245, 812), (1300, 850), (1448, 985), (1436, 1020), (1500, 1006), (1504, 860), (1650, 700), (1950, 760), (1950, 1900),
+        (400, 1900), (440, 1560), (486, 1498), (578, 1498), (578, 1410), (622, 1410), (640, 1462), (716, 1440), (740, 1376), (786, 1420),
+        (799, 1412), (799, 1310), (830, 1298), (866, 1300), (872, 1120), (860, 1040)]
+FIREWOOD = [(60, 1330), (110, 1190), (260, 1190), (345, 1290), (330, 1322), (392, 1352), (382, 1392), (300, 1402), (230, 1470), (60, 1420)]
+
+
+def woodworks():
+    img = load('lumbermill.webp')
+
+    def part(points):
+        mask = Image.new('L', (img.width * 2, img.height * 2))
+        ImageDraw.Draw(mask).polygon([(x * 2, y * 2) for x, y in points], fill=255)
+        out = Image.new('RGBA', img.size)
+        out.paste(img, mask=ImageChops.multiply(mask.resize(img.size, Image.LANCZOS), img.getchannel('A')))
+        return out
+
+    yard = Image.new('RGBA', img.size)
+    yard.alpha_composite(part(FIREWOOD), (430, 100))
+    yard.alpha_composite(part(YARD))
+    save(fit(yard.crop(yard.getbbox()), 480), 'b-woodworks')
+
+
 def rocks():
     out = []
     for name, box in (('menu-mock.jpg', (78, 950, 296, 1076)), ('menu-background.jpg', (70, 1445, 250, 1540)), ('menu-background.jpg', (872, 1550, 1050, 1680))):
@@ -610,7 +634,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'village': village, 'results': results, 'world': world}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'village': village, 'results': results, 'world': world}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

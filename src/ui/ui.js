@@ -6,7 +6,8 @@ import { drawRoads } from './roads.js';
 import { createMenuStage } from './menu-stage.js';
 
 const $ = (id) => document.getElementById(id);
-const RES_NAME = { wood: 'wood', stone: 'stone', prestige: 'prestige' };
+const PURSE = ['gold', 'prestige', 'wood', 'stone'];
+const PLACE = ['first', 'second', 'third'];
 
 function tok(res) {
   const i = document.createElement('i');
@@ -14,23 +15,18 @@ function tok(res) {
   return i;
 }
 
-function costLine(cost, have) {
+// What something costs, one kind to a line, standing next to its button.
+function price(cost, have) {
   const wrap = document.createElement('div');
-  wrap.className = 'cost';
-  for (const res of ['wood', 'stone', 'prestige']) {
+  wrap.className = 'price';
+  for (const res of ['wood', 'stone', 'gold', 'prestige']) {
     if (!cost[res]) continue;
     const s = document.createElement('span');
     if ((have[res] || 0) < cost[res]) s.classList.add('lack');
-    s.append(String(cost[res]), tok(res));
+    s.append(tok(res), String(cost[res]));
     wrap.append(s);
   }
   return wrap;
-}
-
-function lacking(short) {
-  if (!short || !short.length) return '';
-  const parts = short.map((s) => `${s.need} ${RES_NAME[s.res]}`);
-  return `Thou lackest ${parts.join(' and ')}`;
 }
 
 function sprite(name, [x, y, w], extra = '') {
@@ -147,10 +143,14 @@ export function createUI(handlers) {
     score: $('score'),
     streak: $('streak'),
     streakValue: $('streak-value'),
+    scoreCoin: $('score-coin'),
+    riders: $('riders'),
+    lesson: $('lesson'),
     intro: $('intro'),
     toast: $('toast'),
     flyers: $('flyers'),
     purse: {
+      gold: $('purse-gold'),
       prestige: $('purse-prestige'),
       wood: $('purse-wood'),
       stone: $('purse-stone'),
@@ -161,13 +161,12 @@ export function createUI(handlers) {
     won: $('won'),
     wonHome: $('won-home'),
     questNote: $('quest-note'),
-    peopleNote: $('people-note'),
-    villageName: $('village-name'),
-    toVillage: $('to-village'),
-    villageNote: $('village-note'),
     villageSparks: $('village-sparks'),
     land: $('land'),
     people: $('people'),
+    partyBar: $('party-bar'),
+    partyLine: $('party-line'),
+    party: $('party'),
     roster: $('roster'),
     village: $('village'),
     villageTier: $('village-tier'),
@@ -176,6 +175,8 @@ export function createUI(handlers) {
     rWorld: $('r-world'),
     rScore: $('r-score'),
     rLabel: $('r-label'),
+    rBag: $('r-bag'),
+    rHaulBox: $('r-haul-box'),
     rBest: $('r-best'),
     rStreak: $('r-streak'),
     rHaul: $('r-haul'),
@@ -186,13 +187,18 @@ export function createUI(handlers) {
     debug: $('debug'),
   };
 
-  const stage = createMenuStage($('menu-hero'), $('banner'));
+  const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'));
   let shownScore = -1;
   let shownStreak = -1;
   let toastTimer = 0;
   let calm = false;
   let homeTimer = 0;
-  const purse = { wood: 0, stone: 0, prestige: 0 };
+  let showing = 0;
+  let taught = '';
+  // Who has been picked to join a full party, until it is said whose place they take.
+  let joining = '';
+  let peopleModel = null;
+  const purse = { gold: 0, wood: 0, stone: 0, prestige: 0 };
   const inFlight = new Set();
   const show = (node, on) => {
     node.hidden = !on;
@@ -203,6 +209,8 @@ export function createUI(handlers) {
   on('to-quest', () => handlers.onQuest());
   on('to-people', () => handlers.onPeople());
   on('to-village', () => handlers.onVillage());
+  on('r-people', () => handlers.onPeople());
+  on('r-village', () => handlers.onVillage());
   on('people-back', () => handlers.onBack());
   on('village-back', () => handlers.onBack());
   on('again', () => handlers.onAgain());
@@ -268,6 +276,156 @@ export function createUI(handlers) {
     node.classList.add('bump');
   }
 
+  // Sends one token along a path to a target, and says when it is there.
+  function throwToken(res, frames, options, arrive) {
+    const node = tok(res);
+    node.classList.add('fly');
+    el.flyers.append(node);
+    const anim = node.animate(frames, { fill: 'both', ...options });
+    const entry = { anim, node };
+    inFlight.add(entry);
+    anim.onfinish = () => {
+      inFlight.delete(entry);
+      node.remove();
+      arrive();
+    };
+  }
+
+  function middle(node) {
+    const host = el.flyers.getBoundingClientRect();
+    const at = node.getBoundingClientRect();
+    return { x: at.left - host.left + at.width / 2 - 13, y: at.top - host.top + at.height / 2 - 13 };
+  }
+
+  function restart(node, name) {
+    node.classList.remove(name);
+    void node.offsetWidth;
+    node.classList.add(name);
+  }
+
+  // The bag is emptied: coins leap out of it and stream up to the treasury, which counts them in.
+  function pour(amount, from) {
+    if (!amount) return;
+    if (calm) {
+      setPurseValue('gold', purse.gold + amount);
+      bumpCoin('gold');
+      handlers.onTreasure();
+      return;
+    }
+    handlers.onPour();
+    const n = Math.min(amount, 18);
+    const a = middle(from);
+    const b = middle(el.purse.gold.querySelector('.tok'));
+    let landed = 0;
+    for (let i = 0; i < n; i++) {
+      const share = Math.floor((amount * (i + 1)) / n) - Math.floor((amount * i) / n);
+      const side = (((i * 37) % 100) / 100 - 0.5) * 130;
+      const up = 34 + ((i * 53) % 46);
+      throwToken('gold', [
+        { transform: `translate(${a.x}px, ${a.y}px) scale(0.5)`, offset: 0, easing: 'cubic-bezier(0.15, 0.7, 0.4, 1)' },
+        { transform: `translate(${a.x + side}px, ${a.y - up}px) scale(1.35) rotate(${side}deg)`, offset: 0.4, easing: 'cubic-bezier(0.6, 0, 0.8, 0.35)' },
+        { transform: `translate(${b.x}px, ${b.y}px) scale(0.95)`, offset: 1 },
+      ], { duration: 680, delay: i * 48 }, () => {
+        landed += 1;
+        setPurseValue('gold', purse.gold + share);
+        bumpCoin('gold');
+        if (landed < n) handlers.onBanked(landed / n);
+        else {
+          restart(el.purse.gold, 'shines');
+          handlers.onTreasure();
+        }
+      });
+    }
+  }
+
+  function renderPeople() {
+    const { rows, slots, have, beckon } = peopleModel;
+    const names = Object.fromEntries(rows.map((r) => [r.id, r.name]));
+    el.partyBar.classList.toggle('is-choosing', !!joining);
+    el.partyLine.textContent = joining ? `Whose place shall ${names[joining]} take?` : 'Thy party. Shouldst one fall, the next rideth on';
+    el.party.replaceChildren();
+    slots.forEach((slot, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'place';
+      b.disabled = !slot.id;
+      if (slot.id) {
+        b.append(picture(`hero-${slot.id}`, false));
+        b.setAttribute('aria-label', joining ? `Replace ${names[slot.id]}` : `${names[slot.id]} to the front`);
+        b.addEventListener('click', () => {
+          const who = joining;
+          joining = '';
+          if (who) handlers.onSwap(who, slot.id);
+          else handlers.onLead(slot.id);
+        });
+      } else b.append(slot.wants ? picture('lock', false) : '');
+      const small = document.createElement('small');
+      small.textContent = slot.wants || (slot.id ? ['1st', '2nd', '3rd'][i] : 'Open');
+      li.classList.toggle('is-shut', !slot.id);
+      li.append(b, small);
+      el.party.append(li);
+    });
+    el.roster.replaceChildren();
+    for (const r of rows) {
+      const joined = r.state === 'recruited';
+      const li = document.createElement('li');
+      li.classList.toggle('is-locked', !joined);
+      li.classList.toggle('is-riding', r.place >= 0);
+      let line = r.place >= 0 ? `Rideth ${PLACE[r.place]}` : 'At thy service';
+      if (r.state === 'locked') line = `Requireth the ${r.building}`;
+      else if (!joined) line = 'Would join thee';
+      li.append(picture(`hero-${r.id}`, !joined), words(r.name, line));
+      if (r.place >= 0) {
+        // The whole line is the button.
+        const pick = document.createElement('button');
+        pick.type = 'button';
+        pick.className = 'pick';
+        pick.setAttribute('aria-label', `${r.name} to the front`);
+        pick.setAttribute('aria-pressed', String(r.place === 0));
+        pick.addEventListener('click', () => {
+          joining = '';
+          handlers.onLead(r.id);
+        });
+        const t = document.createElement('i');
+        t.className = 'riding';
+        li.append(t, pick);
+      } else if (joined) {
+        li.append(action(joining === r.id ? 'Not now' : 'Add to party', true, () => {
+          // With only one place there is nobody else to ask about.
+          const riding = slots.filter((s) => s.id);
+          if (riding.length === 1) {
+            handlers.onSwap(r.id, riding[0].id);
+            return;
+          }
+          joining = joining === r.id ? '' : r.id;
+          renderPeople();
+        }));
+      } else {
+        const b = action('Recruit', r.state === 'ready', () => handlers.onRecruit(r.id));
+        b.classList.toggle('beckons', beckon === r.id);
+        li.append(price(r.cost, have), b);
+      }
+      el.roster.append(li);
+    }
+  }
+
+  // The two signs, on the menu and beside a run's gold: the town as it stands, how much waits at
+  // each, and which of them a new player should try.
+  function dressSigns({ tier, tierName, toBuild, ready, beckon }, quiet = false) {
+    for (const [people, village, name] of [['to-people', 'to-village', 'village-name'], ['r-people', 'r-village', 'r-village-name']]) {
+      $(name).textContent = tierName;
+      // The Hamlet has the windmill; every rank after it shows its own hall.
+      $(village).style.setProperty('--badge', `url("${art(tier > 0 ? `badge-place-${tier}` : 'badge-village')}")`);
+      for (const [sign, count, page] of [[people, ready, 'people'], [village, toBuild, 'village']]) {
+        const note = $(sign).querySelector('small');
+        note.textContent = String(count);
+        show(note, count > 0 && !quiet);
+        $(sign).classList.toggle('beckons', beckon === page && !quiet);
+      }
+    }
+  }
+
   function sheetMode(onSheet) {
     el.app.classList.toggle('on-sheet', onSheet);
   }
@@ -282,8 +440,10 @@ export function createUI(handlers) {
       el.app.classList.toggle('on-village', name === 'village');
       show(el.people, name === 'people');
       show(el.village, name === 'village');
+      joining = '';
       if (name !== 'play') {
-        show(el.intro, false);
+        this.teach('');
+        show(el.riders, false);
         show(el.streak, false);
         shownStreak = -1;
       }
@@ -318,52 +478,95 @@ export function createUI(handlers) {
       el.app.classList.toggle('calm', value);
     },
 
-    showIntro(value) {
-      show(el.intro, value);
+    // The first lesson: a gauntlet that shows the press, then answers the player's own. `how` is
+    // show, hold, now or still, and `u` how much of the hold is done.
+    teach(how, u = 0) {
+      if (how) el.lesson.style.setProperty('--held', Math.min(1, u).toFixed(3));
+      if (how === taught) return;
+      taught = how;
+      show(el.lesson, !!how);
+      if (!how) return;
+      el.lesson.dataset.how = how;
+      el.intro.textContent = { show: 'Hold, then release.', hold: 'Hold', now: 'Let go', still: 'Hold still. No need to pull.' }[how];
     },
 
-    setPurse(values) {
+    // Who rides, who has fallen and who still waits. Nothing while the hero rides alone.
+    setRiders(ids, now) {
+      show(el.riders, ids.length > 1);
+      el.riders.replaceChildren(...ids.map((id, i) => {
+        const li = document.createElement('li');
+        li.className = i < now ? 'has-fallen' : i === now ? 'is-now' : '';
+        const img = document.createElement('img');
+        img.src = art(`hero-${id}`);
+        img.alt = '';
+        li.append(img);
+        return li;
+      }));
+    },
+
+    // Gold for a landing: what it was worth, and coins that leap up into the count.
+    earn(from, points, perfect) {
+      const label = document.createElement('b');
+      label.className = perfect ? 'plus is-perfect' : 'plus';
+      label.textContent = `+${points}`;
+      label.style.left = `${from.x}px`;
+      label.style.top = `${from.y}px`;
+      label.addEventListener('animationend', () => label.remove());
+      el.flyers.append(label);
+      if (calm) return;
+      const to = middle(el.scoreCoin);
+      const n = perfect ? Math.min(2 + Math.ceil(points / 2), 8) : 1;
+      for (let i = 0; i < n; i++) {
+        const side = (i - (n - 1) / 2) * 24;
+        const up = 40 + ((i * 29) % 34);
+        throwToken('gold', [
+          { transform: `translate(${from.x - 13}px, ${from.y}px) scale(0.3)`, offset: 0, easing: 'cubic-bezier(0.15, 0.7, 0.4, 1)' },
+          { transform: `translate(${from.x - 13 + side}px, ${from.y - up}px) scale(1)`, offset: 0.42, easing: 'cubic-bezier(0.6, 0, 0.8, 0.35)' },
+          { transform: `translate(${to.x}px, ${to.y}px) scale(0.8)`, offset: 1 },
+        ], { duration: 520, delay: i * 30 }, () => restart(el.scoreCoin, 'bump'));
+      }
+    },
+
+    pourFrom(node, amount) {
+      pour(amount, $(node));
+    },
+
+    // `shown` is what the player has met so far, so a new player sees only gold.
+    setPurse(values, shown) {
       for (const f of inFlight) {
         f.anim.cancel();
         f.node.remove();
       }
       inFlight.clear();
-      for (const res of ['wood', 'stone', 'prestige']) setPurseValue(res, values[res] || 0);
+      for (const res of PURSE) {
+        setPurseValue(res, values[res] || 0);
+        show(el.purse[res], shown.includes(res));
+      }
     },
 
     // A token rises from where it was found, then flies to its counter and is counted on arrival.
     fly(res, from, count = 1) {
-      const target = el.purse[res].querySelector('.tok');
-      const host = el.flyers.getBoundingClientRect();
+      show(el.purse[res], true);
       const n = Math.min(count, 4);
+      const { x: tx, y: ty } = middle(el.purse[res].querySelector('.tok'));
       for (let i = 0; i < n; i++) {
-        if (calm || !from) {
-          setPurseValue(res, purse[res] + 1);
+        const share = Math.floor((count * (i + 1)) / n) - Math.floor((count * i) / n);
+        const arrive = () => {
+          setPurseValue(res, purse[res] + share);
           bumpCoin(res);
+        };
+        if (calm || !from) {
+          arrive();
           continue;
         }
-        const node = tok(res);
-        node.classList.add('fly');
-        el.flyers.append(node);
-        const r = target.getBoundingClientRect();
-        const tx = r.left - host.left;
-        const ty = r.top - host.top;
         const sx = from.x - 10 + (i - (n - 1) / 2) * 14;
         const sy = from.y - 8;
-        const anim = node.animate([
+        throwToken(res, [
           { transform: `translate(${sx}px, ${sy}px) scale(0.4)`, offset: 0 },
           { transform: `translate(${sx}px, ${sy - 46}px) scale(1.35)`, offset: 0.32, easing: 'cubic-bezier(0.55, 0, 0.8, 0.25)' },
           { transform: `translate(${sx}px, ${sy - 50}px) scale(1.25)`, offset: 0.42, easing: 'cubic-bezier(0.5, 0, 0.75, 0)' },
           { transform: `translate(${tx}px, ${ty}px) scale(0.9)`, offset: 1 },
-        ], { duration: 720, delay: i * 90, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'both' });
-        const entry = { anim, node };
-        inFlight.add(entry);
-        anim.onfinish = () => {
-          inFlight.delete(entry);
-          node.remove();
-          setPurseValue(res, purse[res] + 1);
-          bumpCoin(res);
-        };
+        ], { duration: 720, delay: i * 90, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }, arrive);
       }
     },
 
@@ -377,65 +580,36 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ heroId, heroName, best, grail, justWon, tier, tierName, toBuild, calls, evening, ready }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs }) {
       show(el.menuGrail, grail);
-      stage.setHero(heroId);
+      stage.setParty(party);
+      dressSigns(signs);
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
       el.questNote.textContent = best > 0 ? `Best ${best}` : '';
-      el.villageName.textContent = tierName;
-      // The Hamlet has the windmill; every rank after it shows its own hall.
-      el.toVillage.style.setProperty('--badge', `url("${art(tier > 0 ? `badge-place-${tier}` : 'badge-village')}")`);
       if (calls && !el.villageSparks.childElementCount) sparkle(el.villageSparks, 18, 0);
       show(el.villageSparks, calls);
-      el.peopleNote.textContent = ready > 0 ? String(ready) : '';
-      show(el.peopleNote, ready > 0);
-      el.villageNote.textContent = toBuild > 0 ? String(toBuild) : '';
-      show(el.villageNote, toBuild > 0);
+    },
+
+    // Whatever was still being counted is done with, as when the player has gone to look at the town.
+    settleResults(score, signs) {
+      showing += 1;
+      el.rScore.textContent = String(score);
+      dressSigns(signs);
     },
 
     drawMenu(now) {
       stage.draw(now, calm);
     },
 
-    renderPeople(rows) {
-      el.roster.replaceChildren();
-      for (const r of rows) {
-        const joined = r.state === 'recruited';
-        const li = document.createElement('li');
-        li.classList.toggle('is-locked', !joined);
-        li.classList.toggle('is-riding', r.riding);
-        let line = r.riding ? 'Rideth with thee' : 'At thy service';
-        if (r.state === 'locked') line = `Requireth the ${r.building}`;
-        else if (r.state === 'short') line = lacking(r.short);
-        else if (r.state === 'ready') line = 'Would join thee';
-        li.append(picture(`hero-${r.id}`, !joined), words(r.name, line));
-        if (joined) {
-          // The whole line is the button.
-          const pick = document.createElement('button');
-          pick.type = 'button';
-          pick.className = 'pick';
-          pick.setAttribute('aria-label', r.name);
-          pick.setAttribute('aria-pressed', String(r.riding));
-          pick.addEventListener('click', () => handlers.onChoose(r.id));
-          const t = document.createElement('i');
-          t.className = 'riding';
-          li.append(t, pick);
-        } else {
-          const b = action(`Recruit ${r.cost}`, r.state === 'ready', () => handlers.onRecruit(r.id));
-          const mark = document.createElement('i');
-          mark.className = 'mark';
-          b.append(mark);
-          li.append(b);
-        }
-        el.roster.append(li);
-      }
+    renderPeople(model) {
+      peopleModel = model;
+      renderPeople();
     },
 
     // `fresh` is the id of whatever was just built, so it can spring up.
-    renderVillage({ heroId, tier, tierName, next, have, works }, fresh = '') {
+    renderVillage({ heroId, tier, tierName, have, built, works, beckon }, fresh = '') {
       el.villageTier.textContent = tierName;
       const homes = HOUSES.slice(0, tier);
-      const built = works.filter((w) => w.state === 'built').map((w) => w.id);
       el.land.replaceChildren(drawRoads(new Set([...built, ...homes.map((h, i) => `house${i + 1}`)])));
       homes.forEach((home, i) => {
         const img = sprite('b-townHall', home, fresh === 'townHall' && i === tier - 1 ? 'building springs' : 'building');
@@ -460,59 +634,85 @@ export function createUI(handlers) {
         shape.src = art(hallArt(tier));
         el.land.append(over);
       }
-      for (const w of works) if (w.state === 'built' && PLOTS[w.id]) stand(`b-${w.id}`, w.id);
+      // What has grown stands in place of what it grew from.
+      for (const w of works) if (w.id !== 'townHall' && PLOTS[w.stands]) stand(`b-${w.stands}`, w.stands);
       for (const t of TREES) el.land.append(sprite('d-tree', t));
       el.land.append(sprite(`hero-${heroId}`, [50.5, 71, 7.5], 'rider'));
 
       el.works.replaceChildren();
-      const row = (pic, name, line, locked) => {
-        const li = document.createElement('li');
-        li.classList.toggle('is-locked', locked);
-        li.append(picture(pic, locked), words(name, line));
-        el.works.append(li);
-        return li;
-      };
-      const hall = row(hallArt(tier), 'Town Hall', next ? `Grow to ${next.name}` : 'Thy Kingdom standeth', false);
-      if (next) {
-        hall.querySelector('.who').append(costLine(next.cost, have));
-        hall.append(action('Enlarge', next.affordable, () => handlers.onUpgrade()));
-      }
       for (const w of works) {
         const locked = w.state === 'locked';
-        const line = locked ? `Requireth ${w.wants}` : w.note;
-        const li = row(PLOTS[w.id] ? `b-${w.id}` : 'grail', w.name, line, locked);
+        const li = document.createElement('li');
+        // Something that stands and waits to grow is no secret.
+        const dark = locked && !w.stands;
+        li.classList.toggle('is-locked', locked);
+        li.classList.toggle('is-dark', dark);
+        const pic = w.id === 'townHall' ? hallArt(tier) : w.id === 'beacon' ? 'grail' : `b-${w.stands || w.id}`;
+        li.append(picture(pic, dark), words(w.name, locked ? `Requireth ${w.wants}` : w.note));
         if (w.state === 'built') {
           const t = document.createElement('span');
           t.className = 'state-tag';
           t.textContent = 'Built';
           li.append(t);
-          continue;
+        } else {
+          const b = action(w.grows ? 'Upgrade' : 'Build', w.state === 'ready', () => (w.id === 'townHall' ? handlers.onUpgrade() : handlers.onBuild(w.id)));
+          b.classList.toggle('beckons', beckon === w.id);
+          // The Beacon's chime sounds alone, without the tick of a button.
+          if (w.id === 'beacon') b.dataset.quiet = 'true';
+          li.append(price(w.cost, have), b);
         }
-        if (!locked) li.querySelector('.who').append(costLine(w.cost, have));
-        const b = action('Build', w.state === 'ready', () => handlers.onBuild(w.id));
-        // The Beacon's chime sounds alone, without the tick of a button.
-        if (w.id === 'beacon') b.dataset.quiet = 'true';
-        li.append(b);
+        el.works.append(li);
       }
     },
 
-    showResults({ world, score, best, topStreak, isBest, haul }) {
+    showResults({ world, score, best, topStreak, isBest, haul, signs }) {
       el.rWorld.textContent = world;
-      el.rScore.textContent = String(score);
       el.rScore.classList.toggle('is-long', score > 999);
       el.rBest.textContent = String(best);
       el.rStreak.textContent = String(topStreak);
       el.rHaul.replaceChildren();
       for (const res of ['wood', 'stone', 'prestige']) {
+        if (el.purse[res].hidden) continue;
         const s = document.createElement('span');
         s.append(String(haul[res] || 0), tok(res));
         el.rHaul.append(s);
       }
-      el.rLabel.textContent = isBest ? 'New best' : 'Score';
+      el.rLabel.textContent = isBest ? 'New best' : 'Gold';
       el.results.classList.toggle('is-best', isBest);
       show(el.settings, false);
       show(el.results, true);
       sheetMode(true);
+      show(el.rHaulBox, el.rHaul.childElementCount > 0);
+      dressSigns(signs, true);
+      // First the gold is counted into the bag, then the bag is emptied into the treasury.
+      showing += 1;
+      const mine = showing;
+      const ticks = Math.min(score, 14);
+      const long = calm ? 0 : Math.min(900, 220 + score * 14);
+      const wait = calm ? 0 : 260;
+      const begun = performance.now();
+      let ticked = 0;
+      el.rScore.textContent = calm ? String(score) : '0';
+      const count = (now) => {
+        if (mine !== showing) return;
+        const u = long ? Math.max(0, Math.min(1, (now - begun - wait) / long)) : 1;
+        el.rScore.textContent = String(Math.round(score * u));
+        if (Math.floor(u * ticks) > ticked) {
+          ticked = Math.floor(u * ticks);
+          handlers.onTally(u);
+          restart(el.rBag, 'bump');
+        }
+        if (u < 1) {
+          requestAnimationFrame(count);
+          return;
+        }
+        setTimeout(() => {
+          if (mine !== showing) return;
+          pour(score, el.rBag);
+          dressSigns(signs);
+        }, calm ? 0 : 280);
+      };
+      requestAnimationFrame(count);
     },
 
     showGrail(points) {
@@ -537,6 +737,7 @@ export function createUI(handlers) {
     },
 
     hidePanels() {
+      showing += 1;
       show(el.found, false);
       show(el.won, false);
       clearTimeout(homeTimer);

@@ -1,3 +1,7 @@
+import { LESSON } from '../config.js';
+import { settleParty } from '../sim/progress.js';
+import { BUILDINGS, TIERS } from '../heroes.js';
+
 const KEY = 'lance-a-hop.v2';
 
 // Where the two sliders start, from 0 to 1.
@@ -11,7 +15,11 @@ const DEFAULTS = {
   music: true,
   ...LEVELS,
   motion: true,
-  introSeen: false,
+  // Good landings so far, up to the number the first lesson lasts for.
+  learned: 0,
+  gold: 0,
+  // Gold earned on a run that has not ended yet, kept in case the game is closed.
+  onRoad: 0,
   wood: 0,
   stone: 0,
   prestige: 0,
@@ -19,6 +27,7 @@ const DEFAULTS = {
   built: [],
   recruited: ['lance'],
   hero: 'lance',
+  party: ['lance'],
   grail: false,
   // From winning the Grail until the first hop of the next quest.
   justWon: false,
@@ -35,10 +44,19 @@ function clean(data) {
   out.music = out.music !== false;
   out.grail = out.grail === true;
   out.justWon = out.justWon === true;
+  if (out.introSeen) out.learned = LESSON.hops;
   // Left by earlier versions.
+  delete out.introSeen;
   delete out.villageCalls;
   delete out.seen;
-  for (const k of ['wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  for (const k of ['learned', 'gold', 'onRoad', 'wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  out.tier = Math.min(out.tier, TIERS.length - 1);
+  out.gold += out.onRoad;
+  out.onRoad = 0;
+  // From before a mill or a quarry grew out of anything.
+  for (const b of BUILDINGS) if (b.from && out.built.includes(b.id) && !out.built.includes(b.from)) out.built.push(b.from);
+  out.party = Array.isArray(out.party) ? out.party.slice() : [];
+  settleParty(out);
   return out;
 }
 
@@ -62,7 +80,7 @@ export function save(data) {
 }
 
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, motion: data.motion, introSeen: data.introSeen };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, motion: data.motion, learned: data.learned };
   Object.assign(data, clean(keep));
   save(data);
   return data;

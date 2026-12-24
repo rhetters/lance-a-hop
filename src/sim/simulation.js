@@ -1,4 +1,4 @@
-import { FALL, GEN, JUMP, LIFECYCLE, TICK, ROYAL, PICKUP, QUEST } from '../config.js';
+import { FALL, GEN, JUMP, LIFECYCLE, RELAY, TICK, ROYAL, PICKUP, QUEST } from '../config.js';
 import { createGenerator, worldOf } from './generation.js';
 import { chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
 import { applyLanding, createScore } from './scoring.js';
@@ -36,6 +36,9 @@ export function createSimulation(seed, startIndex = 0) {
     score: createScore(),
     gather: gatherFrom([]),
     haul: emptyHaul(),
+    // How many ride out together, and which of them is on the road now.
+    party: 1,
+    rider: 0,
     started: false,
     events: [],
   };
@@ -70,6 +73,10 @@ export function createSimulation(seed, startIndex = 0) {
     sim.gather = gather;
   };
 
+  sim.setParty = function setParty(count) {
+    sim.party = count;
+  };
+
   sim.reset = function reset(newSeed, start = 0) {
     sim.seed = newSeed >>> 0;
     sim.gen = createGenerator(sim.seed);
@@ -83,6 +90,7 @@ export function createSimulation(seed, startIndex = 0) {
     sim.fall = null;
     sim.score = createScore();
     sim.haul = emptyHaul();
+    sim.rider = 0;
     sim.started = false;
     sim.holdTime = 0;
     sim.charge = 0;
@@ -137,8 +145,8 @@ export function createSimulation(seed, startIndex = 0) {
 
   function collect(p, kind) {
     if (kind !== 'perfect' && kind !== 'landed') return;
-    if (p.pickup) {
-      const material = pickupKind(sim.gather, p.index);
+    const material = p.pickup ? pickupKind(sim.gather, p.index) : null;
+    if (material) {
       const amount = sim.gather[material];
       sim.haul[material] += amount;
       const off = p.r * PICKUP.rimOffset;
@@ -220,6 +228,45 @@ export function createSimulation(seed, startIndex = 0) {
     }
   }
 
+  // The next of the party hops in from behind, on to the last platform that was reached. The gold
+  // and the haul go on; a streak belongs to whoever made it.
+  function relay() {
+    const p = platform(sim.cur);
+    sim.rider += 1;
+    sim.score.streak = 0;
+    sim.score.rallyLeft = 0;
+    sim.fall = null;
+    sim.holdTime = 0;
+    sim.charge = 0;
+    sim.pos.x = p.x;
+    sim.pos.z = p.z;
+    faceNext();
+    const { x: dx, z: dz } = sim.facing;
+    const { distance: D, time: T, apex: H } = RELAY;
+    Object.assign(sim.hop, { sx: p.x - dx * D, sz: p.z - dz * D, dx, dz, D, T, H, t: 0, c: 0.5 });
+    sim.pos.x = sim.hop.sx;
+    sim.pos.y = 0;
+    sim.pos.z = sim.hop.sz;
+    Object.assign(sim.prev, sim.pos);
+    setMode('joining');
+    emit('relay', { rider: sim.rider, index: sim.cur });
+  }
+
+  function joined() {
+    const p = platform(sim.cur);
+    sim.pos.x = p.x;
+    sim.pos.y = 0;
+    sim.pos.z = p.z;
+    setMode('landing');
+    faceNext();
+    emit('joined', { rider: sim.rider, index: sim.cur, x: p.x, z: p.z });
+  }
+
+  function endFall() {
+    if (sim.rider + 1 < sim.party) relay();
+    else results();
+  }
+
   function results() {
     setMode('results');
     emit('results', {
@@ -239,6 +286,7 @@ export function createSimulation(seed, startIndex = 0) {
         sim.holdTime += TICK;
         sim.charge = chargeFromHold(sim.holdTime);
         break;
+      case 'joining':
       case 'flying': {
         const h = sim.hop;
         h.t += TICK;
@@ -246,7 +294,7 @@ export function createSimulation(seed, startIndex = 0) {
         sim.pos.x = h.sx + h.dx * h.D * s;
         sim.pos.z = h.sz + h.dz * h.D * s;
         sim.pos.y = 4 * h.H * s * (1 - s);
-        if (s >= 1) land();
+        if (s >= 1) (sim.mode === 'joining' ? joined : land)();
         break;
       }
       case 'landing':
@@ -261,7 +309,7 @@ export function createSimulation(seed, startIndex = 0) {
           if (f.drop) emit('gone');
           else emit('splash', { x: sim.pos.x, z: sim.pos.z, hx: f.head.x, hz: f.head.z, kind: f.kind, wet: !!f.wet, world: worldOf(sim.reached) });
         }
-        if (f.t >= f.thud + f.rest) results();
+        if (f.t >= f.thud + f.rest) endFall();
         break;
       }
       default:
@@ -281,8 +329,10 @@ export function createSimulation(seed, startIndex = 0) {
       sim.fall.t = sim.fall.thud + sim.fall.rest;
       sim.fall.down = true;
       fallAt(sim.fall, sim.fall.t, sim.pos);
-      results();
+      endFall();
     }
+    if (sim.mode === 'joining') joined();
+    if (sim.mode === 'landing') setMode('idle');
     Object.assign(sim.prev, sim.pos);
   };
 

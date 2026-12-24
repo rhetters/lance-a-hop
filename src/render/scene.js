@@ -271,14 +271,15 @@ export class GameRenderer {
     }
     for (let i = lo; i <= hi; i++) {
       const p = sim.gen.get(i);
-      if (!p.pickup || this.collected.has(i)) continue;
+      const kind = p.pickup && !this.collected.has(i) ? pickupKind(this.gather, i) : null;
+      if (!kind) continue;
       let s = this.pickups.find((q) => q.index === i);
       if (!s) {
         s = this.pickups.find((q) => q.index < 0);
         if (!s) break;
         s.index = i;
         s.seed = sim.seed;
-        s.mesh.geometry = this.pickupGeo[pickupKind(this.gather, i)];
+        s.mesh.geometry = this.pickupGeo[kind];
         s.mesh.visible = true;
       }
       const slot = this.byIndex.get(i);
@@ -394,6 +395,25 @@ export class GameRenderer {
         if (slot) slot.v -= e.kind === 'perfect' ? SQUISH.perfectImpulse : SQUISH.landImpulse;
         break;
       }
+      case 'relay':
+        this.effects.stars();
+        this.splash.stop();
+        this.shake = 0;
+        this.holdCamera = false;
+        this.velX.v = 0;
+        this.velZ.v = 0;
+        this.knight.onReset();
+        this.knight.onRelease();
+        break;
+      case 'joined': {
+        const p = sim.gen.get(e.index);
+        this.knight.onLand(false);
+        this.effects.landing(e.x, e.z, p, WORLDS[p.world].landing);
+        this.effects.perfect(p, '#FFD65A');
+        const slot = this.byIndex.get(e.index);
+        if (slot) slot.v -= SQUISH.perfectImpulse;
+        break;
+      }
       case 'grail':
         this.grail.reach();
         break;
@@ -495,7 +515,9 @@ export class GameRenderer {
     if (sim.mode === 'flying') return;
     const next = sim.gen.get(Math.min(QUEST.last, sim.cur + 1));
     const f = CAMERA.followFraction;
-    this.focusTarget.set(sim.pos.x + (next.x - sim.pos.x) * f, 0, sim.pos.z + (next.z - sim.pos.z) * f);
+    // One hopping in from behind is met where they will stand.
+    const at = sim.mode === 'joining' ? sim.gen.get(sim.cur) : sim.pos;
+    this.focusTarget.set(at.x + (next.x - at.x) * f, 0, at.z + (next.z - at.z) * f);
   }
 
   snapCamera(sim) {

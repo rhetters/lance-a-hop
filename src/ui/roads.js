@@ -11,7 +11,7 @@ const RING = [[50.5, 62.8], [41, 61.2], [34, 57.3], [31.9, 52.6], [34.2, 47.8], 
 const ROADS = [
   { for: [], line: RING },
   // The high road, over the green to the front of the hill. Laid once something stands down there.
-  { for: ['stables', 'tiltyard', 'quarry', 'house3'], line: [[52, 62.5], [53, 66], [53.6, 70], [53.7, 74], [54.6, 78.4], [57, 84]], tail: true },
+  { for: ['stables', 'tiltyard', 'stoneworks', 'house3'], line: [[52, 62.5], [53, 66], [53.6, 70], [53.7, 74], [54.6, 78.4], [57, 84]], tail: true },
   // Every road starts where bare ground meets the rim of the painted building.
   { for: ['bower'], line: [[12.2, 41], [12.6, 43.6], [15, 46.6], [19.3, 48.2]] },
   { for: ['bower', 'house1'], line: [[19.3, 48.2], [23, 48.8], [28, 50], [32, 52]] },
@@ -23,11 +23,11 @@ const ROADS = [
   { for: ['roundTable'], line: [[89.5, 45.4], [89, 47.6], [86.4, 49.1], [82, 49.5]] },
   { for: ['roundTable', 'house2'], line: [[82, 49.5], [77.6, 49.5], [73, 50.4], [69.2, 52]] },
   // The low road on the west side, past the mill to the tower.
-  { for: ['tower', 'lumbermill', 'smithy', 'stables'], line: [[43.5, 67.5], [46.4, 64.6], [47.5, 62.6]] },
+  { for: ['tower', 'woodworks', 'smithy', 'stables'], line: [[43.5, 67.5], [46.4, 64.6], [47.5, 62.6]] },
   { for: ['tower', 'smithy', 'stables'], line: [[34, 72.6], [39, 71], [43.5, 67.5]] },
   { for: ['tower', 'smithy'], line: [[34, 72.6], [27, 73.6], [20, 72.4], [15.9, 69]] },
   { for: ['tower'], line: [[15.9, 69], [15.2, 66.4], [13.9, 64]] },
-  { for: ['lumbermill'], line: [[33, 66.8], [34.9, 69], [39, 71], [43.5, 67.5]] },
+  { for: ['woodworks'], line: [[33, 66.8], [34.9, 69], [39, 71], [43.5, 67.5]] },
   // The forge has a door at each side: one to the crossing by the stables, one to the tower's lane.
   { for: ['smithy', 'stables'], line: [[33.4, 84.4], [33.6, 80], [33, 76], [34, 72.6]] },
   { for: ['smithy'], line: [[26.6, 84], [28.4, 86], [31, 86.2], [33.4, 84.4]] },
@@ -35,13 +35,8 @@ const ROADS = [
   { for: ['stables'], line: [[38.5, 86.6], [36.6, 88.6], [34.4, 87.4], [33.4, 84.4]] },
   { for: ['stables'], line: [[49.5, 87.6], [51.6, 90], [54.6, 89.9], [56.5, 87.8], [57, 84]] },
   { for: ['tiltyard'], line: [[66.4, 75.4], [64.8, 78], [63, 80.6], [60.4, 82.6], [57, 84]] },
-  // Carts leave the quarry by the front road, and take stone up the east lane to the masons.
-  { for: ['quarry'], line: [[78.2, 83], [76.6, 85.3], [73, 86], [65, 84.9], [57, 84]] },
-  { for: ['quarry'], line: [[84.2, 83.6], [86.4, 85.7], [90, 84.6], [93.6, 80.8], [94.8, 76], [93.6, 71.4], [90, 69.2]] },
-  { for: ['stoneworks', 'quarry'], line: [[90, 69.2], [85, 69.4], [80, 66.8], [77, 62.4], [73.6, 58], [68.2, 55.4]] },
-  // The masons' yard is open at both sides.
-  { for: ['stoneworks'], line: [[83, 62.8], [81.4, 64.8], [80, 66.8]] },
-  { for: ['stoneworks'], line: [[90.6, 63], [92.4, 65.2], [92.4, 67.8], [90, 69.2]] },
+  // Carts leave the masons, and the quarry after them, by the front road.
+  { for: ['stoneworks'], line: [[78.2, 83], [76.6, 85.3], [73, 86], [65, 84.9], [57, 84]] },
   // The front house stands on a lane of its own, on from the end of the high road.
   { for: ['house3'], line: [[57, 84], [56.6, 87.4], [56, 90.6], [57.4, 93.4], [61, 94.5], [64.4, 93.8]] },
 ];

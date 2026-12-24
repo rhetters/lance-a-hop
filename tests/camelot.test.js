@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { ROYAL, WORLD } from '../src/config.js';
-import { HEROES, BUILDINGS, TIERS, heroById, pickupKind, gatherFrom } from '../src/heroes.js';
-import { bank, build, buildingState, recruit, heroState, upgradeTier, nextTier, choose, buildable } from '../src/sim/progress.js';
+import { HEROES, BUILDINGS, TIERS, STEPS, heroById, buildingById, pickupKind, gatherFrom } from '../src/heroes.js';
+import { bank, build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, partySize, worksList } from '../src/sim/progress.js';
 import { hopTo, distanceToNext } from './helpers.js';
 
-const fresh = () => ({ wood: 0, stone: 0, prestige: 0, tier: 0, built: [], recruited: ['lance'], hero: 'lance' });
+const rich = { gold: 9999, wood: 9999, stone: 9999, prestige: 999 };
+const fresh = () => ({ gold: 0, wood: 0, stone: 0, prestige: 0, tier: 0, built: [], recruited: ['lance'], hero: 'lance', party: ['lance'] });
 
 test('royal arches are straight through, never on a gate, and keep their cadence', () => {
   for (const seed of [3, 41, 977, 123457]) {
@@ -38,17 +39,17 @@ test('arches and pickups never change the layout', () => {
 });
 
 test('buildings set what a bundle is worth, and heroes never do', () => {
-  assert.deepEqual(gatherFrom([]), { wood: 1, stone: 0 });
-  assert.deepEqual(gatherFrom(['lumbermill']), { wood: 2, stone: 0 });
-  assert.deepEqual(gatherFrom(['stoneworks']), { wood: 1, stone: 1 });
-  assert.deepEqual(gatherFrom(['lumbermill', 'stoneworks', 'quarry']), { wood: 2, stone: 2 });
-  assert.deepEqual(gatherFrom(['quarry']), { wood: 1, stone: 0 });
+  assert.deepEqual(gatherFrom([]), { wood: 0, stone: 0 });
+  assert.deepEqual(gatherFrom(['woodworks']), { wood: 2, stone: 0 });
+  assert.deepEqual(gatherFrom(['woodworks', 'lumbermill']), { wood: 4, stone: 0 });
+  assert.deepEqual(gatherFrom(['woodworks', 'stoneworks']), { wood: 2, stone: 2 });
+  assert.deepEqual(gatherFrom(['woodworks', 'lumbermill', 'stoneworks', 'quarry']), { wood: 4, stone: 4 });
   for (const h of HEROES) assert.deepEqual(Object.keys(h).sort(), ['cost', 'id', 'name', 'needs', 'skin'], h.id);
 });
 
 test('landing on a pickup platform banks its material, landing under an arch pays prestige', () => {
   let sawArch = false;
-  for (const built of [[], ['lumbermill'], ['stoneworks'], ['lumbermill', 'stoneworks', 'quarry']]) {
+  for (const built of [[], ['woodworks'], ['woodworks', 'stoneworks'], ['woodworks', 'lumbermill', 'stoneworks', 'quarry']]) {
     const sim = createSimulation(2024);
     sim.setGather(gatherFrom(built));
     let picks = 0;
@@ -58,7 +59,7 @@ test('landing on a pickup platform banks its material, landing under an arch pay
       const land = ev.find((e) => e.type === 'land');
       assert.ok(land && land.kind === 'perfect');
       const pick = ev.find((e) => e.type === 'pickup');
-      assert.equal(!!pick, target.pickup);
+      assert.equal(!!pick, target.pickup && built.length > 0);
       if (pick) {
         picks += 1;
         assert.equal(pick.material, pickupKind(sim.gather, target.index));
@@ -72,26 +73,39 @@ test('landing on a pickup platform banks its material, landing under an arch pay
         assert.equal(arch.amount, ROYAL.prestige + ROYAL.perfectBonus);
       }
     }
-    assert.ok(picks > 0 && sim.haul.wood > 0);
+    assert.equal(picks > 0 && sim.haul.wood > 0, built.length > 0);
     assert.equal(sim.haul.stone > 0, built.includes('stoneworks'));
   }
   assert.ok(sawArch);
 });
 
-test('the quarry waits for the Stone Works', () => {
-  const s = fresh();
-  bank(s, { wood: 200, stone: 200 });
-  upgradeTier(s);
+test('a building grows on its own plot, after the one it grows from', () => {
+  const s = { ...fresh(), ...rich, tier: 2 };
   assert.equal(buildingState(s, 'quarry'), 'locked');
-  assert.equal(build(s, 'stoneworks').ok, true);
-  assert.equal(build(s, 'quarry').ok, true);
+  assert.equal(buildingState(s, 'lumbermill'), 'locked');
+  for (const id of ['woodworks', 'stoneworks', 'lumbermill', 'quarry']) assert.equal(build(s, id).ok, true, id);
 });
 
-test('stone never blocks the road: everything before the first stone costs only wood', () => {
+// Buys each step in the order the list gives them, with exactly what it costs.
+test('every step can be bought in order, and never asks for something not yet found', () => {
   const s = fresh();
-  bank(s, { wood: 47 });
-  for (const id of ['lumbermill', 'stoneworks']) assert.equal(build(s, id).ok, true);
-  assert.equal(upgradeTier(s).ok, true);
+  for (const id of STEPS) {
+    const rank = id.startsWith('rank');
+    const cost = rank ? nextTier(s).cost : buildingById(id).cost;
+    const gather = gatherFrom(s.built);
+    for (const res of ['wood', 'stone']) assert.ok(!cost[res] || gather[res] > 0, `${id} asks for ${res} too soon`);
+    bank(s, cost);
+    if (id === 'beacon') s.grail = true;
+    assert.equal(worksList(s).ahead[0], id);
+    assert.equal((rank ? upgradeTier(s) : build(s, id)).ok, true, id);
+  }
+  assert.deepEqual(worksList(s).ahead, []);
+  assert.deepEqual([s.gold, s.wood, s.stone], [0, 0, 0]);
+});
+
+test('the first building takes only gold, and little of it', () => {
+  assert.equal(STEPS[0], 'woodworks');
+  assert.deepEqual(Object.keys(buildingById('woodworks').cost), ['gold']);
 });
 
 test('results carry the haul', () => {
@@ -109,7 +123,10 @@ test('tiers run Hamlet, Village, Town, City, Kingdom', () => {
   assert.deepEqual(TIERS.map((t) => t.name), ['Hamlet', 'Village', 'Town', 'City', 'Kingdom']);
   const s = fresh();
   assert.equal(upgradeTier(s).ok, false);
-  bank(s, { wood: 500, stone: 500, prestige: 500 });
+  bank(s, rich);
+  assert.equal(upgradeTier(s).reason, 'building');
+  build(s, 'woodworks');
+  s.built.push('stoneworks');
   for (let t = 1; t < TIERS.length; t++) assert.equal(upgradeTier(s).tier, t);
   assert.equal(nextTier(s), null);
   assert.equal(upgradeTier(s).reason, 'top');
@@ -117,33 +134,43 @@ test('tiers run Hamlet, Village, Town, City, Kingdom', () => {
 
 test('buildings need their tier and their cost, and are built once', () => {
   const s = fresh();
-  assert.equal(buildingState(s, 'stoneworks'), 'short');
-  assert.equal(buildingState(s, 'bower'), 'locked');
-  bank(s, { wood: 30 });
-  assert.equal(buildingState(s, 'tower'), 'locked', 'the Mage Tower waits for the Stone Works');
-  assert.equal(build(s, 'stoneworks').ok, true);
-  assert.equal(buildingState(s, 'tower'), 'short', 'it takes stone as well as wood');
-  bank(s, { stone: 10 });
-  assert.equal(build(s, 'tower').ok, true);
-  assert.equal(s.wood, 0);
-  assert.equal(s.stone, 0);
-  assert.equal(build(s, 'tower').reason, 'built');
-  assert.equal(build(s, 'bower').reason, 'tier');
+  assert.equal(buildingState(s, 'woodworks'), 'short');
+  assert.equal(buildingState(s, 'tiltyard'), 'locked');
+  bank(s, buildingById('woodworks').cost);
+  assert.equal(build(s, 'woodworks').ok, true);
+  assert.equal(s.gold, 0);
+  assert.equal(build(s, 'woodworks').reason, 'built');
+  assert.equal(build(s, 'tiltyard').reason, 'tier');
 });
 
-test('recruiting needs the building and enough prestige, and only recruits can ride', () => {
-  const s = fresh();
-  assert.equal(heroState(s, 'merlin'), 'locked');
-  assert.equal(choose(s, 'merlin'), false);
-  bank(s, { wood: 30, stone: 10, prestige: 49 });
-  build(s, 'stoneworks');
-  build(s, 'tower');
-  assert.equal(heroState(s, 'merlin'), 'short');
-  bank(s, { prestige: 1 });
-  assert.equal(recruit(s, 'merlin').ok, true);
-  assert.equal(s.prestige, 0);
-  assert.equal(choose(s, 'merlin'), true);
-  assert.equal(s.hero, 'merlin');
+test('recruiting needs the building and the price, and fills the party while there is room', () => {
+  const s = { ...fresh(), tier: 1 };
+  assert.equal(heroState(s, 'galahop'), 'locked');
+  s.built.push('tiltyard', 'smithy', 'stables');
+  assert.equal(heroState(s, 'galahop'), 'short');
+  bank(s, rich);
+  assert.equal(readyPeople(s), 3);
+  assert.equal(recruit(s, 'galahop').ok, true);
+  assert.equal(s.gold, rich.gold - heroById('galahop').cost.gold);
+  assert.deepEqual(s.party, ['lance', 'galahop']);
+  recruit(s, 'percivault');
+  assert.deepEqual(s.party, ['lance', 'galahop'], 'two places in a Village');
+  s.tier = 2;
+  settleParty(s);
+  assert.deepEqual(s.party, ['lance', 'galahop', 'percivault'], 'the Town opens a third');
+  recruit(s, 'bounceivere');
+  assert.equal(s.party.length, 3);
+  assert.equal(swapIn(s, 'bounceivere', 'lance'), true);
+  assert.deepEqual(s.party, ['bounceivere', 'galahop', 'percivault']);
+  assert.equal(s.hero, 'bounceivere');
+  assert.equal(swapIn(s, 'merlin', 'galahop'), false, 'not recruited');
+  assert.equal(lead(s, 'percivault'), true);
+  assert.deepEqual(s.party, ['percivault', 'bounceivere', 'galahop']);
+  assert.equal(lead(s, 'lance'), false, 'not in the party');
+});
+
+test('the party grows with the first two ranks and stops at three', () => {
+  assert.deepEqual(TIERS.map((t, tier) => partySize({ tier })), [1, 2, 3, 3, 3]);
 });
 
 test('every hero but the first needs a real building, and King Arthur comes last', () => {
@@ -156,16 +183,17 @@ test('every hero but the first needs a real building, and King Arthur comes last
 test('the count is of everything that can be built and paid for, the next rank included', () => {
   const save = fresh();
   assert.deepEqual(buildable(save), []);
-  save.wood = 12;
-  assert.deepEqual(buildable(save), ['lumbermill']);
-  save.wood = 20;
-  assert.deepEqual(buildable(save), ['lumbermill', 'stoneworks', 'rank1']);
+  save.gold = 15;
+  assert.deepEqual(buildable(save), ['woodworks']);
+  build(save, 'woodworks');
+  bank(save, TIERS[1].cost);
+  assert.deepEqual(buildable(save), ['rank1']);
 });
 
 test('the Beacon waits for the Grail and then costs nothing', () => {
   assert.equal(BUILDINGS.at(-1).id, 'beacon');
   const save = fresh();
-  assert.equal(buildingState({ ...save, wood: 999, stone: 999, prestige: 999, tier: 4 }, 'beacon'), 'locked');
+  assert.equal(buildingState({ ...save, ...rich, tier: 4 }, 'beacon'), 'locked');
   save.grail = true;
   assert.deepEqual(buildable(save), ['beacon']);
   assert.equal(build(save, 'beacon').ok, true);

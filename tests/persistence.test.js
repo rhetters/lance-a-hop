@@ -24,3 +24,18 @@ test('music a player turned off stays off, through a reset too', () => {
   assert.equal(data.music, false);
   assert.equal(resetProgress(data).music, false);
 });
+
+test('an older save keeps what it built, and what a building grew from', () => {
+  const data = loadFrom({ introSeen: true, wood: 9, tier: 2, built: ['lumbermill', 'stoneworks', 'quarry'], recruited: ['lance', 'merlin', 'arthur', 'lady'], hero: 'merlin' });
+  assert.ok(data.built.includes('woodworks'));
+  assert.deepEqual(data.party, ['merlin', 'lance', 'arthur']);
+  assert.equal(data.hero, 'merlin');
+  assert.equal(data.gold, 0);
+  assert.equal(data.learned, 3);
+});
+
+test('gold from a run cut short is kept', () => {
+  const data = loadFrom({ gold: 10, onRoad: 32 });
+  assert.equal(data.gold, 42);
+  assert.equal(data.onRoad, 0);
+});

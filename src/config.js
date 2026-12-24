@@ -85,6 +85,21 @@ export const LIFECYCLE = {
   restartMax: 0.4,
 };
 
+// The first lesson: how many good landings it stays for, how far a finger may stray before it is
+// told to hold still, and for how many runs a pulling finger is still corrected.
+export const LESSON = {
+  hops: 3,
+  stray: 26,
+  runs: 6,
+};
+
+// How the next of the party hops in after a fall: from how far behind, how long it takes, how high.
+export const RELAY = {
+  distance: 3,
+  time: 0.52,
+  apex: 1.7,
+};
+
 // A missed hop. Lengths are in world units and times in seconds.
 export const FALL = {
   dive: 0.26,

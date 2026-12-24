@@ -1,7 +1,7 @@
 // Pure economy rules over the saved state: banking a run, building, upgrading, recruiting.
-import { HEROES, BUILDINGS, TIERS, heroById, buildingById } from '../heroes.js';
+import { HEROES, BUILDINGS, TIERS, STEPS, heroById, buildingById } from '../heroes.js';
 
-const RES = ['wood', 'stone', 'prestige'];
+const RES = ['gold', 'wood', 'stone', 'prestige'];
 
 export function shortfall(save, cost) {
   const out = [];
@@ -31,12 +31,20 @@ export function nextTier(save) {
   return t < TIERS.length ? { tier: t, ...TIERS[t] } : null;
 }
 
+// Whether the next rank only waits for its price.
+export function rankOpen(save) {
+  const next = nextTier(save);
+  return !!next && (!next.needs || save.built.includes(next.needs));
+}
+
 export function upgradeTier(save) {
   const next = nextTier(save);
   if (!next) return { ok: false, reason: 'top' };
+  if (!rankOpen(save)) return { ok: false, reason: 'building' };
   if (!canAfford(save, next.cost)) return { ok: false, reason: 'cost', short: shortfall(save, next.cost) };
   pay(save, next.cost);
   save.tier = next.tier;
+  settleParty(save);
   return { ok: true, tier: next.tier };
 }
 
@@ -63,7 +71,7 @@ export function heroState(save, id) {
   const h = heroById(id);
   if (save.recruited.includes(id)) return 'recruited';
   if (h.needs && !save.built.includes(h.needs)) return 'locked';
-  return (save.prestige || 0) >= h.cost ? 'ready' : 'short';
+  return canAfford(save, h.cost) ? 'ready' : 'short';
 }
 
 export function recruit(save, id) {
@@ -71,24 +79,74 @@ export function recruit(save, id) {
   const state = heroState(save, id);
   if (state === 'recruited') return { ok: false, reason: 'recruited' };
   if (state === 'locked') return { ok: false, reason: 'building' };
-  if (state === 'short') return { ok: false, reason: 'cost', short: shortfall(save, { prestige: h.cost }) };
-  save.prestige -= h.cost;
+  if (state === 'short') return { ok: false, reason: 'cost', short: shortfall(save, h.cost) };
+  pay(save, h.cost);
   save.recruited.push(id);
+  settleParty(save);
   return { ok: true };
 }
 
-export function choose(save, id) {
-  if (!save.recruited.includes(id)) return false;
+// The party: who rides, in the order they ride. The first is the hero on the menu.
+export function partySize(save) {
+  return TIERS[save.tier].party;
+}
+
+// Fills every free place, in the order people joined, so nobody has to be put in by hand until
+// there are more people than places.
+export function settleParty(save) {
+  const want = [save.hero, ...(save.party || []), ...save.recruited];
+  save.party = [...new Set(want)].filter((id) => save.recruited.includes(id)).slice(0, partySize(save));
+  save.hero = save.party[0];
+  return save.party;
+}
+
+// Puts one of the party at its head.
+export function lead(save, id) {
+  if (!save.party.includes(id)) return false;
+  save.party = [id, ...save.party.filter((other) => other !== id)];
   save.hero = id;
   return true;
+}
+
+// `id` rides in the place of `out`.
+export function swapIn(save, id, out) {
+  const at = save.party.indexOf(out);
+  if (at < 0 || !save.recruited.includes(id) || save.party.includes(id)) return false;
+  save.party[at] = id;
+  save.hero = save.party[0];
+  return true;
+}
+
+// The works in the order to show them: what is still to do first, then all that stands. A building
+// that can grow has one line, for what it grows into.
+export function worksList(save) {
+  const has = (id) => save.built.includes(id);
+  const ahead = [];
+  const done = [];
+  for (const id of STEPS) {
+    if (id.startsWith('rank')) {
+      if (id === `rank${save.tier + 1}`) ahead.push(id);
+      continue;
+    }
+    const b = buildingById(id);
+    const grows = BUILDINGS.some((c) => c.from === id);
+    if (has(id)) {
+      if (!grows) done.push(id);
+    } else if (!b.from || has(b.from)) ahead.push(id);
+  }
+  return { ahead, done };
 }
 
 // Everything the save could build right now: buildings by id, and the next rank as rank1 to rank4.
 export function buildable(save) {
   const next = nextTier(save);
   const out = BUILDINGS.filter((b) => buildingState(save, b.id) === 'ready').map((b) => b.id);
-  if (next && canAfford(save, next.cost)) out.push(`rank${next.tier}`);
+  if (rankOpen(save) && canAfford(save, next.cost)) out.push(`rank${next.tier}`);
   return out;
+}
+
+export function readyPeople(save) {
+  return HEROES.filter((h) => heroState(save, h.id) === 'ready').length;
 }
 
 export { HEROES, BUILDINGS, TIERS };

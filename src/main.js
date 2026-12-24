@@ -1,12 +1,14 @@
 import './ui/styles.css';
-import { TICK } from './config.js';
+import { LESSON, TICK } from './config.js';
 import { WORLDS } from './worlds.js';
-import { HEROES, BUILDINGS, TIERS, heroById, buildingById, gatherFrom } from './heroes.js';
+import { HEROES, TIERS, heroById, buildingById, gatherFrom } from './heroes.js';
 import { createSimulation } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
-import { build, buildingState, heroState, recruit, choose, nextTier, upgradeTier, shortfall, canAfford, buildable } from './sim/progress.js';
+import { chargeForDistance } from './sim/jump.js';
+import { build, buildingState, heroState, recruit, lead as rideFirst, swapIn, nextTier, rankOpen, upgradeTier, canAfford, buildable, readyPeople, worksList } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
+import { hasModel, heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { bindInput } from './platform/input.js';
@@ -29,6 +31,7 @@ audio.setSound(store.sound);
 audio.setMusic(store.music);
 
 let screen = 'menu';
+let cameFrom = 'menu';
 let paused = false;
 let warmFrames = 3;
 let acc = 0;
@@ -37,8 +40,52 @@ let frameMs = 0;
 let lastInk = '';
 let lastAudioWorld = -1;
 
-function applyHero() {
-  view.setHero(heroById(store.hero));
+// Gold is paid out once for each run.
+let paid = false;
+// Set while a finger is being pulled about instead of held still.
+let pulled = 0;
+
+function applyParty() {
+  sim.setParty(store.party.length);
+  // Whoever has fallen lies there as they are, even if the party changes meanwhile.
+  if (sim.mode !== 'results') view.setHero(heroById(store.party[sim.rider] || store.hero));
+  // Fetched now, so whoever takes over is ready.
+  for (const id of store.party) if (hasModel(id)) heroModel(id);
+}
+
+// What the player has met so far.
+function purseShown() {
+  const has = (id) => store.built.includes(id);
+  return ['gold', ...['wood', 'stone', 'prestige'].filter((r) => store[r] > 0 || { wood: has('woodworks'), stone: has('stoneworks'), prestige: store.tier > 1 }[r])];
+}
+
+function showPurse() {
+  ui.setPurse(store, purseShown());
+}
+
+function payGold() {
+  if (paid) return 0;
+  paid = true;
+  store.gold += sim.score.total;
+  store.onRoad = 0;
+  return sim.score.total;
+}
+
+// Leads a new player by the hand, once to the first building and once to the first recruit.
+function guide() {
+  if (buildingState(store, 'woodworks') === 'ready') return { page: 'village', to: 'woodworks' };
+  if (store.recruited.length === 1 && heroState(store, 'galahop') === 'ready') return { page: 'people', to: 'galahop' };
+  return null;
+}
+
+function signs() {
+  return {
+    tier: store.tier,
+    tierName: TIERS[store.tier].name,
+    toBuild: buildable(store).length,
+    ready: readyPeople(store),
+    beckon: guide()?.page,
+  };
 }
 
 function applyGather() {
@@ -50,61 +97,91 @@ function applyGather() {
 function menuModel() {
   const hour = new Date().getHours();
   return {
-    heroId: store.hero,
+    party: store.party,
+    signs: signs(),
     heroName: heroById(store.hero).name,
     best: store.best,
     grail: store.grail,
     justWon: store.justWon,
-    tier: store.tier,
-    toBuild: buildable(store).length,
     // The glow is kept for the Beacon.
     calls: buildingState(store, 'beacon') === 'ready',
-    tierName: TIERS[store.tier].name,
     evening: hour >= 17 || hour < 5,
-    ready: HEROES.filter((h) => heroState(store, h.id) === 'ready').length,
   };
 }
 
-function peopleRows() {
-  return HEROES.map((h) => ({
-    id: h.id,
-    name: h.name,
-    cost: h.cost,
-    building: h.needs ? buildingById(h.needs).name : '',
-    state: heroState(store, h.id),
-    short: shortfall(store, { prestige: h.cost }),
-    riding: store.hero === h.id,
-  }));
+function peopleModel() {
+  return {
+    have: store,
+    beckon: guide()?.to,
+    slots: [0, 1, 2].map((i) => {
+      const opens = TIERS.find((t) => t.party > i);
+      return { id: store.party[i], wants: TIERS[store.tier].party > i ? '' : opens.name };
+    }),
+    rows: HEROES.map((h) => ({
+      id: h.id,
+      name: h.name,
+      cost: h.cost,
+      building: h.needs ? buildingById(h.needs).name : '',
+      state: heroState(store, h.id),
+      place: store.party.indexOf(h.id),
+    })),
+  };
 }
 
 function villageModel() {
   const next = nextTier(store);
+  const { ahead, done } = worksList(store);
   const the = (id) => `the ${buildingById(id).name}`;
+  const homeOf = (id) => `Home of ${HEROES.find((h) => h.needs === id)?.name}`;
+  const hall = next
+    ? { name: 'Town Hall', cost: next.cost, grows: true, note: `Become a ${next.name}: ${next.note}`, wants: next.needs && the(next.needs), state: !rankOpen(store) ? 'locked' : canAfford(store, next.cost) ? 'ready' : 'short' }
+    : { name: 'Town Hall', state: 'built', note: 'Thy Kingdom standeth' };
+  const line = (id) => {
+    if (id.startsWith('rank')) return { id: 'townHall', stands: 'townHall', ...hall };
+    const b = buildingById(id);
+    const state = buildingState(store, id);
+    const note = b.note || homeOf(id);
+    return {
+      id,
+      cost: b.cost,
+      state,
+      stands: state === 'built' ? id : b.from,
+      grows: !!b.from,
+      name: b.from && state !== 'built' ? buildingById(b.from).name : b.name,
+      note: b.from && state !== 'built' ? `Become a ${b.name}: ${note.toLowerCase()}` : note,
+      wants: store.tier < b.tier ? `a ${TIERS[b.tier].name}` : b.needs ? the(b.needs) : b.grail ? 'the Holy Grail' : '',
+    };
+  };
   return {
     heroId: store.hero,
     tier: store.tier,
     tierName: TIERS[store.tier].name,
     have: store,
-    next: next ? { name: next.name, cost: next.cost, affordable: canAfford(store, next.cost) } : null,
-    works: BUILDINGS.map((b) => ({
-      id: b.id,
-      name: b.name,
-      cost: b.cost,
-      state: buildingState(store, b.id),
-      wants: store.tier < b.tier ? `a ${TIERS[b.tier].name}` : b.needs ? the(b.needs) : b.grail ? 'the Holy Grail' : '',
-      note: b.note || `Home of ${HEROES.find((h) => h.needs === b.id).name}`,
-    })),
+    built: store.built,
+    beckon: guide()?.to,
+    works: [...ahead.map(line), ...(next ? [] : [{ id: 'townHall', ...hall }]), ...done.map(line)],
   };
+}
+
+// Back leads to wherever the player came from: the menu, or the end of a run.
+function visit(name) {
+  cameFrom = screen;
+  goScreen(name);
 }
 
 function goScreen(name) {
   screen = name;
   ui.setScreen(name);
-  audio.setScene({ village: 'camelot', play: 'stage' }[name] || name);
+  const over = sim.mode === 'results';
+  audio.setScene({ village: 'camelot', play: over ? 'results' : 'stage' }[name] || name);
+  if (over) {
+    showPurse();
+    ui.settleResults(sim.score.total, signs());
+  }
   if (name === 'menu') ui.renderMenu(menuModel());
-  if (name === 'people') ui.renderPeople(peopleRows());
+  if (name === 'people') ui.renderPeople(peopleModel());
   if (name === 'village') ui.renderVillage(villageModel());
-  if (name === 'play' && !store.introSeen) ui.showIntro(true);
+  if (name === 'play') ui.setRiders(store.party, sim.rider);
 }
 
 sim.solids = () => view.solids();
@@ -136,13 +213,13 @@ const ui = createUI({
     goScreen('play');
   },
   onPeople() {
-    goScreen('people');
+    visit('people');
   },
   onVillage() {
-    goScreen('village');
+    visit('village');
   },
   onBack() {
-    goScreen('menu');
+    goScreen(cameFrom);
   },
   onAgain: newRun,
   onHall() {
@@ -214,33 +291,47 @@ const ui = createUI({
   },
   onReset() {
     resetProgress(store);
-    applyHero();
+    applyParty();
     applyGather();
-    ui.setPurse(store);
+    showPurse();
     ui.renderMenu(menuModel());
   },
   onRecruit(id) {
     if (!recruit(store, id).ok) return;
     save(store);
-    audio.strum();
-    ui.setPurse(store);
-    ui.toast(`${heroById(id).name} hath joined thee`);
-    ui.renderPeople(peopleRows());
+    audio.welcome();
+    applyParty();
+    showPurse();
+    ui.toast(`${heroById(id).name} ${store.party.includes(id) ? 'rideth with thee' : 'hath joined thee'}`);
+    ui.renderPeople(peopleModel());
   },
-  onChoose(id) {
-    if (!choose(store, id)) return;
-    save(store);
-    applyHero();
-    audio.coin();
-    ui.renderPeople(peopleRows());
+  onLead(id) {
+    if (!rideFirst(store, id)) return;
+    partyChanged();
+  },
+  onSwap(id, out) {
+    if (!swapIn(store, id, out)) return;
+    partyChanged();
+  },
+  onTally(u) {
+    audio.tally(u);
+  },
+  onPour() {
+    audio.pour();
+  },
+  onBanked(u) {
+    audio.banked(u);
+  },
+  onTreasure() {
+    audio.treasure();
   },
   onBuild(id) {
     if (!build(store, id).ok) return;
     save(store);
     if (id === 'beacon') audio.chime();
-    else audio.strum();
+    else audio.raise();
     applyGather();
-    ui.setPurse(store);
+    showPurse();
     ui.toast(`The ${buildingById(id).name} is built`);
     ui.renderVillage(villageModel(), id);
   },
@@ -254,8 +345,9 @@ const ui = createUI({
     const r = upgradeTier(store);
     if (!r.ok) return;
     save(store);
-    audio.strum();
-    ui.setPurse(store);
+    audio.raise();
+    applyParty();
+    showPurse();
     ui.toast(`Camelot is now a ${TIERS[store.tier].name}`);
     ui.renderVillage(villageModel(), 'townHall');
   },
@@ -265,19 +357,47 @@ view.weather.onGust = () => {
   if (screen === 'play' && !paused) audio.gust();
 };
 
-applyHero();
+function partyChanged() {
+  save(store);
+  applyParty();
+  audio.coin();
+  ui.renderPeople(peopleModel());
+}
+
+applyParty();
 applyGather();
 syncOptions();
-ui.setPurse(store);
+showPurse();
 goScreen('menu');
 
 function newRun() {
+  // Leaving in the middle of a run keeps what it has made.
+  if (payGold()) save(store);
   ui.hidePanels();
   if (screen === 'play') audio.setScene('stage');
   sim.reset(freshSeed(), DEBUG ? debugStart : 0);
+  paid = false;
   drainEvents();
-  ui.setPurse(store);
+  applyParty();
+  ui.setRiders(screen === 'play' ? store.party : [], 0);
+  showPurse();
   acc = 0;
+}
+
+// The first lesson lasts until a few hops have gone well. After that only a finger that pulls, as
+// if on a sling, is set right, and only in the first runs.
+function teach() {
+  if (screen !== 'play' || paused || !['idle', 'charging', 'landing', 'flying'].includes(sim.mode)) return ui.teach('');
+  const pulling = performance.now() < pulled && store.runs <= LESSON.runs;
+  if (store.learned >= LESSON.hops && !pulling) return ui.teach('');
+  if (sim.mode === 'flying' || sim.mode === 'landing') return pulling ? undefined : ui.teach('');
+  if (sim.mode === 'idle') return ui.teach(pulling ? 'still' : 'show');
+  const next = sim.gen.get(sim.cur + 1);
+  const far = Math.hypot(next.x - sim.pos.x, next.z - sim.pos.z);
+  const need = chargeForDistance(far);
+  const short = chargeForDistance(far - next.r * 0.35);
+  if (pulling) return ui.teach('still', sim.charge / need);
+  return ui.teach(sim.charge >= short ? 'now' : 'hold', sim.charge / need);
 }
 
 // Sim time since the last tick, so a hold is measured between ticks rather than rounded to them.
@@ -289,14 +409,10 @@ function lead() {
 bindInput(canvas, {
   down() {
     if (paused || screen !== 'play') return;
-    if (sim.pressStart(lead())) {
-      if (!store.introSeen) {
-        store.introSeen = true;
-        save(store);
-        ui.showIntro(false);
-      }
-      audio.chargeStart();
-    }
+    if (sim.pressStart(lead())) audio.chargeStart();
+  },
+  move(far) {
+    if (far > LESSON.stray && sim.mode === 'charging') pulled = performance.now() + 2200;
   },
   up() {
     audio.unlock();
@@ -341,6 +457,15 @@ function handle(e) {
       break;
     case 'land':
       audio.land(e.kind);
+      if (e.points > 0) {
+        ui.earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
+        if (store.learned < LESSON.hops) store.learned += 1;
+      }
+      break;
+    case 'relay':
+      applyParty();
+      audio.relay();
+      ui.setRiders(store.party, e.rider);
       break;
     case 'pickup': {
       store[e.material] += e.amount;
@@ -379,14 +504,16 @@ function handle(e) {
       keepScore(e);
       store.grail = true;
       store.justWon = true;
+      payGold();
       save(store);
       audio.setScene('grail');
       audio.triumph();
-      ui.showIntro(false);
       ui.showGrail(e.points);
+      ui.pourFrom('found', e.score);
       break;
     case 'results': {
       const isBest = keepScore(e);
+      payGold();
       save(store);
       audio.setScene('results');
       audio.results(isBest && e.score > 0);
@@ -397,6 +524,7 @@ function handle(e) {
         topStreak: e.topStreak,
         isBest: isBest && e.score > 0,
         haul: e.haul,
+        signs: signs(),
       });
       syncOptions();
       break;
@@ -432,6 +560,7 @@ function frame(now) {
     warmFrames -= 1;
   }
   if (screen === 'menu') ui.drawMenu(now / 1000);
+  teach();
   ui.setScore(sim.score.total);
   ui.setStreak(screen === 'play' ? sim.score.streak : 0, sim.score.rallyLeft > 0);
   const ink = view.inkOver(world);
@@ -458,10 +587,17 @@ new ResizeObserver(resize).observe(app);
 window.addEventListener('orientationchange', () => setTimeout(resize, 250));
 resize();
 
+// Gold on the road is written down, so closing the game in the middle of a run does not lose it.
+function leaveSafe() {
+  sim.suspend();
+  drainEvents();
+  store.onRoad = paid ? 0 : sim.score.total;
+  save(store);
+}
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    sim.suspend();
-    drainEvents();
+    leaveSafe();
     audio.chargeStop();
     audio.suspend();
   } else {
@@ -470,7 +606,7 @@ document.addEventListener('visibilitychange', () => {
     acc = 0;
   }
 });
-window.addEventListener('pagehide', () => sim.suspend());
+window.addEventListener('pagehide', leaveSafe);
 
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();

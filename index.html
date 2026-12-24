@@ -20,7 +20,7 @@
       <section class="menu" id="menu">
         <canvas class="banner" id="banner" aria-hidden="true"></canvas>
         <div class="grail grail-menu" id="menu-grail" aria-hidden="true" hidden><i></i></div>
-        <div class="stumps" aria-hidden="true"><canvas id="menu-hero"></canvas></div>
+        <div class="stumps" aria-hidden="true"><canvas id="menu-hero"></canvas><canvas id="menu-second" hidden></canvas><canvas id="menu-third" hidden></canvas></div>
         <p class="greet" id="greet"></p>
         <h1 class="title">Lance-a-Hop</h1>
         <nav class="menu-row">
@@ -33,17 +33,23 @@
       <button id="crest" class="crest" type="button" aria-label="Pause and settings"></button>
 
       <div class="hud-score" id="hud-score">
-        <span id="score">0</span>
+        <div class="earned"><i class="tok tok-gold" id="score-coin"></i><span id="score">0</span></div>
         <div class="streak" id="streak" hidden>Streak <b id="streak-value">0</b></div>
       </div>
 
+      <ul class="riders" id="riders" aria-label="Party" hidden></ul>
+
       <div class="purse" id="purse">
+        <div class="coin" id="purse-gold"><b>0</b><i class="tok tok-gold"></i></div>
         <div class="coin" id="purse-prestige"><b>0</b><i class="tok tok-flag"></i></div>
         <div class="coin" id="purse-wood"><b>0</b><i class="tok tok-wood"></i></div>
         <div class="coin" id="purse-stone"><b>0</b><i class="tok tok-stone"></i></div>
       </div>
 
-      <p class="intro" id="intro" hidden>Hold, then release.</p>
+      <div class="lesson" id="lesson" hidden>
+        <div class="press" aria-hidden="true"><i class="press-ring"></i><i class="press-hand"></i></div>
+        <p class="intro" id="intro" role="status"></p>
+      </div>
       <p class="found" id="found" hidden><span>The Holy Grail</span><b id="found-points"></b></p>
       <div class="won" id="won" hidden></div>
       <button type="button" class="r-again won-home" id="won-home" hidden>Return to the Kingdom</button>
@@ -55,6 +61,10 @@
           <button type="button" class="back" id="people-back">Back</button>
           <h2>People</h2>
         </header>
+        <div class="party" id="party-bar">
+          <p id="party-line"></p>
+          <ul id="party"></ul>
+        </div>
         <ul class="roster" id="roster"></ul>
       </section>
 
@@ -71,14 +81,17 @@
       <section class="results" id="results" hidden>
         <div class="r-panel">
           <h2 class="r-world" id="r-world"></h2>
+          <button type="button" class="side side-people r-side" id="r-people"><span class="side-name">People</span><small id="r-people-note" hidden></small></button>
+          <button type="button" class="side side-village r-side" id="r-village"><span class="side-name" id="r-village-name">Hamlet</span><small id="r-village-note" hidden></small></button>
           <div class="r-head">
             <span class="r-score" id="r-score">0</span>
-            <span class="r-label" id="r-label">Score</span>
+            <span class="r-label" id="r-label">Gold</span>
+            <i class="r-bag" id="r-bag" aria-hidden="true"></i>
           </div>
           <dl class="r-minor">
             <div class="r-tag r-tag-best"><dt>Best</dt><dd id="r-best">0</dd></div>
             <div class="r-tag r-tag-streak"><dt>Top streak</dt><dd id="r-streak">0</dd></div>
-            <div class="r-haul"><dt>Gathered</dt><dd id="r-haul"></dd></div>
+            <div class="r-haul" id="r-haul-box"><dt>Gathered</dt><dd id="r-haul"></dd></div>
           </dl>
           <div class="foot">
             <button type="button" class="plank to-left" id="to-hall">Menu</button>

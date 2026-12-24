@@ -1,6 +1,6 @@
 import { art } from './art.js';
 
-// The painted hero on the menu. Plume, cape, pennon and banner are drawn in thin
+// The painted party on the menu, one to a stump. Plume, cape, pennon and banner are drawn in thin
 // upright slices, each shifted a little, so cloth ripples from where it is tied.
 const W = 445;
 const H = 585;
@@ -39,27 +39,28 @@ function ripple(ctx, img, src, x, y, tied, swing, pace, t) {
   }
 }
 
-export function createMenuStage(heroCanvas, bannerCanvas) {
-  const hero = heroCanvas.getContext('2d');
+export function createMenuStage(heroCanvases, bannerCanvas) {
   const banner = bannerCanvas.getContext('2d');
-  heroCanvas.width = W;
-  heroCanvas.height = H;
+  for (const c of heroCanvases) {
+    c.width = W;
+    c.height = H;
+  }
   bannerCanvas.width = 240;
   bannerCanvas.height = 370;
-  let id = 'lance';
+  let party = ['lance'];
 
-  function drawLance(t) {
+  function drawLance(hero, t) {
     const body = picture('lance-body');
     const plume = picture('lance-plume');
     const pennon = picture('lance-pennon');
     if (!body || !plume || !pennon) return;
     const cape = LOOSE.lance[0];
-    drawWithLoose(body, 0, 0, [cape], t);
+    drawWithLoose(hero, body, 0, 0, [cape], t);
     ripple(hero, pennon, [0, 0, pennon.width, pennon.height], 252, 64, 'right', 8, 3.1, t);
     ripple(hero, plume, [0, 0, plume.width, plume.height], 20, 85, 'right', 7, 2.6, t);
   }
 
-  function drawWithLoose(img, x, y, loose, t) {
+  function drawWithLoose(hero, img, x, y, loose, t) {
     hero.save();
     hero.beginPath();
     hero.rect(x, y, img.width, img.height);
@@ -70,33 +71,42 @@ export function createMenuStage(heroCanvas, bannerCanvas) {
     for (const l of loose) ripple(hero, img, l.box, x + l.box[0], y + l.box[1], l.tied, l.swing, l.pace, t);
   }
 
+  function drawHero(hero, id, now, calm) {
+    const t = calm ? 0.6 : now;
+    const breath = calm ? 0 : Math.sin(now * 2.1) * 0.006;
+    hero.setTransform(1, 0, 0, 1, 0, 0);
+    hero.clearRect(0, 0, W, H);
+    const shade = hero.createRadialGradient(0, 0, 4, 0, 0, 100);
+    shade.addColorStop(0, 'rgba(92, 56, 24, 0.5)');
+    shade.addColorStop(1, 'rgba(92, 56, 24, 0)');
+    hero.setTransform(1.15, 0, 0, 0.26, FOOT.x, FOOT.y - 8);
+    hero.fillStyle = shade;
+    hero.fillRect(-100, -100, 200, 200);
+    hero.setTransform(1 - breath * 0.5, 0, 0, 1 + breath, FOOT.x * breath * 0.5, -FOOT.y * breath);
+    if (id === 'lance') {
+      drawLance(hero, t);
+    } else {
+      const img = picture(`hero-${id}`);
+      if (img) {
+        const s = 510 / img.height;
+        hero.transform(s, 0, 0, s, FOOT.x - img.width * s * 0.47, FOOT.y - img.height * s);
+        drawWithLoose(hero, img, 0, 0, LOOSE[id] || [], t);
+      }
+    }
+  }
+
   return {
-    setHero(next) {
-      id = next;
+    setParty(ids) {
+      party = ids;
+      heroCanvases.forEach((c, i) => {
+        c.hidden = i >= ids.length;
+      });
     },
 
     draw(now, calm) {
       const t = calm ? 0.6 : now;
-      const breath = calm ? 0 : Math.sin(now * 2.1) * 0.006;
-      hero.setTransform(1, 0, 0, 1, 0, 0);
-      hero.clearRect(0, 0, W, H);
-      const shade = hero.createRadialGradient(0, 0, 4, 0, 0, 100);
-      shade.addColorStop(0, 'rgba(92, 56, 24, 0.5)');
-      shade.addColorStop(1, 'rgba(92, 56, 24, 0)');
-      hero.setTransform(1.15, 0, 0, 0.26, FOOT.x, FOOT.y - 8);
-      hero.fillStyle = shade;
-      hero.fillRect(-100, -100, 200, 200);
-      hero.setTransform(1 - breath * 0.5, 0, 0, 1 + breath, FOOT.x * breath * 0.5, -FOOT.y * breath);
-      if (id === 'lance') {
-        drawLance(t);
-      } else {
-        const img = picture(`hero-${id}`);
-        if (img) {
-          const s = 510 / img.height;
-          hero.transform(s, 0, 0, s, FOOT.x - img.width * s * 0.47, FOOT.y - img.height * s);
-          drawWithLoose(img, 0, 0, LOOSE[id] || [], t);
-        }
-      }
+      // Each breathes and flutters in their own time.
+      party.forEach((id, i) => drawHero(heroCanvases[i].getContext('2d'), id, now + i * 1.7, calm));
       const pole = picture('pole');
       const cloth = picture('pole-flag');
       banner.clearRect(0, 0, 240, 370);
