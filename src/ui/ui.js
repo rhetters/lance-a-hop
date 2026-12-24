@@ -364,10 +364,9 @@ export function createUI(handlers) {
       el.intro.textContent = { show: 'Hold, then release.', hold: 'Hold', now: 'Let go', still: 'Hold still. No need to pull.' }[how];
     },
 
-    // The party, who has fallen, and under them a gate for each free continue. Nothing while the hero
-    // rides alone without one.
-    setRiders(ids, now, gates = 0, spent = 0) {
-      show(el.riders, ids.length > 1 || gates > 0);
+    // The party and who has fallen. Nothing while the hero rides alone.
+    setRiders(ids, now) {
+      show(el.riders, ids.length > 1);
       el.riders.replaceChildren(...ids.map((id, i) => {
         const li = document.createElement('li');
         li.className = i < now ? 'has-fallen' : i === now ? 'is-now' : '';
@@ -375,10 +374,6 @@ export function createUI(handlers) {
         img.src = art(`hero-${id}`);
         img.alt = '';
         li.append(img);
-        return li;
-      }), ...Array.from({ length: gates }, (_, i) => {
-        const li = document.createElement('li');
-        li.className = i < gates - spent ? 'gate' : 'gate is-spent';
         return li;
       }));
     },

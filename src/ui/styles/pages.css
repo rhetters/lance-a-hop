@@ -433,6 +433,16 @@ li:not(.is-riding) > .riding {
   background: rgba(255, 226, 150, 0.16);
 }
 
+/* Quieter than the buttons that spend something. */
+.act.leaves {
+  border-image: url('../../assets/art/btn-plank.webp') 48 fill / 14px;
+  background-image: url('../../assets/art/btn-plank.webp');
+}
+
+.act.leaves::before {
+  content: none;
+}
+
 /* A picture drawn in nine pieces lets what is behind it through as hairlines between them. So wherever
    there is a border-image, the same picture lies whole underneath as the background. These buttons glow,
    which shows even the last of it on the rim, so they are drawn once more, cut in other places. */

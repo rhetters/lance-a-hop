@@ -1,7 +1,8 @@
 // The Hear ye scroll on the menu: tidings and deeds, the leaderboard, and tips to the maker.
 import { TIDINGS, TIPS } from '../data/notices.js';
 import { nameOf, pickName } from '../data/names.js';
-import { picture, tok } from './parts.js';
+import { art } from '../assets/art.js';
+import { tok } from './parts.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -41,11 +42,23 @@ export function createScroll(el, handlers) {
     );
   }
 
-  function rider({ rank, name, hero, score, hops, me }) {
+  // Whoever led the quest stands in front, and the rest of the party behind on either side.
+  function band(party) {
+    const box = make('div', 'pic band');
+    for (const id of party) {
+      const img = make('img', '');
+      img.alt = '';
+      img.src = art(`hero-${id}`);
+      box.prepend(img);
+    }
+    return box;
+  }
+
+  function rider({ rank, name, hero, party, score, hops, me }) {
     const { name: called, place } = nameOf(name);
-    const who = make('span', 'champion', make('b', '', called), make('small', '', place));
+    const who = make('span', 'champion', make('b', '', called), make('small', '', place), ...(party?.length === 1 ? [make('small', 'alone', 'Rode alone')] : []));
     const won = make('span', 'won-gold', make('b', '', tok('gold'), String(score)), make('small', '', `Platform ${hops}`));
-    return make('li', me ? 'is-me' : '', make('b', 'rank', String(rank)), picture(`hero-${hero}`), who, won);
+    return make('li', me ? 'is-me' : '', make('b', 'rank', String(rank)), band(party || [hero]), who, won);
   }
 
   async function board() {

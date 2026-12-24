@@ -45,7 +45,7 @@ export const GAMES = {
     charge: (run) => run.force(),
     // How often the hero may still fall, shown like the party on the road.
     start(hero, ui) {
-      ui.setRiders(Array(JOUST.falls).fill(hero.id), 0, 0, 0);
+      ui.setRiders(Array(JOUST.falls).fill(hero.id), 0);
     },
     hear(e, { audio, field, ui, hero }) {
       if (e.type === 'rival') {
@@ -66,7 +66,7 @@ export const GAMES = {
       if (e.type === 'fall') {
         audio.breakStreak();
         audio.whack();
-        ui.setRiders(Array(JOUST.falls).fill(hero.id), e.falls, 0, 0);
+        ui.setRiders(Array(JOUST.falls).fill(hero.id), e.falls);
       }
     },
     ending(e) {

@@ -8,7 +8,7 @@ import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
 import { chargeForDistance } from './sim/jump.js';
-import { coachStops, farthestStage, freeContinues, openSides, payFare, returnFare, trade, build, recruit, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
+import { coachStops, farthestStage, freeContinues, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
@@ -116,7 +116,7 @@ function visit(name) {
 }
 
 function showRiders() {
-  ui.setRiders(store.party, sim.rider, sim.free, sim.continued);
+  ui.setRiders(store.party, sim.rider);
 }
 
 function signStage() {
@@ -384,6 +384,14 @@ const ui = createUI({
     if (!rideFirst(store, id)) return;
     partyChanged();
   },
+  onJoin(id) {
+    if (!joinParty(store, id)) return;
+    partyChanged();
+  },
+  onRemove(id) {
+    if (!leaveParty(store, id)) return;
+    partyChanged();
+  },
   onSwap(id, out) {
     if (!swapIn(store, id, out)) return;
     partyChanged();
@@ -552,7 +560,7 @@ function keepScore(e) {
 function keepForBoard(score) {
   if (sim.start || !(score > 0) || score <= (store.unsent?.score ?? 0)) return;
   const { seed, party, free, holds } = sim;
-  store.unsent = { score, hero: store.hero, seed, party, free, holds: holds.slice() };
+  store.unsent = { score, hero: store.hero, riders: store.party.slice(), seed, party, free, holds: holds.slice() };
 }
 
 let sending = false;

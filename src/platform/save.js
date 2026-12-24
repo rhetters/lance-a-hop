@@ -48,6 +48,8 @@ const DEFAULTS = {
   recruited: ['lance'],
   hero: 'lance',
   party: ['lance'],
+  // How many the player wants in the party, or 0 for as many as there is room for.
+  places: 0,
   grail: false,
   // From winning the Grail until the first hop of the next quest.
   justWon: false,
@@ -83,7 +85,7 @@ function clean(data) {
   delete out.introSeen;
   delete out.villageCalls;
   delete out.seen;
-  for (const k of ['learned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  for (const k of ['learned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'wood', 'stone', 'prestige', 'tier', 'places']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   // Whoever played before the map told of it knows already.
   if (data?.stageSeen === undefined) out.stageSeen = farthestStage(out);
   out.sideSeen = Array.isArray(data?.sideSeen) ? data.sideSeen.slice() : openSides(out);

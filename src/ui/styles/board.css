@@ -64,7 +64,7 @@
 
 .scroll .board li {
   display: grid;
-  grid-template-columns: 26px 38px 1fr auto;
+  grid-template-columns: 26px 66px 1fr auto;
   align-items: center;
   gap: 7px;
   margin: 0;
@@ -83,15 +83,31 @@
   text-align: center;
 }
 
-.board .pic {
-  width: 38px;
-  height: 38px;
+.board .band {
+  position: relative;
+  width: 100%;
+  height: 46px;
 }
 
-.board .pic img {
-  width: 100%;
+/* The leader comes last, over the others. */
+.board .band img {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  width: 50%;
+  height: 74%;
+}
+
+.board .band img:nth-last-child(3) {
+  left: 50%;
+}
+
+.board .band img:last-child {
+  bottom: 0;
+  left: 18%;
+  width: 64%;
   height: 100%;
-  object-fit: contain;
+  filter: drop-shadow(0 0 2px #fbeccb) drop-shadow(0 0 1px #fbeccb);
 }
 
 .board .champion,
@@ -123,6 +139,11 @@
 .board small {
   font-weight: 500;
   font-size: 13.5px;
+}
+
+.board .alone {
+  color: #a8321f;
+  font-weight: 800;
 }
 
 .board-foot p,
@@ -160,14 +181,13 @@
 
 @media (max-width: 340px) {
   .scroll .board li {
-    grid-template-columns: 22px 30px 1fr auto;
+    grid-template-columns: 20px 54px 1fr auto;
     gap: 5px;
     padding-inline: 4px;
   }
 
-  .board .pic {
-    width: 30px;
-    height: 30px;
+  .board .band {
+    height: 38px;
   }
 
   .board .champion b {

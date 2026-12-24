@@ -74,6 +74,8 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
   in 87 of 100 simulated quests, with 250 and 750 in 74, with none in 17. Simulated players, not real ones: watch the
   testers and adjust.
 - The first recruits join by themselves. Later ones ask whose place to take.
+- **A smaller party** is a boast. Remove on the People page sends someone home, down to one, and the party then stays
+  that small: nobody joins it by themselves until the player adds them. The leaderboard shows who rode.
 
 ## Side quests
 

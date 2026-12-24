@@ -12,10 +12,12 @@ export function createPeoplePage(el, handlers) {
   let timer = 0;
 
   function draw() {
-    const { rows, slots, have, beckon } = model;
+    const { rows, slots, have, beckon, small: few } = model;
+    const riding = slots.filter((s) => s.id);
+    const room = slots.some((s) => !s.id && !s.wants);
     const names = Object.fromEntries(rows.map((r) => [r.id, r.name]));
     el.partyBar.classList.toggle('is-choosing', !!joining);
-    el.partyLine.textContent = joining ? `Who should ${names[joining]} replace?` : 'Your party. If one falls, the next rides on';
+    el.partyLine.textContent = joining ? `Who should ${names[joining]} replace?` : few ? 'A smaller party is a braver party' : 'Your party. If one falls, the next rides on';
     el.party.replaceChildren();
     slots.forEach((slot, i) => {
       const li = document.createElement('li');
@@ -64,13 +66,26 @@ export function createPeoplePage(el, handlers) {
           joining = '';
           handlers.onLead(r.id);
         });
-        const t = document.createElement('i');
-        t.className = 'riding';
-        li.append(t, pick);
+        li.append(pick);
+        if (riding.length > 1) {
+          const out = action('Remove', true, () => {
+            joining = '';
+            handlers.onRemove(r.id);
+          });
+          out.classList.add('leaves');
+          li.append(out);
+        } else {
+          const t = document.createElement('i');
+          t.className = 'riding';
+          li.append(t);
+        }
       } else if (joined) {
         li.append(action(joining === r.id ? 'Not now' : 'Add to party', true, () => {
+          if (room) {
+            handlers.onJoin(r.id);
+            return;
+          }
           // With only one place there is nobody else to ask about.
-          const riding = slots.filter((s) => s.id);
           if (riding.length === 1) {
             handlers.onSwap(r.id, riding[0].id);
             return;

@@ -81,6 +81,8 @@ export function peopleModel(store) {
   return {
     have: store,
     beckon: guide(store)?.to,
+    // Fewer than could ride, by the player's own choice.
+    small: store.places > 0,
     slots: [0, 1, 2].map((i) => {
       const opens = TIERS.find((t) => t.party > i);
       return { id: store.party[i], wants: TIERS[store.tier].party > i ? '' : opens.name };

@@ -4,7 +4,7 @@ import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { QUEST, ROYAL, WORLD } from '../src/data/config.js';
 import { HEROES, BUILDINGS, TIERS, STEPS, heroById, buildingById, pickupKind, gatherFrom } from '../src/data/heroes.js';
-import { build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, partySize, worksList, trade, wanting, rankNeeds } from '../src/sim/progress.js';
+import { build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, leaveParty, joinParty, partySize, worksList, trade, wanting, rankNeeds } from '../src/sim/progress.js';
 import { bank, hopTo, distanceToNext } from './helpers.js';
 
 const rich = { gold: 9999, wood: 9999, stone: 9999, prestige: 999 };
@@ -174,6 +174,23 @@ test('recruiting needs the building and the price, and fills the party while the
   assert.equal(lead(s, 'percivault'), true);
   assert.deepEqual(s.party, ['percivault', 'bounceivere', 'galahop']);
   assert.equal(lead(s, 'lance'), false, 'not in the party');
+});
+
+test('a party made smaller stays so until the player adds someone', () => {
+  const s = { ...fresh(), ...rich, tier: 1, built: ['tiltyard', 'smithy'], recruited: ['lance', 'galahop'], party: ['lance', 'galahop'] };
+  assert.equal(leaveParty(s, 'lance'), true);
+  assert.deepEqual([s.party, s.hero], [['galahop'], 'galahop']);
+  assert.equal(leaveParty(s, 'galahop'), false, 'someone always rides');
+  recruit(s, 'percivault');
+  s.tier = 2;
+  settleParty(s);
+  assert.deepEqual(s.party, ['galahop']);
+  assert.equal(joinParty(s, 'percivault'), true);
+  settleParty(s);
+  assert.deepEqual(s.party, ['galahop', 'percivault']);
+  assert.equal(joinParty(s, 'lance'), true);
+  assert.equal(s.places, 0, 'full again, so new places fill by themselves');
+  assert.equal(joinParty(s, 'merlin'), false);
 });
 
 test('the party grows with the first two ranks and stops at three', () => {

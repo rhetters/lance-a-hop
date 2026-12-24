@@ -114,3 +114,21 @@ test('every name that can be picked is a real one', () => {
     assert.ok(!Object.values(nameOf(name)).join().includes('undefined'));
   }
 });
+
+test('the board shows who rode in each best quest', async () => {
+  const ask = server();
+  const [low, high] = [play(3, 1, 0, 8), play(4, 3, 2, 80)].sort((a, b) => a.score - b.score);
+  const all = ['uther', 'lance', 'merlin'];
+  await ask('/ride', ride(KEYS[0], high, { hero: 'uther', riders: all.slice(0, high.run.party) }));
+  const later = NOW + 7 * 24 * 3600 * 1000;
+  await ask('/ride', ride(KEYS[0], low, { hero: 'lance', riders: ['lance', 'merlin', 'uther'].slice(0, low.run.party) }), later);
+  const best = (await ask('/board', { span: 'all' }, later)).top[0];
+  assert.deepEqual([best.hero, best.party], ['uther', all.slice(0, high.run.party)]);
+  assert.deepEqual((await ask('/board', { span: 'week' }, later)).top[0].party[0], 'lance');
+  // The game before this did not say who rode.
+  assert.equal((await ask('/ride', ride(KEYS[1], high))).score, high.score);
+  assert.equal((await ask('/board', { span: 'all' }, later)).top.find((t) => t.hero === 'lance').party, null);
+  for (const riders of [['uther'], ['lance', 'uther', 'merlin'], ['uther', 'uther', 'lance'], ['uther', 'nobody', 'lance'], 'uther']) {
+    if (high.run.party === 3) assert.equal((await ask('/ride', ride(KEYS[2], high, { hero: 'uther', riders }))).status, 400);
+  }
+});

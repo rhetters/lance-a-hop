@@ -99,12 +99,29 @@ export function freeContinues(save) {
 }
 
 // Fills every free place, in the order people joined, so nobody has to be put in by hand until
-// there are more people than places.
+// there are more people than places. A party the player has made smaller stays as small as they left it.
 export function settleParty(save) {
   const want = [save.hero, ...(save.party || []), ...save.recruited];
-  save.party = [...new Set(want)].filter((id) => save.recruited.includes(id)).slice(0, partySize(save));
+  save.party = [...new Set(want)].filter((id) => save.recruited.includes(id)).slice(0, Math.min(partySize(save), save.places || Infinity));
   save.hero = save.party[0];
   return save.party;
+}
+
+// Someone always rides.
+export function leaveParty(save, id) {
+  if (save.party.length < 2 || !save.party.includes(id)) return false;
+  save.party = save.party.filter((other) => other !== id);
+  save.hero = save.party[0];
+  save.places = save.party.length;
+  return true;
+}
+
+export function joinParty(save, id) {
+  const open = partySize(save);
+  if (save.party.length >= open || !save.recruited.includes(id) || save.party.includes(id)) return false;
+  save.party.push(id);
+  save.places = save.party.length < open ? save.party.length : 0;
+  return true;
 }
 
 // Puts one of the party at its head.
