@@ -134,7 +134,7 @@ function goScreen(name) {
   screen = name;
   ui.setScreen(name);
   const over = sim.mode === 'results';
-  audio.setScene({ village: 'camelot', side: 'stage', play: over ? 'results' : 'stage' }[name] || name);
+  audio.setScene({ village: 'camelot', side: 'sidequests', play: over ? 'results' : 'stage' }[name] || name);
   if (over && name !== 'side') {
     showPurse();
     ui.settleResults(sim.score.total, signs(store));

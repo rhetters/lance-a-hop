@@ -144,7 +144,7 @@ export class Audio {
     this.pickSong();
   }
 
-  // Where the player is: menu, people, camelot, stage, results or grail. Once the Grail's song has
+  // Where the player is: menu, people, camelot, stage, sidequests, results or grail. Once the Grail's song has
   // begun it plays to its end, wherever the player goes.
   setScene(name) {
     if (name === this.scene) return;

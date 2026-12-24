@@ -37,7 +37,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 
 ## To settle on the way
 
-- **Size.** The build is about 56 MB, 46 of it songs. That is allowed, but a lower bit rate would halve it. On the web
+- **Size.** The build is about 59 MB, 49 of it songs. That is allowed, but a lower bit rate would halve it. On the web
   songs stream; in an app they come along, and so play offline.
 - **Native folders.** Capacitor makes `ios/` and `android/` at the root. Keep them in the repo, without build output.
   An iPhone build needs a Mac or a cloud build service.

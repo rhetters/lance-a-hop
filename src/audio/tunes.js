@@ -4,6 +4,7 @@ export const TUNES = {
   'music-menu': { level: 0.85, root: 60, minor: true },
   'music-people': { level: 0.57, root: 60, minor: true },
   'music-camelot': { level: 0.5, root: 62, minor: false },
+  'music-sidequests': { level: 0.45, root: 67, minor: true },
   'music-results': { level: 1.4, root: 65, minor: true },
   'music-stage-01-03': { level: 1.5, root: 67, minor: true },
   'music-stage-04-06': { level: 4.6, root: 57, minor: false },
