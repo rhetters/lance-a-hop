@@ -481,8 +481,10 @@ li:not(.is-riding) > .riding {
   color: #f2a08e;
 }
 
-/* A trade at the Market: the word, and the gold for it underneath. */
+/* A trade at the Market, in blue to tell it from building: the word, and the gold for it underneath. */
 .act.buys {
+  border-image-source: url('../../assets/art/btn-blue.webp');
+  text-shadow: 0 1px 2px rgba(0, 12, 50, 0.85);
   flex-direction: column;
   gap: 3px;
   height: 52px;
