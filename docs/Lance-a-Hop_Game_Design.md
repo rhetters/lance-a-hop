@@ -512,6 +512,6 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **Map.** The owner's painting (`art/source/stage-map.jpg`, cut by `python scripts/prepare_art.py map`) lies over the waiting game, opened by the rolled map beside the pause shield. The hero stands on the stone of the stage they are in; `src/ui/map-spots.js` says where each stone lies. Stages reached are named, the rest have only their number.
 - **Notices.** The pinned parchment beside the settings on the menu: tidings and the player's own deeds. Leaderboards are not built. The gift button shows once `GIFT_LINK` in `src/ui/notices.js` is set.
 - **Coins** are old struck gold, made by `scripts/make_coins.py`.
-- **Coin sounds** (overrides Section 27's streak trumpets) are recordings of real coins with no notes over them, cut by `scripts/make_coin_sounds.py`. A plain landing is one coin on the counter; perfect landings in a row add coins until they rattle; buying is a handful of gold set down.
+- **Coin sounds** (overrides Section 27's streak trumpets) are recordings of real coins with no notes over them, cut by `scripts/make_coin_sounds.py`. A plain landing is always the same coin; perfect landings in a row add coins until they rattle; buying is a handful of gold set down.
 - **Music** starts at 100 percent (overrides Section 27). Saves still at the old 60 percent move up once.
 - **Songs** are asked for again when loading fails, and the synth plays only until one comes.

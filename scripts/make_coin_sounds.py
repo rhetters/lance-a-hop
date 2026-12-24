@@ -60,14 +60,10 @@ def save(name, x, drive=2.6):
 
 loose, spin, hand, many = map(read, ('coins_9.wav', 'falling_coins_rotation_1.wav', 'handling_coins_7.wav', 'many_coins_12.wav'))
 
-# One coin on the counter.
-a = hit(spin, 0.03)
-save('coin-1', part(spin, a, a + 0.36, 0.28, 0.92))
-for name, near, long, speed in (('coin-2', 0.48, 0.17, 0.92), ('coin-3', 0.24, 0.24, 0.88)):
-    a = hit(loose, near)
-    save(name, part(loose, a, a + long, 0.13, speed))
-a = hit(hand, 0.12)
-save('coin-4', part(hand, a, a + 0.2, 0.15, 0.72))
+# One coin, and another much like it. The owner's picks: both bright, with no thump of the table.
+for name, near, fade, speed in (('coin-1', 0.12, 0.15, 0.72), ('coin-2', 0.29, 0.1, 0.85)):
+    a = hit(hand, near)
+    save(name, part(hand, a, a + 0.2, fade, speed))
 
 heap = lambda speed: part(many, 0, 0.5, 0.15, speed)
 palm = lambda speed: part(hand, 0.02, 0.51, 0.15, speed)

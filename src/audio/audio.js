@@ -7,13 +7,11 @@ import tada from '../sounds/tada.mp3';
 import chime from '../sounds/chime.mp3';
 import coin1 from '../sounds/coin-1.wav';
 import coin2 from '../sounds/coin-2.wav';
-import coin3 from '../sounds/coin-3.wav';
-import coin4 from '../sounds/coin-4.wav';
 import coinsFew from '../sounds/coins-few.wav';
 import coinsSpend from '../sounds/coins-spend.wav';
 import coinsBag from '../sounds/coins-bag.wav';
 
-const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada, chime, 'coin-1': coin1, 'coin-2': coin2, 'coin-3': coin3, 'coin-4': coin4, 'coins-few': coinsFew, 'coins-spend': coinsSpend, 'coins-bag': coinsBag };
+const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada, chime, 'coin-1': coin1, 'coin-2': coin2, 'coins-few': coinsFew, 'coins-spend': coinsSpend, 'coins-bag': coinsBag };
 // Seconds into the recording where each part lies, and how fast to play it.
 const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
 
@@ -315,10 +313,9 @@ export class Audio {
     else if (kind === 'landed') this.clink(t + 0.03, 0.4);
   }
 
-  // One coin set down on the counter. Never the same recording twice running.
-  clink(when, gain = 0.5, rate = 1) {
-    this.lastCoin = ((this.lastCoin || 0) + 1 + Math.floor(Math.random() * 3)) % 4;
-    this.sample(`coin-${1 + this.lastCoin}`, when, gain, rate * (0.95 + Math.random() * 0.1));
+  // One coin, always the same one. Its twin is there for coins that fall close together.
+  clink(when, gain = 0.5, rate = 1, twin = false) {
+    this.sample(twin ? 'coin-2' : 'coin-1', when, gain, rate * (0.985 + Math.random() * 0.03));
   }
 
   // Perfect landings: a coin more for each in a row, up to five, and the more there are, the more
@@ -327,7 +324,7 @@ export class Audio {
     const n = Math.min(5, this.perfects);
     let at = when;
     for (let i = 0; i < n; i++) {
-      this.clink(at, 0.6, 1 + i * 0.03);
+      this.clink(at, 0.6, 1 + i * 0.03, i % 2 === 1);
       at += 0.045 + Math.random() * 0.03;
     }
     if (n >= 5) this.sample('coins-spend', when + 0.05, 0.6);
