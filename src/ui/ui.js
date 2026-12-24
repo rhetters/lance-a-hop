@@ -232,7 +232,7 @@ export function createUI(handlers) {
       sheetMode(!!offer);
       if (!offer) return;
       const { price, gold, last } = offer;
-      $('ask-line').textContent = price > 0 ? `Rise again here for ${price} of the ${gold} gold this quest hath earned.` : 'Rise again here. Thy town payeth.';
+      $('ask-line').textContent = price > 0 ? `Rise again here for ${price} of the ${gold} gold you earned on this quest.` : 'Rise again here for free.';
       show($('ask-last'), last);
       $('go-on').replaceChildren(...(price > 0 ? [String(price), tok('gold')] : ['Free']));
       for (const id of ['go-on', 'give-up']) $(id).disabled = true;
@@ -257,7 +257,7 @@ export function createUI(handlers) {
         if (!open) line.append(wants);
         else if (fresh) line.append('Newly unlocked');
         else if (best > 0) line.append(`Best ${best}`, tok('gold'));
-        else line.append('Not yet tried');
+        else line.append('Not played yet');
         text.append(name, line);
         b.append(picture(`side-${id}`, !open), text);
         b.addEventListener('click', () => {
@@ -409,7 +409,7 @@ export function createUI(handlers) {
       dressSigns(signs);
       $('to-notice').classList.toggle('has-news', news);
       this.setMapNews(newStops);
-      el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
+      el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good evening' : 'Good morrow'}, ${heroName}`;
       el.questNote.replaceChildren(...(best > 0 ? [`Best ${best}`, tok('gold')] : []));
       if (calls && !el.villageSparks.childElementCount) sparkle(el.villageSparks, 18, 0);
       show(el.villageSparks, calls);

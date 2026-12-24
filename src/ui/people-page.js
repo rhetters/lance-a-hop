@@ -15,7 +15,7 @@ export function createPeoplePage(el, handlers) {
     const { rows, slots, have, beckon } = model;
     const names = Object.fromEntries(rows.map((r) => [r.id, r.name]));
     el.partyBar.classList.toggle('is-choosing', !!joining);
-    el.partyLine.textContent = joining ? `Whose place shall ${names[joining]} take?` : 'Thy party. Shouldst one fall, the next rideth on';
+    el.partyLine.textContent = joining ? `Who should ${names[joining]} replace?` : 'Your party. If one falls, the next rides on';
     el.party.replaceChildren();
     slots.forEach((slot, i) => {
       const li = document.createElement('li');
@@ -45,12 +45,12 @@ export function createPeoplePage(el, handlers) {
       const li = document.createElement('li');
       li.classList.toggle('is-locked', !joined);
       li.classList.toggle('is-riding', r.place >= 0);
-      let line = r.place >= 0 ? `Rideth ${PLACE[r.place]}` : 'At thy service';
-      if (r.state === 'locked') line = `Requireth the ${r.building}`;
-      else if (!joined) line = 'Would join thee';
+      let line = r.place >= 0 ? `Rides ${PLACE[r.place]}` : 'At your service';
+      if (r.state === 'locked') line = r.wants;
+      else if (!joined) line = 'Wants to join you';
       if (r.id === welcome) {
         li.classList.add('is-welcome');
-        line = r.place >= 0 ? 'Rideth with thee' : 'Hath joined thee';
+        line = r.place >= 0 ? 'Rides with you' : 'Has joined you';
       }
       li.append(picture(`hero-${r.id}`, !joined), words(r.name, line));
       if (r.place >= 0) {

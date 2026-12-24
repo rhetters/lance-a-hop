@@ -20,7 +20,7 @@ questions yourself, keep replies short and plain, and ask only about taste, mone
 7. **Do not start on the store apps unasked.** The plan is in that document.
 8. **A change to the rules (`src/sim`, `config.js`) must also be deployed to the leaderboard's server**
    (`docs/leaderboard.md`).
-9. **Words in the game** are short, in light Elizabethan English, with no exclamation marks, emoji or em
+9. **Words in the game** are short and easy to read, with a touch of the medieval but no thou, thy or -eth, and with no exclamation marks, emoji or em
    dashes (`docs/game-design.md`). `tests/review.test.js` checks all of `src/`, comments too.
 10. **The coin recordings may ship inside the game but not be handed out as sounds** (`docs/art-and-sound.md`).
 

@@ -4,7 +4,7 @@ import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { QUEST, ROYAL, WORLD } from '../src/data/config.js';
 import { HEROES, BUILDINGS, TIERS, STEPS, heroById, buildingById, pickupKind, gatherFrom } from '../src/data/heroes.js';
-import { build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, partySize, worksList, trade, wanting } from '../src/sim/progress.js';
+import { build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, partySize, worksList, trade, wanting, rankNeeds } from '../src/sim/progress.js';
 import { bank, hopTo, distanceToNext } from './helpers.js';
 
 const rich = { gold: 9999, wood: 9999, stone: 9999, prestige: 999 };
@@ -125,9 +125,15 @@ test('tiers run Hamlet, Village, Town, City, Kingdom', () => {
   assert.equal(upgradeTier(s).ok, false);
   bank(s, rich);
   assert.equal(upgradeTier(s).reason, 'building');
-  build(s, 'woodworks');
-  s.built.push('stoneworks');
-  for (let t = 1; t < TIERS.length; t++) assert.equal(upgradeTier(s).tier, t);
+  // Every building listed before a rank has to stand first.
+  for (const id of STEPS.filter((x) => x !== 'beacon' && x !== 'tower' && x !== 'roundTable')) {
+    if (id.startsWith('rank')) assert.equal(upgradeTier(s).tier, Number(id.slice(4)));
+    else {
+      assert.equal(rankNeeds(s), id);
+      assert.equal(upgradeTier(s).reason, 'building', id);
+      s.built.push(id);
+    }
+  }
   assert.equal(nextTier(s), null);
   assert.equal(upgradeTier(s).reason, 'top');
 });
@@ -188,7 +194,10 @@ test('the count is of everything that can be built and paid for, the next rank i
   assert.deepEqual(buildable(save), ['woodworks']);
   build(save, 'woodworks');
   bank(save, TIERS[1].cost);
-  assert.deepEqual(buildable(save), ['market', 'rank1']);
+  assert.deepEqual(buildable(save), ['market']);
+  bank(save, buildingById('market').cost);
+  build(save, 'market');
+  assert.deepEqual(buildable(save), ['rank1']);
 });
 
 test('the Beacon waits for the Grail and then costs nothing', () => {

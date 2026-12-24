@@ -87,7 +87,7 @@ export function createMap(el, handlers) {
     }
     const { fare, enough } = stop;
     $('map-title').textContent = `Stage ${stage + 1} \u00b7 ${coach.names[stage]}`;
-    $('map-line').textContent = !stage ? 'Begin on foot, for the Champions' : enough ? 'The coach will take thee there' : 'Thy purse is too light';
+    $('map-line').textContent = !stage ? 'Counts for the leaderboard' : enough ? 'The coach will take you there' : 'You need more gold';
     go.replaceChildren(...(stage ? [String(fare), tok('gold')] : ['Quest']));
     go.disabled = !enough;
   }

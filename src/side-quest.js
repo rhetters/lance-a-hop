@@ -44,7 +44,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
     audio.results(e.gold > best);
     if (e.gold) audio.treasure();
     const { title, line } = game.ending(e);
-    ui().showSide({ title, line: `${line} ${e.gold > best ? 'Thy best yet.' : `Thy best is ${best}.`}`, pay: e.gold, go: 'Again' });
+    ui().showSide({ title, line: `${line} ${e.gold > best ? 'Your best yet.' : `Your best is ${best}.`}`, pay: e.gold, go: 'Again' });
   }
 
   return {

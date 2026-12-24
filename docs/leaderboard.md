@@ -1,6 +1,6 @@
 # The leaderboard
 
-One board for everyone, on the "Champions" page of the Hear ye scroll: this week, and all time.
+One board for everyone, on the "Leaderboard" page of the Hear ye scroll: this week, and all time.
 
 **State:** the server is online since 2026-12-24, on the owner's free Cloudflare account.
 

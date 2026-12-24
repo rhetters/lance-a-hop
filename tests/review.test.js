@@ -28,6 +28,16 @@ const besides = (text) => OWNER.reduce((t, words) => t.replaceAll(words, ''), te
 
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}\u{FE0F}]/u;
 
+// Testers found these too hard to read.
+const OLD = /\b(thou|thee|thy|thine|hath|doth|hast|shouldst|wouldst|naught|anon|requireth|\w+(?<!t)eth)\b/i;
+
+test('the game speaks easy English', () => {
+  for (const f of SOURCES) {
+    const found = readFileSync(f, 'utf8').match(OLD);
+    assert.equal(found, null, `${f}: "${found?.[0]}"`);
+  }
+});
+
 test('no emoji, em dashes, or banned words anywhere in shipped source', () => {
   for (const f of SOURCES) {
     const text = readFileSync(f, 'utf8');

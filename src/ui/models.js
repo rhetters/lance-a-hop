@@ -4,7 +4,13 @@ import { WORLDS } from '../data/worlds.js';
 import { HEROES, TIERS, heroById, buildingById } from '../data/heroes.js';
 import { SIDE_QUESTS } from '../data/side-quests.js';
 import { hasMap } from './map-spots.js';
-import { coachStops, wanting, buildingState, heroState, nextTier, rankOpen, canAfford, buildable, readyPeople, worksList, openSides } from '../sim/progress.js';
+import { coachStops, wanting, buildingState, heroState, nextTier, rankNeeds, canAfford, buildable, readyPeople, worksList, openSides } from '../sim/progress.js';
+
+// What to do about something that is missing, in words.
+function toBuild(id) {
+  const { name, the = 'a' } = buildingById(id);
+  return ['Build', the, name].filter(Boolean).join(' ');
+}
 
 // What the player has met so far.
 export function purseShown(store) {
@@ -12,11 +18,11 @@ export function purseShown(store) {
   return ['gold', ...['wood', 'stone', 'prestige'].filter((r) => store[r] > 0 || { wood: has('woodworks'), stone: has('stoneworks'), prestige: has('tiltyard') || store.tier > 1 }[r])];
 }
 
-// Leads a new player by the hand, once to the first building and once to the first recruit.
+// Leads a new player by the hand, to the first two buildings and to the first recruit.
 function guide(store) {
   if (buildingState(store, 'woodworks') === 'ready') return { page: 'village', to: 'woodworks' };
-  // With a purse this full, the Market is the quickest way on.
-  if (store.gold >= 60 && buildingState(store, 'market') === 'ready') return { page: 'village', to: 'market' };
+  // The Village waits for it.
+  if (buildingState(store, 'market') === 'ready') return { page: 'village', to: 'market' };
   if (store.recruited.length === 1 && heroState(store, 'galahop') === 'ready') return { page: 'people', to: 'galahop' };
   return null;
 }
@@ -46,7 +52,7 @@ export function sidesModel(store) {
     best: store[best],
     open: open.includes(id),
     fresh: fresh.includes(id),
-    wants: building ? `Requireth the ${buildingById(building).name}` : stage ? `Reach the ${WORLDS[stage].name}` : '',
+    wants: building ? toBuild(building) : stage ? `Reach the ${WORLDS[stage].name}` : '',
   }));
 }
 
@@ -83,7 +89,7 @@ export function peopleModel(store) {
       id: h.id,
       name: h.name,
       cost: h.cost,
-      building: h.needs ? buildingById(h.needs).name : '',
+      wants: h.needs ? toBuild(h.needs) : '',
       state: heroState(store, h.id),
       place: store.party.indexOf(h.id),
     })),
@@ -93,14 +99,14 @@ export function peopleModel(store) {
 export function villageModel(store) {
   const next = nextTier(store);
   const { ahead, done } = worksList(store);
-  const the = (id) => `the ${buildingById(id).name}`;
+  const needs = rankNeeds(store);
   const homeOf = (id) => `Home of ${HEROES.find((h) => h.needs === id)?.name}`;
   // What the Market asks for all that a work lacks, where there is gold enough for both.
   const deals = new Map(wanting(store).filter((w) => w.enough).map((w) => [w.id, w.price]));
   // Whatever grows is called by what it is to become, which is what the player pays for.
   const hall = next
-    ? { name: next.name, cost: next.cost, grows: true, note: next.note, wants: next.needs && the(next.needs), state: !rankOpen(store) ? 'locked' : canAfford(store, next.cost) ? 'ready' : deals.has(`rank${next.tier}`) ? 'trade' : 'short', deal: deals.get(`rank${next.tier}`) }
-    : { name: TIERS[store.tier].name, state: 'built', note: 'Thy Kingdom giveth a free continue' };
+    ? { name: next.name, cost: next.cost, grows: true, note: next.note, wants: needs && toBuild(needs), state: needs ? 'locked' : canAfford(store, next.cost) ? 'ready' : deals.has(`rank${next.tier}`) ? 'trade' : 'short', deal: deals.get(`rank${next.tier}`) }
+    : { name: TIERS[store.tier].name, state: 'built', note: TIERS[store.tier].note };
   const line = (id) => {
     if (id.startsWith('rank')) return { id: 'townHall', stands: 'townHall', ...hall };
     const b = buildingById(id);
@@ -114,7 +120,7 @@ export function villageModel(store) {
       grows: !!b.from,
       name: b.name,
       note: b.note || homeOf(id),
-      wants: store.tier < b.tier ? `a ${TIERS[b.tier].name}` : b.needs ? the(b.needs) : b.grail ? 'the Holy Grail' : '',
+      wants: store.tier < b.tier ? `Upgrade to a ${TIERS[b.tier].name}` : b.needs ? toBuild(b.needs) : b.grail ? 'Find the Holy Grail' : '',
     };
   };
   return {

@@ -37,7 +37,7 @@ export function createScroll(el, handlers) {
     for (const [name, value] of model.deeds) deeds.append(make('dt', '', name), make('dd', '', value));
     fill(
       make('h3', '', 'Tidings'), make('ul', 'tidings', ...TIDINGS.map((line) => make('li', '', line))),
-      make('h3', '', 'Thy deeds'), deeds,
+      make('h3', '', 'Your deeds'), deeds,
     );
   }
 
@@ -62,13 +62,13 @@ export function createScroll(el, handlers) {
     fill(spans, list, foot);
     if (model.name) {
       const { name, place } = nameOf(model.name);
-      foot.append(make('p', '', `Thou art ${name} ${place}`), leaf('Strike my name', leave));
-    } else foot.append(make('p', '', 'Thy name is not here yet'), leaf('Take a name', () => choose()));
+      foot.append(make('p', '', `You are ${name} ${place}`), leaf('Remove my name', leave));
+    } else foot.append(make('p', '', 'Your name is not here yet'), leaf('Choose a name', () => choose()));
     const mine = turn;
     const { error, top, me } = await handlers.onBoard(span);
     if (mine !== turn) return;
-    if (error) return void list.before(make('p', 'board-word', 'No word from the herald. Try again anon.'));
-    if (!top.length) return void list.before(make('p', 'board-word', 'None have ridden yet. Be the first.'));
+    if (error) return void list.before(make('p', 'board-word', 'The herald cannot be reached. Try again soon.'));
+    if (!top.length) return void list.before(make('p', 'board-word', 'No scores here yet. Be the first.'));
     let rank = 0;
     top.forEach((row, i) => {
       if (!i || row.score < top[i - 1].score) rank = i + 1;
@@ -87,28 +87,28 @@ export function createScroll(el, handlers) {
       board();
     });
     fill(
-      make('h3', '', 'Choose thy name'),
+      make('h3', '', 'Choose your name'),
       make('p', 'board-name', make('b', '', called), place),
       make('div', 'spans', leaf('Another', () => choose()), take),
-      make('p', 'board-word', 'All who play shall see this name and thy best quests. Nothing else of thee is kept.'),
+      make('p', 'board-word', 'Everyone can see this name and your best quests. Nothing else about you is kept.'),
     );
   }
 
   function leave() {
-    const strike = leaf('Strike it', async () => {
-      strike.disabled = true;
+    const remove = leaf('Remove it', async () => {
+      remove.disabled = true;
       if (await handlers.onUnjoin()) {
         model.name = null;
         board();
-      } else word.textContent = 'No word from the herald. Try again anon.';
+      } else word.textContent = 'The herald cannot be reached. Try again soon.';
     });
-    const word = make('p', 'board-word', 'Thy name and thy scores shall be gone from the board.');
-    fill(make('h3', '', 'Strike thy name'), word, make('div', 'spans', leaf('Keep it', board), strike));
+    const word = make('p', 'board-word', 'Your name and scores will be taken off the leaderboard.');
+    fill(make('h3', '', 'Remove your name'), word, make('div', 'spans', leaf('Keep it', board), remove));
   }
 
   async function tips() {
     const row = make('div', 'tips');
-    const word = make('p', 'board-word', 'This game is free, and one pair of hands maketh it. If it pleaseth thee, leave a little something.');
+    const word = make('p', 'board-word', 'This game is free, and made by one pair of hands. If you enjoy it, you can leave a small gift.');
     fill(make('h3', '', 'A gift for the maker'), word, row);
     const mine = turn;
     const prices = await model.shop.prices();
@@ -118,13 +118,13 @@ export function createScroll(el, handlers) {
         give.disabled = true;
         const given = await model.shop.give(i);
         give.disabled = false;
-        if (given && mine === turn) word.textContent = 'Thou hast a good heart. The maker thanketh thee.';
+        if (given && mine === turn) word.textContent = 'You have a good heart. The maker thanks you.';
       });
       row.append(make('div', '', make('b', '', name), give));
     });
   }
 
-  const PAGES = [['Tidings', tidings, () => true], ['Champions', board, () => true], ['Gift', tips, () => !!model.shop]];
+  const PAGES = [['Tidings', tidings, () => true], ['Leaderboard', board, () => true], ['Gift', tips, () => !!model.shop]];
 
   function turnTo(page) {
     for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.textContent === page[0]));

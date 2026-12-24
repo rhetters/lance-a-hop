@@ -53,23 +53,24 @@ export const HEROES = [
 ];
 
 // `needs` names a building that must stand first. `from` names the building this one grows out of,
-// on the same plot. `note` says what it brings.
+// on the same plot. `note` says what it brings. `the` is what to say
+// before the name where "a" sounds wrong.
 export const BUILDINGS = [
-  { id: 'woodworks', name: 'Woodworks', tier: 0, cost: { gold: 15 }, note: 'Wood appeareth on thy quests' },
-  { id: 'market', name: 'Market', tier: 0, cost: { gold: 10 }, needs: 'woodworks', note: 'Gold buyeth what thy works lack' },
+  { id: 'woodworks', name: 'Woodworks', the: 'the', tier: 0, cost: { gold: 15 }, note: 'Find wood on your quests' },
+  { id: 'market', name: 'Market', tier: 0, cost: { gold: 10 }, needs: 'woodworks', note: 'Trade gold for wood and stone' },
   { id: 'tiltyard', name: 'Tiltyard', tier: 1, cost: { wood: 4, gold: 15 } },
-  { id: 'stoneworks', name: 'Stone Works', tier: 1, cost: { wood: 8, gold: 30 }, needs: 'woodworks', note: 'Stone appeareth on thy quests' },
+  { id: 'stoneworks', name: 'Stone Works', the: 'the', tier: 1, cost: { wood: 8, gold: 30 }, needs: 'woodworks', note: 'Find stone on your quests' },
   { id: 'lumbermill', name: 'Lumbermill', tier: 1, cost: { wood: 14, gold: 50 }, needs: 'woodworks', from: 'woodworks', note: 'Twice the wood' },
   { id: 'smithy', name: 'Smithy', tier: 2, cost: { wood: 12, stone: 6, gold: 50 } },
   { id: 'quarry', name: 'Quarry', tier: 2, cost: { wood: 24, stone: 14, gold: 90 }, needs: 'stoneworks', from: 'stoneworks', note: 'Twice the stone' },
-  { id: 'stables', name: 'Stables', tier: 2, cost: { wood: 34, stone: 20, gold: 120 } },
-  { id: 'vault', name: "Queen's Vault", tier: 3, cost: { wood: 44, stone: 40, gold: 220 } },
-  { id: 'keep', name: 'Pendragon Keep', tier: 3, cost: { wood: 56, stone: 60, gold: 300 } },
-  { id: 'bower', name: 'Rose Bower', tier: 3, cost: { wood: 70, stone: 50, gold: 380 } },
+  { id: 'stables', name: 'Stables', the: 'the', tier: 2, cost: { wood: 34, stone: 20, gold: 120 } },
+  { id: 'vault', name: "Queen's Vault", the: 'the', tier: 3, cost: { wood: 44, stone: 40, gold: 220 } },
+  { id: 'keep', name: 'Pendragon Keep', the: '', tier: 3, cost: { wood: 56, stone: 60, gold: 300 } },
+  { id: 'bower', name: 'Rose Bower', the: 'the', tier: 3, cost: { wood: 70, stone: 50, gold: 380 } },
   { id: 'tower', name: 'Mage Tower', tier: 4, cost: { wood: 80, stone: 90, gold: 600 } },
-  { id: 'roundTable', name: 'Round Table Hall', tier: 4, cost: { wood: 110, stone: 120, gold: 900 }, note: 'A second free continue, and King Arthur', free: 1 },
+  { id: 'roundTable', name: 'Round Table Hall', the: 'the', tier: 4, cost: { wood: 110, stone: 120, gold: 900 }, note: 'A second free continue, and King Arthur', free: 1 },
   // Paid for by winning the Grail. It has no plot: it lights the Grail over the great hall.
-  { id: 'beacon', name: 'Holy Grail Beacon', tier: 0, cost: {}, grail: true, note: 'Shineth over all Camelot' },
+  { id: 'beacon', name: 'Holy Grail Beacon', tier: 0, cost: {}, grail: true, note: 'Shines over all Camelot' },
 ];
 
 // What one piece costs at the Market, in gold. A little dear, so that gathering is still worth it, but
@@ -85,14 +86,14 @@ export const FARES = [0, 100, 300, 600, 1000, 1500, 2200, 3000, 4000, 5500];
 // cost nothing.
 export const TIERS = [
   { name: 'Hamlet', cost: null, party: 1 },
-  { name: 'Village', cost: { wood: 2, gold: 15 }, party: 2, needs: 'woodworks', note: 'A party of two' },
-  { name: 'Town', cost: { wood: 12, stone: 4, gold: 45 }, party: 3, needs: 'stoneworks', note: 'A party of three' },
-  { name: 'City', cost: { wood: 44, stone: 34, gold: 180 }, party: 3, note: 'Room for nobler works' },
+  { name: 'Village', cost: { wood: 2, gold: 15 }, party: 2, note: 'A party of two' },
+  { name: 'Town', cost: { wood: 12, stone: 4, gold: 45 }, party: 3, note: 'A party of three' },
+  { name: 'City', cost: { wood: 44, stone: 34, gold: 180 }, party: 3, note: 'Opens grander buildings' },
   { name: 'Kingdom', cost: { wood: 80, stone: 80, gold: 500 }, party: 3, note: 'A free continue on each quest', free: 1 },
 ];
 
 // The order things are offered in, each affordable a little after the one before. `rank1` to
-// `rank4` are the town's own steps.
+// `rank4` are the town's own steps, and each needs everything before it.
 export const STEPS = [
   'woodworks', 'market', 'rank1', 'tiltyard', 'stoneworks', 'rank2', 'smithy', 'lumbermill', 'quarry', 'stables',
   'rank3', 'vault', 'keep', 'bower', 'rank4', 'tower', 'roundTable', 'beacon',

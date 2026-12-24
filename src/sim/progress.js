@@ -28,10 +28,14 @@ export function nextTier(save) {
   return t < TIERS.length ? { tier: t, ...TIERS[t] } : null;
 }
 
+// The first building the next rank still waits for. It needs all that come before it in STEPS.
+export function rankNeeds(save) {
+  return STEPS.slice(0, STEPS.indexOf(`rank${save.tier + 1}`)).find((id) => !id.startsWith('rank') && !save.built.includes(id));
+}
+
 // Whether the next rank only waits for its price.
 export function rankOpen(save) {
-  const next = nextTier(save);
-  return !!next && (!next.needs || save.built.includes(next.needs));
+  return !!nextTier(save) && !rankNeeds(save);
 }
 
 export function upgradeTier(save) {

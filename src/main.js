@@ -565,7 +565,7 @@ async function sendBest() {
   if (error === 'away') return;
   if (store.unsent === run) store.unsent = null;
   save(store);
-  if (beats?.week && place && screen === 'play') ui.toast(`Thou art number ${place.rank} this week`);
+  if (beats?.week && place && screen === 'play') ui.toast(`You are number ${place.rank} this week`);
 }
 
 function handle(e) {

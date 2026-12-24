@@ -130,7 +130,8 @@ Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, He
 
 Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
-- The town grows Hamlet, Village, Town, City, Kingdom. Each step opens more works and adds a house.
+- The town grows Hamlet, Village, Town, City, Kingdom. Each step opens more works and adds a house, and
+  needs every building that comes before it in `STEPS`.
 - Whatever is upgraded is listed by the name and picture of what it becomes, never as a Town Hall: that puzzled testers.
 - Works are offered in the order of `STEPS`, each within reach a little after the one before. The first costs
   15 gold because a first run earns about that.
@@ -165,8 +166,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
 - **Hear ye**, the parchment on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
-  tidings (improvements, in the owner's plain modern words) and the player's own deeds, the **Champions** (the
-  leaderboard, this week and all time, by most gold in one quest) and a page for a **gift** to the maker.
+  tidings (what is new, in the owner's words) and the player's own deeds, the **Leaderboard** (this week and all time, by most gold in one quest) and a page for a **gift** to the maker.
 
 ## Looks
 
@@ -187,8 +187,10 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 ## Words
 
-- Light Elizabethan English in short phrases: "Good morrow", "Requireth", "Thou lackest".
-- The tidings are the exception: they are the owner speaking to the players, in plain English.
+- Easy, modern sentences, with a medieval word where one fits: "Good morrow", "Hear ye", "At your service", knight,
+  purse, coach. No thou, thy or -eth: testers found that hard to read. `tests/review.test.js` looks for them.
+- Anything locked says what to do about it: "Build a Smithy", "Reach the River".
+- The tidings are the owner speaking to the players: two or three short lines, no more.
 - No exclamation marks, except the owner's own words (listed as `OWNER` in `tests/review.test.js`). No emoji. No em dashes.
 - No hype ("epic", "amazing", "unlock"), no stock fantasy ("realm", "ancient", "mystic"). Names are plain and
   could have been real. The full list is in `tests/review.test.js`.

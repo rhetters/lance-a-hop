@@ -12,7 +12,7 @@ const rivalsOf = (hero) => HEROES.filter((h) => h.id !== hero.id);
 
 export const GAMES = {
   village: {
-    line: 'Burning logs roll down upon the huts. Hold to aim thy lance, and let go to throw. A longer streak payeth more.',
+    line: 'Burning logs are rolling towards the huts. Hold to aim your lance, and let go to throw. Longer streaks pay more.',
     rules: createVillageRun,
     makeField: (view) => new VillageField(view),
     charge: (run) => (run.reach || 0) / VILLAGE.far,
@@ -38,7 +38,7 @@ export const GAMES = {
   },
 
   joust: {
-    line: 'Hold to lower thy lance, and let go when thy rival rideth into the ring. Too soon or too late, and thou art thrown.',
+    line: 'Hold to lower your lance, and let go when your rival is in the ring. Green is a perfect hit. Too soon or too late, and you fall.',
     rules: createJoust,
     makeField: (view) => new JoustField(view),
     rivals: rivalsOf,
@@ -71,14 +71,14 @@ export const GAMES = {
     },
     ending(e) {
       return {
-        title: e.thrown === JOUST.rivals ? 'Champion of the lists' : e.thrown ? 'Well ridden' : 'A sore day',
+        title: e.thrown === JOUST.rivals ? 'Champion of the joust' : e.thrown ? 'Well ridden' : 'A rough day',
         line: `${e.thrown} of ${JOUST.rivals} rivals thrown.`,
       };
     },
   },
 
   brigade: {
-    line: 'Thou turnest from fire to fire. Press when thou facest the one thou wouldst quench, hold to throw farther, and let go.',
+    line: 'You turn from fire to fire. Press when you face the one you want, hold to throw farther, and let go.',
     rules: createBrigade,
     makeField: (view) => new BrigadeField(view),
     charge: (run) => (run.reach || 0) / BRIGADE.far,
@@ -101,7 +101,7 @@ export const GAMES = {
     ending(e) {
       const all = BRIGADE.huts.length;
       return {
-        title: e.saved === all ? 'Every hut stands' : e.saved ? 'The fires are out' : 'Naught but ashes',
+        title: e.saved === all ? 'Every hut stands' : e.saved ? 'The fires are out' : 'Only ashes remain',
         line: `${e.out} fires put out, ${e.saved} of ${all} huts saved.`,
       };
     },
