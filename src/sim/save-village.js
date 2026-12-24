@@ -26,6 +26,8 @@ export function createVillageRun(seed) {
     // The log the throw is meant for, and how far up the hill it would go now, or null.
     target: null,
     reach: null,
+    // How far to the side the aim is, for when its log is gone. Each aim starts straight ahead.
+    side: 0,
   };
   let events = [];
   let nextLog = VILLAGE.wait;
@@ -51,7 +53,7 @@ export function createVillageRun(seed) {
   run.aim = function aim() {
     const d = VILLAGE.stand + run.reach;
     const to = run.target;
-    return { d, x: to ? to.x * Math.min(1.4, run.reach / Math.max(0.5, to.d - VILLAGE.stand)) : run.lastX || 0 };
+    return { d, x: to ? to.x * Math.min(1.4, run.reach / Math.max(0.5, to.d - VILLAGE.stand)) : run.side };
   };
 
   function send() {
@@ -88,6 +90,7 @@ export function createVillageRun(seed) {
   run.cancel = function cancel() {
     run.reach = null;
     run.target = null;
+    run.side = 0;
   };
 
   function land({ x, d }) {
@@ -137,7 +140,7 @@ export function createVillageRun(seed) {
       held += TICK / VILLAGE.reach;
       run.reach = VILLAGE.far * (1 - Math.abs(1 - (held % 2)));
       if (!run.logs.includes(run.target) || !inReach(run.target)) run.target = nearest();
-      run.lastX = run.aim().x;
+      run.side = run.aim().x;
     }
     for (const lance of [...run.lances]) {
       lance.left -= TICK;

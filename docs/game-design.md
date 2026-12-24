@@ -88,7 +88,7 @@ with what it asks for. When one opens a ribbon says so, over the road or over th
 button until the list is looked at. One that has been played stays open, for players from before the locks.
 
 - **Save the Village.** Burning logs roll down the hill upon three huts, seen by the road's own camera and with the
-  hero who leads the party. Holding sends the aim up the hill towards the log that will be down first, and back again
+  hero who leads the party. Holding sends the aim up the hill towards the log that will be down first (straight ahead while there is none), and back again
   if held on, so waiting at full stretch is no use. Letting go throws the weapon, which takes a moment to get there:
   aim a little short. The logs come faster and closer together.
 - Its gold: a log pays 1, and one more for every second one in a row up to 4, plus 1 if struck in the middle; each hut

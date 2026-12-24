@@ -92,3 +92,18 @@ test('a throw into empty grass misses, and one called off is not thrown', () => 
   run.drain((e) => seen.push(e.type));
   assert.deepEqual(seen, ['throw', 'miss']);
 });
+
+test('with no log in sight the aim goes straight ahead, wherever the last throw went', () => {
+  const run = createVillageRun(5);
+  while (!run.logs.some((l) => l.d < VILLAGE.sight - 1 && Math.abs(l.x) > 1)) run.step();
+  run.press();
+  for (let i = 0; i < 30; i++) run.step();
+  assert.notEqual(run.aim().x, 0);
+  run.release();
+  run.logs.length = 0;
+  while (!run.armed) run.step();
+  run.press();
+  for (let i = 0; i < 10; i++) run.step();
+  assert.equal(run.target, null);
+  assert.equal(run.aim().x, 0);
+});
