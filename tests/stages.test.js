@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { WORLDS } from '../src/worlds.js';
 import { GATE, STAGES, kindOf, placeOf } from '../src/render/stages.js';
 import { holeGap, holeLines, isHoled, overHole } from '../src/sim/hole.js';
-import { songNames, streakChord } from '../src/audio/tunes.js';
+import { songNames } from '../src/audio/tunes.js';
 import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { FALL, JUMP } from '../src/config.js';
@@ -92,11 +92,6 @@ test('a song named for several stages plays through all of them', () => {
     'music-stage-04-06', 'music-stage-04-06', undefined, 'music-stage-10',
   ]);
   assert.equal(names.get('music-menu'), 'music-menu');
-});
-
-test('one more trumpet for each perfect landing in a row, five at most', () => {
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 20].map((n) => streakChord(n, true).length), [1, 2, 3, 4, 5, 5, 5]);
-  assert.deepEqual(streakChord(5, false), [0, 4, 7, 12, 16]);
 });
 
 test('a platform whose foot hangs over the hole stands on a pillar', () => {

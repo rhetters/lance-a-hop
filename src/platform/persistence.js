@@ -5,7 +5,9 @@ import { BUILDINGS, TIERS } from '../heroes.js';
 const KEY = 'lance-a-hop.v2';
 
 // Where the two sliders start, from 0 to 1.
-export const LEVELS = { soundLevel: 1, musicLevel: 0.6 };
+export const LEVELS = { soundLevel: 1, musicLevel: 1 };
+// Where Music started before. A save still there was most likely never touched, so it moves up once.
+const OLD_MUSIC = 0.6;
 
 const DEFAULTS = {
   best: 0,
@@ -16,6 +18,7 @@ const DEFAULTS = {
   sound: true,
   music: true,
   ...LEVELS,
+  fullMusic: false,
   motion: true,
   // Good landings so far, up to the number the first lesson lasts for.
   learned: 0,
@@ -42,6 +45,8 @@ function clean(data) {
   if (!out.recruited.includes('lance')) out.recruited.unshift('lance');
   if (!out.recruited.includes(out.hero)) out.hero = 'lance';
   for (const k of Object.keys(LEVELS)) out[k] = Number.isFinite(out[k]) ? Math.min(1, Math.max(0, out[k])) : LEVELS[k];
+  if (!out.fullMusic && out.musicLevel === OLD_MUSIC) out.musicLevel = LEVELS.musicLevel;
+  out.fullMusic = true;
   // Earlier versions saved null until the player chose. Only a player's own choice turns it off.
   out.music = out.music !== false;
   out.grail = out.grail === true;
@@ -82,7 +87,7 @@ export function save(data) {
 }
 
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, motion: data.motion, learned: data.learned };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, learned: data.learned };
   Object.assign(data, clean(keep));
   save(data);
   return data;

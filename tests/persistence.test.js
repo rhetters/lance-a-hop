@@ -39,3 +39,12 @@ test('gold from a run cut short is kept', () => {
   assert.equal(data.gold, 42);
   assert.equal(data.onRoad, 0);
 });
+
+test('music starts at full, and a save still at the old level moves up once', () => {
+  assert.equal(loadFrom(null).musicLevel, 1);
+  const moved = loadFrom({ musicLevel: 0.6, runs: 3 });
+  assert.equal(moved.musicLevel, 1);
+  assert.equal(loadFrom({ musicLevel: 0.3, runs: 3 }).musicLevel, 0.3);
+  // Chosen by the player afterwards, it stays.
+  assert.equal(loadFrom({ ...moved, musicLevel: 0.6 }).musicLevel, 0.6);
+});

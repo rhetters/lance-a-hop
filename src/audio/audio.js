@@ -1,7 +1,6 @@
 import { WORLDS } from '../worlds.js';
 import { FALL } from '../config.js';
 import { ONCE, Songs } from './songs.js';
-import { streakChord } from './tunes.js';
 import longFall from '../sounds/long-fall.mp3';
 import bigBubble from '../sounds/big-bubble.mp3';
 import tada from '../sounds/tada.mp3';
@@ -9,15 +8,17 @@ import chime from '../sounds/chime.mp3';
 import coin1 from '../sounds/coin-1.wav';
 import coin2 from '../sounds/coin-2.wav';
 import coin3 from '../sounds/coin-3.wav';
+import coin4 from '../sounds/coin-4.wav';
+import coinsFew from '../sounds/coins-few.wav';
 import coinsSpend from '../sounds/coins-spend.wav';
 import coinsBag from '../sounds/coins-bag.wav';
 
-const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada, chime, 'coin-1': coin1, 'coin-2': coin2, 'coin-3': coin3, 'coins-spend': coinsSpend, 'coins-bag': coinsBag };
+const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada, chime, 'coin-1': coin1, 'coin-2': coin2, 'coin-3': coin3, 'coin-4': coin4, 'coins-few': coinsFew, 'coins-spend': coinsSpend, 'coins-bag': coinsBag };
 // Seconds into the recording where each part lies, and how fast to play it.
 const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
 
 // All but those sounds is synthesised: plucked lute-like tones, hand-drum thumps, wood and stone knocks,
-// the ring over each coin, and trumpets for Royal Arches and setting out.
+// and trumpets for Royal Arches and setting out.
 
 // With the slider all the way up. The volume covers everything, the music included.
 const LOUDEST = { all: 0.9, music: 0.5 };
@@ -27,8 +28,6 @@ const STAGE_FADE = 5;
 
 const DORIAN = [0, 2, 3, 5, 7, 9, 10, 12, 14, 15, 17, 19];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
-// Five notes that sound well in any order, for coins that ring higher and higher.
-const CLIMB = { minor: [0, 3, 5, 7, 10], major: [0, 2, 4, 7, 9] };
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 export class Audio {
@@ -313,91 +312,63 @@ export class Audio {
       this.knock(t, 500, 0.8, 0.18, 0.1, 'lowpass');
     }
     if (kind === 'perfect') this.jackpot(t + 0.02);
-    else if (kind === 'landed') this.ching(t + 0.03, 5, 0.07, 0.4);
+    else if (kind === 'landed') this.clink(t + 0.03, 0.4);
   }
 
-  // A struck coin's clear ring.
-  ring(freq, when, gain, decay) {
-    const c = this.ctx;
-    for (const [part, share, long] of [[1, 1, 1], [2.01, 0.42, 0.6], [3.9, 0.16, 0.3]]) {
-      const o = c.createOscillator();
-      const g = c.createGain();
-      o.type = 'sine';
-      o.frequency.value = freq * part;
-      g.gain.setValueAtTime(0, when);
-      g.gain.linearRampToValueAtTime(gain * share, when + 0.002);
-      g.gain.exponentialRampToValueAtTime(0.0005, when + decay * long);
-      o.connect(g).connect(this.sfx);
-      o.start(when);
-      o.stop(when + decay * long + 0.02);
-    }
+  // One coin set down on the counter. Never the same recording twice running.
+  clink(when, gain = 0.5, rate = 1) {
+    this.lastCoin = ((this.lastCoin || 0) + 1 + Math.floor(Math.random() * 3)) % 4;
+    this.sample(`coin-${1 + this.lastCoin}`, when, gain, rate * (0.95 + Math.random() * 0.1));
   }
 
-  // One coin: a real one, and a ring over it in the key of the song. Each step is a note higher.
-  ching(when, step, gain = 0.1, clink = 0.5, decay = 0.45) {
-    const { root, minor } = this.key();
-    const notes = CLIMB[minor ? 'minor' : 'major'];
-    const note = notes[step % 5] + 12 * Math.floor(step / 5);
-    this.sample(`coin-${1 + Math.floor(Math.random() * 3)}`, when, clink, 0.94 + Math.random() * 0.14 + step * 0.012);
-    // Held to where a phone's speaker still sounds sweet.
-    let n = root + 12 + note;
-    while (n > 103) n -= 12;
-    this.ring(mtof(n), when, gain, decay);
-  }
-
-  // Perfect landings: one more coin for each in a row, up to five, each ringing higher.
+  // Perfect landings: a coin more for each in a row, up to five, and the more there are, the more
+  // they rattle together.
   jackpot(when) {
-    const { root, minor } = this.key();
-    const notes = streakChord(this.perfects, minor);
-    notes.forEach((n, i) => {
-      const last = i === notes.length - 1;
-      this.sample(`coin-${1 + (i % 3)}`, when + i * 0.055, 0.6, 1 + i * 0.05);
-      this.ring(mtof(root + 12 + n), when + i * 0.055, last ? 0.15 : 0.1, last ? 0.8 : 0.35);
-    });
-    if (notes.length === 5) this.sample('coins-spend', when + 0.2, 0.35, 1.1);
+    const n = Math.min(5, this.perfects);
+    let at = when;
+    for (let i = 0; i < n; i++) {
+      this.clink(at, 0.6, 1 + i * 0.03);
+      at += 0.045 + Math.random() * 0.03;
+    }
+    if (n >= 5) this.sample('coins-spend', when + 0.05, 0.6);
+    else if (n >= 2) this.sample('coins-few', when + 0.04, 0.2 + n * 0.09, 0.97 + Math.random() * 0.06);
   }
 
   // Counting up what a run made, `u` from 0 to 1.
   tally(u) {
-    if (this.ready) this.ching(this.ctx.currentTime, Math.round(u * 9), 0.06, 0.35, 0.2);
+    if (this.ready) this.clink(this.ctx.currentTime, 0.28 + u * 0.12);
   }
 
   // The bag is emptied into the treasury, and then each coin as it arrives.
   pour() {
-    if (this.ready) this.sample('coins-bag', this.ctx.currentTime, 0.75);
+    if (this.ready) this.sample('coins-bag', this.ctx.currentTime, 0.8);
   }
 
-  banked(u) {
-    if (this.ready) this.ching(this.ctx.currentTime, 3 + Math.round(u * 9), 0.085, 0.4, 0.3);
+  banked() {
+    if (this.ready) this.clink(this.ctx.currentTime, 0.34);
   }
 
   // The last coin home.
   treasure() {
-    if (!this.ready) return;
-    const t = this.ctx.currentTime;
-    const { root, minor } = this.key();
-    this.sample('coins-spend', t, 0.6, 1.05);
-    [0, minor ? 3 : 4, 7, 12].forEach((n, i) => this.ring(mtof(root + 12 + n), t + i * 0.05, 0.13, 1.1));
+    if (this.ready) this.sample('coins-spend', this.ctx.currentTime, 0.7);
   }
 
-  // Paid, and up it goes: coins over the counter, two blows of a mallet, and a bright chord.
+  // Paid, and up it goes: gold over the counter, then two blows of a mallet.
   raise() {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
-    this.sample('coins-spend', t, 0.9);
-    for (const [at, hard] of [[0.16, 0.7], [0.32, 1]]) {
+    this.sample('coins-spend', t, 1);
+    for (const [at, hard] of [[0.42, 0.7], [0.6, 1]]) {
       this.knock(t + at, 540, 5, 0.6 * hard, 0.09);
       this.thump(t + at, 125, 0.6 * hard, 0.14);
     }
-    const { root, minor } = this.key();
-    [0, minor ? 3 : 4, 7, 12, 19].forEach((n, i) => this.ring(mtof(root + 12 + n), t + 0.44 + i * 0.06, 0.11, 1.2));
   }
 
   // Someone new joins: coins, then two trumpets greet them.
   welcome() {
     if (!this.ready) return;
-    this.sample('coins-spend', this.ctx.currentTime, 0.9);
-    this.call(0.22);
+    this.sample('coins-spend', this.ctx.currentTime, 1);
+    this.call(0.45);
   }
 
   // The next of the party takes over.
@@ -408,13 +379,9 @@ export class Audio {
     this.call(0.05);
   }
 
-  // Into a new stage: the call, and coins of light after it.
+  // Into a new stage.
   arrive() {
-    if (!this.ready) return;
-    this.call(0.05);
-    const t = this.ctx.currentTime;
-    const { root, minor } = this.key();
-    [0, 7, 12, minor ? 15 : 16].forEach((n, i) => this.ring(mtof(root + 12 + n), t + 0.5 + i * 0.08, 0.09, 1));
+    if (this.ready) this.call(0.05);
   }
 
   call(wait) {
@@ -485,8 +452,7 @@ export class Audio {
 
   coin() {
     if (!this.ready) return;
-    const t = this.ctx.currentTime;
-    this.pluck(this.scaleNote(9), t, 0.06, 0.25);
+    this.clink(this.ctx.currentTime, 0.5);
   }
 
   // A round, rising drop for poking a building.

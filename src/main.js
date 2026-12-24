@@ -367,8 +367,8 @@ const ui = createUI({
   onPour() {
     audio.pour();
   },
-  onBanked(u) {
-    audio.banked(u);
+  onBanked() {
+    audio.banked();
   },
   onTreasure() {
     audio.treasure();
