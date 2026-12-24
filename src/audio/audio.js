@@ -344,6 +344,13 @@ export class Audio {
     this.jackpot(t + 0.05);
   }
 
+  // A rival spurs on: three quick hooves.
+  spur() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    for (const [at, pitch] of [[0, 760], [0.09, 640], [0.18, 820]]) this.knock(t + at, pitch, 7, 0.45, 0.05);
+  }
+
   // One coin, always the same one. Its twin is there for coins that fall close together.
   clink(when, gain = 0.5, rate = 1, twin = false) {
     this.sample(twin ? 'coin-2' : 'coin-1', when, gain, rate * (0.985 + Math.random() * 0.03));

@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-import { CAMERA, KNIGHT_SCALE } from '../data/config.js';
+import { KNIGHT_SCALE } from '../data/config.js';
 import { VILLAGE } from '../data/side-quests.js';
 import { mulberry32 } from '../sim/rng.js';
 import { worth } from '../sim/save-village.js';
-import { Effects } from './effects.js';
-import { Knight } from './knight.js';
+import { Field, SLOPE, UP, put } from './field.js';
 import { texture } from './painted.js';
 import { weaponFor } from './weapons.js';
 
@@ -15,17 +14,8 @@ const CHIPS = 8;
 const DOTS = 18;
 const LOG = { r: 0.44, long: 2.1 };
 const HUT = 2.7;
-// The least of the world that must be in sight from the foot of the screen to the top.
-const LEAST = 17;
 // How far up the screen the huts stand.
 const FOOT = 0.09;
-const SLOPE = Math.sin(THREE.MathUtils.degToRad(CAMERA.pitchDeg));
-const UP = new THREE.Vector3(0, 1, 0);
-
-// From across the screen and up the hill to the world.
-function put(out, x, y, d) {
-  return out.set((x + d) * Math.SQRT1_2, y, (x - d) * Math.SQRT1_2);
-}
 
 // A log cut from a platform's sheet: bark on the right half, rings for the two ends on the left.
 function logGeometry(long) {
@@ -59,74 +49,17 @@ function flameTexture() {
   return t;
 }
 
-export class VillageField {
+export class VillageField extends Field {
   constructor(view) {
-    this.renderer = view.renderer;
-    this.canvas = view.canvas;
-    this.painted = view.painted;
-    this.camOffset = view.camOffset;
-    this.facing = view.painted.facing;
-    this.scene = new THREE.Scene();
-    const { sky, hazard, key } = view.palettes[0];
-    this.scene.background = sky;
-    this.scene.fog = new THREE.Fog(sky, CAMERA.distance + 6, CAMERA.distance + 40);
-    this.scene.add(new THREE.HemisphereLight(sky.clone().lerp(new THREE.Color(1, 1, 1), 0.4), hazard, 1.6));
-    const sun = new THREE.DirectionalLight(key, 2.2);
-    sun.position.set(-0.7, 2.6, -1.3);
-    this.scene.add(sun);
-    this.camera = new THREE.OrthographicCamera(-5, 5, 10, -10, 0.1, 200);
-
-    const grass = new THREE.PlaneGeometry(140, 140).rotateX(-Math.PI / 2);
-    const uv = grass.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 14, uv.getY(i) * 14);
-    const map = texture('ground');
-    map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    this.scene.add(new THREE.Mesh(grass, new THREE.MeshBasicMaterial({ map })));
-
-    const { geometry, material } = view.knightShadow;
-    this.shade = () => {
-      const m = new THREE.Mesh(geometry, material.clone());
-      m.renderOrder = 1;
-      this.scene.add(m);
-      return m;
-    };
-    this.quad = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+    super(view);
     this.fire = new THREE.MeshBasicMaterial({ map: flameTexture(), transparent: true, depthWrite: false, side: THREE.DoubleSide });
-    // A step towards the eye, so that fire is drawn in front of what burns.
-    this.near = this.camOffset.clone().normalize();
-    // Up on the screen, as a direction in the world.
-    this.up = UP.clone().addScaledVector(this.near, -this.near.y).normalize();
-
-    this.knight = new Knight();
-    this.knight.viewDir.copy(this.near);
-    this.scene.add(this.knight.root);
-    this.heroShade = this.shade();
-    this.stub = { mode: 'idle', charge: 0, facing: new THREE.Vector3(), fall: null, hop: { t: 0, T: 1 }, modeTime: 0, score: {} };
-    this.effects = new Effects(this.scene, this.near);
-
     this.dress();
     this.makeHuts();
     this.makeLogs();
     this.makeAim();
     this.lances = [];
     this.stuck = [];
-    this.v = new THREE.Vector3();
-    this.w = new THREE.Vector3();
-    this.q = new THREE.Quaternion();
-    this.shake = 0;
     this.resize();
-  }
-
-  // A picture standing on the grass.
-  stand(name, x, d, w, material) {
-    const look = this.painted.look(name);
-    const mesh = new THREE.Mesh(this.quad, material || look.mat);
-    mesh.quaternion.copy(this.facing);
-    put(mesh.position, x, 0.02, d);
-    this.scene.add(mesh);
-    const it = { mesh, look, w };
-    this.standing.push(it);
-    return it;
   }
 
   flame(parent) {
@@ -139,7 +72,6 @@ export class VillageField {
 
   // Trees and rocks keep to the sides, out of the way of the logs. Flowers grow anywhere.
   dress() {
-    this.standing = [];
     const rng = mulberry32(77);
     for (const side of [-1, 1]) {
       for (let d = 9; d < 46; d += rng.range(3.4, 5.6)) {
@@ -240,26 +172,9 @@ export class VillageField {
   }
 
   resize() {
-    const aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
-    const h = Math.max(LEAST, CAMERA.viewWidth / aspect);
-    const w = h * aspect;
-    Object.assign(this.camera, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2 });
-    this.camera.updateProjectionMatrix();
-    this.focus = put(new THREE.Vector3(), 0, 0, ((0.5 - FOOT) * h) / SLOPE);
+    super.resize();
+    this.focus = put(new THREE.Vector3(), 0, 0, ((0.5 - FOOT) * this.tall) / SLOPE);
     this.lookFrom(0);
-  }
-
-  lookFrom(jolt) {
-    this.camera.position.copy(this.focus).add(this.camOffset);
-    this.camera.lookAt(this.focus);
-    this.camera.position.addScaledVector(this.up, jolt);
-    this.camera.updateMatrixWorld();
-  }
-
-  // Where a spot is on the screen, in CSS pixels.
-  project(x, y, d) {
-    const v = put(this.v, x, y, d).project(this.camera);
-    return { x: (v.x * 0.5 + 0.5) * this.canvas.clientWidth, y: (-v.y * 0.5 + 0.5) * this.canvas.clientHeight };
   }
 
   onEvent(e) {
@@ -381,7 +296,7 @@ export class VillageField {
   }
 
   render(run, dt, now) {
-    for (const s of this.standing) s.mesh.scale.set(s.w, s.w * s.look.aspect, 1);
+    this.shape();
     run.huts.forEach((h, i) => {
       const hut = this.huts[i];
       hut.burning = h.stands ? 0 : Math.min(1, hut.burning + dt * 2.5);
@@ -420,10 +335,6 @@ export class VillageField {
       c.mesh.quaternion.premultiply(this.q.setFromAxisAngle(c.spin, dt * 11));
       c.mesh.scale.setScalar(Math.min(1, c.left * 4));
     }
-    this.knight.lanceTip(this.w);
-    this.effects.update(dt, this.w, false);
-    this.shake *= Math.exp(-dt * 9);
-    this.lookFrom(this.shake > 0.01 ? 0.2 * this.shake * Math.sin(now * 74) : 0);
-    this.renderer.render(this.scene, this.camera);
+    this.finish(dt, now);
   }
 }

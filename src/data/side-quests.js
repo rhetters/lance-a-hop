@@ -29,3 +29,37 @@ export const VILLAGE = {
   // starts it over.
   pay: { every: 2, most: 4, perfect: 1, hut: 8 },
 };
+
+// The Joust: down the lists against one rival after another. Holding lowers the lance and gathers force,
+// and letting go strikes. Distances in the same units, speeds by the second.
+export const JOUST = {
+  rivals: 8,
+  // Falls until the tourney is over.
+  falls: 3,
+  // How far off a rival starts, where the ring lies before the hero, and how near is too late.
+  start: 32,
+  mark: 2.6,
+  body: 0.9,
+  // How fast the two close on each other, for the first rival and for the last, and the hero's share of it.
+  pace: [9.5, 17],
+  share: 0.4,
+  // From the third on, a rival may spur on when this near.
+  spur: { from: 2, odds: 0.55, at: [15, 10], by: 1.4 },
+  // Seconds until the lance is down with full force, how long the arm can hold it, and until it gives out.
+  couch: 0.75,
+  hold: 0.55,
+  tire: 0.45,
+  // The least force that throws a rival.
+  least: 0.65,
+  // How far off the ring's middle still throws a rival, does so perfectly, or only grazes the shield.
+  hit: 1.35,
+  perfect: 0.5,
+  graze: 2.1,
+  // Seconds before the next rival rides, after a pass and after a fall.
+  breath: 1.6,
+  rise: 2,
+  walk: 3.4,
+  // Gold: for a rival thrown, more if perfectly, and more for each in a row up to `most`. The prize is for
+  // throwing them all.
+  pay: { hit: 2, perfect: 2, streak: 1, most: 4, prize: 15 },
+};

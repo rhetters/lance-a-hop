@@ -252,9 +252,11 @@ const ui = createUI({
     save(store);
     return true;
   },
-  onSide: () => side.offer(),
+  onSide: () => side.choose(),
+  onSidePick: (id) => side.offer(id),
   onSideGo: () => side.begin(),
   onSideBack: () => side.quit(),
+  onSideClose: () => ui.chooseSide(null),
   onAgain: () => restartRun(),
   onHall() {
     restartRun();

@@ -36,8 +36,7 @@
   visibility: hidden;
 }
 
-.on-side .menu,
-.on-side .riders {
+.on-side .menu {
   display: none;
 }
 
@@ -53,4 +52,28 @@
 .sheet-side .side-pay .tok {
   width: 34px;
   height: 34px;
+}
+
+.pick {
+  height: 58px;
+  padding-right: 14px;
+  font-weight: 700;
+  font-size: 23px;
+}
+
+.pick small {
+  display: flex;
+  align-items: center;
+  color: #ffd65a;
+  font-size: 17px;
+}
+
+.pick .tok {
+  width: 21px;
+  height: 21px;
+}
+
+.pick:active {
+  transform: translateY(2px);
+  filter: brightness(1.2);
 }

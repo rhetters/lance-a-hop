@@ -88,6 +88,13 @@ minute than a good quest, so the road stays the best living. The button comes to
   left standing pays 8. A miss or a lost hut ends the streak. Simulated, a beginner makes about 40, a middling player 65
   to 95 and a sharp one 130 or more. Leaving early keeps the gold made so far, without the huts. Numbers: `VILLAGE` in
   `src/data/side-quests.js`.
+- **The Joust.** Down the lists on hobby horses against the eight other heroes, one after another. Holding lowers the
+  lance and fills the ring with gold as force gathers, but the arm tires. Letting go strikes: the rival must be in the
+  ring, and the ring mostly full. A near thing only grazes, and too soon or too late throws the hero. Three falls end
+  it. The rivals ride faster and faster, and from the third on may spur their horses on the way.
+- Its gold: 2 for a rival thrown, 2 more if perfectly, one more for each in a row up to 4, and 15 for throwing all
+  eight. It lasts half a minute. Simulated, a beginner makes about 11, a middling player 23 to 34, a flawless one 69.
+  Numbers: `JOUST` in the same file.
 
 ## The stages
 

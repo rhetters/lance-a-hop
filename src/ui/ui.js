@@ -100,6 +100,7 @@ export function createUI(handlers) {
   on('to-side', () => handlers.onSide());
   on('side-go', () => handlers.onSideGo());
   on('side-back', () => handlers.onSideBack());
+  on('pick-back', () => handlers.onSideClose());
   on('to-people', () => handlers.onPeople());
   on('to-village', () => handlers.onVillage());
   on('r-people', () => handlers.onPeople());
@@ -236,6 +237,26 @@ export function createUI(handlers) {
       }, 600);
     },
 
+    // Which side quest to play.
+    chooseSide(games) {
+      show($('pick'), !!games);
+      sheetMode(!!games);
+      if (!games) return;
+      $('pick-list').replaceChildren(...games.map(({ id, name, best }) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt pick';
+        const mark = document.createElement('small');
+        if (best > 0) mark.append(`Best ${best}`, tok('gold'));
+        b.append(name, mark);
+        b.addEventListener('click', () => {
+          this.chooseSide(null);
+          handlers.onSidePick(id);
+        });
+        return b;
+      }));
+    },
+
     // The panel before and after a side quest. `pay` is what was earned; without it the quest is yet to come.
     showSide(panel) {
       show($('side'), !!panel);
@@ -256,8 +277,8 @@ export function createUI(handlers) {
     },
 
     // A ribbon for each stage as the hero comes to it.
-    announce(number, name) {
-      el.stageSign.querySelector('small').textContent = `Stage ${number}`;
+    announce(number, name, words = 'Stage') {
+      el.stageSign.querySelector('small').textContent = `${words} ${number}`;
       el.stageSign.querySelector('span').textContent = name;
       show(el.stageSign, true);
       restart(el.stageSign, 'unrolls');
