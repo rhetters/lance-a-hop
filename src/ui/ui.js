@@ -4,6 +4,8 @@ import { art } from './art.js';
 import { PLOTS, TREES, HOUSES, SPIRE, hallArt, hallPlot } from './plots.js';
 import { drawRoads } from './roads.js';
 import { createMenuStage } from './menu-stage.js';
+import { TIDINGS, GIFT_LINK } from './notices.js';
+import { SPOTS, hasMap } from './map-spots.js';
 
 const $ = (id) => document.getElementById(id);
 const PURSE = ['gold', 'prestige', 'wood', 'stone'];
@@ -141,6 +143,12 @@ export function createUI(handlers) {
     app: $('app'),
     crest: $('crest'),
     score: $('score'),
+    hops: $('hops'),
+    hopsValue: $('hops-value'),
+    stageSign: $('stage-sign'),
+    toMap: $('to-map'),
+    map: $('map'),
+    notice: $('notice'),
     streak: $('streak'),
     streakValue: $('streak-value'),
     scoreCoin: $('score-coin'),
@@ -178,6 +186,7 @@ export function createUI(handlers) {
     rBag: $('r-bag'),
     rHaulBox: $('r-haul-box'),
     rBest: $('r-best'),
+    rHops: $('r-hops'),
     rStreak: $('r-streak'),
     rHaul: $('r-haul'),
     pausePanel: $('pause-panel'),
@@ -190,6 +199,8 @@ export function createUI(handlers) {
   const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'));
   let shownScore = -1;
   let shownStreak = -1;
+  let shownHops = -1;
+  let signTimer = 0;
   let toastTimer = 0;
   let calm = false;
   let homeTimer = 0;
@@ -206,6 +217,10 @@ export function createUI(handlers) {
 
   const on = (id, fn) => $(id).addEventListener('click', fn);
   on('crest', () => handlers.onCrest());
+  on('to-map', () => handlers.onMap());
+  on('map-back', () => handlers.onMapBack());
+  on('to-notice', () => handlers.onNotice());
+  on('notice-back', () => show(el.notice, false));
   on('to-quest', () => handlers.onQuest());
   on('to-people', () => handlers.onPeople());
   on('to-village', () => handlers.onVillage());
@@ -441,7 +456,9 @@ export function createUI(handlers) {
       show(el.people, name === 'people');
       show(el.village, name === 'village');
       joining = '';
+      show(el.toMap, name === 'play' && hasMap());
       if (name !== 'play') {
+        show(el.stageSign, false);
         this.teach('');
         show(el.riders, false);
         show(el.streak, false);
@@ -452,12 +469,99 @@ export function createUI(handlers) {
     setScore(n) {
       if (n === shownScore) return;
       el.score.textContent = String(n);
+      // Smaller as it grows, to stay clear of the map and the purse.
+      el.score.parentElement.style.setProperty('--fit', String(Math.min(1, 2.6 / String(n).length)));
       if (shownScore >= 0 && n > shownScore) {
         el.score.classList.remove('bump');
         void el.score.offsetWidth;
         el.score.classList.add('bump');
       }
       shownScore = n;
+    },
+
+    // How far along the road, by platforms. Kept in words, so that it is never taken for the gold.
+    setHops(n) {
+      if (n === shownHops) return;
+      shownHops = n;
+      show(el.hops, n > 0);
+      el.hopsValue.textContent = String(n);
+    },
+
+    // A ribbon for each stage as the hero comes to it.
+    announce(number, name) {
+      el.stageSign.querySelector('small').textContent = `Stage ${number}`;
+      el.stageSign.querySelector('span').textContent = name;
+      show(el.stageSign, true);
+      restart(el.stageSign, 'unrolls');
+      clearTimeout(signTimer);
+      signTimer = setTimeout(() => show(el.stageSign, false), 2700);
+    },
+
+    // The painted map: the hero where they are now, a flag at the farthest stage ever reached, and
+    // mist over what nobody has seen.
+    showMap(model) {
+      show(el.map, !!model);
+      if (!model) return;
+      const { stage, name, line, heroId, farthest, names } = model;
+      $('map-title').textContent = `Stage ${stage + 1}: ${name}`;
+      $('map-line').textContent = line;
+      const land = $('map-land');
+      land.style.backgroundImage = `url("${art('map')}")`;
+      land.replaceChildren();
+      SPOTS.forEach(([x, y], i) => {
+        const at = document.createElement('div');
+        at.className = i === stage ? 'spot is-here' : i > farthest ? 'spot is-hidden' : 'spot';
+        at.style.left = `${x}%`;
+        at.style.top = `${y}%`;
+        const label = document.createElement('span');
+        label.textContent = i > farthest ? String(i + 1) : `${i + 1}. ${names[i]}`;
+        at.append(label);
+        if (i === stage) {
+          const img = document.createElement('img');
+          img.src = art(`hero-${heroId}`);
+          img.alt = '';
+          at.append(img);
+        } else if (i === farthest) at.append(tok('prestige'));
+        land.append(at);
+      });
+    },
+
+    showNotice(deeds) {
+      const body = $('notice-body');
+      body.replaceChildren();
+      const head = (text) => {
+        const h = document.createElement('h3');
+        h.textContent = text;
+        body.append(h);
+      };
+      head('Tidings');
+      const list = document.createElement('ul');
+      for (const line of TIDINGS) {
+        const li = document.createElement('li');
+        li.textContent = line;
+        list.append(li);
+      }
+      body.append(list);
+      head('Thy deeds');
+      const table = document.createElement('dl');
+      for (const [name, value] of deeds) {
+        const dt = document.createElement('dt');
+        dt.textContent = name;
+        const dd = document.createElement('dd');
+        dd.textContent = value;
+        table.append(dt, dd);
+      }
+      body.append(table);
+      if (GIFT_LINK) {
+        const a = document.createElement('a');
+        a.href = GIFT_LINK;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.className = 'gift';
+        a.textContent = 'Leave a gift for the maker';
+        body.append(a);
+      }
+      show(el.notice, true);
     },
 
     setStreak(n, rally) {
@@ -585,7 +689,7 @@ export function createUI(handlers) {
       stage.setParty(party);
       dressSigns(signs);
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
-      el.questNote.textContent = best > 0 ? `Best ${best}` : '';
+      el.questNote.replaceChildren(...(best > 0 ? [`Best ${best}`, tok('gold')] : []));
       if (calls && !el.villageSparks.childElementCount) sparkle(el.villageSparks, 18, 0);
       show(el.villageSparks, calls);
     },
@@ -665,9 +769,10 @@ export function createUI(handlers) {
       }
     },
 
-    showResults({ world, score, best, topStreak, isBest, haul, signs }) {
+    showResults({ world, hops, score, best, topStreak, isBest, haul, signs }) {
       el.rWorld.textContent = world;
       el.rScore.classList.toggle('is-long', score > 999);
+      el.rHops.textContent = String(hops);
       el.rBest.textContent = String(best);
       el.rStreak.textContent = String(topStreak);
       el.rHaul.replaceChildren();

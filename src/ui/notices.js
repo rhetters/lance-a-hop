@@ -1,0 +1,9 @@
+// What the scroll on the menu says. The newest tidings go first.
+export const TIDINGS = [
+  'Quests now pay in gold. Spend it on thy town.',
+  'Up to three may ride together. When one falleth, the next rideth on.',
+  'The Woodworks groweth into a Lumbermill, and the Stone Works into a Quarry.',
+];
+
+// Where players may leave a gift for the maker of the game. The button is there only once this is set.
+export const GIFT_LINK = '';

@@ -498,3 +498,18 @@ The jump, camera, spacing, platform sizes and timings are unchanged. Where this 
 - **Winning the Grail** (the owner's words, an exception to Section 3's rule on exclamation marks). A ribbon unrolls out of a glow under the hero and writes "You found the Holy Grail!" and "Congratulations!". The menu then greets with "You did it" and the hero's name until the first hop of the next quest (`justWon` in the save).
 - **The village button.** Its painting follows the rank: the windmill for the Hamlet, then the Village, Town, City and Kingdom halls. A red count, like the one on People, says how many things can be built and paid for now, the next rank included. It glows and throws sparks only while the Holy Grail Beacon can be built.
 - **Holy Grail Beacon.** The last line of the works. It waits for the Holy Grail and costs nothing else. Built, it lights the Grail over the great hall. Building it, and touching the Grail there afterwards, plays `chime.mp3`. Works not yet unlocked are black shapes.
+
+## 28. Gold, the party and the map (owner direction, December 2026)
+
+- **Gold.** The score is counted as before and paid out as gold when the run ends. It is counted into the bag on the panel, then pours into the purse at the top right. Leaving, starting anew or closing the game pays too.
+- **Prices** are in `src/heroes.js`. The works are listed in the order they open (`STEPS`), and the note under each says what it does once it can be built. The Woodworks costs 15 gold, because a first run earns about 5 to 18.
+- **Woodworks and Stone Works** come first, stand on the Lumbermill's and the Quarry's plots, and grow into them.
+- **Party** (overrides the single life). One rides from the Hamlet, two from the Village, three from the Town. The first recruits join by themselves; after that "Add to party" asks whose place to take. When one falls, the next jumps in at that spot and the score carries on (`RELAY` in `src/config.js`).
+- **The end of a run** has People and the town on either side of the gold, with their red counts. Back leads to wherever the player came from.
+- **First lesson.** A pressing hand shows until three good landings. Dragging the finger is answered with "Hold still. No need to pull." The first thing worth buying glows, once for the Woodworks and once for the first recruit.
+- **Stages** are named by a ribbon as the hero comes to each one, with their number.
+- **Platforms** are counted in words under the gold, and have a tile of their own at the end of a run.
+- **Map.** A button beside the pause shield. It appears once `src/art/map.webp` is there (tall, about 9:16); `src/ui/map-spots.js` says where each stage lies on it. Stages never reached are under mist.
+- **Notice scroll.** On the menu: tidings and the player's own deeds. Leaderboards are not built. The gift button shows once `GIFT_LINK` in `src/ui/notices.js` is set.
+- **Coin sounds** (overrides Section 27's streak trumpets) come from the owner's sound library and rise with the streak.
+- **Songs** are asked for again when loading fails, and the synth plays only until one comes.

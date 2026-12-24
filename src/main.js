@@ -1,5 +1,5 @@
 import './ui/styles.css';
-import { LESSON, TICK } from './config.js';
+import { LESSON, TICK, WORLD } from './config.js';
 import { WORLDS } from './worlds.js';
 import { HEROES, TIERS, heroById, buildingById, gatherFrom } from './heroes.js';
 import { createSimulation } from './sim/simulation.js';
@@ -169,6 +169,11 @@ function visit(name) {
   goScreen(name);
 }
 
+function signStage() {
+  const w = worldOf(sim.cur);
+  ui.announce(w + 1, WORLDS[w].name);
+}
+
 function goScreen(name) {
   screen = name;
   ui.setScreen(name);
@@ -181,7 +186,10 @@ function goScreen(name) {
   if (name === 'menu') ui.renderMenu(menuModel());
   if (name === 'people') ui.renderPeople(peopleModel());
   if (name === 'village') ui.renderVillage(villageModel());
-  if (name === 'play') ui.setRiders(store.party, sim.rider);
+  if (name === 'play') {
+    ui.setRiders(store.party, sim.rider);
+    if (!over) signStage();
+  }
 }
 
 sim.solids = () => view.solids();
@@ -220,6 +228,46 @@ const ui = createUI({
   },
   onBack() {
     goScreen(cameFrom);
+  },
+  onMap() {
+    if (['results', 'grail'].includes(sim.mode)) return;
+    paused = true;
+    sim.suspend();
+    drainEvents();
+    // A fall that was still going on may just have ended the run.
+    if (sim.mode === 'results') {
+      paused = false;
+      return;
+    }
+    const stage = worldOf(sim.cur);
+    const left = (stage + 1) * WORLD.platformsPerWorld - sim.cur;
+    const next = WORLDS[stage + 1];
+    ui.showMap({
+      stage,
+      name: WORLDS[stage].name,
+      line: `Platform ${sim.cur}. ${next ? `${left} more to the ${next.name}` : `${left - 1} more to the Holy Grail`}`,
+      heroId: store.party[sim.rider],
+      farthest: worldOf(Math.max(store.farthest, sim.reached)),
+      names: WORLDS.map((w) => w.name),
+    });
+  },
+  onMapBack() {
+    ui.showMap(null);
+    paused = false;
+    last = performance.now();
+    acc = 0;
+  },
+  onNotice() {
+    const far = store.farthest;
+    ui.showNotice([
+      // Not kept by saves from before the count, until the next run ends.
+      ...(far > 0
+        ? [['Farthest platform', String(far)], ['Farthest stage', `${worldOf(far) + 1}. ${WORLDS[worldOf(far)].name}`]]
+        : []),
+      ['Most gold in one quest', String(store.best)],
+      ['Longest streak', String(store.topStreak)],
+      ['Quests ridden', String(store.runs)],
+    ]);
   },
   onAgain: newRun,
   onHall() {
@@ -380,6 +428,7 @@ function newRun() {
   drainEvents();
   applyParty();
   ui.setRiders(screen === 'play' ? store.party : [], 0);
+  if (screen === 'play') signStage();
   showPurse();
   acc = 0;
 }
@@ -437,6 +486,7 @@ document.addEventListener('click', (e) => {
 function keepScore(e) {
   const isBest = e.score > store.best;
   if (isBest) store.best = e.score;
+  store.farthest = Math.max(store.farthest, sim.reached);
   if (e.topStreak > store.topStreak) store.topStreak = e.topStreak;
   return isBest;
 }
@@ -461,6 +511,10 @@ function handle(e) {
         ui.earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
         if (store.learned < LESSON.hops) store.learned += 1;
       }
+      break;
+    case 'world':
+      audio.arrive();
+      signStage();
       break;
     case 'relay':
       applyParty();
@@ -518,7 +572,8 @@ function handle(e) {
       audio.setScene('results');
       audio.results(isBest && e.score > 0);
       ui.showResults({
-        world: WORLDS[e.world].name,
+        world: `${e.world + 1}. ${WORLDS[e.world].name}`,
+        hops: sim.reached,
         score: e.score,
         best: store.best,
         topStreak: e.topStreak,
@@ -562,6 +617,7 @@ function frame(now) {
   if (screen === 'menu') ui.drawMenu(now / 1000);
   teach();
   ui.setScore(sim.score.total);
+  ui.setHops(sim.reached);
   ui.setStreak(screen === 'play' ? sim.score.streak : 0, sim.score.rallyLeft > 0);
   const ink = view.inkOver(world);
   if (ink !== lastInk) {

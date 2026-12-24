@@ -19,6 +19,7 @@
 
       <section class="menu" id="menu">
         <canvas class="banner" id="banner" aria-hidden="true"></canvas>
+        <button type="button" class="notice" id="to-notice" aria-label="Notices"></button>
         <div class="grail grail-menu" id="menu-grail" aria-hidden="true" hidden><i></i></div>
         <div class="stumps" aria-hidden="true"><canvas id="menu-hero"></canvas><canvas id="menu-second" hidden></canvas><canvas id="menu-third" hidden></canvas></div>
         <p class="greet" id="greet"></p>
@@ -30,10 +31,12 @@
         </nav>
       </section>
 
+      <button id="to-map" class="to-map" type="button" aria-label="Map" hidden></button>
       <button id="crest" class="crest" type="button" aria-label="Pause and settings"></button>
 
       <div class="hud-score" id="hud-score">
         <div class="earned"><i class="tok tok-gold" id="score-coin"></i><span id="score">0</span></div>
+        <div class="hops" id="hops" hidden>Platform <b id="hops-value">0</b></div>
         <div class="streak" id="streak" hidden>Streak <b id="streak-value">0</b></div>
       </div>
 
@@ -46,6 +49,7 @@
         <div class="coin" id="purse-stone"><b>0</b><i class="tok tok-stone"></i></div>
       </div>
 
+      <p class="stage-sign" id="stage-sign" role="status" hidden><small></small><span></span></p>
       <div class="lesson" id="lesson" hidden>
         <div class="press" aria-hidden="true"><i class="press-ring"></i><i class="press-hand"></i></div>
         <p class="intro" id="intro" role="status"></p>
@@ -89,7 +93,8 @@
             <i class="r-bag" id="r-bag" aria-hidden="true"></i>
           </div>
           <dl class="r-minor">
-            <div class="r-tag r-tag-best"><dt>Best</dt><dd id="r-best">0</dd></div>
+            <div class="r-hops"><dt>Platforms</dt><dd id="r-hops">0</dd></div>
+            <div class="r-tag r-tag-best"><dt>Best</dt><dd><i class="tok tok-gold"></i><span id="r-best">0</span></dd></div>
             <div class="r-tag r-tag-streak"><dt>Top streak</dt><dd id="r-streak">0</dd></div>
             <div class="r-haul" id="r-haul-box"><dt>Gathered</dt><dd id="r-haul"></dd></div>
           </dl>
@@ -97,6 +102,23 @@
             <button type="button" class="plank to-left" id="to-hall">Menu</button>
             <button type="button" class="r-again" id="again">Again</button>
           </div>
+        </div>
+      </section>
+
+      <section class="map" id="map" hidden>
+        <div class="map-land" id="map-land"></div>
+        <header>
+          <h2 id="map-title"></h2>
+          <p id="map-line"></p>
+        </header>
+        <button type="button" class="back" id="map-back">Back</button>
+      </section>
+
+      <section class="scroll" id="notice" hidden>
+        <div class="scroll-page">
+          <h2>Hear ye</h2>
+          <div id="notice-body"></div>
+          <button type="button" class="r-again" id="notice-back">Close</button>
         </div>
       </section>
 

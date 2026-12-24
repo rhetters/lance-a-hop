@@ -218,6 +218,319 @@ button:disabled {
   100% { transform: scale(1); }
 }
 
+/* How far along the road. */
+.hops {
+  color: #fff6d2;
+  -webkit-text-stroke: 4px #4a240b;
+  paint-order: stroke fill;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.hops b {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* The map, next to the shield. */
+.to-map {
+  position: absolute;
+  z-index: 4;
+  top: calc(env(safe-area-inset-top) + 15px);
+  left: calc(env(safe-area-inset-left) + 68px);
+  width: 46px;
+  height: 46px;
+  background: url('../art/map-button.svg') center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(60, 40, 10, 0.45));
+}
+
+.to-map::after {
+  content: '';
+  position: absolute;
+  inset: -4px -5px;
+}
+
+.to-map:active {
+  transform: translateY(2px) scale(0.93);
+}
+
+.on-sheet .to-map,
+.on-sheet .stage-sign {
+  display: none;
+}
+
+.map {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  background: #cfae74;
+  animation: rise 180ms var(--settle);
+}
+
+.map-land {
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+}
+
+.map header {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 52px);
+  left: 50%;
+  width: min(84%, 340px);
+  padding: 7px 12px 9px;
+  translate: -50% 0;
+  border: 2px solid #f3cf6d;
+  border-radius: 12px;
+  background: rgba(24, 42, 60, 0.92);
+  text-align: center;
+}
+
+.map h2 {
+  margin: 0;
+  color: #f7cf6a;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 23px;
+  line-height: 1.1;
+}
+
+.map header p {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.map .back {
+  width: 108px;
+  height: 40px;
+  font-size: 20px;
+}
+
+.spot {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.spot span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px 9px 3px;
+  translate: -50% 0;
+  border: 2px solid #8a5a2a;
+  border-radius: 9px;
+  background: #f6e3b4;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.spot img {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 78px;
+  translate: -50% 0;
+  filter: drop-shadow(0 0 6px #fff2a8) drop-shadow(0 3px 2px rgba(40, 20, 0, 0.5));
+  animation: hover 1.5s ease-in-out infinite;
+}
+
+.spot .tok {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  width: 36px;
+  height: 36px;
+  translate: -30% 0;
+}
+
+.spot.is-here {
+  z-index: 2;
+}
+
+.spot.is-here span {
+  border-color: #ffe08a;
+  background: #c8321f;
+  color: #fff1cc;
+}
+
+.spot.is-hidden::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 60vmin;
+  max-width: 300px;
+  aspect-ratio: 1.7;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(244, 233, 206, 0.92) 40%, rgba(244, 233, 206, 0));
+}
+
+/* Each new stage is named as the hero comes to it. */
+.stage-sign {
+  position: absolute;
+  z-index: 5;
+  top: calc(env(safe-area-inset-top) + 142px);
+  left: 50%;
+  width: min(76%, 340px);
+  aspect-ratio: 590 / 185;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding-bottom: min(7%, 30px);
+  translate: -50% 0;
+  background: url('../art/ribbon-greet.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+}
+
+.stage-sign small {
+  color: #a8321f;
+  font-size: 17px;
+}
+
+.stage-sign span {
+  font-family: var(--display);
+  font-size: 34px;
+}
+
+.stage-sign.unrolls {
+  animation: stage-sign 2.7s ease-out both;
+}
+
+@keyframes stage-sign {
+  0% { opacity: 0; clip-path: inset(-10% 50%); }
+  14% { opacity: 1; clip-path: inset(-10% -2%); scale: 1.05; }
+  20%, 84% { opacity: 1; clip-path: inset(-10% -2%); scale: 1; }
+  100% { opacity: 0; clip-path: inset(-10% -2%); transform: translateY(-14px); }
+}
+
+/* The notice board on the menu, and the scroll that opens from it. */
+.notice {
+  position: absolute;
+  left: 3%;
+  bottom: 47.5%;
+  width: calc(var(--u) * 0.2);
+  aspect-ratio: 240 / 330;
+  background: url('../art/notice.svg') center / contain no-repeat;
+  transform-origin: 50% 100%;
+}
+
+.notice:active {
+  transform: scale(0.95);
+}
+
+.on-menu.on-sheet .notice {
+  visibility: hidden;
+}
+
+.scroll {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(30, 18, 6, 0.55);
+}
+
+.scroll-page {
+  position: relative;
+  width: min(100%, 360px);
+  max-height: 100%;
+  padding: 26px 24px 18px;
+  overflow-y: auto;
+  border: 3px solid #6b431c;
+  border-width: 0 3px;
+  background: linear-gradient(90deg, #d9b77e, #fbeccb 9% 91%, #d9b77e);
+  box-shadow: inset 0 16px 12px -10px #8a5a2a, inset 0 -16px 12px -10px #8a5a2a, 0 0 0 5px #a9773c, 0 12px 22px rgba(0, 0, 0, 0.45);
+  border-radius: 12px;
+  color: var(--umber);
+  text-align: center;
+  animation: unroll 260ms var(--settle);
+}
+
+@keyframes unroll {
+  from { clip-path: inset(48% -5%); }
+  to { clip-path: inset(-5%); }
+}
+
+.scroll h2 {
+  margin: 0;
+  color: #a8321f;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1;
+}
+
+.scroll h3 {
+  margin: 14px 0 4px;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 21px;
+}
+
+.scroll ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scroll li {
+  margin-bottom: 7px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.scroll dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 17px;
+  text-align: left;
+}
+
+.scroll dt {
+  font-weight: 500;
+}
+
+.scroll dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+}
+
+.scroll .r-again {
+  --tall: 52px;
+  margin-top: 18px;
+}
+
+.gift {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 9px 16px 11px;
+  border-radius: 10px;
+  background: #c8321f;
+  box-shadow: 0 3px 0 #7c140b;
+  color: #fff1cc;
+  font-weight: 800;
+  font-size: 17px;
+  text-decoration: none;
+}
+
 .streak {
   display: inline-flex;
   align-items: baseline;
@@ -919,6 +1232,7 @@ button:disabled {
 
 .side {
   flex: 1;
+  min-width: 0;
   height: 58px;
   padding-top: 24px;
   border-style: solid;
@@ -1026,6 +1340,13 @@ button:disabled {
   font-weight: 700;
   font-size: 15px;
   line-height: 1;
+}
+
+.quest small .tok {
+  width: 17px;
+  height: 17px;
+  margin-left: 4px;
+  vertical-align: -3px;
 }
 
 .quest small:empty {
@@ -1702,14 +2023,9 @@ li:not(.is-riding) > .riding {
 .r-minor {
   align-self: stretch;
   display: grid;
-  grid-template-columns: 1fr 1.16fr 1.62fr;
-  gap: 8px;
-  margin: 24px 0 17px;
-}
-
-/* Before there is anything to gather, only the two. */
-.r-minor:has(#r-haul-box[hidden]) {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.1fr 1.16fr;
+  gap: 16px 8px;
+  margin: 22px 0 17px;
 }
 
 .r-minor div {
@@ -1762,16 +2078,36 @@ li:not(.is-riding) > .riding {
   line-height: 32px;
 }
 
-.r-haul dd {
-  display: flex;
-  justify-content: space-around;
-  padding-left: 3px;
-  font-size: 18px;
-}
-
-.r-haul .tok {
+.r-minor .tok {
   width: 20px;
   height: 20px;
+}
+
+.r-tag-best .tok {
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+
+/* A line of its own under the rest. */
+.r-minor .r-haul {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+}
+
+.r-minor .r-haul dt {
+  position: static;
+  height: auto;
+}
+
+.r-haul dd {
+  flex: 1;
+  display: flex;
+  justify-content: space-around;
+  padding: 0;
+  font-size: 18px;
 }
 
 .r-haul dd span {
@@ -2034,9 +2370,46 @@ button.state:active {
   .stands.springs,
   .stands.squish,
   .quest::after,
+  .stage-sign.unrolls,
+  .scroll-page,
+  .spot img,
   .side small:not([hidden]),
   .coin.bump,
   #score.bump {
     animation: none;
   }
+}
+
+/* The smallest phones. */
+@media (max-width: 350px) {
+  .r-side {
+    left: 18px;
+    width: 72px;
+  }
+
+  .r-side.side-village {
+    right: 18px;
+  }
+
+  .r-side .side-name {
+    font-size: 15px;
+  }
+
+  .r-minor dt {
+    font-size: 13px;
+  }
+
+  .r-tag-streak dt {
+    padding-left: 15px;
+  }
+
+  .plank.to-left {
+    width: 82px;
+    padding-left: 12px;
+    font-size: 14px;
+  }
+}
+
+.earned {
+  zoom: var(--fit, 1);
 }

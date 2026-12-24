@@ -408,6 +408,15 @@ export class Audio {
     this.call(0.05);
   }
 
+  // Into a new stage: the call, and coins of light after it.
+  arrive() {
+    if (!this.ready) return;
+    this.call(0.05);
+    const t = this.ctx.currentTime;
+    const { root, minor } = this.key();
+    [0, 7, 12, minor ? 15 : 16].forEach((n, i) => this.ring(mtof(root + 12 + n), t + 0.5 + i * 0.08, 0.09, 1));
+  }
+
   call(wait) {
     const root = this.key().root;
     let at = this.ctx.currentTime + wait;
