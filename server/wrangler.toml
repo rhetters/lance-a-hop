@@ -1,0 +1,9 @@
+name = "lance-a-hop-board"
+main = "board.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lance-a-hop-board"
+# Given by `npx wrangler d1 create lance-a-hop-board`. Not a secret.
+database_id = ""

@@ -8,13 +8,14 @@ full screen and offline).
 
 ## Run it
 
-Needs Node 20 or newer.
+Needs Node 22.13 or newer.
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173, also reachable from a phone on the same Wi-Fi
 npm test           # unit tests
 npm run build      # the finished game in dist/
+npm run board      # the leaderboard's server on this computer, for use with npm run dev
 npm run preview    # serves dist/, the only way to try offline play
 ```
 
@@ -28,4 +29,5 @@ Every push to `main` is tested, built and put live by `.github/workflows/deploy.
 | [`docs/game-design.md`](docs/game-design.md) | How the game plays, looks, sounds and speaks |
 | [`docs/architecture.md`](docs/architecture.md) | How the code fits together, and where to make a change |
 | [`docs/art-and-sound.md`](docs/art-and-sound.md) | Where every picture, model and sound comes from, how to remake it, licences |
+| [`docs/leaderboard.md`](docs/leaderboard.md) | How the leaderboard and its server work, and how to put it online |
 | [`docs/phone-apps.md`](docs/phone-apps.md) | The way to Google Play and the App Store |

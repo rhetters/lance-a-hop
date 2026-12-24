@@ -14,6 +14,8 @@ import { createUI } from './ui/ui.js';
 import { menuModel, peopleModel, purseShown, signs, villageModel } from './ui/models.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
+import { hasBoard, leaveBoard, newKey, readBoard, sendRide } from './platform/board.js';
+import { shop } from './platform/tips.js';
 import { LEVELS, load, save, resetProgress } from './platform/save.js';
 
 const params = new URLSearchParams(location.search);
@@ -180,7 +182,8 @@ const ui = createUI({
   },
   onNotice() {
     const far = store.farthest;
-    ui.showNotice([
+    sendBest();
+    ui.showNotice({ hasBoard, shop, name: store.boardName, deeds: [
       // Not kept by saves from before the count, until the next run ends.
       ...(far > 0
         ? [['Farthest platform', String(far)], ['Farthest stage', `${worldOf(far) + 1}. ${WORLDS[worldOf(far)].name}`]]
@@ -188,7 +191,22 @@ const ui = createUI({
       ['Most gold in one quest', String(store.best)],
       ['Longest streak', String(store.topStreak)],
       ['Quests ridden', String(store.runs)],
-    ]);
+    ] });
+  },
+  onBoard: (span) => readBoard(span, store.boardKey || undefined),
+  async onJoin(name) {
+    store.boardKey = newKey();
+    store.boardName = name;
+    save(store);
+    await sendBest();
+  },
+  async onUnjoin() {
+    const { error } = await leaveBoard(store.boardKey);
+    if (error) return false;
+    store.boardKey = '';
+    store.boardName = null;
+    save(store);
+    return true;
   },
   onAgain: newRun,
   onHall() {
@@ -431,6 +449,27 @@ function keepScore(e) {
   return isBest;
 }
 
+// The best quest not yet on the leaderboard waits in the save until the player has a name there and a
+// connection.
+function keepForBoard(score) {
+  if (!hasBoard || debugStart || !(score > 0) || score <= (store.unsent?.score ?? 0)) return;
+  const { seed, party, checkpoints: returns, holds } = sim;
+  store.unsent = { score, hero: store.hero, seed, party, checkpoints: returns, holds: holds.slice() };
+}
+
+let sending = false;
+async function sendBest() {
+  if (!hasBoard || sending || !store.boardKey || !store.unsent) return;
+  sending = true;
+  const run = store.unsent;
+  const { error, beats, place } = await sendRide(store, run);
+  sending = false;
+  if (error === 'away') return;
+  if (store.unsent === run) store.unsent = null;
+  save(store);
+  if (beats?.week && place && screen === 'play') ui.toast(`Thou art number ${place.rank} this week`);
+}
+
 function handle(e) {
   view.onEvent(e, sim);
   switch (e.type) {
@@ -506,7 +545,9 @@ function handle(e) {
       store.grail = true;
       store.justWon = true;
       payGold();
+      keepForBoard(e.score);
       save(store);
+      sendBest();
       audio.setScene('grail');
       audio.triumph();
       ui.showGrail(e.points);
@@ -515,7 +556,9 @@ function handle(e) {
     case 'results': {
       const isBest = keepScore(e);
       payGold();
+      keepForBoard(e.score);
       save(store);
+      sendBest();
       audio.setScene('results');
       audio.results(isBest && e.score > 0);
       ui.showResults({
@@ -630,6 +673,7 @@ keepOffline();
 if (DEBUG) window.lah = { sim, view, store };
 
 openDoor();
+sendBest();
 drainEvents();
 requestAnimationFrame((t) => {
   last = t;

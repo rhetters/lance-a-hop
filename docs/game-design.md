@@ -113,7 +113,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
 - **Settings**: Volume (everything), Music (songs only), Motion, Reset progress with a confirm. Motion set to
   Less stills sway, shake and gusts.
-- **Hear ye**, the parchment on the menu, holds tidings and the player's own deeds.
+- **Hear ye**, the parchment on the menu, holds tidings and the player's own deeds, the **Champions** (the
+  leaderboard, this week and all time, by most gold in one quest) and a page for a **gift** to the maker.
 
 ## Looks
 
@@ -142,5 +143,5 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 ## Not in the game
 
-No ads, no energy or daily timers, no chests, nothing sold that changes play. Leaderboards and a way to leave a
-gift are wanted, and come before the store apps (`docs/phone-apps.md`).
+No ads, no energy or daily timers, no chests, nothing sold that changes play. A gift to the maker gives nothing but
+thanks. Players never type anything others can see.

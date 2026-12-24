@@ -1,7 +1,7 @@
 # How the code fits together
 
 Plain JavaScript modules, three.js for the 3D picture, ordinary HTML and CSS for everything laid over it.
-Vite builds it. There is no framework and no server.
+Vite builds it. There is no framework. The only server is the leaderboard's.
 
 ## The layers
 
@@ -34,7 +34,8 @@ Two things flow the other way: the picture tells the simulation where solid thin
 | To change | Go to |
 |---|---|
 | A price, a hero, a building, a rank | `src/data/heroes.js`; a plot on the hill in `src/ui/plots.js` |
-| Tidings on the scroll, the gift link | `src/data/notices.js` |
+| Tidings on the scroll, what tips are called | `src/data/notices.js` |
+| The Hear ye scroll and its pages | `src/ui/scroll.js`; the leaderboard has its own guide, `leaderboard.md` |
 | What a stage is painted with | `src/render/stages.js` |
 | How a stage meets the next | `src/render/ground.js` |
 | What building, trading or recruiting does | `src/sim/progress.js` |

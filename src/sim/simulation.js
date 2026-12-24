@@ -45,6 +45,8 @@ export function createSimulation(seed, startIndex = 0) {
     // Platforms whose bundle or arch has been had, so that none pays twice.
     had: new Set(),
     started: false,
+    // How long each hop of this run was held, in seconds. The whole run can be told again from these.
+    holds: [],
     events: [],
   };
 
@@ -103,6 +105,7 @@ export function createSimulation(seed, startIndex = 0) {
     sim.returned = 0;
     sim.had.clear();
     sim.started = false;
+    sim.holds = [];
     sim.holdTime = 0;
     sim.charge = 0;
     sim.events.length = 0;
@@ -132,6 +135,7 @@ export function createSimulation(seed, startIndex = 0) {
   sim.pressEnd = function pressEnd(lead = 0) {
     if (sim.mode !== 'charging') return false;
     sim.holdTime += lead;
+    sim.holds.push(sim.holdTime);
     const c = chargeFromHold(sim.holdTime);
     const h = hopFromCharge(c);
     faceNext();

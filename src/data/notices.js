@@ -7,5 +7,5 @@ export const TIDINGS = [
   'The Woodworks groweth into a Lumbermill, and the Stone Works into a Quarry.',
 ];
 
-// Where players may leave a gift for the maker of the game. The button is there only once this is set.
-export const GIFT_LINK = '';
+// What a tip to the maker is called, from the least to the most. The stores set the prices.
+export const TIPS = ['A crust', 'A pie', 'A feast'];

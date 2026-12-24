@@ -15,12 +15,14 @@ questions yourself, keep replies short and plain, and ask only about taste, mone
    field gets a default in `src/platform/save.js`; an old one is converted in `clean()` there.
 4. **Songs keep their web addresses** (`SONG_FILES` in `vite.config.js`). Phones run a saved copy of the
    game for one visit after an update, and it still asks for the old ones.
-5. **The game is whole without a connection**, songs aside. Nothing is loaded from another site.
+5. **The game is whole without a connection**, songs and leaderboard aside. Nothing is loaded from another site.
 6. **Anything that depends on the device goes in `src/platform/`**, nowhere else. See `docs/phone-apps.md`.
-7. **Do not start on the store apps, leaderboards or tips unasked.** They are planned, in that document.
-8. **Words in the game** are short, in light Elizabethan English, with no exclamation marks, emoji or em
+7. **Do not start on the store apps unasked.** The plan is in that document.
+8. **A change to the rules (`src/sim`, `config.js`) must also be deployed to the leaderboard's server**
+   (`docs/leaderboard.md`).
+9. **Words in the game** are short, in light Elizabethan English, with no exclamation marks, emoji or em
    dashes (`docs/game-design.md`). `tests/review.test.js` checks all of `src/`, comments too.
-9. **The coin recordings may ship inside the game but not be handed out as sounds** (`docs/art-and-sound.md`).
+10. **The coin recordings may ship inside the game but not be handed out as sounds** (`docs/art-and-sound.md`).
 
 ## Folders
 
@@ -34,6 +36,7 @@ src/ui/               menus, pages, counters. styles/ has one file to a screen
 src/audio/            effects, songs
 src/platform/         the device: input, saving, leaving and returning, offline
 src/assets/           what ships: art, models, fonts, sounds, music
+server/               the leaderboard's server
 public/               app icons and the web manifest
 art/                  what does NOT ship: paintings and models as delivered, and tools/ that turn them into src/assets
 tests/                unit tests
@@ -45,7 +48,7 @@ docs/                 the guides listed in README.md
 - `npm test`, then `npm run build`. Both take seconds, and the deploy runs them again.
 - Then look at it in a browser at phone size (375 x 812, and 320 x 568 for tight layouts). Tests do not see looks.
 - On the dev server, `?debug` shows frame time and opens `window.lah`; with it, `&world=7` starts in stage 7,
-  `&gate` at its first platform, `&world=10&last` three hops from the Grail, and `&seed=42` fixes the road.
+  `&gate` at its first platform (alone, a quest from the very start), `&world=10&last` three hops from the Grail, and `&seed=42` fixes the road.
 - Pictures in `src/assets/art` are mostly made by scripts. Change the script or the painting, not the output.
 
 ## Keeping it tidy

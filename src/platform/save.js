@@ -1,6 +1,7 @@
 import { LESSON } from '../data/config.js';
 import { settleParty } from '../sim/progress.js';
 import { BUILDINGS, TIERS } from '../data/heroes.js';
+import { isName } from '../data/names.js';
 
 const KEY = 'lance-a-hop.v2';
 
@@ -36,6 +37,10 @@ const DEFAULTS = {
   grail: false,
   // From winning the Grail until the first hop of the next quest.
   justWon: false,
+  // The leaderboard: a secret only this device knows, the name picked, and the best run not yet sent.
+  boardKey: '',
+  boardName: null,
+  unsent: null,
 };
 
 function clean(data) {
@@ -51,6 +56,8 @@ function clean(data) {
   out.music = out.music !== false;
   out.grail = out.grail === true;
   out.justWon = out.justWon === true;
+  if (!isName(out.boardName) || !out.boardKey) Object.assign(out, { boardKey: '', boardName: null });
+  if (!Array.isArray(out.unsent?.holds)) out.unsent = null;
   if (out.introSeen) out.learned = LESSON.hops;
   // Left by earlier versions.
   delete out.introSeen;
@@ -87,7 +94,7 @@ export function save(data) {
 }
 
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, learned: data.learned };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, learned: data.learned, boardKey: data.boardKey, boardName: data.boardName };
   Object.assign(data, clean(keep));
   save(data);
   return data;

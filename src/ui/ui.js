@@ -2,13 +2,13 @@
 
 import { art } from '../assets/art.js';
 import { createMenuStage } from './menu-stage.js';
-import { TIDINGS, GIFT_LINK } from '../data/notices.js';
 import { SPOTS, hasMap } from './map-spots.js';
 import { restart, tok } from './parts.js';
 import { HOME_AFTER, sparkle, writeWon } from './grail-banner.js';
 import { createCoins } from './coins.js';
 import { createPeoplePage } from './people-page.js';
 import { createTownPage } from './town-page.js';
+import { createScroll } from './scroll.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -74,6 +74,7 @@ export function createUI(handlers) {
   const coins = createCoins(el, handlers, () => calm);
   const people = createPeoplePage(el, handlers);
   const town = createTownPage(el, handlers, coins);
+  const scroll = createScroll(el, handlers);
   const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'));
   let shownScore = -1;
   let shownStreak = -1;
@@ -262,43 +263,7 @@ export function createUI(handlers) {
       });
     },
 
-    showNotice(deeds) {
-      const body = $('notice-body');
-      body.replaceChildren();
-      const head = (text) => {
-        const h = document.createElement('h3');
-        h.textContent = text;
-        body.append(h);
-      };
-      head('Tidings');
-      const list = document.createElement('ul');
-      for (const line of TIDINGS) {
-        const li = document.createElement('li');
-        li.textContent = line;
-        list.append(li);
-      }
-      body.append(list);
-      head('Thy deeds');
-      const table = document.createElement('dl');
-      for (const [name, value] of deeds) {
-        const dt = document.createElement('dt');
-        dt.textContent = name;
-        const dd = document.createElement('dd');
-        dd.textContent = value;
-        table.append(dt, dd);
-      }
-      body.append(table);
-      if (GIFT_LINK) {
-        const a = document.createElement('a');
-        a.href = GIFT_LINK;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.className = 'gift';
-        a.textContent = 'Leave a gift for the maker';
-        body.append(a);
-      }
-      show(el.notice, true);
-    },
+    showNotice: scroll.open,
 
     setStreak(n, rally) {
       const v = n >= 2 ? n : 0;

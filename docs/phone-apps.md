@@ -6,9 +6,9 @@ owner's word.
 
 ## The order
 
-1. **Leaderboards.** Needs a small server or a ready-made service, a way to name oneself, and a privacy text.
-2. **A way to leave a gift.** The button on the "Hear ye" scroll appears once `GIFT_LINK` in `src/data/notices.js` is
-   set. The owner chooses the service.
+1. **Leaderboard.** Built; waits to be put online (`docs/leaderboard.md`).
+2. **A gift to the maker.** The page is built and hidden: `?debug` on the dev server shows it with pretend prices. It is
+   paid through the stores, so `shop` in `src/platform/tips.js` is filled in with the apps.
 3. **The store apps**, by wrapping this same game with Capacitor.
 4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.
 
@@ -25,13 +25,13 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Silent switch (`app.js`) | `navigator.audioSession` | Check on an iPhone |
 | Back button | Not handled | Android expects it: close a sheet, then the page, then leave |
 | Upright only | Asked for in the manifest | Set in each native project |
-| Links out (`GIFT_LINK`) | New tab | Open in the phone's browser |
+| Tips (`tips.js`) | None | Three small one-time purchases, one for each of `TIPS`, that can be bought again |
 | Buzzing on a landing | Not possible on iPhone web | Possible, if the owner wants it |
 
 ## Already right
 
 - Built with relative addresses (`base: './'`), so it runs from any folder, a native app's too.
-- Everything ships inside; no outside servers, tracking or accounts.
+- Everything ships inside but the leaderboard; no tracking or accounts.
 - One place for input, saving and lifecycle. Notches and rounded corners are allowed for in the styles.
 - Icons are remade at any size from the paintings by `art/tools/make_icons.py`.
 
@@ -43,8 +43,11 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
   An iPhone build needs a Mac or a cloud build service.
 - **Accounts.** Apple charges yearly and Google once. The owner opens both accounts and holds the passwords and
   signing keys. Keys never go in this repo.
-- **Gifts inside an app.** Both stores have rules on taking money outside their own payments, Apple's the stricter. Read
-  the current ones before the button ships in an app; it may have to be left out or go through the store.
+- **Tips.** Apple's rules (3.1.1) name in-app purchase as the way to tip a developer, and have turned away links to outside
+  tip pages. Links are allowed in the US only. Google's rules point the same way. So tips go through the stores, which
+  keep a share. Read both rules again before release.
+- **Privacy text.** Both stores want one, on the web, even for a game that keeps this little. What to say is under
+  "What is kept" in `docs/leaderboard.md`.
 - **Rights.** See the end of `docs/art-and-sound.md`: the songs and four sounds are from Pixabay, and each one's page is still to be noted.
 - **Store page.** Name, short text, pictures from a phone, age rating, privacy answers.
 
