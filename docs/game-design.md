@@ -133,7 +133,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - The **Market** has no page. Once it stands, a work the player could pay for with gold in place of the missing
   wood and stone shows Trade. That buys just what is missing, and the same button then builds. Prestige is
   never sold.
-- Nine **heroes** differ in looks only. Each needs a building, then costs gold (the first two) or prestige.
+- Nine **heroes** differ in looks only. Each needs a building, then costs prestige, the flags of the
+  Royal Arches. Gold recruits nobody. The first arch is mostly by platform 8, so the first friend comes soon.
   Those not yet recruited are black silhouettes.
 - The Holy Grail Beacon costs nothing and waits for the Grail. It lights the Grail over the great hall.
 - Red counts on the People and town buttons say how many things can be done there now. Back always leads to

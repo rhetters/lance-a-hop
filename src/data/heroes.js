@@ -11,12 +11,12 @@ export const HEROES = [
     skin: { color: '#D9432B', grip: [0.19, 0.33, 0.317], arm: [[0.012, 0.375, 0.17], [0.05, 0.325, 0.235], [0.127, 0.325, 0.291]], shoulder: [0.06, 0.37, -0.14], swing: [20, 5] },
   },
   {
-    id: 'galahop', name: 'Sir Gala-hop', needs: 'tiltyard', cost: { gold: 15 },
+    id: 'galahop', name: 'Sir Gala-hop', needs: 'tiltyard', cost: { prestige: 1 },
     skin: { color: '#2F8A4A',
       grip: [0.245, 0.235, 0.3], arm: [[0.03, 0.355, 0.2], [0.08, 0.27, 0.265], [0.179, 0.249, 0.286]], shoulder: [-0.02, 0.36, -0.17], swing: [20, 0] },
   },
   {
-    id: 'percivault', name: 'Sir Perci-vault', needs: 'smithy', cost: { gold: 40 },
+    id: 'percivault', name: 'Sir Perci-vault', needs: 'smithy', cost: { prestige: 2 },
     skin: { color: '#7A4A2A',
       grip: [-0.05, 0.17, 0.3], arm: [[-0.05, 0.39, 0.2], [-0.05, 0.29, 0.25], [-0.05, 0.218, 0.28]], shoulder: [-0.05, 0.37, -0.22] },
   },

@@ -151,7 +151,8 @@ test('recruiting needs the building and the price, and fills the party while the
   bank(s, rich);
   assert.equal(readyPeople(s), 3);
   assert.equal(recruit(s, 'galahop').ok, true);
-  assert.equal(s.gold, rich.gold - heroById('galahop').cost.gold);
+  assert.equal(s.prestige, rich.prestige - heroById('galahop').cost.prestige);
+  assert.equal(s.gold, rich.gold, 'people are never paid for in gold');
   assert.deepEqual(s.party, ['lance', 'galahop']);
   recruit(s, 'percivault');
   assert.deepEqual(s.party, ['lance', 'galahop'], 'two places in a Village');

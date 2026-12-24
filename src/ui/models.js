@@ -7,7 +7,7 @@ import { coachStops, wanting, buildingState, heroState, nextTier, rankOpen, canA
 // What the player has met so far.
 export function purseShown(store) {
   const has = (id) => store.built.includes(id);
-  return ['gold', ...['wood', 'stone', 'prestige'].filter((r) => store[r] > 0 || { wood: has('woodworks'), stone: has('stoneworks'), prestige: store.tier > 1 }[r])];
+  return ['gold', ...['wood', 'stone', 'prestige'].filter((r) => store[r] > 0 || { wood: has('woodworks'), stone: has('stoneworks'), prestige: has('tiltyard') || store.tier > 1 }[r])];
 }
 
 // Leads a new player by the hand, once to the first building and once to the first recruit.

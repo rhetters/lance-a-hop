@@ -505,6 +505,7 @@
 }
 
 /* Each page shows only what is spent there. */
+.on-people #purse-gold,
 .on-people #purse-wood,
 .on-people #purse-stone,
 .on-village #purse-prestige {
