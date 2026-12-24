@@ -4,7 +4,7 @@ import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { QUEST, ROYAL, WORLD } from '../src/config.js';
 import { HEROES, BUILDINGS, TIERS, STEPS, heroById, buildingById, pickupKind, gatherFrom } from '../src/heroes.js';
-import { bank, build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, partySize, worksList, trade, tradePrice, wanting, sells } from '../src/sim/progress.js';
+import { bank, build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, partySize, worksList, trade, wanting } from '../src/sim/progress.js';
 import { hopTo, distanceToNext } from './helpers.js';
 
 const rich = { gold: 9999, wood: 9999, stone: 9999, prestige: 999 };
@@ -200,29 +200,25 @@ test('the Beacon waits for the Grail and then costs nothing', () => {
   assert.deepEqual(buildable(save), []);
 });
 
-test('the Market sells only what can already be gathered, for the gold it names', () => {
-  const s = { ...fresh(), gold: 100 };
-  assert.equal(trade(s, { wood: 5 }).reason, 'goods');
-  s.built.push('woodworks', 'market');
-  assert.equal(sells(s, 'wood') && !sells(s, 'stone'), true);
-  assert.equal(trade(s, { stone: 5 }).reason, 'goods');
-  assert.equal(trade(s, { wood: 5 }).ok, true);
-  assert.deepEqual([s.gold, s.wood], [100 - tradePrice({ wood: 5 }), 5]);
-  assert.equal(trade(s, { wood: 500 }).reason, 'cost');
-  assert.equal(trade(s, {}).ok, false);
-  assert.deepEqual([s.gold, s.wood], [90, 5]);
+test('the Market sells a work just what it lacks, and then it can be built', () => {
+  const s = { ...fresh(), tier: 2, gold: 400, wood: 3, built: ['woodworks', 'stoneworks', 'tiltyard'] };
+  assert.equal(trade(s, 'smithy').ok, false, 'not before the Market stands');
+  s.built.push('market');
+  assert.equal(trade(s, 'vault').reason, 'goods', 'not for a work that is not open yet');
+  assert.deepEqual(trade(s, 'smithy'), { ok: true, goods: { wood: 9, stone: 6 }, price: 36 });
+  assert.deepEqual([s.gold, s.wood, s.stone], [364, 12, 6]);
+  assert.equal(trade(s, 'smithy').reason, 'goods', 'nothing more is wanted');
+  assert.equal(build(s, 'smithy').ok, true);
 });
 
-test('what a work wants for can be bought to the piece, and then it can be built', () => {
-  const s = { ...fresh(), tier: 2, gold: 400, wood: 3, built: ['woodworks', 'stoneworks', 'tiltyard'] };
-  assert.deepEqual(wanting(s), []);
-  s.built.push('market');
-  const smithy = wanting(s).find((w) => w.id === 'smithy');
-  assert.deepEqual(smithy.goods, { wood: 9, stone: 6 });
-  assert.equal(smithy.enough, true);
-  assert.equal(trade(s, smithy.goods).ok, true);
+test('there is no trade without gold left over for the work itself', () => {
+  const s = { ...fresh(), tier: 2, gold: 91, built: ['woodworks', 'stoneworks', 'market'] };
+  assert.equal(trade(s, 'smithy').reason, 'cost');
+  assert.equal(s.gold, 91);
+  s.gold = 92;
+  assert.equal(trade(s, 'smithy').ok, true);
   assert.equal(build(s, 'smithy').ok, true);
-  assert.deepEqual([s.wood, s.stone], [0, 0]);
+  assert.equal(s.gold, 0);
 });
 
 // A first run that ends with the Grail must be worth it: the gold goes a long way at once.
@@ -231,7 +227,7 @@ test('the gold of a Grail won on the first run builds the town up to a City', ()
   for (const id of STEPS) {
     const rank = id.startsWith('rank');
     const want = wanting(s).find((w) => w.id === id);
-    if (want && !trade(s, want.goods).ok) break;
+    if (want && !trade(s, id).ok) break;
     if (!(rank ? upgradeTier(s) : build(s, id)).ok) break;
   }
   assert.ok(s.tier >= 3, `a ${TIERS[s.tier].name}`);

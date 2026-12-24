@@ -53,7 +53,7 @@ export const HEROES = [
 // on the same plot. `note` says what it brings.
 export const BUILDINGS = [
   { id: 'woodworks', name: 'Woodworks', tier: 0, cost: { gold: 15 }, note: 'Wood appeareth on thy quests' },
-  { id: 'market', name: 'Market', tier: 0, cost: { gold: 10 }, needs: 'woodworks', note: 'Gold buyeth wood and stone' },
+  { id: 'market', name: 'Market', tier: 0, cost: { gold: 10 }, needs: 'woodworks', note: 'Gold buyeth what thy works lack' },
   { id: 'tiltyard', name: 'Tiltyard', tier: 1, cost: { wood: 4, gold: 15 } },
   { id: 'stoneworks', name: 'Stone Works', tier: 1, cost: { wood: 8, gold: 30 }, needs: 'woodworks', note: 'Stone appeareth on thy quests' },
   { id: 'lumbermill', name: 'Lumbermill', tier: 1, cost: { wood: 14, gold: 50 }, needs: 'woodworks', from: 'woodworks', note: 'Twice the wood' },

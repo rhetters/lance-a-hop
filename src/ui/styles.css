@@ -1982,43 +1982,11 @@ li:not(.is-riding) > .riding {
   color: #f2a08e;
 }
 
-/* The Market: how many on top, and the gold for them under it. */
-.works li > .act {
-  grid-column: 4;
-}
-
-.works .is-goods > .act {
-  grid-column: auto;
-  min-width: 70px;
-}
-
-.works .is-goods .pic {
-  padding: 11px 6px 11px 11px;
-}
-
-.is-order .who b {
-  font-size: 18px;
-}
-
-@media (max-width: 350px) {
-  .is-order .who b {
-    font-size: 16px;
-  }
-
-  .is-order .who span {
-    display: none;
-  }
-}
-
+/* A trade at the Market: the word, and the gold for it underneath. */
 .act.buys {
   flex-direction: column;
   gap: 3px;
   height: 52px;
-}
-
-.buys b {
-  font-size: 18px;
-  line-height: 15px;
 }
 
 .buys span {
@@ -2032,10 +2000,6 @@ li:not(.is-riding) > .riding {
 .buys .tok {
   width: 14px;
   height: 14px;
-}
-
-.buys:disabled .tok {
-  filter: grayscale(0.8);
 }
 
 /* Panels at the foot of the screen: results, pause, settings. All from the same painted pieces. */
