@@ -56,7 +56,7 @@ export function createScroll(el, handlers) {
 
   function rider({ rank, name, hero, party, score, hops, me }) {
     const { name: called, place } = nameOf(name);
-    const who = make('span', 'champion', make('b', '', called), make('small', '', place), ...(party?.length === 1 ? [make('small', 'alone', 'Rode alone')] : []));
+    const who = make('span', 'champion', make('b', '', called), make('small', '', place));
     const won = make('span', 'won-gold', make('b', '', tok('gold'), String(score)), make('small', '', `Platform ${hops}`));
     return make('li', me ? 'is-me' : '', make('b', 'rank', String(rank)), band(party || [hero]), who, won);
   }

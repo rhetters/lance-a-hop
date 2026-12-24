@@ -17,7 +17,7 @@ One board for everyone, on the "Leaderboard" page of the Hear ye scroll: this we
   Two players may pick the same one. Lists only grow at the end, because a name is saved as three numbers.
 - **Joining is a choice.** Until a player takes a name, nothing leaves the phone. "Remove my name" wipes their line.
 - **Quests begun by coach** (`sim.start` above 0) are never sent.
-- **The party** of each best quest is drawn beside the name, its leader in front, and a quest ridden alone says so. The server
+- **The party** of each best quest is drawn beside the name, its leader in front. The server
   checks that as many are named as rode. Lines from before 2026-12-25 do not say, and show only the hero.
 - **Offline**, the best unsent quest waits in the save.
 - **What is kept:** a hash of a random secret made on the device, the picked name, who was in the party, scores, platforms. No email,
