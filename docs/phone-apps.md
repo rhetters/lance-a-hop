@@ -43,7 +43,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
   signing keys. Keys never go in this repo.
 - **Gifts inside an app.** Both stores have rules on taking money outside their own payments, Apple's the stricter. Read
   the current ones before the button ships in an app; it may have to be left out or go through the store.
-- **Rights.** See the end of `docs/art-and-sound.md`: the songs and four sounds need their source confirmed.
+- **Rights.** See the end of `docs/art-and-sound.md`: the songs and four sounds are from Pixabay, and each one's page is still to be noted.
 - **Store page.** Name, short text, pictures from a phone, age rating, privacy answers.
 
 ## To check on real phones

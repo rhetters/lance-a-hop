@@ -34,9 +34,9 @@ The tools need Python 3 with Pillow and numpy. Run them from the root of the rep
 | File in `src/assets/sounds` | From |
 |---|---|
 | `coin-1`, `coin-2`, `coins-few`, `coins-bag`, `coins-spend` | Recordings by CB Sound Design, "Essential Sounds Vol.01 Coins", in the Sonniss GDC 2023 bundle. Cut by `art/tools/make_coin_sounds.py` from the originals, which are not in the repo |
-| `long-fall`, `chime`, `tada`, `big-bubble` | Files supplied by the owner |
+| `long-fall`, `chime`, `tada`, `big-bubble` | Pixabay, chosen by the owner |
 
-All other effects are made in code in `src/audio/audio.js`. Songs are the owner's; how to name and add one is in
+All other effects are made in code in `src/audio/audio.js`. Songs were chosen by the owner on Pixabay; how to name and add one is in
 `src/assets/music/README.md`.
 
 ## Licences
@@ -47,5 +47,5 @@ All other effects are made in code in `src/audio/audio.js`. Songs are the owner'
 - **Fonts:** Grenze, Grenze Gotisch and Alegreya Sans, all SIL Open Font License 1.1. The texts are beside them in
   `src/assets/fonts` and stay there.
 - **three.js:** MIT.
-- **Before a store release**, confirm with the owner where the four supplied sounds and the songs came from, and
-  that they may be used in a published app. Nothing in the repo records it.
+- **Songs and the four other sounds:** from Pixabay, as the owner said on 2026-12-24. Before a store release, read
+  the current Pixabay licence, and note each song's page and author here: a store or a video site may ask for proof.
