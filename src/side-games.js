@@ -1,7 +1,7 @@
 // The side quests there are: what each says, how it sounds, and which rules and which field it has.
 import { JOUST, VILLAGE } from './data/side-quests.js';
 import { HEROES } from './data/heroes.js';
-import { createVillageRun, worth } from './sim/save-village.js';
+import { createVillageRun } from './sim/save-village.js';
 import { createJoust } from './sim/joust.js';
 import { VillageField } from './render/village-field.js';
 import { JoustField } from './render/joust-field.js';
@@ -16,7 +16,6 @@ export const GAMES = {
     rules: createVillageRun,
     makeField: (view) => new VillageField(view),
     charge: (run) => (run.reach || 0) / VILLAGE.far,
-    onFire: (run) => worth(run.streak) === VILLAGE.pay.most,
     hear(e, { audio, field, ui }) {
       if (e.type === 'throw') audio.release(0.6);
       if (e.type === 'hit') {
@@ -46,7 +45,6 @@ export const GAMES = {
     makeField: (view) => new JoustField(view),
     rivals: rivalsOf,
     charge: (run) => run.force(),
-    onFire: (run) => run.streak >= JOUST.pay.most,
     // How often the hero may still fall, shown like the party on the road.
     start(hero, ui) {
       ui.setRiders(Array(JOUST.falls).fill(hero.id), 0, 0, 0);

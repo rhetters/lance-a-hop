@@ -16,8 +16,9 @@ const TUCK = 0.3;
 const WRIST = 0.42;
 // Lowered in the lists: near level, clear of the turf, and a little towards the rival's lane.
 const COUCHED = { low: -0.06, right: 0.2 };
-// A blow in the lists, in seconds: up and towards the rival on the right, held there, and back to rest.
-const STRIKE = { up: 0.09, till: 0.42, right: 0.55 };
+// A blow in the lists, in seconds: thrust up, held there, and back to rest. The point goes over the rail
+// and not through it, so it rises steeply and leans to the rival's side only a little.
+const STRIKE = { up: 0.09, till: 0.42, slope: 0.85, aside: 0.22, reach: 0.2 };
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 
 function easeOutBack(t, s = 1.6) {
@@ -173,8 +174,8 @@ export class Knight {
     this.root.rotation.set(0, this.facingAngle, 0);
     if (this.strikeT < STRIKE.till && !fall) {
       // The whole body goes with it.
-      const u = Math.min(1, this.strikeT / STRIKE.up) * Math.min(1, (STRIKE.till - this.strikeT) / 0.16);
-      this.root.rotation.y -= 0.3 * u;
+      const u = this.blow();
+      this.root.rotation.y -= 0.55 * (this.weapon.aside ?? STRIKE.aside) * u;
       this.body.rotation.z = -0.2 * u;
     }
     if (sim.mode === 'grail') this.rejoice(sim.modeTime);
@@ -325,7 +326,7 @@ export class Knight {
   // The hand rides on the body through every squash and lean, and the lance stays in it.
   updateLance(sim, dt, now) {
     const d = this.tmpDir;
-    const { length, hold, rest, fly, strike = 0.42 } = this.weapon;
+    const { length, hold, rest, fly, strike = STRIKE.slope, aside = STRIKE.aside } = this.weapon;
     const low = this.tilting ? COUCHED.low : this.weapon.low;
     let rate = 9;
     if (sim.mode === 'charging') {
@@ -339,7 +340,7 @@ export class Knight {
       d.set(Math.cos(pitch), Math.sin(pitch), this.lowerFrom.z * (1 - c) + (this.tilting ? COUCHED.right * c : 0)).normalize();
       rate = 1000;
     } else if (this.strikeT < STRIKE.till && !isDown(sim)) {
-      d.set(1, Math.tan(strike), STRIKE.right).normalize();
+      d.set(1, Math.tan(strike), aside).normalize();
       rate = 34;
     } else if (sim.fall && isDown(sim)) {
       // On the back it still points at the sky. On the face it drops flat beside the hero.
@@ -359,7 +360,7 @@ export class Knight {
     if (this.model) this.poseArm();
     else this.hand.copy(this.grip);
     this.hand.multiply(this.body.scale).applyQuaternion(this.body.quaternion);
-    this.lanceButt.copy(this.hand).addScaledVector(this.lanceDir, -hold);
+    this.lanceButt.copy(this.hand).addScaledVector(this.lanceDir, STRIKE.reach * this.blow() - hold);
     this.lance.position.copy(this.lanceButt);
     this.lance.quaternion.setFromUnitVectors(Y_AXIS, this.lanceDir);
     if (this.pennon) {
@@ -369,6 +370,12 @@ export class Knight {
       v.applyQuaternion(this.tmpQuat.copy(this.lance.quaternion).invert());
       this.pennon.rotation.y = Math.atan2(-v.x, -v.z) + 0.3 * Math.sin(now * 0.9);
     }
+  }
+
+  // How far out the blow is, 0 to 1.
+  blow() {
+    if (this.strikeT >= STRIKE.till) return 0;
+    return Math.min(1, this.strikeT / STRIKE.up) * Math.min(1, (STRIKE.till - this.strikeT) / 0.16);
   }
 
   setRally(amount, dt) {

@@ -7,6 +7,9 @@ export function createPeoplePage(el, handlers) {
   let model = null;
   // Who has been picked to join a full party, until it is said whose place they take.
   let joining = '';
+  // Who has just been recruited. The row says so for a while.
+  let welcome = '';
+  let timer = 0;
 
   function draw() {
     const { rows, slots, have, beckon } = model;
@@ -45,6 +48,10 @@ export function createPeoplePage(el, handlers) {
       let line = r.place >= 0 ? `Rideth ${PLACE[r.place]}` : 'At thy service';
       if (r.state === 'locked') line = `Requireth the ${r.building}`;
       else if (!joined) line = 'Would join thee';
+      if (r.id === welcome) {
+        li.classList.add('is-welcome');
+        line = r.place >= 0 ? 'Rideth with thee' : 'Hath joined thee';
+      }
       li.append(picture(`hero-${r.id}`, !joined), words(r.name, line));
       if (r.place >= 0) {
         // The whole line is the button.
@@ -81,11 +88,21 @@ export function createPeoplePage(el, handlers) {
   }
 
   return {
-    render(next) {
+    render(next, recruited = '') {
       model = next;
+      if (recruited) {
+        welcome = recruited;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          welcome = '';
+          draw();
+        }, 3000);
+      }
       draw();
     },
     forget() {
+      clearTimeout(timer);
+      welcome = '';
       joining = '';
     },
   };

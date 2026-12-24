@@ -1,5 +1,6 @@
 // Screens, HUD and sheets. The game talks to this module only through the API it returns.
 
+import { RALLY } from '../data/config.js';
 import { art } from '../assets/art.js';
 import { createMenuStage } from './menu-stage.js';
 import { hasMap } from './map-spots.js';
@@ -26,6 +27,7 @@ export function createUI(handlers) {
     notice: $('notice'),
     streak: $('streak'),
     streakValue: $('streak-value'),
+    streakWord: $('streak-word'),
     scoreCoin: $('score-coin'),
     riders: $('riders'),
     lesson: $('lesson'),
@@ -79,7 +81,8 @@ export function createUI(handlers) {
   const map = createMap(el, handlers);
   const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'));
   let shownScore = -1;
-  let shownStreak = -1;
+  let shownStreak = 0;
+  let streakTimer = 0;
   let shownHops = -1;
   let signTimer = 0;
   let toastTimer = 0;
@@ -179,7 +182,7 @@ export function createUI(handlers) {
         this.teach('');
         show(el.riders, false);
         show(el.streak, false);
-        shownStreak = -1;
+        shownStreak = 0;
       }
     },
 
@@ -291,13 +294,25 @@ export function createUI(handlers) {
 
     showNotice: scroll.open,
 
-    setStreak(n, rally) {
+    // Shown from two in a row, and on fire from five or while the gold is doubled. Once broken, the last
+    // number stays a while and fades, for those whose eyes were on the hero.
+    setStreak(n, rally = false) {
       const v = n >= 2 ? n : 0;
-      el.streak.classList.toggle('rally', !!rally);
+      if (v) el.streak.classList.toggle('is-fire', rally || v >= RALLY.trigger);
       if (v === shownStreak) return;
+      const had = shownStreak > 0;
       shownStreak = v;
-      show(el.streak, v >= 2);
-      el.streakValue.textContent = String(v);
+      if (!v && !had) return;
+      clearTimeout(streakTimer);
+      show(el.streak, true);
+      el.streak.classList.toggle('is-over', !v);
+      el.streakWord.textContent = v ? 'Streak' : 'Ended at';
+      if (v) {
+        el.streakValue.textContent = String(v);
+        el.streakValue.style.animation = 'none';
+        void el.streakValue.offsetWidth;
+        el.streakValue.style.animation = '';
+      } else streakTimer = setTimeout(() => show(el.streak, false), 3000);
     },
 
     setInk(ink) {

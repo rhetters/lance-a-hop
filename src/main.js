@@ -356,8 +356,7 @@ const ui = createUI({
     audio.welcome();
     applyParty();
     showPurse();
-    ui.toast(`${heroById(id).name} ${store.party.includes(id) ? 'rideth with thee' : 'hath joined thee'}`);
-    ui.renderPeople(peopleModel(store));
+    ui.renderPeople(peopleModel(store), id);
   },
   onLead(id) {
     if (!rideFirst(store, id)) return;
@@ -682,8 +681,8 @@ function frame(now) {
   teach();
   ui.setScore(screen === 'side' ? side.gold() : sim.score.total);
   ui.setHops(screen === 'side' ? 0 : sim.reached);
-  if (screen === 'side') ui.setStreak(...side.streak());
-  else ui.setStreak(screen === 'play' ? sim.score.streak : 0, sim.score.rallyLeft > 0);
+  if (screen === 'side') ui.setStreak(side.streak());
+  else if (screen === 'play') ui.setStreak(sim.score.streak, sim.score.rallyLeft > 0);
   const ink = view.inkOver(world);
   if (ink !== lastInk) {
     ui.setInk(ink);

@@ -32,6 +32,8 @@
   .spot img,
   .side small:not([hidden]),
   .coin.bump,
+  .streak b,
+  .streak.is-fire b::before,
   #score.bump {
     animation: none;
   }

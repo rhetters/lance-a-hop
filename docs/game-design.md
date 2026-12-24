@@ -92,8 +92,8 @@ minute than a good quest, so the road stays the best living. The button comes to
   lance and fills the ring with gold as force gathers, but the arm tires. Letting go strikes: the rival must be in the
   ring, and the ring mostly full. A near thing only grazes, and too soon or too late throws the hero. Three falls end
   it. The rivals ride faster and faster, and from the third on may spur their horses on the way.
-- The ring turns green while letting go would be a perfect hit. On the strike every hero's weapon swings up and to
-  the right, at the rival.
+- The ring turns green while letting go would be a perfect hit. On the strike every hero's weapon is thrust
+  steeply up and a little to the right, over the rail.
 - Its gold: 2 for a rival thrown, or 4 if perfectly, times how many in a row, up to five times. Throwing all eight
   adds 15. It lasts half a minute. Simulated, a beginner makes about 15, a middling player 36 to 55, a sharp one 90
   to 120, a flawless one 135. Numbers: `JOUST` in the same file.
@@ -138,6 +138,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   is tried at once; only where the browser forbids it does "Tap to enter" come first.
 - **During a quest**: gold and platform at the top middle with the streak under them, pause and map top left with
   the party's faces under them, purse top right. Nothing else.
+  The streak shows from two in a row, burns from five, and once broken stays three seconds as it fades.
 - **The first lesson**: a pressing hand until three good landings. A finger that drags is told to hold still.
   Nothing else in the game is explained by a tutorial.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.

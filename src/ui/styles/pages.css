@@ -367,6 +367,19 @@
   color: #f7cf6a;
 }
 
+/* Newly recruited: the row itself says so. */
+.is-welcome .who span {
+  color: #ffd84f;
+  font-weight: 800;
+  font-size: 18px;
+  transform-origin: 0 50%;
+  animation: welcome 420ms var(--spring);
+}
+
+@keyframes welcome {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
 .works .is-locked .who,
 .is-locked .price {
   opacity: 0.66;

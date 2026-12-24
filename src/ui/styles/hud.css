@@ -184,22 +184,84 @@
   100% { opacity: 0; clip-path: inset(-10% -2%); transform: translateY(-14px); }
 }
 
+/* Perfect landings in a row: in the gold of the score, so that it reads over any ground. */
 .streak {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-top: 2px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: #fff6d2;
+  -webkit-text-stroke: 5px #4a240b;
+  paint-order: stroke fill;
+  font-family: var(--name);
   font-weight: 700;
-  font-size: 17px;
+  white-space: nowrap;
 }
 
-.streak b {
-  font-weight: 800;
+.streak small {
   font-size: 22px;
 }
 
-.streak.rally b {
-  color: var(--tabard);
+.streak b {
+  position: relative;
+  min-width: 34px;
+  font-size: 44px;
+  font-variant-numeric: lining-nums;
+  -webkit-text-stroke-width: 7px;
+  animation: streak-up 320ms var(--spring);
+}
+
+@keyframes streak-up {
+  0% { scale: 1; }
+  40% { scale: 1.45; }
+  100% { scale: 1; }
+}
+
+/* On fire. */
+.streak.is-fire b {
+  color: #ffe34f;
+  font-size: 50px;
+}
+
+.streak.is-fire b::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -4px;
+  width: 66px;
+  height: 92px;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  background: url('../../assets/art/flame.svg') center / 100% 100% no-repeat;
+  animation: flicker 460ms ease-in-out infinite alternate;
+}
+
+@keyframes flicker {
+  0% { transform: scale(0.94, 0.9) skewX(-3deg); }
+  45% { transform: scale(1.03, 1.02) skewX(2deg); }
+  100% { transform: scale(0.97, 1.08) skewX(4deg); }
+}
+
+/* Broken: it stands still long enough to be read, and then goes. */
+.streak.is-over {
+  animation: streak-over 3s ease-in forwards;
+}
+
+.streak.is-over b {
+  color: #fff6d2;
+  animation: none;
+}
+
+.streak.is-over b::before {
+  content: none;
+}
+
+@keyframes streak-over {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 /* The party on the road, under the shield: who rides now, who waits, who has fallen. */

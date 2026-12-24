@@ -121,7 +121,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
 
     gold: () => run.gold,
     charge: () => game.charge(run),
-    streak: () => (on ? [run.streak, game.onFire(run)] : [0, false]),
+    streak: () => (on ? run.streak : 0),
     // Not yet in the purse.
     owed: () => (on ? run.gold : 0),
     // For looking closer, on the dev server.
