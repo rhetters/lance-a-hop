@@ -11,15 +11,14 @@ import { weaponFor } from './weapons.js';
 const LOGS = 12;
 const LANCES = 5;
 const CHIPS = 8;
-const DOTS = 18;
 const LOG = { r: 0.44, long: 2.1 };
 const HUT = 2.7;
 // How far up the screen the huts stand.
 const FOOT = 0.09;
 
 // A log cut from a platform's sheet: bark on the right half, rings for the two ends on the left.
-function logGeometry(long) {
-  const g = new THREE.CylinderGeometry(LOG.r, LOG.r, long, 18, 1);
+export function logGeometry(long, r = LOG.r) {
+  const g = new THREE.CylinderGeometry(r, r, long, 18, 1);
   const uv = g.attributes.uv;
   const ends = 19 * 2;
   for (let i = 0; i < uv.count; i++) {
@@ -29,30 +28,9 @@ function logGeometry(long) {
   return g;
 }
 
-function flameTexture() {
-  const c = document.createElement('canvas');
-  c.width = 96;
-  c.height = 144;
-  const g = c.getContext('2d');
-  for (const [colour, k] of [['#7a1f0c', 1], ['#e04a1c', 0.92], ['#ff9a2a', 0.66], ['#ffe98a', 0.36]]) {
-    const [w, h, x, y] = [40 * k, 132 * k, 48, 140 - (1 - k) * 12];
-    g.fillStyle = colour;
-    g.beginPath();
-    g.moveTo(x + 6 * k, y - h);
-    g.bezierCurveTo(x + w * 0.35, y - h * 0.62, x + w * 1.25, y - h * 0.42, x + w * 0.8, y - h * 0.1);
-    g.quadraticCurveTo(x, y + 6, x - w * 0.8, y - h * 0.1);
-    g.bezierCurveTo(x - w * 1.25, y - h * 0.4, x - w * 0.25, y - h * 0.56, x + 6 * k, y - h);
-    g.fill();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 export class VillageField extends Field {
   constructor(view) {
     super(view);
-    this.fire = new THREE.MeshBasicMaterial({ map: flameTexture(), transparent: true, depthWrite: false, side: THREE.DoubleSide });
     this.dress();
     this.makeHuts();
     this.makeLogs();
@@ -60,14 +38,6 @@ export class VillageField extends Field {
     this.lances = [];
     this.stuck = [];
     this.resize();
-  }
-
-  flame(parent) {
-    const mesh = new THREE.Mesh(this.quad, this.fire);
-    mesh.quaternion.copy(this.facing);
-    mesh.renderOrder = 4;
-    parent.add(mesh);
-    return mesh;
   }
 
   // Trees and rocks keep to the sides, out of the way of the logs. Flowers grow anywhere.
@@ -93,11 +63,7 @@ export class VillageField extends Field {
       const shade = this.shade();
       put(shade.position, x + 0.2, 0.015, 0.3);
       shade.scale.set(3, 1, 3);
-      const flames = [[-0.62, 0.35, 1], [0.35, 0.5, 1.25], [0.02, 1.35, 0.9]].map(([dx, dy, size], i) => {
-        const mesh = this.flame(this.scene);
-        put(mesh.position, x + dx, 0, 0).addScaledVector(this.up, dy).addScaledVector(this.near, 0.4);
-        return { mesh, size, i };
-      });
+      const flames = this.hutFire(x, 0);
       return { ...it, flames, burning: 0 };
     });
   }
@@ -121,26 +87,6 @@ export class VillageField extends Field {
       this.scene.add(mesh);
       return { mesh, left: 0, v: new THREE.Vector3(), spin: new THREE.Vector3() };
     });
-  }
-
-  makeAim() {
-    const flat = (geo, colour, opacity, order) => {
-      const m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity, depthWrite: false, fog: false }));
-      m.renderOrder = order;
-      return m;
-    };
-    this.aim = new THREE.Group();
-    this.aim.add(
-      flat(new THREE.RingGeometry(0.76, 1.09, 48), '#4a240b', 0.75, 2),
-      flat(new THREE.RingGeometry(0.82, 1.03, 48), '#ffd65a', 1, 3),
-      flat(new THREE.CircleGeometry(0.82, 40), '#ffe98a', 0.28, 2),
-    );
-    this.scene.add(this.aim);
-    this.dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.11, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff6d6', transparent: true, depthWrite: false, fog: false }), DOTS);
-    this.dots.renderOrder = 2;
-    this.dots.frustumCulled = false;
-    this.scene.add(this.dots);
-    this.m = new THREE.Matrix4();
   }
 
   // The hero's own weapon, to be thrown.
@@ -211,11 +157,6 @@ export class VillageField extends Field {
     }
   }
 
-  lick(f, now, seed) {
-    const beat = 1 + 0.16 * Math.sin(now * 13 + seed * 2.1) + 0.08 * Math.sin(now * 23 + seed);
-    f.mesh.scale.set(f.size * 0.62 * (2 - beat), f.size * beat, 1);
-  }
-
   drawLogs(run, now) {
     for (const slot of this.logs) if (!run.logs.some((l) => l.id === slot.id)) slot.id = -1;
     for (const log of run.logs) {
@@ -279,28 +220,12 @@ export class VillageField extends Field {
     }
   }
 
-  drawAim(run) {
-    const on = run.reach !== null;
-    this.aim.visible = this.dots.visible = on;
-    if (!on) return;
-    const { x, d } = run.aim();
-    put(this.aim.position, x, 0.04, d);
-    const long = d - VILLAGE.stand;
-    for (let i = 0; i < DOTS; i++) {
-      const u = (i + 1) * 1.15 + 0.2;
-      const shown = u < long - 1.1;
-      put(this.v, (x * u) / Math.max(0.1, long), shown ? 0.04 : -5, VILLAGE.stand + u);
-      this.dots.setMatrixAt(i, this.m.makeTranslation(this.v));
-    }
-    this.dots.instanceMatrix.needsUpdate = true;
-  }
-
   render(run, dt, now) {
     this.shape();
     run.huts.forEach((h, i) => {
       const hut = this.huts[i];
       hut.burning = h.stands ? 0 : Math.min(1, hut.burning + dt * 2.5);
-      hut.mesh.material.color.setRGB(1 - 0.8 * hut.burning, 1 - 0.86 * hut.burning, 1 - 0.88 * hut.burning);
+      this.char(hut, hut.burning);
       for (const f of hut.flames) {
         f.mesh.visible = !h.stands;
         this.lick({ mesh: f.mesh, size: f.size * (0.4 + 0.6 * hut.burning) }, now, i * 5 + f.i);
@@ -319,7 +244,7 @@ export class VillageField extends Field {
     put(this.heroShade.position, 0, 0.02, VILLAGE.stand);
     this.heroShade.scale.set(1.5, 1, 1.5);
 
-    this.drawAim(run);
+    this.drawAim(run.reach === null ? null : run.aim(), VILLAGE.stand);
     this.drawLances(run, dt);
     for (const c of this.chips) {
       c.left -= dt;

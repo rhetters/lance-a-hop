@@ -294,11 +294,11 @@ export function createUI(handlers) {
 
     showNotice: scroll.open,
 
-    // Shown from two in a row, and on fire from five or while the gold is doubled. The number warms from
+    // Shown from two in a row, and on fire from five. The number warms from
     // white to flame until ten. Once broken it stays as it was while first the fire and then the words fade.
-    setStreak(n, rally = false) {
+    setStreak(n) {
       const v = n >= 2 ? n : 0;
-      if (v) el.streak.classList.toggle('is-fire', rally || v >= RALLY.trigger);
+      if (v) el.streak.classList.toggle('is-fire', v >= RALLY.trigger);
       if (v === shownStreak) return;
       const had = shownStreak > 0;
       shownStreak = v;

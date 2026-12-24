@@ -46,7 +46,7 @@ Two things flow the other way: the picture tells the simulation where solid thin
 | Flying coins and counters | `src/ui/coins.js` |
 | How a screen looks | its file in `src/ui/styles/` |
 | The map and the coach | `src/ui/map-page.js`; fares in `src/data/heroes.js`, rules in `src/sim/progress.js` |
-| Side quests | `src/side-quest.js` runs them and `src/side-games.js` lists them; numbers `src/data/side-quests.js`, rules `src/sim/save-village.js` and `joust.js`, pictures `src/render/village-field.js` and `joust-field.js` on the shared `field.js` |
+| Side quests | `src/side-quest.js` runs them and `src/side-games.js` lists them; numbers `src/data/side-quests.js`, rules `src/sim/save-village.js`, `joust.js` and `bucket-brigade.js`, pictures `src/render/village-field.js`, `joust-field.js` and `brigade-field.js` on the shared `field.js` |
 | A song's volume or key | `src/audio/tunes.js` |
 | A sound effect | `src/audio/audio.js` |
 | Anything saved | `DEFAULTS` and `clean` in `src/platform/save.js`, with a test |

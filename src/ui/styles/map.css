@@ -167,19 +167,20 @@
 /* The banner beside the hero when a stage has just been unlocked. */
 .spot em {
   position: absolute;
-  bottom: calc(var(--wide) * 0.03);
+  bottom: calc(var(--wide) * 0.01);
   right: calc(var(--wide) * 0.085);
   box-sizing: border-box;
   display: grid;
   place-content: center;
   width: calc(var(--wide) * 0.47);
-  height: calc(var(--wide) * 0.175);
-  padding-bottom: calc(var(--wide) * 0.025);
+  height: calc(var(--wide) * 0.21);
+  /* The face of the ribbon ends well above its tails. */
+  padding-bottom: calc(var(--wide) * 0.058);
   background: url('../../assets/art/ribbon-greet.webp') center / 100% 100% no-repeat;
   filter: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.5));
   color: var(--umber);
   font-style: normal;
-  font-size: calc(var(--wide) * 0.058);
+  font-size: calc(var(--wide) * 0.052);
   line-height: 1;
   text-align: center;
   white-space: nowrap;
@@ -193,8 +194,8 @@
 
 .spot em small {
   color: #a8321f;
-  font-size: calc(var(--wide) * 0.041);
-  line-height: 1.15;
+  font-size: calc(var(--wide) * 0.037);
+  line-height: 1.1;
 }
 
 @keyframes map-news {

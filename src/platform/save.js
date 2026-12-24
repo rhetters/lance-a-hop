@@ -17,6 +17,8 @@ const DEFAULTS = {
   villageBest: 0,
   // And from The Joust.
   joustBest: 0,
+  // And from Bucket Brigade.
+  brigadeBest: 0,
   // The farthest platform ever reached.
   farthest: 0,
   runs: 0,
@@ -79,7 +81,7 @@ function clean(data) {
   delete out.introSeen;
   delete out.villageCalls;
   delete out.seen;
-  for (const k of ['learned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  for (const k of ['learned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'wood', 'stone', 'prestige', 'tier']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   // Whoever played before the map told of it knows already.
   if (data?.stageSeen === undefined) out.stageSeen = farthestStage(out);
   out.tier = Math.min(out.tier, TIERS.length - 1);

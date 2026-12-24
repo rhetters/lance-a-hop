@@ -11,10 +11,32 @@ export const UP = new THREE.Vector3(0, 1, 0);
 const LEAST = 17;
 // The grass repeats after this much.
 const TILE = 10;
+// Along the line of a throw.
+const DOTS = 18;
 
 // From across the screen and up the hill to the world.
 export function put(out, x, y, d) {
   return out.set((x + d) * Math.SQRT1_2, y, (x - d) * Math.SQRT1_2);
+}
+
+function flameTexture() {
+  const c = document.createElement('canvas');
+  c.width = 96;
+  c.height = 144;
+  const g = c.getContext('2d');
+  for (const [colour, k] of [['#7a1f0c', 1], ['#e04a1c', 0.92], ['#ff9a2a', 0.66], ['#ffe98a', 0.36]]) {
+    const [w, h, x, y] = [40 * k, 132 * k, 48, 140 - (1 - k) * 12];
+    g.fillStyle = colour;
+    g.beginPath();
+    g.moveTo(x + 6 * k, y - h);
+    g.bezierCurveTo(x + w * 0.35, y - h * 0.62, x + w * 1.25, y - h * 0.42, x + w * 0.8, y - h * 0.1);
+    g.quadraticCurveTo(x, y + 6, x - w * 0.8, y - h * 0.1);
+    g.bezierCurveTo(x - w * 1.25, y - h * 0.4, x - w * 0.25, y - h * 0.56, x + 6 * k, y - h);
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 export class Field {
@@ -78,6 +100,71 @@ export class Field {
     const it = { mesh, look, w };
     this.standing.push(it);
     return it;
+  }
+
+  flame(parent) {
+    this.fire ||= new THREE.MeshBasicMaterial({ map: flameTexture(), transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(this.quad, this.fire);
+    mesh.quaternion.copy(this.facing);
+    mesh.renderOrder = 4;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  // Three flames on a hut that stands at (x, d).
+  hutFire(x, d) {
+    return [[-0.62, 0.35, 1], [0.35, 0.5, 1.25], [0.02, 1.35, 0.9]].map(([dx, dy, size], i) => {
+      const mesh = this.flame(this.scene);
+      put(mesh.position, x + dx, 0, d).addScaledVector(this.up, dy).addScaledVector(this.near, 0.4);
+      return { mesh, size, i };
+    });
+  }
+
+  // How burnt a hut looks, from 0 to 1.
+  char(hut, u) {
+    hut.mesh.material.color.setRGB(1 - 0.8 * u, 1 - 0.86 * u, 1 - 0.88 * u);
+  }
+
+  lick(f, now, seed) {
+    const beat = 1 + 0.16 * Math.sin(now * 13 + seed * 2.1) + 0.08 * Math.sin(now * 23 + seed);
+    f.mesh.scale.set(f.size * 0.62 * (2 - beat), f.size * beat, 1);
+  }
+
+  // Where a throw would come down, and the line to it.
+  makeAim() {
+    const flat = (geo, colour, opacity, order) => {
+      const m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity, depthWrite: false, fog: false }));
+      m.renderOrder = order;
+      return m;
+    };
+    this.aim = new THREE.Group();
+    this.aim.add(
+      flat(new THREE.RingGeometry(0.76, 1.09, 48), '#4a240b', 0.75, 2),
+      flat(new THREE.RingGeometry(0.82, 1.03, 48), '#ffd65a', 1, 3),
+      flat(new THREE.CircleGeometry(0.82, 40), '#ffe98a', 0.28, 2),
+    );
+    this.scene.add(this.aim);
+    this.dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.11, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff6d6', transparent: true, depthWrite: false, fog: false }), DOTS);
+    this.dots.renderOrder = 2;
+    this.dots.frustumCulled = false;
+    this.scene.add(this.dots);
+    this.m = new THREE.Matrix4();
+  }
+
+  // `at` is where a throw would come down, or null, and `stand` how far up the field the hero is.
+  drawAim(at, stand) {
+    this.aim.visible = this.dots.visible = !!at;
+    if (!at) return;
+    const { x, d } = at;
+    put(this.aim.position, x, 0.04, d);
+    const long = Math.hypot(x, d - stand);
+    for (let i = 0; i < DOTS; i++) {
+      const u = (i + 1) * 1.15 + 0.2;
+      const shown = u < long - 1.1;
+      put(this.v, (x * u) / Math.max(0.1, long), shown ? 0.04 : -5, stand + ((d - stand) * u) / Math.max(0.1, long));
+      this.dots.setMatrixAt(i, this.m.makeTranslation(this.v));
+    }
+    this.dots.instanceMatrix.needsUpdate = true;
   }
 
   // Pictures only know their shape once they are here.

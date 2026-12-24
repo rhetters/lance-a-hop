@@ -63,3 +63,31 @@ export const JOUST = {
   // for throwing them all.
   pay: { hit: 2, perfect: 2, most: 5, prize: 15 },
 };
+
+// Bucket Brigade: huts catch fire on every side. The hero turns from one burning hut to the next, a press
+// chooses the one he is facing, and holding throws the water farther.
+export const BRIGADE = {
+  huts: [[-2.9, 6.6], [2.9, 7.6], [0.1, 10], [-3, 12.2], [3.1, 13.4]],
+  stand: 2.6,
+  // Seconds until the last hut catches fire, and between one and the next, at first and at the end.
+  seconds: 36,
+  wait: 0.8,
+  gap: [2.2, 1],
+  // From the first spark until the hut is lost.
+  burn: [8.5, 6.2],
+  // How long the hero looks at each burning hut.
+  turn: [0.75, 0.55],
+  // The longest throw, and the seconds it takes to stretch that far. Then it comes back again.
+  far: 14,
+  reach: 1.05,
+  // The bucket is not full again until the water has come down, or a second throw would find the fire out.
+  flight: 0.32,
+  rearm: 0.36,
+  // How far off still wets the fire, and how far off puts it out however big it is.
+  hit: 1.6,
+  perfect: 0.65,
+  // What a bucket takes off a fire. A full one is 1.
+  douse: 0.5,
+  // Gold for each good throw goes up by one after so many in a row, up to `most`.
+  pay: { every: 2, most: 5, perfect: 1, hut: 5 },
+};

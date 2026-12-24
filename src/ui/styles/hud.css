@@ -206,38 +206,39 @@
 }
 
 .streak span {
+  box-sizing: border-box;
   display: grid;
   place-items: center;
-  width: 136px;
-  height: 34px;
-  padding-bottom: 5px;
+  width: 118px;
+  height: 38px;
+  /* The face of the ribbon ends well above its tails. */
+  padding-bottom: 10.5px;
   background: url('../../assets/art/ribbon-greet.webp') center / 100% 100% no-repeat;
   color: var(--umber);
-  font-size: 17px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 19px;
+  line-height: 1;
   filter: drop-shadow(0 2px 2px rgba(50, 25, 5, 0.4));
 }
 
-/* Two copies of the number, one for the outline and one for the colours. */
+/* Lettered like the platform's number. Two copies, one for the outline and one for the colours. */
 .streak b {
   display: grid;
-  margin-top: 1px;
-  font-size: calc(46px + 12px * var(--heat));
-  font-variant-numeric: lining-nums;
+  margin-top: -3px;
+  font-size: calc(27px + 5px * var(--heat));
+  line-height: 1.15;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .streak b::before,
 .streak b::after {
   content: attr(data-n);
   grid-area: 1 / 1;
-  padding: 0 6px;
+  padding: 0 4px;
 }
 
 .streak b::before {
-  color: #4a1a08;
-  -webkit-text-stroke: 8px #4a1a08;
-  text-shadow: 0 3px 0 #4a1a08;
+  color: #4a240b;
+  -webkit-text-stroke: 5px #4a240b;
 }
 
 .streak b::after {
@@ -256,16 +257,17 @@
   40% { scale: 1.4; }
 }
 
-/* Its top stays behind the banner, clear of the gold above. */
+/* One flame, a little wider with each landing. Its top stays behind the banner, clear of the gold above. */
 .blaze {
   position: absolute;
   z-index: -1;
   left: 50%;
-  bottom: -12px;
-  width: 0;
-  height: 0;
+  bottom: -5px;
   display: none;
-  scale: calc(0.82 + 0.3 * var(--heat));
+  width: calc(42px + 14px * var(--heat));
+  height: 58px;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
 }
 
 .is-fire .blaze {
@@ -275,56 +277,23 @@
 
 @keyframes burst {
   0% { transform: scale(0.1); opacity: 0; }
-  45% { transform: scale(1.5); opacity: 1; }
+  45% { transform: scale(1.4); opacity: 1; }
   100% { transform: scale(1); }
 }
 
 .blaze i {
   position: absolute;
-  left: var(--x, 0);
-  bottom: 0;
-  width: var(--w, 62px);
-  height: var(--h, 82px);
-  margin-left: calc(var(--w, 62px) / -2);
+  inset: 0;
   transform-origin: 50% 100%;
   background: url('../../assets/art/flame.svg') center / 100% 100% no-repeat;
-  animation: flicker var(--t, 430ms) ease-in-out infinite alternate;
+  animation: flicker 430ms ease-in-out infinite alternate;
 }
-
-.blaze i:nth-child(1) { --x: -36px; --w: 32px; --h: 46px; --t: 310ms; }
-.blaze i:nth-child(2) { --x: 36px; --w: 32px; --h: 50px; --t: 370ms; }
-.blaze i:nth-child(3) { --x: -20px; --w: 44px; --h: 66px; --t: 390ms; }
-.blaze i:nth-child(4) { --x: 21px; --w: 44px; --h: 62px; --t: 330ms; }
 
 @keyframes flicker {
-  0% { transform: scale(1.04, 0.88) skewX(-5deg); }
-  40% { transform: scale(0.95, 1.04) skewX(3deg); }
+  0% { transform: scale(1.04, 0.9) skewX(-4deg); }
+  40% { transform: scale(0.96, 1.03) skewX(3deg); }
   70% { transform: scale(1.03, 0.95) skewX(-2deg); }
-  100% { transform: scale(0.96, 1.1) skewX(5deg); }
-}
-
-/* Embers. */
-.blaze s {
-  position: absolute;
-  left: var(--x);
-  bottom: 34px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #ffb52e;
-  opacity: 0;
-  animation: ember 1.1s var(--late, 0s) ease-out infinite;
-}
-
-.blaze s:nth-of-type(1) { --x: -44px; }
-.blaze s:nth-of-type(2) { --x: 40px; --late: 0.3s; }
-.blaze s:nth-of-type(3) { --x: -30px; --late: 0.6s; }
-.blaze s:nth-of-type(4) { --x: 48px; --late: 0.8s; }
-
-@keyframes ember {
-  0% { opacity: 0; transform: none; }
-  20% { opacity: 1; }
-  100% { opacity: 0; transform: translate(6px, -46px) scale(0.3); }
+  100% { transform: scale(0.97, 1.07) skewX(4deg); }
 }
 
 /* Broken: the fire goes first, and then the words. */
@@ -343,7 +312,7 @@
 
 /* A sign makes room for the streak. */
 .hud-score:has(.streak:not([hidden])) ~ .stage-sign {
-  top: calc(env(safe-area-inset-top) + 192px);
+  top: calc(env(safe-area-inset-top) + 170px);
 }
 
 @media (max-height: 640px) {
@@ -352,7 +321,7 @@
   }
 
   .hud-score:has(.streak:not([hidden])) ~ .stage-sign {
-    top: calc(env(safe-area-inset-top) + 172px);
+    top: calc(env(safe-area-inset-top) + 158px);
   }
 }
 

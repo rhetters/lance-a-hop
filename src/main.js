@@ -694,7 +694,7 @@ function frame(now) {
   ui.setHops(screen === 'side' ? 0 : sim.reached);
   if (screen === 'side') ui.setStreak(side.streak());
   else if (screen === 'play') {
-    ui.setStreak(sim.score.streak, sim.score.rallyLeft > 0);
+    ui.setStreak(sim.score.streak);
     ui.setMapNews(Math.max(0, farthestStage(store) - store.stageSeen));
   }
   const ink = view.inkOver(world);

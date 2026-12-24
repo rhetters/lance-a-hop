@@ -1,10 +1,12 @@
 // The side quests there are: what each says, how it sounds, and which rules and which field it has.
-import { JOUST, VILLAGE } from './data/side-quests.js';
+import { BRIGADE, JOUST, VILLAGE } from './data/side-quests.js';
 import { HEROES } from './data/heroes.js';
 import { createVillageRun } from './sim/save-village.js';
 import { createJoust } from './sim/joust.js';
+import { createBrigade } from './sim/bucket-brigade.js';
 import { VillageField } from './render/village-field.js';
 import { JoustField } from './render/joust-field.js';
+import { BrigadeField } from './render/brigade-field.js';
 
 const rivalsOf = (hero) => HEROES.filter((h) => h.id !== hero.id);
 
@@ -75,6 +77,38 @@ export const GAMES = {
       return {
         title: e.thrown === JOUST.rivals ? 'Champion of the lists' : e.thrown ? 'Well ridden' : 'A sore day',
         line: `${e.thrown} of ${JOUST.rivals} rivals thrown.`,
+      };
+    },
+  },
+
+  brigade: {
+    name: 'Bucket Brigade',
+    line: 'Thou turnest from fire to fire. Press when thou facest the one thou wouldst quench, hold to throw farther, and let go.',
+    best: 'brigadeBest',
+    rules: createBrigade,
+    makeField: (view) => new BrigadeField(view),
+    charge: (run) => (run.reach || 0) / BRIGADE.far,
+    hear(e, { audio, field, ui }) {
+      if (e.type === 'throw') audio.release(0.5);
+      if (e.type === 'hit') {
+        audio.splash('water');
+        audio.strike(e.streak);
+        ui.earn(field.project(e.x, 1.1, e.d), e.pay, e.perfect);
+      }
+      if (e.type === 'miss') {
+        audio.splash('water');
+        audio.breakStreak();
+      }
+      if (e.type === 'burn') {
+        audio.breakStreak();
+        audio.whack();
+      }
+    },
+    ending(e) {
+      const all = BRIGADE.huts.length;
+      return {
+        title: e.saved === all ? 'Every hut stands' : e.saved ? 'The fires are out' : 'Naught but ashes',
+        line: `${e.out} fires put out, ${e.saved} of ${all} huts saved.`,
       };
     },
   },

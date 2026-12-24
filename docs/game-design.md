@@ -97,6 +97,12 @@ minute than a good quest, so the road stays the best living. The button comes to
 - Its gold: 2 for a rival thrown, or 4 if perfectly, times how many in a row, up to five times. Throwing all eight
   adds 15. It lasts half a minute. Simulated, a beginner makes about 15, a middling player 36 to 55, a sharp one 90
   to 120, a flawless one 135. Numbers: `JOUST` in the same file.
+- **Bucket Brigade.** Five huts round the hero catch fire, faster and faster. The hero turns from one burning hut to
+  the next; a press chooses the one he faces, holding throws the water farther, and letting go throws it. Fires grow
+  until the hut is lost, so the choice is which to save first. A near throw halves a fire, a perfect one puts it out.
+- Its gold: 1 for a good throw, one more for every two in a row up to 5, 1 more if perfect, and 5 for each hut left.
+  About 40 seconds. Simulated, a beginner makes about 30, a middling player 80, a flawless one 145. Numbers:
+  `BRIGADE` in the same file.
 
 ## The stages
 
