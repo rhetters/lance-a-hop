@@ -488,9 +488,13 @@ export function createUI(handlers) {
       el.hopsValue.textContent = String(n);
     },
 
+    setVeil(drawn) {
+      $('veil').classList.toggle('is-drawn', drawn);
+    },
+
     // A ribbon for each stage as the hero comes to it.
-    announce(number, name) {
-      el.stageSign.querySelector('small').textContent = `Stage ${number}`;
+    announce(number, name, words = 'Stage') {
+      el.stageSign.querySelector('small').textContent = `${words} ${number}`;
       el.stageSign.querySelector('span').textContent = name;
       show(el.stageSign, true);
       restart(el.stageSign, 'unrolls');
@@ -602,8 +606,9 @@ export function createUI(handlers) {
     },
 
     // Who rides, who has fallen and who still waits. Nothing while the hero rides alone.
-    setRiders(ids, now) {
-      show(el.riders, ids.length > 1);
+    // The party, who has fallen, and under them a gate for each checkpoint.
+    setRiders(ids, now, gates = 0, spent = 0) {
+      show(el.riders, ids.length > 1 || gates > 0);
       el.riders.replaceChildren(...ids.map((id, i) => {
         const li = document.createElement('li');
         li.className = i < now ? 'has-fallen' : i === now ? 'is-now' : '';
@@ -611,6 +616,10 @@ export function createUI(handlers) {
         img.src = art(`hero-${id}`);
         img.alt = '';
         li.append(img);
+        return li;
+      }), ...Array.from({ length: gates }, (_, i) => {
+        const li = document.createElement('li');
+        li.className = i < gates - spent ? 'gate' : 'gate is-spent';
         return li;
       }));
     },

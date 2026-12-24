@@ -1,5 +1,6 @@
 // What the scroll on the menu says. The newest tidings go first.
 export const TIDINGS = [
+  'A Kingdom hath a checkpoint: when all have fallen, ride again from the start of the stage. The Round Table giveth a second.',
   'Quests now pay in gold. Spend it on thy town.',
   'Up to three may ride together. When one falleth, the next rideth on.',
   'The Woodworks groweth into a Lumbermill, and the Stone Works into a Quarry.',

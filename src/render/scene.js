@@ -395,6 +395,10 @@ export class GameRenderer {
         if (slot) slot.v -= e.kind === 'perfect' ? SQUISH.perfectImpulse : SQUISH.landImpulse;
         break;
       }
+      case 'return':
+        this.snap = true;
+        this.snapCamera(sim);
+        break;
       case 'relay':
         this.effects.stars();
         this.splash.stop();

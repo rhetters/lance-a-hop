@@ -91,6 +91,12 @@ export function partySize(save) {
   return TIERS[save.tier].party;
 }
 
+// How often a quest goes on from the start of its stage after the whole party has fallen.
+export function checkpoints(save) {
+  const given = (list) => list.reduce((sum, x) => sum + (x.checkpoints || 0), 0);
+  return given(TIERS.slice(0, save.tier + 1)) + given(BUILDINGS.filter((b) => save.built.includes(b.id)));
+}
+
 // Fills every free place, in the order people joined, so nobody has to be put in by hand until
 // there are more people than places.
 export function settleParty(save) {

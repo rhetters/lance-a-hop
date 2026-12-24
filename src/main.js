@@ -6,7 +6,7 @@ import { createSimulation } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
 import { chargeForDistance } from './sim/jump.js';
-import { build, buildingState, heroState, recruit, lead as rideFirst, swapIn, nextTier, rankOpen, upgradeTier, canAfford, buildable, readyPeople, worksList } from './sim/progress.js';
+import { checkpoints, build, buildingState, heroState, recruit, lead as rideFirst, swapIn, nextTier, rankOpen, upgradeTier, canAfford, buildable, readyPeople, worksList } from './sim/progress.js';
 import { GameRenderer } from './render/scene.js';
 import { hasModel, heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
@@ -47,6 +47,7 @@ let pulled = 0;
 
 function applyParty() {
   sim.setParty(store.party.length);
+  sim.setCheckpoints(checkpoints(store));
   // Whoever has fallen lies there as they are, even if the party changes meanwhile.
   if (sim.mode !== 'results') view.setHero(heroById(store.party[sim.rider] || store.hero));
   // Fetched now, so whoever takes over is ready.
@@ -135,7 +136,7 @@ function villageModel() {
   const homeOf = (id) => `Home of ${HEROES.find((h) => h.needs === id)?.name}`;
   const hall = next
     ? { name: 'Town Hall', cost: next.cost, grows: true, note: `Become a ${next.name}: ${next.note}`, wants: next.needs && the(next.needs), state: !rankOpen(store) ? 'locked' : canAfford(store, next.cost) ? 'ready' : 'short' }
-    : { name: 'Town Hall', state: 'built', note: 'Thy Kingdom standeth' };
+    : { name: 'Town Hall', state: 'built', note: 'Thy Kingdom giveth a checkpoint' };
   const line = (id) => {
     if (id.startsWith('rank')) return { id: 'townHall', stands: 'townHall', ...hall };
     const b = buildingById(id);
@@ -169,6 +170,10 @@ function visit(name) {
   goScreen(name);
 }
 
+function showRiders() {
+  ui.setRiders(store.party, sim.rider, sim.checkpoints, sim.returned);
+}
+
 function signStage() {
   const w = worldOf(sim.cur);
   ui.announce(w + 1, WORLDS[w].name);
@@ -187,7 +192,7 @@ function goScreen(name) {
   if (name === 'people') ui.renderPeople(peopleModel());
   if (name === 'village') ui.renderVillage(villageModel());
   if (name === 'play') {
-    ui.setRiders(store.party, sim.rider);
+    showRiders();
     if (!over) signStage();
   }
 }
@@ -427,7 +432,8 @@ function newRun() {
   paid = false;
   drainEvents();
   applyParty();
-  ui.setRiders(screen === 'play' ? store.party : [], 0);
+  if (screen === 'play') showRiders();
+  ui.setVeil(false);
   if (screen === 'play') signStage();
   showPurse();
   acc = 0;
@@ -516,10 +522,17 @@ function handle(e) {
       audio.arrive();
       signStage();
       break;
+    case 'veil':
+      ui.setVeil(true);
+      break;
+    case 'return':
+      ui.setVeil(false);
+      ui.announce(worldOf(e.index) + 1, WORLDS[worldOf(e.index)].name, 'Back to stage');
+      break;
     case 'relay':
       applyParty();
       audio.relay();
-      ui.setRiders(store.party, e.rider);
+      showRiders();
       break;
     case 'pickup': {
       store[e.material] += e.amount;

@@ -5,6 +5,8 @@ import { art } from './art.js';
 const W = 445;
 const H = 585;
 const FOOT = { x: 220, y: 560 };
+// How far across each picture the middle of the two feet is.
+const STANCE = { galahop: 0.466, percivault: 0.364, bounceivere: 0.405, guinevault: 0.44, uther: 0.449, lady: 0.382, merlin: 0.452, arthur: 0.448 };
 
 // Loose parts of each picture: box, the side it is tied on, and how far it swings.
 const LOOSE = {
@@ -89,7 +91,7 @@ export function createMenuStage(heroCanvases, bannerCanvas) {
       const img = picture(`hero-${id}`);
       if (img) {
         const s = 510 / img.height;
-        hero.transform(s, 0, 0, s, FOOT.x - img.width * s * 0.47, FOOT.y - img.height * s);
+        hero.transform(s, 0, 0, s, FOOT.x - img.width * s * (STANCE[id] || 0.45), FOOT.y - img.height * s);
         drawWithLoose(hero, img, 0, 0, LOOSE[id] || [], t);
       }
     }

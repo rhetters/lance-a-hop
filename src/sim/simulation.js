@@ -1,4 +1,4 @@
-import { FALL, GEN, JUMP, LIFECYCLE, RELAY, TICK, ROYAL, PICKUP, QUEST } from '../config.js';
+import { FALL, GEN, JUMP, LIFECYCLE, RELAY, RETURN, TICK, WORLD, ROYAL, PICKUP, QUEST } from '../config.js';
 import { createGenerator, worldOf } from './generation.js';
 import { chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
 import { applyLanding, createScore } from './scoring.js';
@@ -39,6 +39,11 @@ export function createSimulation(seed, startIndex = 0) {
     // How many ride out together, and which of them is on the road now.
     party: 1,
     rider: 0,
+    // How often the party may go on from the start of a stage, and how often it has.
+    checkpoints: 0,
+    returned: 0,
+    // Platforms whose bundle or arch has been had, so that none pays twice.
+    had: new Set(),
     started: false,
     events: [],
   };
@@ -77,6 +82,10 @@ export function createSimulation(seed, startIndex = 0) {
     sim.party = count;
   };
 
+  sim.setCheckpoints = function setCheckpoints(count) {
+    sim.checkpoints = count;
+  };
+
   sim.reset = function reset(newSeed, start = 0) {
     sim.seed = newSeed >>> 0;
     sim.gen = createGenerator(sim.seed);
@@ -91,6 +100,8 @@ export function createSimulation(seed, startIndex = 0) {
     sim.score = createScore();
     sim.haul = emptyHaul();
     sim.rider = 0;
+    sim.returned = 0;
+    sim.had.clear();
     sim.started = false;
     sim.holdTime = 0;
     sim.charge = 0;
@@ -145,6 +156,8 @@ export function createSimulation(seed, startIndex = 0) {
 
   function collect(p, kind) {
     if (kind !== 'perfect' && kind !== 'landed') return;
+    if (sim.had.has(p.index)) return;
+    sim.had.add(p.index);
     const material = p.pickup ? pickupKind(sim.gather, p.index) : null;
     if (material) {
       const amount = sim.gather[material];
@@ -230,9 +243,9 @@ export function createSimulation(seed, startIndex = 0) {
 
   // The next of the party hops in from behind, on to the last platform that was reached. The gold
   // and the haul go on; a streak belongs to whoever made it.
-  function relay() {
+  function relay(rider) {
     const p = platform(sim.cur);
-    sim.rider += 1;
+    sim.rider = rider;
     sim.score.streak = 0;
     sim.score.rallyLeft = 0;
     sim.fall = null;
@@ -262,9 +275,27 @@ export function createSimulation(seed, startIndex = 0) {
     emit('joined', { rider: sim.rider, index: sim.cur, x: p.x, z: p.z });
   }
 
+  // The whole party rides again from the first platform of the stage they fell in.
+  function goBack() {
+    sim.returned += 1;
+    sim.cur = worldOf(sim.cur) * WORLD.platformsPerWorld;
+    // The road behind was let go of, so it is laid again. The same seed lays it the same way.
+    sim.gen = createGenerator(sim.seed);
+    platform(sim.cur);
+    sim.gen.release(sim.cur - GEN.behind);
+    emit('return', { index: sim.cur, left: sim.checkpoints - sim.returned });
+    relay(0);
+  }
+
   function endFall() {
-    if (sim.rider + 1 < sim.party) relay();
-    else results();
+    if (sim.rider + 1 < sim.party) relay(sim.rider + 1);
+    else if (sim.returned >= sim.checkpoints) results();
+    else if (!sim.fall.veiled) {
+      // Everything stays as it lies until the veil is drawn.
+      sim.fall.veiled = true;
+      sim.fall.rest += RETURN.veil;
+      emit('veil');
+    } else goBack();
   }
 
   function results() {
@@ -307,7 +338,7 @@ export function createSimulation(seed, startIndex = 0) {
         if (!f.down && f.t >= f.thud) {
           f.down = true;
           if (f.drop) emit('gone');
-          else emit('splash', { x: sim.pos.x, z: sim.pos.z, hx: f.head.x, hz: f.head.z, kind: f.kind, wet: !!f.wet, world: worldOf(sim.reached) });
+          else emit('splash', { x: sim.pos.x, z: sim.pos.z, hx: f.head.x, hz: f.head.z, kind: f.kind, wet: !!f.wet, world: worldOf(sim.cur) });
         }
         if (f.t >= f.thud + f.rest) endFall();
         break;
@@ -330,6 +361,7 @@ export function createSimulation(seed, startIndex = 0) {
       sim.fall.down = true;
       fallAt(sim.fall, sim.fall.t, sim.pos);
       endFall();
+      if (sim.mode === 'falling') endFall();
     }
     if (sim.mode === 'joining') joined();
     if (sim.mode === 'landing') setMode('idle');

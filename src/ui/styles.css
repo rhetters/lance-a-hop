@@ -610,6 +610,35 @@ button:disabled {
   transition: scale 200ms var(--spring);
 }
 
+.riders .gate {
+  height: 34px;
+  border: 0;
+  border-radius: 0;
+  background: url('../art/checkpoint.svg') center / contain no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 2px rgba(30, 20, 5, 0.4));
+}
+
+.riders .gate.is-spent {
+  filter: grayscale(1) brightness(0.55);
+  opacity: 0.6;
+}
+
+/* Drawn over the road while the party goes back to a checkpoint. */
+.veil {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: #14253f;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 380ms ease;
+}
+
+.veil.is-drawn {
+  opacity: 1;
+}
+
 .riders img {
   display: block;
   width: 100%;
@@ -1181,21 +1210,23 @@ button:disabled {
 
 .stumps canvas {
   position: absolute;
-  left: 26.2%;
-  bottom: 77.1%;
+  /* The feet come down on the heart of each stump. */
+  left: 26.1%;
+  bottom: 74.8%;
   width: 46.2%;
 }
 
 /* The second and third of the party, on the lower stumps. */
 .stumps #menu-second,
 .stumps #menu-third {
-  left: 3.6%;
-  bottom: 50.5%;
+  left: 4.7%;
+  bottom: 41.3%;
   width: 36%;
 }
 
 .stumps #menu-third {
-  left: 57.4%;
+  left: 58.4%;
+  bottom: 47.3%;
 }
 
 .greet {

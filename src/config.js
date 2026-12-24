@@ -100,6 +100,11 @@ export const RELAY = {
   apex: 1.7,
 };
 
+// Going back to a checkpoint: how long the veil takes to be drawn before the party is there.
+export const RETURN = {
+  veil: 0.42,
+};
+
 // A missed hop. Lengths are in world units and times in seconds.
 export const FALL = {
   dive: 0.26,
