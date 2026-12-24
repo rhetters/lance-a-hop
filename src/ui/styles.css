@@ -2005,8 +2005,8 @@ li:not(.is-riding) > .riding {
   position: absolute;
   z-index: 1;
   top: 100px;
-  /* Close by the shield's laurels, however wide the panel is. */
-  left: max(25px, calc(50% - 197px));
+  /* Midway between the laurels and the gold line down the side of the panel. */
+  left: max(25px, calc(25% - 78px));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2019,7 +2019,7 @@ li:not(.is-riding) > .riding {
 }
 
 .r-side.side-village {
-  right: max(25px, calc(50% - 197px));
+  right: max(25px, calc(25% - 78px));
   left: auto;
 }
 
