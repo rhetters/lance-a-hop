@@ -1,5 +1,5 @@
 import './ui/styles.css';
-import { LESSON, TICK, WORLD } from './config.js';
+import { QUEST, LESSON, TICK, WORLD } from './config.js';
 import { WORLDS } from './worlds.js';
 import { HEROES, TIERS, heroById, buildingById, gatherFrom } from './heroes.js';
 import { createSimulation } from './sim/simulation.js';
@@ -253,12 +253,15 @@ const ui = createUI({
       return;
     }
     const stage = worldOf(sim.cur);
-    const left = (stage + 1) * WORLD.platformsPerWorld - sim.cur;
+    const from = stage * WORLD.platformsPerWorld;
     const next = WORLDS[stage + 1];
+    // How far through the stage, out of the hops to the next one. The last stage ends at the Grail.
+    const hops = next ? WORLD.platformsPerWorld : QUEST.last - from;
     ui.showMap({
       stage,
       name: WORLDS[stage].name,
-      line: `Platform ${sim.cur}. ${next ? `${left} more to the ${next.name}` : `${left - 1} more to the Holy Grail`}`,
+      line: `${sim.cur - from}/${hops} to ${next ? next.name : 'the Holy Grail'}`,
+      goal: next ? 'flag' : 'grail',
       heroId: store.party[sim.rider],
       farthest: worldOf(Math.max(store.farthest, sim.reached)),
       names: WORLDS.map((w) => w.name),

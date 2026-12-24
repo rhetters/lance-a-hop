@@ -524,9 +524,11 @@ export function createUI(handlers) {
       show(el.map, !!model);
       el.app.classList.toggle('on-map', !!model);
       if (!model) return;
-      const { stage, name, line, heroId, farthest, names } = model;
-      $('map-title').textContent = `Stage ${stage + 1}: ${name}`;
-      $('map-line').textContent = line;
+      const { stage, name, line, goal, heroId, farthest, names } = model;
+      $('map-title').textContent = `Stage ${stage + 1} \u00b7 ${name}`;
+      const mark = document.createElement('i');
+      mark.className = `tok tok-${goal}`;
+      $('map-line').replaceChildren(line, mark);
       const land = $('map-land');
       land.style.backgroundImage = `url("${art('map')}")`;
       land.replaceChildren();
