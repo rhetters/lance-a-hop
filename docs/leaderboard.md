@@ -39,7 +39,7 @@ the old rules are then turned away.
 
 ## Putting it online
 
-The owner opens a free Cloudflare account and signs in once in the browser window that `login` opens. Then, in `server/`:
+The owner opens a free Cloudflare account, with nothing personal in its `workers.dev` name (players could see it), and signs in once in the browser window that `login` opens. Then, in `server/`:
 
 1. `npx wrangler login`
 2. `npx wrangler d1 create lance-a-hop-board`, and put the id it gives in `wrangler.toml`

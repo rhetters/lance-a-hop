@@ -25,7 +25,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Silent switch (`app.js`) | `navigator.audioSession` | Check on an iPhone |
 | Back button | Not handled | Android expects it: close a sheet, then the page, then leave |
 | Upright only | Asked for in the manifest | Set in each native project |
-| Tips (`tips.js`) | None | Three small one-time purchases, one for each of `TIPS`, that can be bought again |
+| Tips (`tips.js`) | None | Three small purchases that can be bought again: crust $1, pie $4, feast $8 |
 | Buzzing on a landing | Not possible on iPhone web | Possible, if the owner wants it |
 
 ## Already right

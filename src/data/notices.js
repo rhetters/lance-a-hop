@@ -7,5 +7,6 @@ export const TIDINGS = [
   'The Woodworks groweth into a Lumbermill, and the Stone Works into a Quarry.',
 ];
 
-// What a tip to the maker is called, from the least to the most. The stores set the prices.
+// What a tip to the maker is called, from the least to the most. The owner's prices are $1, $4 and
+// $8; they are entered in the stores, which turn them into each country's money.
 export const TIPS = ['A crust', 'A pie', 'A feast'];

@@ -4,7 +4,7 @@
 // A shop has `prices()`, which gives the price of each of TIPS as the store words it, and `give(i)`,
 // which gives true once paid and false if the player thought better of it.
 const pretend = {
-  prices: async () => ['$1.99', '$4.99', '$9.99'],
+  prices: async () => ['$1', '$4', '$8'],
   give: async () => true,
 };
 
