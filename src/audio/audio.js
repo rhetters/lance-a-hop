@@ -333,6 +333,17 @@ export class Audio {
     else if (kind === 'landed') this.clink(t + 0.03, 0.4);
   }
 
+  // A log split by a thrown lance, with more coins for each in a row.
+  strike(streak) {
+    this.perfects = streak;
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    this.knock(t, 1500, 1.2, 0.45, 0.05);
+    this.knock(t + 0.02, 520, 5, 0.5, 0.11);
+    this.thump(t, 105, 0.5, 0.16);
+    this.jackpot(t + 0.05);
+  }
+
   // One coin, always the same one. Its twin is there for coins that fall close together.
   clink(when, gain = 0.5, rate = 1, twin = false) {
     this.sample(twin ? 'coin-2' : 'coin-1', when, gain, rate * (0.985 + Math.random() * 0.03));

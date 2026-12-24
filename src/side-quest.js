@@ -1,37 +1,21 @@
-// Joins Save the Village to the rest: its loop, its finger, its sounds, and the gold it pays.
+// Joins Save the Village to the rest: its loop, the finger, its sounds, and the gold it pays.
 import { TICK } from './data/config.js';
 import { VILLAGE } from './data/side-quests.js';
-import { createVillageRun } from './sim/save-village.js';
+import { createVillageRun, worth } from './sim/save-village.js';
 import { freshSeed } from './sim/rng.js';
-import { createVillageView } from './ui/village-game.js';
-import { bindInput } from './platform/input.js';
+import { VillageField } from './render/village-field.js';
+import { heroById } from './data/heroes.js';
 
 const TITLE = 'Save the Village';
 
-export function createSideQuest({ store, audio, ui, heroId, earned, open, leave }) {
-  const canvas = document.getElementById('field');
-  const view = createVillageView(canvas);
+export function createSideQuest({ view, store, audio, ui, heroId, earned, open, leave }) {
+  // Made when it is first wanted.
+  let field = null;
   let run = createVillageRun(freshSeed());
   // True from the first log until the panel at the end.
   let on = false;
   let paused = false;
   let acc = 0;
-
-  bindInput(canvas, {
-    down() {
-      if (on && !paused && run.press()) audio.chargeStart();
-    },
-    move() {},
-    up() {
-      audio.unlock();
-      if (!on || paused) return;
-      if (run.release()) audio.chargeStop();
-    },
-    cancel() {
-      run.cancel();
-      audio.chargeStop();
-    },
-  });
 
   // Whatever has been earned is kept, however the quest ends.
   function pay() {
@@ -45,9 +29,12 @@ export function createSideQuest({ store, audio, ui, heroId, earned, open, leave 
   }
 
   function handle(e) {
-    view.onEvent(e);
+    field.onEvent(e);
     if (e.type === 'throw') audio.release(0.6);
-    if (e.type === 'hit') audio.land(e.perfect ? 'perfect' : 'landed');
+    if (e.type === 'hit') {
+      audio.strike(e.streak);
+      ui().earn(field.project(e.x, 1.1, e.d), e.pay, e.perfect);
+    }
     if (e.type === 'miss') {
       audio.breakStreak();
       audio.bump();
@@ -72,8 +59,9 @@ export function createSideQuest({ store, audio, ui, heroId, earned, open, leave 
     offer() {
       run = createVillageRun(freshSeed());
       open();
-      view.fresh();
-      ui().showSide({ title: TITLE, line: 'Burning logs roll down upon the huts. Hold to aim thy lance, and let go to throw it.', go: 'Begin' });
+      field ||= new VillageField(view);
+      field.fresh(heroById(heroId()));
+      ui().showSide({ title: TITLE, line: 'Burning logs roll down upon the huts. Hold to aim thy lance, and let go to throw. A longer streak payeth more.', go: 'Begin' });
     },
 
     begin() {
@@ -82,7 +70,7 @@ export function createSideQuest({ store, audio, ui, heroId, earned, open, leave 
       on = true;
       paused = false;
       acc = 0;
-      view.fresh();
+      field.fresh(heroById(heroId()));
       ui().showSide(null);
     },
 
@@ -91,6 +79,19 @@ export function createSideQuest({ store, audio, ui, heroId, earned, open, leave 
       paused = false;
       ui().showSide(null);
       leave();
+    },
+
+    down() {
+      if (on && !paused && run.press()) audio.chargeStart();
+    },
+
+    up() {
+      if (on && !paused && run.release()) audio.chargeStop();
+    },
+
+    cancel() {
+      run.cancel();
+      audio.chargeStop();
     },
 
     pause() {
@@ -114,15 +115,16 @@ export function createSideQuest({ store, audio, ui, heroId, earned, open, leave 
         }
         run.drain(handle);
       }
-      view.draw(run, heroId(), paused ? 0 : dt, now);
+      field.render(run, paused ? 0 : dt, now);
     },
 
     resize() {
-      if (!canvas.hidden) view.resize();
+      field?.resize();
     },
 
     gold: () => run.gold,
-    charge: () => run.reach || 0,
+    charge: () => (run.reach || 0) / VILLAGE.far,
+    streak: () => (on ? [run.streak, worth(run.streak) === VILLAGE.pay.most] : [0, false]),
     // Not yet in the purse.
     owed: () => (on ? run.gold : 0),
     get run() {

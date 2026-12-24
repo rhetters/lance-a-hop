@@ -169,7 +169,6 @@ export function createUI(handlers) {
       el.app.classList.toggle('on-people', name === 'people');
       el.app.classList.toggle('on-village', name === 'village');
       el.app.classList.toggle('on-side', name === 'side');
-      show($('field'), name === 'side');
       show(el.people, name === 'people');
       show(el.village, name === 'village');
       people.forget();

@@ -77,6 +77,7 @@ function payGold() {
 
 // The game's own frame, input and pause go to the side quest while its screen is up.
 const side = createSideQuest({
+  view,
   store,
   audio,
   ui: () => ui,
@@ -478,6 +479,7 @@ function lead() {
 
 bindInput(canvas, {
   down() {
+    if (screen === 'side') side.down();
     if (paused || screen !== 'play') return;
     if (sim.pressStart(lead())) audio.chargeStart();
   },
@@ -486,10 +488,12 @@ bindInput(canvas, {
   },
   up() {
     audio.unlock();
+    if (screen === 'side') side.up();
     if (paused || screen !== 'play') return;
     if (sim.pressEnd(lead())) audio.chargeStop();
   },
   cancel() {
+    if (screen === 'side') side.cancel();
     sim.pressCancel();
     audio.chargeStop();
   },
@@ -676,7 +680,8 @@ function frame(now) {
   teach();
   ui.setScore(screen === 'side' ? side.gold() : sim.score.total);
   ui.setHops(screen === 'side' ? 0 : sim.reached);
-  ui.setStreak(screen === 'play' ? sim.score.streak : 0, sim.score.rallyLeft > 0);
+  if (screen === 'side') ui.setStreak(...side.streak());
+  else ui.setStreak(screen === 'play' ? sim.score.streak : 0, sim.score.rallyLeft > 0);
   const ink = view.inkOver(world);
   if (ink !== lastInk) {
     ui.setInk(ink);

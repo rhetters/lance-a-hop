@@ -22,7 +22,7 @@ const textures = new Map();
 let upload = () => {};
 
 // Each picture is fetched once, and handed to the graphics card as soon as it is here.
-function texture(name, onLoad) {
+export function texture(name, onLoad) {
   let t = textures.get(name);
   if (!t) {
     t = loader.load(art(name), (tex) => {

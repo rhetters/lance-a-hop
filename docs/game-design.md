@@ -80,10 +80,13 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 Small games of about a minute, for gold without the road. They use the same one press and release, and pay less a
 minute than a good quest, so the road stays the best living. The button comes to the menu after the first quest.
 
-- **Save the Village.** Burning logs roll down the hill upon three huts. Holding sends the aim up the hill towards the
-  log that will be down first, and letting go throws the lance, which takes a moment to get there: aim a little short.
-  A log stopped pays 1 gold, struck in the middle 2, and each hut left standing 8. Simulated, a shaky hand makes about
-  30 and a steady one about 55. Leaving early keeps the gold made so far, without the huts. Numbers: `VILLAGE` in
+- **Save the Village.** Burning logs roll down the hill upon three huts, seen by the road's own camera and with the
+  hero who leads the party. Holding sends the aim up the hill towards the log that will be down first, and back again
+  if held on, so waiting at full stretch is no use. Letting go throws the weapon, which takes a moment to get there:
+  aim a little short. The logs come faster and closer together.
+- Its gold: a log pays 1, and one more for every second one in a row up to 4, plus 1 if struck in the middle; each hut
+  left standing pays 8. A miss or a lost hut ends the streak. Simulated, a beginner makes about 40, a middling player 65
+  to 95 and a sharp one 130 or more. Leaving early keeps the gold made so far, without the huts. Numbers: `VILLAGE` in
   `src/data/side-quests.js`.
 
 ## The stages
