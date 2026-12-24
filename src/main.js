@@ -99,6 +99,15 @@ function applyGather() {
   view.setGather(gather);
 }
 
+// A stage opened since the map was last looked at, or 0. Looking is enough to have been told.
+function tellStage() {
+  const w = farthestStage(store);
+  const fresh = w > store.stageSeen ? w : 0;
+  store.stageSeen = Math.max(store.stageSeen, w);
+  save(store);
+  return fresh;
+}
+
 // Back leads to wherever the player came from: the menu, or the end of a run.
 function visit(name) {
   cameFrom = screen;
@@ -175,7 +184,7 @@ const ui = createUI({
   onMap() {
     if (screen === 'menu') {
       const best = farthestPaid(store);
-      ui.showCoach({ stops: coachStops(store), stage: best, heroId: store.hero, names: WORLDS.map((w) => w.name) });
+      ui.showCoach({ stops: coachStops(store), stage: best, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage() });
       store.coachSeen = Math.max(store.coachSeen, best);
       save(store);
       ui.renderMenu(menuModel(store));
@@ -201,7 +210,8 @@ const ui = createUI({
       line: `${sim.cur - from}/${hops} to ${next ? next.name : 'the Holy Grail'}`,
       goal: next ? 'flag' : 'grail',
       heroId: store.party[sim.rider],
-      farthest: Math.max(farthestStage(store), worldOf(sim.reached)),
+      farthest: farthestStage(store),
+      opened: tellStage(),
       names: WORLDS.map((w) => w.name),
     });
   },
@@ -519,7 +529,6 @@ document.addEventListener('click', (e) => {
 function keepScore(e) {
   const isBest = e.score > store.best;
   if (isBest) store.best = e.score;
-  store.farthest = Math.max(store.farthest, sim.reached);
   if (e.topStreak > store.topStreak) store.topStreak = e.topStreak;
   return isBest;
 }
@@ -547,6 +556,8 @@ async function sendBest() {
 
 function handle(e) {
   view.onEvent(e, sim);
+  // Ground once come to stays won, however the quest ends.
+  store.farthest = Math.max(store.farthest, sim.reached);
   switch (e.type) {
     case 'runStart':
       store.runs += 1;
@@ -682,7 +693,10 @@ function frame(now) {
   ui.setScore(screen === 'side' ? side.gold() : sim.score.total);
   ui.setHops(screen === 'side' ? 0 : sim.reached);
   if (screen === 'side') ui.setStreak(side.streak());
-  else if (screen === 'play') ui.setStreak(sim.score.streak, sim.score.rallyLeft > 0);
+  else if (screen === 'play') {
+    ui.setStreak(sim.score.streak, sim.score.rallyLeft > 0);
+    ui.setMapNews(Math.max(0, farthestStage(store) - store.stageSeen));
+  }
   const ink = view.inkOver(world);
   if (ink !== lastInk) {
     ui.setInk(ink);

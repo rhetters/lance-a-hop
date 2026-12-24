@@ -109,7 +109,8 @@ Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, He
   Mountain; its gusts are only for show. Weather never moves the hero.
 - Scenery never stands in front of the top of a platform, and no gateway post crosses a hop.
 - A ribbon names each stage as the hero comes to it. The map, beside the pause shield, shows the way so far;
-  stages not yet reached show only a number.
+  stages not yet reached show only a number. Setting foot in a stage for the first time puts a red count on the map,
+  and a banner beside the hero there says it is unlocked. The count on the menu's map is another: a fare within reach.
 - The hop to the **Grail** is always a full charge from middle to middle. Landing there saves the best score at
   once, plays its song and writes the banner. The hero stays until the player returns. The Grail then floats
   over the menu, and the quest can be ridden again.
@@ -138,7 +139,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   is tried at once; only where the browser forbids it does "Tap to enter" come first.
 - **During a quest**: gold and platform at the top middle with the streak under them, pause and map top left with
   the party's faces under them, purse top right. Nothing else.
-  The streak shows from two in a row, burns from five, and once broken stays three seconds as it fades.
+  The streak shows from two in a row, as a banner with the number under it. The number warms from white to flame
+  until ten, and from five a fire burns behind it. Once broken, the fire fades first and then the words.
 - **The first lesson**: a pressing hand until three good landings. A finger that drags is told to hold still.
   Nothing else in the game is explained by a tutorial.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.

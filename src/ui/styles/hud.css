@@ -132,6 +132,15 @@
   font-size: 15px;
 }
 
+.to-map small.pops {
+  animation: news-pop 900ms var(--spring) 3;
+}
+
+@keyframes news-pop {
+  30% { scale: 1.6; }
+  60% { scale: 1; }
+}
+
 .to-map:active {
   transform: translateY(2px) scale(0.93);
 }
@@ -184,84 +193,167 @@
   100% { opacity: 0; clip-path: inset(-10% -2%); transform: translateY(-14px); }
 }
 
-/* Perfect landings in a row: in the gold of the score, so that it reads over any ground. */
+/* Perfect landings in a row: a banner, the number under it, and from five a fire behind the number. */
 .streak {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 6px;
-  color: #fff6d2;
-  -webkit-text-stroke: 5px #4a240b;
-  paint-order: stroke fill;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  margin: 3px auto 0;
   font-family: var(--name);
   font-weight: 700;
-  white-space: nowrap;
 }
 
-.streak small {
-  font-size: 22px;
+.streak span {
+  display: grid;
+  place-items: center;
+  width: 136px;
+  height: 34px;
+  padding-bottom: 5px;
+  background: url('../../assets/art/ribbon-greet.webp') center / 100% 100% no-repeat;
+  color: var(--umber);
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  filter: drop-shadow(0 2px 2px rgba(50, 25, 5, 0.4));
 }
 
+/* Two copies of the number, one for the outline and one for the colours. */
 .streak b {
-  position: relative;
-  min-width: 34px;
-  font-size: 44px;
+  display: grid;
+  margin-top: 1px;
+  font-size: calc(46px + 12px * var(--heat));
   font-variant-numeric: lining-nums;
-  -webkit-text-stroke-width: 7px;
+}
+
+.streak b::before,
+.streak b::after {
+  content: attr(data-n);
+  grid-area: 1 / 1;
+  padding: 0 6px;
+}
+
+.streak b::before {
+  color: #4a1a08;
+  -webkit-text-stroke: 8px #4a1a08;
+  text-shadow: 0 3px 0 #4a1a08;
+}
+
+.streak b::after {
+  position: relative;
+  background: linear-gradient(var(--hot-top) 28%, var(--hot-low) 82%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.streak b.jumps {
   animation: streak-up 320ms var(--spring);
 }
 
 @keyframes streak-up {
-  0% { scale: 1; }
-  40% { scale: 1.45; }
-  100% { scale: 1; }
+  40% { scale: 1.4; }
 }
 
-/* On fire. */
-.streak.is-fire b {
-  color: #ffe34f;
-  font-size: 50px;
-}
-
-.streak.is-fire b::before {
-  content: '';
+/* Its top stays behind the banner, clear of the gold above. */
+.blaze {
   position: absolute;
   z-index: -1;
   left: 50%;
-  bottom: -4px;
-  width: 66px;
-  height: 92px;
-  translate: -50% 0;
+  bottom: -12px;
+  width: 0;
+  height: 0;
+  display: none;
+  scale: calc(0.82 + 0.3 * var(--heat));
+}
+
+.is-fire .blaze {
+  display: block;
+  animation: burst 520ms var(--spring);
+}
+
+@keyframes burst {
+  0% { transform: scale(0.1); opacity: 0; }
+  45% { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.blaze i {
+  position: absolute;
+  left: var(--x, 0);
+  bottom: 0;
+  width: var(--w, 62px);
+  height: var(--h, 82px);
+  margin-left: calc(var(--w, 62px) / -2);
   transform-origin: 50% 100%;
   background: url('../../assets/art/flame.svg') center / 100% 100% no-repeat;
-  animation: flicker 460ms ease-in-out infinite alternate;
+  animation: flicker var(--t, 430ms) ease-in-out infinite alternate;
 }
+
+.blaze i:nth-child(1) { --x: -36px; --w: 32px; --h: 46px; --t: 310ms; }
+.blaze i:nth-child(2) { --x: 36px; --w: 32px; --h: 50px; --t: 370ms; }
+.blaze i:nth-child(3) { --x: -20px; --w: 44px; --h: 66px; --t: 390ms; }
+.blaze i:nth-child(4) { --x: 21px; --w: 44px; --h: 62px; --t: 330ms; }
 
 @keyframes flicker {
-  0% { transform: scale(0.94, 0.9) skewX(-3deg); }
-  45% { transform: scale(1.03, 1.02) skewX(2deg); }
-  100% { transform: scale(0.97, 1.08) skewX(4deg); }
+  0% { transform: scale(1.04, 0.88) skewX(-5deg); }
+  40% { transform: scale(0.95, 1.04) skewX(3deg); }
+  70% { transform: scale(1.03, 0.95) skewX(-2deg); }
+  100% { transform: scale(0.96, 1.1) skewX(5deg); }
 }
 
-/* Broken: it stands still long enough to be read, and then goes. */
-.streak.is-over {
-  animation: streak-over 3s ease-in forwards;
+/* Embers. */
+.blaze s {
+  position: absolute;
+  left: var(--x);
+  bottom: 34px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffb52e;
+  opacity: 0;
+  animation: ember 1.1s var(--late, 0s) ease-out infinite;
 }
 
+.blaze s:nth-of-type(1) { --x: -44px; }
+.blaze s:nth-of-type(2) { --x: 40px; --late: 0.3s; }
+.blaze s:nth-of-type(3) { --x: -30px; --late: 0.6s; }
+.blaze s:nth-of-type(4) { --x: 48px; --late: 0.8s; }
+
+@keyframes ember {
+  0% { opacity: 0; transform: none; }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(6px, -46px) scale(0.3); }
+}
+
+/* Broken: the fire goes first, and then the words. */
+.streak.is-over .blaze {
+  animation: streak-out 1s ease-in forwards;
+}
+
+.streak.is-over span,
 .streak.is-over b {
-  color: #fff6d2;
-  animation: none;
+  animation: streak-out 1.1s 1.4s ease-in forwards;
 }
 
-.streak.is-over b::before {
-  content: none;
+@keyframes streak-out {
+  to { opacity: 0; }
 }
 
-@keyframes streak-over {
-  0%, 60% { opacity: 1; }
-  100% { opacity: 0; }
+/* A sign makes room for the streak. */
+.hud-score:has(.streak:not([hidden])) ~ .stage-sign {
+  top: calc(env(safe-area-inset-top) + 192px);
+}
+
+@media (max-height: 640px) {
+  .streak {
+    zoom: 0.8;
+  }
+
+  .hud-score:has(.streak:not([hidden])) ~ .stage-sign {
+    top: calc(env(safe-area-inset-top) + 172px);
+  }
 }
 
 /* The party on the road, under the shield: who rides now, who waits, who has fallen. */

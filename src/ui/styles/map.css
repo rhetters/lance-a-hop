@@ -164,8 +164,50 @@
   animation: hover 1.5s ease-in-out infinite;
 }
 
+/* The banner beside the hero when a stage has just been unlocked. */
+.spot em {
+  position: absolute;
+  bottom: calc(var(--wide) * 0.03);
+  right: calc(var(--wide) * 0.085);
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  width: calc(var(--wide) * 0.47);
+  height: calc(var(--wide) * 0.175);
+  padding-bottom: calc(var(--wide) * 0.025);
+  background: url('../../assets/art/ribbon-greet.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.5));
+  color: var(--umber);
+  font-style: normal;
+  font-size: calc(var(--wide) * 0.058);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  animation: map-news 560ms 260ms var(--settle) backwards;
+}
+
+.spot em.to-right {
+  right: auto;
+  left: calc(var(--wide) * 0.085);
+}
+
+.spot em small {
+  color: #a8321f;
+  font-size: calc(var(--wide) * 0.041);
+  line-height: 1.15;
+}
+
+@keyframes map-news {
+  from { opacity: 0; clip-path: inset(-10% 50%); }
+  to { opacity: 1; clip-path: inset(-10% -4%); }
+}
+
 .spot.is-here {
   z-index: 2;
+}
+
+.spot.is-new {
+  z-index: 3;
 }
 
 .spot.is-here span {

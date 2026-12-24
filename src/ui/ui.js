@@ -27,7 +27,6 @@ export function createUI(handlers) {
     notice: $('notice'),
     streak: $('streak'),
     streakValue: $('streak-value'),
-    streakWord: $('streak-word'),
     scoreCoin: $('score-coin'),
     riders: $('riders'),
     lesson: $('lesson'),
@@ -83,6 +82,7 @@ export function createUI(handlers) {
   let shownScore = -1;
   let shownStreak = 0;
   let streakTimer = 0;
+  let shownNews = 0;
   let shownHops = -1;
   let signTimer = 0;
   let toastTimer = 0;
@@ -294,8 +294,8 @@ export function createUI(handlers) {
 
     showNotice: scroll.open,
 
-    // Shown from two in a row, and on fire from five or while the gold is doubled. Once broken, the last
-    // number stays a while and fades, for those whose eyes were on the hero.
+    // Shown from two in a row, and on fire from five or while the gold is doubled. The number warms from
+    // white to flame until ten. Once broken it stays as it was while first the fire and then the words fade.
     setStreak(n, rally = false) {
       const v = n >= 2 ? n : 0;
       if (v) el.streak.classList.toggle('is-fire', rally || v >= RALLY.trigger);
@@ -306,13 +306,27 @@ export function createUI(handlers) {
       clearTimeout(streakTimer);
       show(el.streak, true);
       el.streak.classList.toggle('is-over', !v);
-      el.streakWord.textContent = v ? 'Streak' : 'Ended at';
-      if (v) {
-        el.streakValue.textContent = String(v);
-        el.streakValue.style.animation = 'none';
-        void el.streakValue.offsetWidth;
-        el.streakValue.style.animation = '';
-      } else streakTimer = setTimeout(() => show(el.streak, false), 3000);
+      if (!v) {
+        streakTimer = setTimeout(() => show(el.streak, false), 2700);
+        return;
+      }
+      const heat = Math.min(1, (v - 2) / 8);
+      const warm = (r, g, b) => `rgb(${[r, g, b].map((c) => Math.round(255 + (c - 255) * heat)).join(' ')})`;
+      el.streak.style.setProperty('--heat', heat.toFixed(3));
+      el.streak.style.setProperty('--hot-top', warm(255, 238, 70));
+      el.streak.style.setProperty('--hot-low', warm(255, 92, 8));
+      el.streakValue.dataset.n = v;
+      restart(el.streakValue, 'jumps');
+    },
+
+    // How many new things there are to see on the map.
+    setMapNews(n) {
+      if (n === shownNews) return;
+      shownNews = n;
+      const count = el.toMap.firstElementChild;
+      count.textContent = String(n);
+      show(count, n > 0);
+      if (n) restart(count, 'pops');
     },
 
     setInk(ink) {
@@ -378,10 +392,7 @@ export function createUI(handlers) {
       stage.setParty(party);
       dressSigns(signs);
       $('to-notice').classList.toggle('has-news', news);
-      const stops = $('to-map').firstElementChild;
-      stops.textContent = String(newStops);
-      show(stops, newStops > 0);
-      $('to-map').classList.toggle('has-news', newStops > 0);
+      this.setMapNews(newStops);
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good even' : 'Good morrow'}, ${heroName}`;
       el.questNote.replaceChildren(...(best > 0 ? [`Best ${best}`, tok('gold')] : []));
       if (calls && !el.villageSparks.childElementCount) sparkle(el.villageSparks, 18, 0);

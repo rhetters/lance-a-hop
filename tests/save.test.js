@@ -48,3 +48,9 @@ test('music starts at full, and a save still at the old level moves up once', ()
   // Chosen by the player afterwards, it stays.
   assert.equal(loadFrom({ ...moved, musicLevel: 0.6 }).musicLevel, 0.6);
 });
+
+test('only a stage opened from now on is news on the map', () => {
+  assert.equal(loadFrom({ farthest: 85 }).stageSeen, 2, 'an older save knows its stages');
+  assert.equal(loadFrom({ farthest: 85, stageSeen: 1 }).stageSeen, 1);
+  assert.equal(loadFrom(null).stageSeen, 0);
+});

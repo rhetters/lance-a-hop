@@ -23,7 +23,8 @@ export function createMap(el, handlers) {
     el.app.classList.toggle('on-map', on);
   }
 
-  function draw({ stage, heroId, farthest, names }, pick) {
+  // `opened` is a stage to tell the player they have unlocked.
+  function draw({ stage, heroId, farthest, names, opened }, pick) {
     const land = $('map-land');
     land.style.backgroundImage = `url("${art('map')}")`;
     land.replaceChildren(...SPOTS.map(([x, y], i) => {
@@ -57,6 +58,16 @@ export function createMap(el, handlers) {
         img.alt = '';
         at.append(img);
       }
+      if (opened && i === opened) {
+        const banner = document.createElement('em');
+        // To whichever side has the room.
+        banner.className = x < 50 ? 'to-right' : '';
+        const small = document.createElement('small');
+        small.textContent = "You've unlocked";
+        banner.append(small, `the ${names[i]}`);
+        at.append(banner);
+        at.classList.add('is-new');
+      }
       return at;
     }));
   }
@@ -64,6 +75,7 @@ export function createMap(el, handlers) {
   function choose(stage) {
     coach.stage = stage;
     draw({ ...coach, farthest: coach.stops.length - 1 }, choose);
+    coach.opened = 0;
     // No amount of gold opens a stage the player has not come to on their own.
     const stop = coach.stops[stage];
     go.style.visibility = stop ? '' : 'hidden';
