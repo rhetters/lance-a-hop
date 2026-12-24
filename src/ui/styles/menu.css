@@ -78,7 +78,7 @@
 }
 
 .grail-menu {
-  left: 11%;
+  right: 4%;
   top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.22);
   width: calc(var(--u) * 0.16);
 }

@@ -110,9 +110,14 @@
   inset: -4px -5px;
 }
 
-/* On the menu it sits past the parchment. */
+/* On the menu it is larger, over the town and beside the side quests. */
 .on-menu .to-map {
-  left: calc(env(safe-area-inset-left) + 131px);
+  top: auto;
+  left: auto;
+  right: calc(env(safe-area-inset-right) + 12px);
+  bottom: calc(env(safe-area-inset-bottom) + 100px + var(--u) * 0.14);
+  width: calc(var(--u) * 0.2);
+  height: calc(var(--u) * 0.17);
 }
 
 .to-map small {

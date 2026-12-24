@@ -1,6 +1,8 @@
 /* Side quests: the button on the menu, the playing field, and the panel before and after. */
 .to-side {
   position: absolute;
+  /* Its count stays clear of the glow over the town. */
+  z-index: 1;
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom) + 112px);
   width: 158px;

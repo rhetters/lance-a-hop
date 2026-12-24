@@ -121,7 +121,7 @@ Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, He
 - The Mine is dark but for a light about the hero, which always reaches the next platform. Snow falls on the
   Mountain; its gusts are only for show. Weather never moves the hero.
 - Scenery never stands in front of the top of a platform, and no gateway post crosses a hop.
-- A ribbon names each stage as the hero comes to it. The map, beside the pause shield, shows the way so far;
+- A ribbon names each stage as the hero comes to it. The map, beside the pause shield (on the menu, over the town), shows the way so far;
   stages not yet reached show only a number. Setting foot in a stage for the first time puts a red count on the map,
   and a banner beside the hero there says it is unlocked. The count on the menu's map is another: a fare within reach.
 - The hop to the **Grail** is always a full charge from middle to middle. Landing there saves the best score at
@@ -167,7 +167,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   a use once the town is built. A red count shows when a new stage can be paid for, until the map is opened. The
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
-- **Hear ye**, the parchment on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
+- **Hear ye**, the parchment beside the hero's head on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
   tidings (what is new, in the owner's words) and the player's own deeds, the **Leaderboard** (this week and all time, by most gold in one quest) and a page for a **gift** to the maker.
 
 ## Looks

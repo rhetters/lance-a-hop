@@ -1,13 +1,14 @@
 /* The Hear ye scroll. */
 
-/* The pinned parchment beside the settings, and the scroll that opens from it. */
+/* The parchment pinned up beside the hero's head, and the scroll that opens from it. It is placed by the
+   stumps, so that it stays with the hero on every screen. */
 .notice {
   position: absolute;
-  z-index: 4;
-  top: calc(env(safe-area-inset-top) + 11px);
-  left: calc(env(safe-area-inset-left) + 70px);
-  width: 54px;
-  height: 55px;
+  z-index: 1;
+  bottom: 126%;
+  left: -1%;
+  width: 22%;
+  aspect-ratio: 218 / 220;
   background: url('../../assets/art/notice.webp') center / contain no-repeat;
   filter: drop-shadow(0 2px 2px rgba(60, 40, 10, 0.35));
 }
