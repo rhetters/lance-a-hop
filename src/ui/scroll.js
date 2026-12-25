@@ -1,45 +1,16 @@
 // The Hear ye scroll on the menu: tidings, achievements, the leaderboard, and gifts for the maker.
 import { GIFT, GIFT_LATER, TIDINGS, TIPS } from '../data/notices.js';
 import { nameOf, pickName } from '../data/names.js';
-import { art } from '../assets/art.js';
 import { DEEDS } from '../data/deeds.js';
 import { WORLDS } from '../data/worlds.js';
 import { deedsDone, standing } from '../sim/record.js';
 import { worldOf } from '../sim/generation.js';
 import { sparkle } from './grail-banner.js';
+import { leaf, make, marked, pic, ribbon } from './leaves.js';
 import { levelMark, tok } from './parts.js';
+import { createSocial } from './social.js';
 
 const $ = (id) => document.getElementById(id);
-
-function make(tag, name, ...inside) {
-  const node = document.createElement(tag);
-  if (name) node.className = name;
-  node.append(...inside);
-  return node;
-}
-
-function leaf(label, fn, name = 'leaf') {
-  const b = make('button', name, label);
-  b.type = 'button';
-  b.addEventListener('click', fn);
-  return b;
-}
-
-function pic(name, look = '') {
-  const img = make('img', look);
-  img.alt = '';
-  img.src = art(name);
-  return img;
-}
-
-// The name of a page or of a part of it, on a ribbon.
-const ribbon = (words, look = '') => make('h3', `ribbon ${look}`, make('span', '', words));
-
-// With a red 1, for something still to be done there.
-function marked(button, n = 1) {
-  button.append(make('small', '', String(n)));
-  return button;
-}
 
 // Sparks that fly out of a button all at once, to every side.
 function shower(at, count) {
@@ -61,6 +32,8 @@ export function createScroll(el, handlers) {
   const tabs = $('notice-tabs');
   let model = null;
   let span = 'week';
+  // Whether the leaderboard shows only the player and their friends.
+  let friendsOnly = false;
   // Goes up with every page shown, so an answer that comes late is not put on the wrong one.
   let turn = 0;
 
@@ -124,11 +97,12 @@ export function createScroll(el, handlers) {
   }
 
   // Another player, or oneself as others see it.
-  function look({ name, hero, party, record }) {
+  // `back` is where it was opened from, and `more` stands at the foot.
+  function look({ name, hero, party, record }, back = board, ...more) {
     const { name: called, place } = nameOf(name);
     fill(
-      make('div', 'spans', leaf('Back', board)), band(party || [hero]), make('p', 'board-name', make('b', '', called), place),
-      rank(record), counts(record, false), deedList(record, false),
+      make('div', 'spans', leaf('Back', back)), band(party || [hero]), make('p', 'board-name', make('b', '', called), place),
+      rank(record), counts(record, false), deedList(record, false), ...more,
     );
   }
 
@@ -141,19 +115,21 @@ export function createScroll(el, handlers) {
     return box;
   }
 
-  function rider({ rank: at, name, hero, party, record, score, hops, me }) {
+  function rider(shown, open = () => look(shown)) {
+    const { rank: at, name, hero, party, record, score, hops, me, friend } = shown;
     const { name: called, place } = nameOf(name);
     const who = make('span', 'champion', make('b', '', called), make('small', '', place));
     const won = make('span', 'won-gold', make('b', '', ...(span === 'daily' ? [] : [tok('gold')]), String(score)), make('small', '', `Platform ${hops}`));
     const riders = band(party || [hero]);
-    const row = make(record ? 'button' : 'div', 'row', make('b', `rank rank-${Math.min(at, 4)}`, String(at)), riders, who, won);
+    const shield = at ? [make('b', `rank rank-${Math.min(at, 4)}`, String(at))] : [];
+    const row = make(record ? 'button' : 'div', at ? 'row' : 'row is-unranked', ...shield, riders, who, ...(score ? [won] : []));
     // Their level stands by the party, and a touch shows all they have done.
     if (record) {
       row.type = 'button';
       riders.append(levelMark(standing(record).level));
-      row.addEventListener('click', () => look({ name, hero, party, record }));
+      row.addEventListener('click', open);
     }
-    return make('li', me ? 'is-me' : '', row);
+    return make('li', me ? 'is-me' : friend ? 'is-friend' : '', row);
   }
 
   async function board() {
@@ -174,11 +150,23 @@ export function createScroll(el, handlers) {
       banner.append(make('small', '', place));
       foot.append(banner, leaf('Remove my name', leave));
     } else foot.append(make('p', 'not-here', 'Your name is not here yet'), marked(leaf('Choose a name', () => choose())));
+    if (model.name) {
+      const only = leaf('Friends only', () => {
+        friendsOnly = !friendsOnly;
+        board();
+      }, 'plate is-only');
+      only.setAttribute('aria-pressed', String(friendsOnly));
+      spans.after(only);
+    }
     if (span === 'daily') list.before(make('p', 'strip', make('b', '', model.course), ' · The course changes every 3 days.'));
     const mine = turn;
-    const { error, top, me } = await handlers.onBoard(span);
+    const { error, top, me } = await handlers.onBoard(span, friendsOnly && !!model.name);
     if (mine !== turn) return;
     if (error) return void list.before(make('p', 'board-word', 'The herald cannot be reached. Try again soon.'));
+    if (friendsOnly && model.name && !top.some((row) => row.friend)) {
+      list.after(make('p', 'board-word', 'None of your friends has a score here yet.'), make('div', 'spans', leaf('Add a friend', social.show)));
+      if (!top.length) return;
+    }
     if (!top.length) {
       const rows = [1, 2, 3].map((n) => make('li', '', `Rank ${n}`));
       return void list.replaceWith(make('div', 'nobody', pic('scroll-empty'), make('b', '', 'No scores here yet. Be the first!'), make('ol', '', ...rows)));
@@ -186,24 +174,25 @@ export function createScroll(el, handlers) {
     let rank = 0;
     top.forEach((row, i) => {
       if (!i || row.score < top[i - 1].score) rank = i + 1;
-      list.append(rider({ ...row, rank }));
+      list.append(rider({ rank, ...row }));
     });
     // Below the last of them, how the player stands.
     if (me && !top.some((row) => row.me)) foot.prepend(make('p', 'board-mine', `Number ${me.rank}, with ${me.score} ${span === 'daily' ? 'points' : 'gold'}`));
   }
 
-  function choose(name = pickName(Math.random)) {
+  // `then` is what to go on with once there is a name.
+  function choose(name = pickName(Math.random), then = board) {
     const { name: called, place } = nameOf(name);
     const take = leaf('Take it', async () => {
       take.disabled = true;
       model.name = name;
       await handlers.onTakeName(name);
-      board();
+      then();
     });
     fill(
       ribbon('Choose your name', 'has-leaves is-wide'),
       make('p', 'board-name', make('b', '', called), place),
-      make('div', 'spans', leaf('Another', () => choose()), take),
+      make('div', 'spans', leaf('Another', () => choose(undefined, then)), take),
       make('p', 'board-word', 'Everyone can see this name, your best quests, your level and your achievements. Nothing else about you is kept.'),
     );
   }
@@ -216,7 +205,7 @@ export function createScroll(el, handlers) {
         board();
       } else word.textContent = 'The herald cannot be reached. Try again soon.';
     });
-    const word = make('p', 'board-word', 'Your name and scores will be taken off the leaderboard.');
+    const word = make('p', 'board-word', 'Your name, scores and friends will be taken off the leaderboard.');
     fill(ribbon('Remove your name', 'has-leaves is-wide'), word, make('div', 'spans', leaf('Keep it', board), remove));
   }
 
@@ -258,6 +247,8 @@ export function createScroll(el, handlers) {
     pay.disabled = false;
   }
 
+  const social = createSocial({ fill, rider, look, handlers, model: () => model, turn: () => turn, choose: (then) => choose(undefined, then) });
+
   const PAGES = [['Tidings', tidings], ['Achievements', deeds], ['Leaderboard', board], ['Gift', tips]];
 
   function turnTo(page) {
@@ -268,9 +259,14 @@ export function createScroll(el, handlers) {
   }
 
   return {
-    // On the leaderboard of the Daily, if `at` says so.
+    // On the leaderboard of the Daily, or among friends, if `at` says so.
     open(next, at = '') {
       model = next;
+      const amongFriends = at === 'social';
+      el.notice.classList.toggle('is-social', amongFriends);
+      $('notice-title').textContent = amongFriends ? 'Social' : 'Hear ye';
+      el.notice.hidden = false;
+      if (amongFriends) return void (model.invited ? social.answer(model.invited) : social.show());
       if (at) span = at;
       tabs.replaceChildren(...PAGES.map((p) => {
         const tab = leaf(p[0], () => turnTo(p), 'tab');
@@ -279,7 +275,6 @@ export function createScroll(el, handlers) {
         return fresh ? marked(tab, fresh) : tab;
       }));
       turnTo(at ? PAGES.find((p) => p[1] === board) : PAGES[0]);
-      el.notice.hidden = false;
     },
   };
 }

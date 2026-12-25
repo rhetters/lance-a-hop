@@ -36,3 +36,19 @@ CREATE TABLE IF NOT EXISTS dailies (
   hops INTEGER NOT NULL,
   PRIMARY KEY (turn, id)
 ) WITHOUT ROWID;
+
+-- Who is friends with whom, once for each of the two. `pair` is the same in both, and all that the game is told of it.
+CREATE TABLE IF NOT EXISTS friends (
+  id TEXT NOT NULL,
+  friend TEXT NOT NULL,
+  pair TEXT NOT NULL,
+  PRIMARY KEY (id, friend)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS by_pair ON friends (pair);
+
+-- Codes that make whoever uses one a friend of `id`. Each works once, and until `until`, in milliseconds.
+CREATE TABLE IF NOT EXISTS invites (
+  code TEXT PRIMARY KEY,
+  id TEXT NOT NULL,
+  until INTEGER NOT NULL
+) WITHOUT ROWID;

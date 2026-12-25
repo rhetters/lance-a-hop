@@ -9,6 +9,7 @@
 .on-map .purse,
 .on-map .menu-row,
 .on-map .notice,
+.on-map .to-social,
 .on-map .greet,
 .on-map .stage-sign {
   visibility: hidden;

@@ -18,6 +18,10 @@ const WEEK = 7 * 24 * HOUR;
 const LATE = HOUR;
 // Nobody can ride for longer than there is time. This much may have been ridden before the first ride was sent.
 const BEFORE = 8 * 3600;
+// An invitation to be friends works this long, and once. Nobody has more of them open, or more friends, than this.
+const INVITED = WEEK;
+const MOST_INVITES = 10;
+const MOST_FRIENDS = 100;
 // Weeks turn over at midnight before Monday, UTC. The first of January 1970 was a Thursday.
 export const weekOf = (now) => Math.floor((now + 3 * 24 * HOUR) / WEEK);
 
@@ -27,6 +31,11 @@ const SPANS = {
   week: { from: 'riders r', score: 'r.week_best', hops: 'r.week_hops', party: 'r.week_party', where: 'r.week = ? AND r.week_best > 0', bind: (now) => [weekOf(now)] },
   daily: { from: 'dailies d JOIN riders r ON r.id = d.id', score: 'd.score', hops: 'd.hops', party: 'json_array(d.hero)', where: 'd.turn = ? AND d.score > 0', bind: (now) => [turnOf(now)] },
 };
+
+// Without letters and figures that look like others. A guess at one is of no use to anybody: there are 700 million.
+const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ2345679';
+const isCode = (code) => typeof code === 'string' && code.length === 6 && [...code].every((c) => LETTERS.includes(c));
+const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), (n) => LETTERS[n % LETTERS.length]).join('');
 
 const HEADERS = {
   'access-control-allow-origin': '*',
@@ -84,6 +93,20 @@ const KINDS = {
   },
 };
 
+// The player's line, begun if there is none yet.
+async function lineOf(db, id, name, hero, now) {
+  const find = () => db.prepare('SELECT * FROM riders WHERE id = ?').bind(id).first();
+  const line = await find();
+  if (line) return line;
+  await db.prepare('INSERT INTO riders (id, name, hero, tally, since) VALUES (?, ?, ?, ?, ?)').bind(id, JSON.stringify(name), hero, JSON.stringify(emptyTally()), now).run();
+  return find();
+}
+
+// A line as the game is told of it. Whose it is stays here.
+const shown = ({ id, name, tally, party, ...row }) => ({ ...row, party: JSON.parse(party), name: JSON.parse(name), record: recordOfTally(JSON.parse(tally)) });
+
+const friendsOf = async (db, id) => (await db.prepare('SELECT friend FROM friends WHERE id = ?').bind(id).all()).results.map((f) => f.friend);
+
 async function placeOf(db, id, span, now) {
   const { from, score, hops, where, bind } = SPANS[span];
   const mine = await db.prepare(`SELECT ${score} AS score, ${hops} AS hops FROM ${from} WHERE r.id = ? AND ${where}`).bind(id, ...bind(now)).first();
@@ -112,13 +135,18 @@ async function rankDaily(db, id, { score, hops, riders, turn }, now) {
 }
 
 const ROUTES = {
-  // The top of the board, and where the one asking stands.
-  async '/board'({ span }, db, id, now) {
+  // The top of the board, and where the one asking stands. With `friends` only they and their friends, each with the
+  // rank they have among all.
+  async '/board'({ span, friends }, db, id, now) {
     if (!Object.hasOwn(SPANS, span)) return refuse('span');
     const { from, score, hops, party, where, bind } = SPANS[span];
-    const { results } = await db.prepare(`SELECT r.id AS id, r.name AS name, r.tally AS tally, ${party} AS party, ${score} AS score, ${hops} AS hops FROM ${from} WHERE ${where} ORDER BY ${score} DESC LIMIT ${TOP}`).bind(...bind(now)).all();
-    const top = results.map(({ id: whose, name, tally, party: riders, ...row }) => (
-      { ...row, party: JSON.parse(riders), name: JSON.parse(name), record: recordOfTally(JSON.parse(tally)), me: whose === id }));
+    if (friends && !id) return refuse('rider');
+    const line = `r.id AS id, r.name AS name, r.tally AS tally, ${party} AS party, ${score} AS score, ${hops} AS hops`;
+    const query = friends
+      ? db.prepare(`SELECT * FROM (SELECT ${line}, RANK() OVER (ORDER BY ${score} DESC) AS rank FROM ${from} WHERE ${where}) WHERE id = ? OR id IN (SELECT friend FROM friends WHERE id = ?) ORDER BY rank`).bind(...bind(now), id, id)
+      : db.prepare(`SELECT ${line} FROM ${from} WHERE ${where} ORDER BY ${score} DESC LIMIT ${TOP}`).bind(...bind(now));
+    const known = new Set(id ? await friendsOf(db, id) : []);
+    const top = (await query.all()).results.map((row) => ({ ...shown(row), me: row.id === id, friend: known.has(row.id) }));
     return reply({ top, me: id && (await placeOf(db, id, span, now)) });
   },
 
@@ -127,12 +155,7 @@ const ROUTES = {
     if (!id || !isName(name)) return refuse('rider');
     const told = rules === RULES && !!ride && Object.hasOwn(KINDS, kind) && KINDS[kind](ride, now);
     if (!told) return refuse('run');
-    const find = () => db.prepare('SELECT * FROM riders WHERE id = ?').bind(id).first();
-    let before = await find();
-    if (!before) {
-      await db.prepare('INSERT INTO riders (id, name, hero, tally, since) VALUES (?, ?, ?, ?, ?)').bind(id, JSON.stringify(name), told.riders[0], JSON.stringify(emptyTally()), now).run();
-      before = await find();
-    }
+    const before = await lineOf(db, id, name, told.riders[0], now);
     const ridden = before.ridden + told.seconds;
     if (ridden > (now - before.since) / 1000 + BEFORE) return refuse('time');
     if (await db.prepare('SELECT 1 AS n FROM rides WHERE id = ? AND mark = ?').bind(id, told.mark).first()) return refuse('twice');
@@ -146,10 +169,60 @@ const ROUTES = {
     return reply({ score: told.score, beats, place });
   },
 
+  // All of the player's friends.
+  async '/friends'(_, db, id) {
+    if (!id) return refuse('rider');
+    const { results } = await db.prepare('SELECT r.id AS id, r.name AS name, r.tally AS tally, COALESCE(r.party, json_array(r.hero)) AS party, r.best AS score, r.hops AS hops, f.pair AS pair FROM friends f JOIN riders r ON r.id = f.friend WHERE f.id = ? ORDER BY r.best DESC').bind(id).all();
+    return reply({ friends: results.map(shown) });
+  },
+
+  // A new code to hand to a friend.
+  async '/invite'({ name, hero }, db, id, now) {
+    if (!id || !isName(name) || !isHero(hero)) return refuse('rider');
+    await lineOf(db, id, name, hero, now);
+    await db.prepare('DELETE FROM invites WHERE until <= ?').bind(now).run();
+    await db.prepare(`DELETE FROM invites WHERE id = ? AND code NOT IN (SELECT code FROM invites WHERE id = ? ORDER BY until DESC LIMIT ${MOST_INVITES - 1})`).bind(id, id).run();
+    const code = newCode();
+    await db.prepare('INSERT INTO invites (code, id, until) VALUES (?, ?, ?)').bind(code, id, now + INVITED).run();
+    return reply({ code });
+  },
+
+  // Who a code is from, to be asked about before it is used.
+  async '/invited'({ code }, db, id, now) {
+    const from = isCode(code) && (await db.prepare('SELECT r.id AS id, r.name AS name, COALESCE(r.party, json_array(r.hero)) AS party FROM invites i JOIN riders r ON r.id = i.id WHERE i.code = ? AND i.until > ?').bind(code, now).first());
+    if (!from) return refuse('code');
+    const already = !!id && (await friendsOf(db, id)).includes(from.id);
+    return reply({ name: JSON.parse(from.name), party: JSON.parse(from.party), mine: from.id === id, already });
+  },
+
+  // Uses a code up, and makes the two friends.
+  async '/accept'({ name, hero, code }, db, id, now) {
+    if (!id || !isName(name) || !isHero(hero)) return refuse('rider');
+    const from = isCode(code) && (await db.prepare('SELECT id FROM invites WHERE code = ? AND until > ?').bind(code, now).first());
+    if (!from || from.id === id) return refuse('code');
+    const [mine, theirs] = [await friendsOf(db, id), await friendsOf(db, from.id)];
+    if (mine.includes(from.id)) return reply({ friends: true });
+    if (Math.max(mine.length, theirs.length) >= MOST_FRIENDS) return refuse('full');
+    // Whoever takes the code out is the only one to have it.
+    if (!(await db.prepare('DELETE FROM invites WHERE code = ? RETURNING id').bind(code).first())) return refuse('code');
+    await lineOf(db, id, name, hero, now);
+    const pair = crypto.randomUUID();
+    await db.prepare('INSERT OR IGNORE INTO friends (id, friend, pair) VALUES (?, ?, ?), (?, ?, ?)').bind(id, from.id, pair, from.id, id, pair).run();
+    return reply({ friends: true });
+  },
+
+  // Either of the two can end it, for both.
+  async '/unfriend'({ pair }, db, id) {
+    if (!id || typeof pair !== 'string') return refuse('rider');
+    await db.prepare('DELETE FROM friends WHERE pair = ? AND pair IN (SELECT pair FROM friends WHERE id = ?)').bind(pair, id).run();
+    return reply({ gone: true });
+  },
+
   // Takes the player off for good.
   async '/leave'(_, db, id) {
     if (!id) return refuse('rider');
-    for (const table of ['riders', 'rides', 'dailies']) await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
+    for (const table of ['riders', 'rides', 'dailies', 'friends', 'invites']) await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
+    await db.prepare('DELETE FROM friends WHERE friend = ?').bind(id).run();
     return reply({ gone: true });
   },
 };

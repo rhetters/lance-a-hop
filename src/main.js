@@ -20,9 +20,9 @@ import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown,
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
-import { leaveBoard, newKey, readBoard, sendRide } from './platform/board.js';
+import { endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendRide, takeInvite } from './platform/board.js';
 import { buzz, canBuzz, setBuzz } from './platform/buzz.js';
-import { sharePicture } from './platform/share.js';
+import { inviteInLink, shareInvite, sharePicture } from './platform/share.js';
 import { questPicture } from './ui/quest-picture.js';
 import { deedsDone, recordOf } from './sim/record.js';
 import { shop } from './platform/tips.js';
@@ -308,6 +308,7 @@ const ui = createUI({
     openScroll();
   },
   onScores: () => openScroll('daily'),
+  onSocial: () => openScroll('social'),
   // Some of what it told of has now been seen.
   onNoticeClosed() {
     audio.gift(false);
@@ -326,12 +327,26 @@ const ui = createUI({
     save(store);
     ui.renderMenu(menuModel(store));
   },
-  async onBoard(span) {
+  async onFriends() {
+    const { error, friends } = await readFriends(store.boardKey);
+    if (error) return { error };
+    const fresh = friends.map((f) => f.pair).filter((pair) => !store.friendsSeen.includes(pair));
+    store.friendsSeen = friends.map((f) => f.pair);
+    save(store);
+    tellFriends(0);
+    return { friends, fresh };
+  },
+  onInvite: () => newInvite(store),
+  onSendInvite: (code) => shareInvite(code),
+  onInvited: (code) => readInvite(code, store.boardKey || undefined),
+  onAccept: (code) => takeInvite(store, code),
+  onUnfriend: (pair) => endFriendship(store.boardKey, pair),
+  async onBoard(span, friends) {
     store.boardSeen = true;
     save(store);
     // What has just been ridden is on its way there.
     await sendRides();
-    return readBoard(span, store.boardKey || undefined);
+    return readBoard(span, store.boardKey || undefined, friends);
   },
   async onTakeName(name) {
     store.boardKey = newKey();
@@ -344,7 +359,9 @@ const ui = createUI({
     if (error) return false;
     store.boardKey = '';
     store.boardName = null;
+    store.friendsSeen = [];
     save(store);
+    tellFriends(0);
     return true;
   },
   onSide() {
@@ -564,11 +581,37 @@ const ui = createUI({
   },
 });
 
+// How many friends are new since the player last looked, and the code of an invitation that waits for an answer.
+let newFriends = 0;
+let invited = '';
+
+function tellFriends(n = newFriends) {
+  newFriends = n;
+  ui.markSocial(newFriends + (invited ? 1 : 0));
+}
+
+async function lookForFriends() {
+  if (!store.boardKey) return;
+  const { friends } = await readFriends(store.boardKey);
+  if (friends) tellFriends(friends.filter((f) => !store.friendsSeen.includes(f.pair)).length);
+}
+
+// Asked at once on the menu. Elsewhere the red count on Social tells of it.
+function answerInvite(code) {
+  invited = code;
+  tellFriends();
+  if (invited && screen === 'menu' && !paused) openScroll('social');
+}
+
 function openScroll(at) {
   sendRides();
   save(store);
   ui.renderMenu(menuModel(store));
-  ui.showNotice({ shop, name: store.boardName, newBoard: scrollNews(store).board > 0, record: recordOf(store), party: store.party, seen: store.deedsSeen.slice(), course: courseOf(turnOf(Date.now())).name }, at);
+  ui.showNotice({ shop, name: store.boardName, newBoard: scrollNews(store).board > 0, record: recordOf(store), party: store.party, seen: store.deedsSeen.slice(), course: courseOf(turnOf(Date.now())).name, invited: at === 'social' ? invited : '' }, at);
+  if (at === 'social') {
+    invited = '';
+    tellFriends();
+  }
 }
 
 view.weather.onGust = () => {
@@ -697,8 +740,17 @@ bindInput(canvas, {
 // that tap is asked for. With the music turned off there is nothing to wait for.
 async function openDoor() {
   const silent = !store.sound || !store.music || !store.soundLevel || !store.musicLevel;
-  if (silent || (await audio.tryNow(DOOR_WAIT))) ui.enter();
-  else ui.askToEnter(() => audio.unlock());
+  const came = inviteInLink(answerInvite);
+  if (silent || (await audio.tryNow(DOOR_WAIT))) {
+    ui.enter();
+    answerInvite(came);
+  } else {
+    ui.askToEnter(() => {
+      audio.unlock();
+      answerInvite(came);
+    });
+  }
+  lookForFriends();
 }
 
 // Menu buttons are gestures too, so sound can start before the first hop.

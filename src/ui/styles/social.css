@@ -1,0 +1,118 @@
+/* Friends: the button on the menu, the pages in the scroll, and how a friend is marked on the leaderboard. */
+
+/* Beside the shield. Its word lies on the painted ribbon. */
+.to-social {
+  position: absolute;
+  z-index: 4;
+  top: calc(env(safe-area-inset-top) + 5px);
+  left: calc(env(safe-area-inset-left) + 70px);
+  display: grid;
+  place-items: end center;
+  width: 61px;
+  height: 61px;
+  padding-bottom: 6px;
+  background: url('../../assets/art/social.webp') center / contain no-repeat;
+  --stand: drop-shadow(0 2px 2px rgba(60, 40, 10, 0.35));
+  filter: var(--stand);
+}
+
+.to-social span {
+  color: #4a2c17;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 11.5px;
+  line-height: 1;
+}
+
+.to-social small {
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  right: -4px;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  background: #c8321f;
+  box-shadow: 0 0 0 2px #f3cf6d;
+  color: #fff1cc;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.to-social:active {
+  transform: translateY(2px) scale(0.93);
+}
+
+.on-menu.on-sheet .to-social {
+  visibility: hidden;
+}
+
+/* It has one page at a time, so there are no tabs. */
+.is-social .tabs {
+  display: none;
+}
+
+/* The code, large enough to read out, and the box to type one in. */
+.scroll .code {
+  box-sizing: border-box;
+  width: calc(210 * var(--k));
+  margin: calc(10 * var(--k)) auto;
+  padding: calc(6 * var(--k)) 0;
+  border: 2px solid #b98a4a;
+  border-radius: 9px;
+  background: #fff6dd;
+  color: #a8321f;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: calc(33 * var(--k));
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-indent: 0.14em;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.scroll input.code {
+  text-transform: uppercase;
+}
+
+.scroll input.code:focus {
+  border-color: #6b431c;
+  outline: none;
+}
+
+.scroll .board .is-friend {
+  border-color: #4f9a34;
+  box-shadow: 0 0 0 1.5px #4f9a34, 0 2px 3px rgba(80, 45, 15, 0.4);
+}
+
+.board .is-unranked {
+  grid-template-columns: calc(70 * var(--k)) 1fr auto;
+}
+
+.champion em {
+  margin-left: calc(6 * var(--k));
+  color: #c8321f;
+  font-style: normal;
+  font-size: calc(14 * var(--k));
+}
+
+/* Green when it is on, like the rim of a friend. */
+.scroll .is-only {
+  flex: none;
+  align-self: center;
+  height: calc(34 * var(--k));
+  margin-bottom: calc(6 * var(--k));
+  padding: 0 calc(18 * var(--k));
+  font-size: calc(15.5 * var(--k));
+}
+
+.scroll .is-only[aria-pressed='true'] {
+  border-image: none;
+  border: 2px solid #2f6a1c;
+  border-radius: 9px;
+  background: linear-gradient(#6fb64f, #3f8528);
+}

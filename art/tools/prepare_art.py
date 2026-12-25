@@ -41,6 +41,13 @@ def daily_challenge():
     save(img.resize((360, round(360 * img.height / img.width)), Image.LANCZOS), 'daily-challenge')
 
 
+def social():
+    """The button beside the shield on the menu. The word on its ribbon is written by the game."""
+    img = load('social.webp')
+    img = img.crop(img.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox())
+    save(img.resize((240, round(240 * img.height / img.width)), Image.LANCZOS), 'social', 90)
+
+
 def flame(tall):
     """flame.svg as a picture, `tall` pixels high."""
     svg = (OUT / 'flame.svg').read_text(encoding='utf-8')
@@ -797,7 +804,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'scroll': hear_ye}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'social': social, 'scroll': hear_ye}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

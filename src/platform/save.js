@@ -96,6 +96,8 @@ const DEFAULTS = {
   // The leaderboard: a secret only this device knows, and the name picked.
   boardKey: '',
   boardName: null,
+  // The friends the player has seen on their list.
+  friendsSeen: [],
 };
 
 // One from other rules might come out differently, so it only pays its gold.
@@ -116,6 +118,7 @@ function clean(data) {
   out.grail = out.grail === true;
   out.buzz = out.buzz !== false;
   out.deedsSeen = Array.isArray(out.deedsSeen) ? out.deedsSeen.slice() : [];
+  out.friendsSeen = Array.isArray(out.friendsSeen) ? out.friendsSeen.slice() : [];
   out.justWon = out.justWon === true;
   if (!isName(out.boardName) || !out.boardKey) Object.assign(out, { boardKey: '', boardName: null });
   out.boardSeen = out.boardSeen === true || !!out.boardName;
@@ -196,7 +199,7 @@ export function saveRides(rides) {
 }
 
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, buzz: data.buzz, learned: data.learned, middleLearned: data.middleLearned, slideTold: data.slideTold, twistsTold: data.twistsTold, boardKey: data.boardKey, boardName: data.boardName, boardSeen: data.boardSeen, heard: data.heard, dailyTold: data.dailyTold };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, buzz: data.buzz, learned: data.learned, middleLearned: data.middleLearned, slideTold: data.slideTold, twistsTold: data.twistsTold, boardKey: data.boardKey, boardName: data.boardName, boardSeen: data.boardSeen, friendsSeen: data.friendsSeen, heard: data.heard, dailyTold: data.dailyTold };
   Object.assign(data, clean(keep));
   save(data);
   return data;

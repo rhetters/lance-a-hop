@@ -106,3 +106,9 @@ test('whoever has won gold at The Joust is not taught it again', () => {
   assert.equal(loadFrom(null).joustLearned, false);
   assert.equal(loadFrom({ joustBest: 20 }).joustLearned, true);
 });
+
+test('a save from before there were friends has none seen, and a broken list is let go', () => {
+  assert.deepEqual(loadFrom({ gold: 5 }).friendsSeen, []);
+  assert.deepEqual(loadFrom({ friendsSeen: 'x' }).friendsSeen, []);
+  assert.deepEqual(loadFrom({ friendsSeen: ['a'] }).friendsSeen, ['a']);
+});

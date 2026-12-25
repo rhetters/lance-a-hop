@@ -31,9 +31,14 @@ What it turns away:
 - **Who rode** is sent with a quest, also when two trade places on the way, so each landing is credited to whoever made it.
 - **Camelot and its people** are never sent. The board tells them by the rides: who has ridden, how many together, and whether a continue was
   free (`recordOfTally` in `src/sim/record.js`). So a deed of Camelot shows there after the next quest, and somebody recruited once they have ridden.
+- **Friends** are made by a code that one hands to the other, as a link or read out (`/invite`, `/invited`, `/accept`). It works once, for 7 days.
+  Nobody can be searched for or asked by a stranger, and there is no chat. Either of the two can end it, for both. At most 100 each.
+  The link carries the code after a #, `#friend=ABC123`. On an iPhone it opens in Safari, which has another save than the game on
+  the home screen, so the code can be typed in too: Social, I have a code.
+- **Friends on the board** have a green rim. Friends only shows them and the player, each with the rank they have among all.
 - **Offline, or without a name,** the last 20 rides wait on the phone (`lance-a-hop.rides`), always with the best quest among them.
 - **What is kept:** a hash of a random secret made on the device, the picked name, who was in the party, scores, platforms, the
-  counts, when the first ride came in and how long was ridden. No email, address or account. A player who loses their save
+  counts, who their friends are, when the first ride came in and how long was ridden. No email, address or account. A player who loses their save
   starts a new line.
 
 ## Files
@@ -41,10 +46,10 @@ What it turns away:
 | File | What |
 |---|---|
 | `server/board.js` | The whole server, a Cloudflare Worker |
-| `server/schema.sql` | Its tables (Cloudflare D1): players, rides already counted, the Daily |
+| `server/schema.sql` | Its tables (Cloudflare D1): players, rides already counted, the Daily, friends and their codes |
 | `server/local.js` | The same server on this computer: `npm run board` beside `npm run dev`. Forgets all when stopped |
 | `src/platform/board.js` | The game's side |
-| `src/ui/scroll.js` | The page |
+| `src/ui/scroll.js`, `src/ui/social.js` | The pages of the board and of friends |
 | `tests/board.test.js` | Plays quests, courses and a side quest tick by tick, checks that the replay agrees, and tries to cheat |
 
 ## Changing the rules
@@ -58,6 +63,8 @@ the server online just before the game.
 From the root of the repo; `npx wrangler login` first if it asks (the owner clicks Allow):
 
 - `npx wrangler deploy --config server/wrangler.toml` puts a changed server online.
+- `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --file server/schema.sql` adds tables that are new. It
+  leaves those that are there alone. Run it before the server that needs them goes online.
 - `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --command "SELECT COUNT(*) FROM riders"`
   asks the real database something. Players' lines live there: never drop or clear the table unasked.
 

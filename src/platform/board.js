@@ -18,6 +18,11 @@ async function ask(path, body) {
   }
 }
 
-export const readBoard = (span, key) => ask('/board', { span, key });
+export const readBoard = (span, key, friends) => ask('/board', { span, key, friends });
+export const readFriends = (key) => ask('/friends', { key });
+export const newInvite = ({ boardKey, boardName, hero }) => ask('/invite', { key: boardKey, name: boardName, hero });
+export const readInvite = (code, key) => ask('/invited', { code, key });
+export const takeInvite = ({ boardKey, boardName, hero }, code) => ask('/accept', { key: boardKey, name: boardName, hero, code });
+export const endFriendship = (key, pair) => ask('/unfriend', { key, pair });
 export const leaveBoard = (key) => ask('/leave', { key });
 export const sendRide = ({ boardKey, boardName }, { rules, kind, ride }) => ask('/ride', { key: boardKey, name: boardName, rules, kind, ride });

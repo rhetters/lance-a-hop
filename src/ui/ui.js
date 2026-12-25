@@ -117,6 +117,7 @@ export function createUI(handlers) {
   on('crest', () => handlers.onCrest());
   on('to-map', () => handlers.onMap());
   on('to-notice', () => handlers.onNotice());
+  on('to-social', () => handlers.onSocial());
   on('notice-back', () => {
     show(el.notice, false);
     handlers.onNoticeClosed();
@@ -438,6 +439,9 @@ export function createUI(handlers) {
     showCoach: map.showCoach,
 
     showNotice: scroll.open,
+
+    // New friends, and an invitation that waits for an answer.
+    markSocial: (n) => mark($('social-news'), n),
 
     // Shown from two in a row, and on fire from five. The number warms from
     // white to flame until ten. Once broken it stays as it was while first the fire and then the words fade.

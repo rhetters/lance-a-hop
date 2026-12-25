@@ -220,3 +220,57 @@ test('a side quest is told again too', async () => {
   assert.equal((await recordAt(ask)).joust, run.gold);
   for (const bad of [{ id: 'constructor' }, { touches: [[0, 'finish']] }, { touches: [[9, 'press'], [3, 'press']] }, { ticks: 0 }]) assert.equal((await side(bad)).status, 400);
 });
+
+const asKnown = (i, more) => ({ key: KEYS[i], name: [i, 1, 2], hero: HEROES[i], ...more });
+
+test('a code makes two riders friends, once', async () => {
+  const ask = server();
+  const { code } = await ask('/invite', asKnown(0));
+  assert.match(code, /^[A-Z2-9]{6}$/);
+  const seen = await ask('/invited', { code });
+  assert.deepEqual([seen.name, seen.party, seen.mine, seen.already], [[0, 1, 2], ['lance'], false, false]);
+  assert.equal((await ask('/invited', { code, key: KEYS[0] })).mine, true);
+  assert.equal((await ask('/accept', asKnown(0, { code }))).status, 400, 'nobody is their own friend');
+  assert.equal((await ask('/accept', asKnown(1, { code }))).friends, true);
+  assert.equal((await ask('/accept', asKnown(2, { code }))).status, 400, 'used up');
+  for (const [i, other] of [[0, 1], [1, 0]]) {
+    const { friends } = await ask('/friends', { key: KEYS[i] });
+    assert.deepEqual(friends.map((f) => f.name), [[other, 1, 2]]);
+    assert.ok(!('id' in friends[0]), 'ids stay on the server');
+  }
+  const late = (await ask('/invite', asKnown(0))).code;
+  assert.equal((await ask('/accept', asKnown(2, { code: late }), NOW + 8 * 24 * 3600 * 1000)).status, 400, 'too old');
+  for (const bad of [undefined, 'abc', 'OOOOOO', 'ABCDEFG', { a: 1 }]) assert.equal((await ask('/accept', asKnown(2, { code: bad }))).status, 400);
+  assert.equal((await ask('/invite', { key: KEYS[0], name: [0, 1, 2], hero: 'nobody' })).status, 400);
+});
+
+test('only the two themselves can end it, and leaving ends it too', async () => {
+  const ask = server();
+  const befriend = async (a, b) => ask('/accept', asKnown(b, { code: (await ask('/invite', asKnown(a))).code }));
+  const count = async (i) => (await ask('/friends', { key: KEYS[i] })).friends.length;
+  await befriend(0, 1);
+  const [{ pair }] = (await ask('/friends', { key: KEYS[0] })).friends;
+  await ask('/unfriend', { key: KEYS[2], pair });
+  assert.equal(await count(0), 1, 'not for a stranger to say');
+  await ask('/unfriend', { key: KEYS[1], pair });
+  assert.deepEqual([await count(0), await count(1)], [0, 0]);
+  await befriend(0, 1);
+  await befriend(0, 2);
+  await ask('/leave', { key: KEYS[1] });
+  assert.equal(await count(0), 1);
+});
+
+test('the board marks friends, and alone they keep the rank they have among all', async () => {
+  const ask = server();
+  const runs = [3, 4, 5].map((seed) => play(seed, 3, 2, 60));
+  for (const [i, r] of runs.entries()) await ask('/ride', ride(KEYS[i], r));
+  await ask('/accept', asKnown(1, { code: (await ask('/invite', asKnown(0))).code }));
+  for (const span of ['all', 'week']) {
+    const { top } = await ask('/board', { span, key: KEYS[0] });
+    const few = (await ask('/board', { span, key: KEYS[0], friends: true })).top;
+    assert.deepEqual(top.map((r) => r.friend), top.map((r) => r.score === runs[1].score));
+    assert.deepEqual(few.map((r) => [r.score, r.rank]), top.flatMap((r, i) => (r.me || r.friend ? [[r.score, i + 1]] : [])));
+  }
+  assert.equal((await ask('/board', { span: 'daily', key: KEYS[0], friends: true })).top.length, 0);
+  assert.equal((await ask('/board', { span: 'all', friends: true })).status, 400);
+});
