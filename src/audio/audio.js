@@ -89,8 +89,13 @@ export class Audio {
       if (this.music) this.startDrone();
       this.pickSong();
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.wake();
     this.songs.nudge();
+  }
+
+  // An iPhone also calls it `interrupted`, after a call or when the game comes back.
+  wake() {
+    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
   }
 
   // Whether the browser lets the music be heard.
@@ -128,7 +133,7 @@ export class Audio {
   }
 
   resume() {
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx) this.wake();
     this.pickSong();
   }
 

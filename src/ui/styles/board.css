@@ -134,44 +134,16 @@
   text-align: right;
 }
 
-/* The list turns by itself, unless the phone is too short for that. */
-#notice-body > .deed-box {
-  display: flex;
-  flex: 1 0 calc(190 * var(--k));
-  flex-direction: column;
-  min-height: 0;
-  height: 0;
+/* As long as its list. The page turns as one: an iPhone would not always turn a list inside a page that turns too. */
+.deed-box {
   margin-top: calc(4 * var(--k));
   padding: 0 calc(5 * var(--k)) calc(6 * var(--k));
   border-radius: 9px;
   background: linear-gradient(transparent calc(16 * var(--k)), #cdab79 0);
 }
 
-.deed-box .ribbon {
-  flex: none;
-}
-
 .scroll .deeds {
-  flex: 1;
-  min-height: 0;
   margin-top: calc(3 * var(--k));
-  padding-right: calc(4 * var(--k));
-  overflow: hidden auto;
-}
-
-.deeds::-webkit-scrollbar {
-  width: 8px;
-}
-
-.deeds::-webkit-scrollbar-track {
-  border-radius: 4px;
-  background: #a98656;
-}
-
-.deeds::-webkit-scrollbar-thumb {
-  border: 1.5px solid #6b431c;
-  border-radius: 4px;
-  background: #d9a868;
 }
 
 .deeds li {
@@ -481,16 +453,4 @@
   font-family: var(--display);
   font-size: calc(31 * var(--k));
   line-height: 1.05;
-}
-
-/* A page on a short phone turns as one, with no second list inside it. */
-@media (max-height: 660px) {
-  #notice-body > .deed-box {
-    flex: none;
-    height: auto;
-  }
-
-  .scroll .deeds {
-    overflow: visible;
-  }
 }

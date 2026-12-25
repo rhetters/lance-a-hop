@@ -58,9 +58,10 @@ export class Songs {
     this.name = '';
   }
 
-  // A browser may refuse to start a song until the next tap, so each tap tries again.
+  // A browser may refuse to start a song until the next tap, so each tap tries again. One that was only just asked for says
+  // it is not paused, and may still be refused: a finger's lift comes before the click, and some allow only the click.
   nudge() {
-    if (this.on && this.now?.el.paused) this.now.el.play().catch(() => {});
+    if (this.on && this.now && (this.now.el.paused || !this.now.el.currentTime)) this.now.el.play().catch(() => {});
   }
 
   // One bad moment on the network must not cost the player the song.
