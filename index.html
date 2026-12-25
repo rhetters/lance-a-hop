@@ -2,6 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // A page that asks for files that are gone lets go of its saved copy of the game and loads itself again, once.
+      // The player's own save is not in that copy.
+      addEventListener('error', async ({ target }) => {
+        const gone = target.matches?.('script, link[rel=stylesheet]') && navigator.onLine;
+        if (gone && sessionStorage.getItem('mended') === null) {
+          sessionStorage.setItem('mended', '1');
+          for (const kept of await navigator.serviceWorker.getRegistrations()) await kept.unregister();
+          for (const name of await caches.keys()) await caches.delete(name);
+          location.reload();
+        }
+      }, true);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#CFE3D1" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

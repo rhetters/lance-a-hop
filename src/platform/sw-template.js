@@ -3,8 +3,12 @@ const FILES = __FILES__;
 // A file is the same whoever asks for it. Without this some servers' copies are not found again.
 const ANY = { ignoreSearch: true, ignoreVary: true };
 
+// Straight from the server. The browser may hand out a page some minutes old, and that one asks for files that are gone
+// after the next update: the game would then be bare words and never start.
+const fresh = FILES.map((f) => new Request(f, { cache: 'reload' }));
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(fresh)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
