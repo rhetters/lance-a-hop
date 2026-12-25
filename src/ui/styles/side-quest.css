@@ -54,6 +54,43 @@
   font-size: 34px;
 }
 
+/* What the score of a Daily is made of. The time that was left runs out into it. */
+.side-sum {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 250px);
+  margin: 6px auto 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.side-sum li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  transition: opacity 200ms, transform 260ms var(--spring);
+}
+
+.side-sum .is-coming {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.side-sum .is-time {
+  color: #ffd65a;
+}
+
+.side-sum i {
+  grid-column: 1 / -1;
+  height: 11px;
+  margin-top: 3px;
+  border: 2px solid #3d1c0a;
+  border-radius: 6px;
+  background: linear-gradient(#ffe48a, #e79a22) left / calc(var(--u) * 100%) 100% no-repeat, #2a1a10;
+}
+
 .sheet-side .side-pay .tok {
   width: 34px;
   height: 34px;

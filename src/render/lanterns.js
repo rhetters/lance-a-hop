@@ -6,6 +6,13 @@ import { put } from './field.js';
 const LAMP = 1.45;
 // How often one flickers before it burns, and for how long.
 const FLICKER = 0.24;
+// How many lanterns can be in sight at once.
+const NEAR = 14;
+// A platform whose middle is farther than this from every light, as seen on the screen, would never be seen.
+const DIM = 1.9;
+// How much shorter the ground looks up the screen than across it, and how far above its foot a lantern's light sits.
+const FLAT = 0.57;
+const RISE = 0.6;
 
 const VERT = `
   uniform vec2 uHalf;
@@ -17,11 +24,14 @@ const VERT = `
 
 const FRAG = `
   uniform vec2 uHero;
-  uniform float uDark;
+  uniform vec2 uLamps[${NEAR}];
+  uniform float uLight;
   varying vec2 vAt;
   void main() {
     float near = 1.0 - smoothstep(0.3, 0.85, length((vAt - uHero) * vec2(1.0, 0.9)));
-    gl_FragColor = vec4(vec3(0.012, 0.016, 0.045) * (1.0 - uDark), uDark * (1.0 - 0.8 * near));
+    float lamp = 0.0;
+    for (int i = 0; i < ${NEAR}; i++) lamp = max(lamp, 1.0 - smoothstep(0.7, 2.5, length(vAt - uLamps[i])));
+    gl_FragColor = vec4(vec3(0.0), 1.0 - max(0.8 * near, 0.95 * lamp * uLight));
   }`;
 
 function glowTexture() {
@@ -98,23 +108,28 @@ export class Lanterns {
     this.glow = new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false });
     const quad = new THREE.PlaneGeometry(1, 1);
     this.lights = new THREE.Group();
-    // Beside every other platform, on the side the way does not turn to.
-    run.list.forEach((p, i) => {
-      if (i % 2) return;
-      const next = run.list[i + 1] || p;
-      const side = next.axis ? 1 : -1;
-      const x = (p.x + p.z) * Math.SQRT1_2 + side * (p.r + 0.8);
-      const d = (p.x - p.z) * Math.SQRT1_2 + 0.35;
+    // Beside every other platform, on the side the way does not turn to, and beside those that would be left in the dark.
+    const spots = run.list.map((p, i) => {
+      const side = (run.list[i + 1] || p).axis ? 1 : -1;
+      const [x, d] = [(p.x + p.z) * Math.SQRT1_2, (p.x - p.z) * Math.SQRT1_2];
+      return { i, x, d, lampX: x + side * (p.r + 0.8), lampD: d + 0.35 };
+    });
+    const even = spots.filter(({ i }) => i % 2 === 0);
+    const seen = (s) => even.some((l) => Math.hypot(l.lampX - s.x, (l.lampD - s.d) * FLAT + RISE) < DIM);
+    for (const s of spots) {
+      if (s.i % 2 && seen(s)) continue;
+      const { lampX: x, lampD: d } = s;
       field.stand('m-mooring', x, d, LAMP).mesh.position.y = SCENE.hazardY + 0.02;
       const light = new THREE.Mesh(quad, this.glow);
       light.quaternion.copy(field.facing);
       put(light.position, x + LAMP * 0.09, SCENE.hazardY, d).addScaledVector(field.up, LAMP * 1.02);
       light.scale.setScalar(4.2);
       light.renderOrder = 902;
+      light.userData.by = s.i;
       this.lights.add(light);
-    });
+    }
     field.scene.add(this.lights);
-    this.uniforms = { uHalf: { value: new THREE.Vector2() }, uHero: { value: new THREE.Vector2() }, uDark: { value: 0 } };
+    this.uniforms = { uHalf: { value: new THREE.Vector2() }, uHero: { value: new THREE.Vector2() }, uLamps: { value: Array.from({ length: NEAR }, () => new THREE.Vector2()) }, uLight: { value: 1 } };
     this.dark = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
       uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
     }));
@@ -133,10 +148,17 @@ export class Lanterns {
     this.lights.visible = light > 0;
     const { camera, at } = this.field;
     const u = this.uniforms;
-    // With the lights out there is nothing to see but the hero.
-    u.uDark.value = 1 - 0.65 * light;
+    // There is nothing to see but the hero and, while they burn, what stands about each lantern.
+    u.uLight.value = light;
     const v = this.v.copy(at).setY(at.y + 0.45).project(camera);
     u.uHalf.value.set(camera.right, camera.top);
     u.uHero.value.set(v.x * camera.right, v.y * camera.top);
+    const lamps = this.lights.children;
+    const first = Math.min(lamps.length - NEAR, lamps.findIndex((l) => l.userData.by >= run.cur - 4));
+    u.uLamps.value.forEach((spot, i) => {
+      v.copy(lamps[first + i].position).project(camera);
+      // Lower than the flame, as it is the ground that is to be seen.
+      spot.set(v.x * camera.right, v.y * camera.top - RISE);
+    });
   }
 }

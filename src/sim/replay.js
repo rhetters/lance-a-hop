@@ -8,7 +8,7 @@ import { createSimulation } from './simulation.js';
 
 // Goes up whenever a change to the rules would make an old run come out differently. The game sends it
 // with each run, and the leaderboard turns away runs from other rules. Put both live together.
-export const RULES = 4;
+export const RULES = 5;
 
 // Rides `sim`, which stands at the start of a quest, to where the player had got: how long each hop was held and how
 // long the hero stood before it. False if it could not have been so. Leaves what happened in `sim.events`, unless

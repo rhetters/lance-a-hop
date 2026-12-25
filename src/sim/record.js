@@ -39,7 +39,7 @@ export function recordOf(save) {
 
 export const deedsDone = (record) => DEEDS.filter((d) => record[d.count] >= d.goal);
 
-// The player's own level, and how far it is to the next, from 0 to 1.
+// The player's own level, how far it is to the next, from 0 to 1, and the same in points: `left` of `need`.
 export function standing(record) {
   const points = deedsDone(record).reduce((sum, d) => sum + (d.points || 0), 0) + record.levels * RANK.hero;
   let level = 1;
@@ -50,5 +50,5 @@ export function standing(record) {
     need += RANK.more;
     level += 1;
   }
-  return { level, u: left / need, points };
+  return { level, u: left / need, left, need, points };
 }

@@ -4,7 +4,7 @@
 .has-news,
 .pick.is-new,
 :is(.quest, .to-daily):has(> .count:not([hidden])),
-:is(.side, .to-side, .to-map, .plank, .leaf):has(> small:not([hidden])) {
+:is(.side, .to-side, .to-map, .plank, .tab, .leaf):has(> small:not([hidden])) {
   /* A pale rim, laid twice, with gold round it: gold alone is lost on the grass. */
   --rim: drop-shadow(0 0 3px #fffbd0);
   /* `--stand` is the shadow a button always has, and `--lean` how far it grows. */

@@ -36,6 +36,8 @@ export function signs(store) {
     toBuild: buildable(store).length + wanting(store).filter((w) => w.enough).length,
     ready: readyPeople(store),
     sides: freshSides(store).length,
+    // All that is new on the menu, but for what the two signs tell of themselves.
+    awaits: freshSides(store).length + menuNews(store) + (newDaily(store, Date.now()) ? 1 : 0),
     beckon: guide(store)?.page,
   };
 }
@@ -71,6 +73,25 @@ export function sidesModel(store) {
   }));
 }
 
+// What is new behind each tab of the Hear ye scroll. The leaderboard asks for a name until there is one.
+export const scrollNews = (store) => ({
+  tidings: store.heard !== TIDINGS[0].line ? 1 : 0,
+  deeds: deedsDone(recordOf(store)).filter((d) => !store.deedsSeen.includes(d.id)).length,
+  board: store.boardSeen && store.boardName ? 0 : 1,
+});
+
+function menuNews(store) {
+  const { tidings, deeds } = scrollNews(store);
+  return tidings + deeds;
+}
+
+// The red counts on the two buttons that lead away from a side quest: the sum of those behind them.
+export function sideMarks(store) {
+  const { deeds, board } = scrollNews(store);
+  const { toBuild, ready, awaits } = signs(store);
+  return { scores: deeds + board, menu: toBuild + ready + awaits };
+}
+
 export function menuModel(store) {
   const hour = new Date().getHours();
   return {
@@ -82,7 +103,7 @@ export function menuModel(store) {
     grail: store.grail,
     justWon: store.justWon,
     levels: store.party.map((id) => growth(store.xp[id]).level),
-    news: (store.heard !== TIDINGS[0] ? 1 : 0) + deedsDone(recordOf(store)).filter((d) => !store.deedsSeen.includes(d.id)).length,
+    news: menuNews(store),
     // The glow is kept for the Beacon.
     calls: buildingState(store, 'beacon') === 'ready',
     evening: hour >= 17 || hour < 5,

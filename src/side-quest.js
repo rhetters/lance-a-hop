@@ -4,7 +4,7 @@ import { TICK } from './data/config.js';
 import { heroById } from './data/heroes.js';
 import { gameOf } from './side-games.js';
 
-export function createSideQuest({ view, store, audio, ui, heroId, earned, landed, rode, open, leave }) {
+export function createSideQuest({ view, store, audio, ui, heroId, earned, landed, rode, marks, open, leave }) {
   // Each field is made when it is first wanted.
   const fields = {};
   let game = null;
@@ -53,7 +53,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
     audio.results(e.gold > best);
     if (e.gold && !game.scores) audio.treasure();
     const { title, line } = game.ending(e);
-    ui().showSide({ title, line: `${line} ${e.gold > best ? 'Your best yet.' : `Your best is ${best}.`}`, pay: e.gold, points: game.scores, go: 'Again', board: game.board });
+    ui().showSide({ title, line: `${line} ${e.gold > best ? 'Your best yet.' : `Your best is ${best}.`}`, pay: e.gold, points: game.scores, sum: e.sum, go: 'Again', board: game.board, marks: marks() });
   }
 
   return {
@@ -65,7 +65,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
       open();
       field.resize();
       ui().countPoints(!!game.scores);
-      ui().showSide(first ? { ...first, line: `${first.line} ${game.how}` } : { title: game.name, line: game.line, go: 'Begin', board: game.board });
+      ui().showSide(first ? { ...first, line: `${first.line} ${game.how}`, marks: marks() } : { title: game.name, line: game.line, go: 'Begin', board: game.board, marks: marks() });
     },
 
     begin() {

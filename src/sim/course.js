@@ -80,6 +80,8 @@ export function createCourse(id, seed) {
     finished: false,
     // Seconds until the bell, where there is one.
     left: id === 'bell' ? COURSE.bell.time : null,
+    // Seconds since the first hop.
+    ridden: 0,
     // Whether the lanterns are lit, for how long they have been, and for how much longer.
     lit: { on: true, since: 9, left: COURSE.lantern.on[0] },
     // How much faster than on the road the hero braces.
@@ -220,19 +222,22 @@ export function createCourse(id, seed) {
     run.charge = 0;
     const { kind, platform } = resolve(at);
     if (kind === 'fall') return tumble(at, platform);
-    const { points, rallyStarted } = applyLanding(run.score, kind);
+    const { points, rallyStarted } = applyLanding(run.score, kind, true);
     run.cur = platform.index;
     run.reached = Math.max(run.reached, run.cur);
     setMode('landing');
     faceNext();
     emit('land', { kind, points, index: run.cur, ...at, streak: run.score.streak });
-    if (id === 'bell' && kind === 'perfect') run.quick = Math.min(COURSE.bell.most, run.quick + COURSE.bell.quicker);
+    // Any other landing takes all of it away again.
+    if (id === 'bell') run.quick = kind === 'perfect' ? Math.min(COURSE.bell.most, run.quick + COURSE.bell.quicker) : 1;
     if (rallyStarted) emit('rallyStart');
     if (run.cur < DAILY.last) return undefined;
-    const spare = run.left === null ? 0 : Math.floor(run.left) * COURSE.bell.spare;
-    run.score.total += DAILY.prize + spare;
     run.finished = true;
-    return end('grail');
+    const { time: whole = 0, spare: each = 0 } = COURSE[id];
+    const spare = Math.max(0, Math.floor(whole - run.ridden));
+    const sum = { landed: run.gold, prize: DAILY.prize, spare, whole, bonus: spare * each };
+    run.score.total += sum.prize + sum.bonus;
+    return end('grail', sum);
   }
 
   function tumble(at, platform) {
@@ -242,15 +247,17 @@ export function createCourse(id, seed) {
     run.fall = { ...plan, wet: river, start: at, t: 0, down: false, rest: river ? LIFECYCLE.sinkRest : LIFECYCLE.fallRest };
     breakStreak(run.score);
     run.score.rallyLeft = 0;
+    run.quick = 1;
     setMode('falling');
     emit('fall', { kind: plan.kind, drop: !!plan.drop, hang: plan.hang });
   }
 
-  function end(mode) {
+  // `sum` is what the score is made of, for whoever got to the end.
+  function end(mode, sum = null) {
     run.over = true;
     run.charge = 0;
     setMode(mode);
-    emit('over', { gold: run.gold, finished: run.finished, hops: run.reached });
+    emit('over', { gold: run.gold, finished: run.finished, hops: run.reached, sum });
   }
 
   // Back up where the hero fell from. Only the bell is not waiting.
@@ -299,6 +306,7 @@ export function createCourse(id, seed) {
     Object.assign(run.prev, run.pos);
     run.ticks += 1;
     run.modeTime += TICK;
+    if (run.started) run.ridden += TICK;
     burn();
     if (run.left !== null && run.started) {
       const before = Math.ceil(run.left);

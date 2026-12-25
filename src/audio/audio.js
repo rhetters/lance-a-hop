@@ -7,15 +7,19 @@ import longFall from '../assets/sounds/long-fall.mp3';
 import bigBubble from '../assets/sounds/big-bubble.mp3';
 import tada from '../assets/sounds/tada.mp3';
 import chime from '../assets/sounds/chime.mp3';
+import gift from '../assets/sounds/gift.mp3';
 import coin1 from '../assets/sounds/coin-1.wav';
 import coin2 from '../assets/sounds/coin-2.wav';
 import coinsFew from '../assets/sounds/coins-few.wav';
 import coinsSpend from '../assets/sounds/coins-spend.wav';
 import coinsBag from '../assets/sounds/coins-bag.wav';
 
-const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada, chime, 'coin-1': coin1, 'coin-2': coin2, 'coins-few': coinsFew, 'coins-spend': coinsSpend, 'coins-bag': coinsBag };
+const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada, chime, gift, 'coin-1': coin1, 'coin-2': coin2, 'coins-few': coinsFew, 'coins-spend': coinsSpend, 'coins-bag': coinsBag };
 // Seconds into the recording where each part lies, and how fast to play it.
 const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
+
+// Seconds for the music to be gone before the fanfare for a gift, and until that has died away.
+const GIFT = { wait: 0.15, long: 3.2 };
 
 // All but those sounds is synthesised: plucked lute-like tones, hand-drum thumps, wood and stone knocks,
 // and trumpets for Royal Arches and setting out.
@@ -64,7 +68,9 @@ export class Audio {
       this.sfx.connect(this.master);
       this.musicBus = this.ctx.createGain();
       this.musicBus.gain.value = this.music ? this.musicLoud : 0;
-      this.musicBus.connect(this.master);
+      // Takes the music away for a moment, whatever its slider says.
+      this.hush = this.ctx.createGain();
+      this.musicBus.connect(this.hush).connect(this.master);
       const len = this.ctx.sampleRate;
       this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noise.getChannelData(0);
@@ -548,6 +554,21 @@ export class Audio {
     this.sample('chime', this.ctx.currentTime, 4, 1, [0.115, 1.46]);
   }
 
+  // A gift to the maker has been paid, or the page is left. The music makes way for the fanfare and comes back after it.
+  gift(on) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    const { gain } = this.hush;
+    if (this.fanfared) {
+      this.fanfared.g.gain.setTargetAtTime(0, t, 0.05);
+      this.fanfared.s.stop(t + 0.3);
+    }
+    this.fanfared = on ? this.sample('gift', t + GIFT.wait, 1) : null;
+    gain.cancelScheduledValues(t);
+    gain.setTargetAtTime(this.fanfared ? 0 : 1, t, this.fanfared ? 0.05 : 0.3);
+    if (this.fanfared) gain.setTargetAtTime(1, t + GIFT.wait + GIFT.long, 0.5);
+  }
+
   // Down and down: the falling whistle, a little below its own pitch, and a thud far away.
   plunge(wait) {
     if (!this.ready) return;
@@ -561,7 +582,7 @@ export class Audio {
   // takes to die away to nothing.
   sample(name, when, gain, rate = 1, [from, to] = [0], fade = 0) {
     const buffer = this.samples[name];
-    if (!buffer) return;
+    if (!buffer) return null;
     const s = this.ctx.createBufferSource();
     const g = this.ctx.createGain();
     s.buffer = buffer;
@@ -571,6 +592,7 @@ export class Audio {
     s.connect(g).connect(this.sfx);
     if (to) s.start(when, from, to - from);
     else s.start(when);
+    return { s, g };
   }
 
   loadSamples() {

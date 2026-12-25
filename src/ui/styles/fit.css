@@ -24,6 +24,8 @@
   .won p,
   .won .word i,
   .spark,
+  .pay,
+  .fleck,
   .stands.springs,
   .stands.squish,
   .quest::after,
@@ -43,6 +45,10 @@
   .spot em,
   #score.bump {
     animation: none;
+  }
+
+  .pay::before {
+    animation: none !important;
   }
 }
 

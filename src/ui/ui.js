@@ -12,6 +12,7 @@ import { createCoins } from './coins.js';
 import { createPeoplePage } from './people-page.js';
 import { createTownPage } from './town-page.js';
 import { createScroll } from './scroll.js';
+import { countSum } from './side-sum.js';
 
 // Told once each, to new players. Two short lines at most, to be read between two hops.
 const LESSON_WORDS = {
@@ -93,8 +94,9 @@ export function createUI(handlers) {
   const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'), [...document.querySelectorAll('.stumps b')]);
   let shownScore = -1;
   let shownStreak = 0;
-  // While the gold of the Grail is counted up, the count is not the quest's own.
+  // While the gold of the Grail or the score of a Daily is counted up, the count is not the quest's own.
   let tallying = false;
+  let sideShown = 0;
   let streakTimer = 0;
   let shownNews = 0;
   let shownHops = -1;
@@ -115,7 +117,10 @@ export function createUI(handlers) {
   on('crest', () => handlers.onCrest());
   on('to-map', () => handlers.onMap());
   on('to-notice', () => handlers.onNotice());
-  on('notice-back', () => show(el.notice, false));
+  on('notice-back', () => {
+    show(el.notice, false);
+    handlers.onNoticeClosed();
+  });
   on('to-quest', () => handlers.onQuest());
   on('to-side', () => handlers.onSide());
   on('side-go', () => handlers.onSideGo());
@@ -172,14 +177,18 @@ export function createUI(handlers) {
     show(el.reset, true);
   });
 
+  // The red count on a button, where there is something new behind it.
+  function mark(note, n) {
+    note.textContent = String(n);
+    show(note, n > 0);
+  }
+
   // The two signs, on the menu and beside a run's gold: the town as it stands, how much waits at
   // each, and which of them a new player should try.
-  function dressSigns({ tier, tierName, toBuild, ready, sides, beckon }, quiet = false) {
-    // New side quests are told of on the menu, and at the end of a run on the way there.
-    for (const [note, on] of [[$('side-news'), true], [$('to-hall').querySelector('small'), !quiet]]) {
-      note.textContent = String(sides);
-      show(note, sides > 0 && on);
-    }
+  function dressSigns({ tier, tierName, toBuild, ready, sides, awaits, beckon }, quiet = false) {
+    // New side quests are told of on the menu, and at the end of a run all that is new there, on the way to it.
+    mark($('side-news'), sides);
+    mark($('to-hall').querySelector('small'), quiet ? 0 : awaits);
     for (const [people, village, name] of [['to-people', 'to-village', 'village-name'], ['r-people', 'r-village', 'r-village-name']]) {
       $(name).textContent = tierName;
       // The Hamlet has the windmill; every rank after it shows its own hall.
@@ -365,15 +374,21 @@ export function createUI(handlers) {
 
     // The panel before and after a side quest. `pay` is what was earned; without it the quest is yet to come.
     showSide(panel) {
+      const mine = (sideShown += 1);
+      // The count at the top climbs with the one on the panel.
+      tallying = !!panel?.sum;
       show($('side'), !!panel);
       sheetMode(!!panel);
       if (!panel) return;
-      const { title, line, pay = null, points = false, go, board } = panel;
+      const { title, line, pay = null, points = false, sum = null, go, board, marks } = panel;
+      this.markSide(marks);
       show($('side-board'), !!board);
       $('side-title').textContent = title;
       $('side-line').textContent = line;
       show($('side-pay'), pay !== null);
       if (pay !== null) $('side-pay').replaceChildren(...(points ? [`Score ${pay}`] : [String(pay), tok('gold')]));
+      show($('side-sum'), !!sum);
+      if (sum) countSum($('side-sum'), $('side-pay'), sum, { calm, current: () => mine === sideShown, onScore: paintScore, onTick: handlers.onTally });
       $('side-go').textContent = go;
       // A thumb still busy with the last throw starts nothing.
       $('side-go').disabled = pay !== null;
@@ -381,6 +396,11 @@ export function createUI(handlers) {
       askTimer = setTimeout(() => {
         $('side-go').disabled = false;
       }, 600);
+    },
+
+    markSide({ scores, menu }) {
+      mark($('side-board').querySelector('small'), scores);
+      mark($('side-back').querySelector('small'), menu);
     },
 
     // A ribbon for each stage as the hero comes to it.

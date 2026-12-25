@@ -1,215 +1,230 @@
-/* The pages of the Hear ye scroll besides the tidings: the leaderboard and tips. */
+/* The pages of the Hear ye scroll. */
 
-.tabs {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-  margin: 12px 0 2px;
-  border-bottom: 2px solid #a9773c;
+/* The tidings: the newest under a seal, and the rest with a star. */
+.scroll .tidings {
+  display: grid;
+  gap: calc(12 * var(--k));
+  padding: calc(4 * var(--k)) 0;
 }
 
-.tabs[hidden] {
-  display: none;
+.tidings li {
+  padding: calc(12 * var(--k)) calc(14 * var(--k)) calc(18 * var(--k));
 }
 
-.leaf {
+.scroll .tidings .ribbon {
+  width: calc(100% + 6 * var(--k));
+  height: calc(62 * var(--k));
+  margin: 0 calc(-3 * var(--k));
+  padding: 0 calc(8 * var(--k)) calc(11 * var(--k)) calc(46 * var(--k));
+  background-image: url('../../assets/art/scroll-ribbon-seal.webp');
+  font-size: calc(21 * var(--k));
+}
+
+.scroll .tidings .is-star {
+  height: calc(53 * var(--k));
+  padding: 0 calc(44 * var(--k)) calc(10 * var(--k)) calc(24 * var(--k));
+  background-image: url('../../assets/art/scroll-ribbon-star.webp');
+}
+
+.tidings p {
+  margin: calc(8 * var(--k)) calc(6 * var(--k)) 0;
+  font-weight: 500;
+  font-size: calc(18 * var(--k));
+  line-height: 1.25;
+}
+
+/* A player's level, their counts and their achievements. */
+.badge {
   position: relative;
-  min-height: 44px;
-  padding: 6px 14px 8px;
-  border: 2px solid #a9773c;
-  border-radius: 10px;
-  background: #fff5dc;
-  color: var(--umber);
+  width: calc(115 * var(--k));
+  height: calc(81 * var(--k));
+  margin: 0 auto;
+  background: url('../../assets/art/scroll-badge.webp') center / 100% 100% no-repeat;
   font-family: var(--name);
   font-weight: 700;
-  font-size: 18px;
 }
 
-.leaf[aria-pressed='true'] {
-  background: #ecc77c;
-}
-
-.leaf:active {
-  transform: translateY(2px);
-}
-
-.leaf:disabled {
-  opacity: 0.5;
-}
-
-.tabs .leaf {
-  padding-inline: 11px;
-  border-bottom: 0;
-  border-radius: 10px 10px 0 0;
-  background: #f0d8a6;
-}
-
-.tabs .leaf[aria-pressed='true'] {
-  background: #a9773c;
-  color: #fff1cc;
-}
-
-/* The leaderboard until it has been looked at, and the choice of a name until there is one. */
-.leaf small {
+.badge b,
+.badge span {
   position: absolute;
-  top: -18px;
-  right: -9px;
-  box-sizing: border-box;
-  min-width: 24px;
-  height: 24px;
-  padding: 1px 6px;
-  border-radius: 12px;
-  background: #c8321f;
-  box-shadow: 0 0 0 2px #f3cf6d;
-  color: #fff1cc;
-  font-weight: 800;
-  font-size: 15px;
-  line-height: 21px;
+  right: 0;
+  left: 0;
+  line-height: 1;
 }
 
-/* Clear of the words above it. */
-.board-foot .leaf small {
-  top: -7px;
-  right: -15px;
+.badge b {
+  top: calc(13 * var(--k));
+  color: #ffe1a0;
+  font-size: calc(35 * var(--k));
+  text-shadow: 0 2px 3px rgba(30, 12, 2, 0.8);
 }
 
-.spans,
-.tips {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: 10px 0;
-}
-
-.scroll .board {
-  margin: 0 -10px;
-  padding: 0;
-  list-style: none;
-}
-
-.board li {
-  border-radius: 9px;
-}
-
-.board .row {
-  display: grid;
-  grid-template-columns: 26px 66px 1fr auto;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
-  padding: 5px 8px;
-  color: inherit;
-  text-align: left;
-}
-
-button.row:active {
-  transform: translateY(2px);
-}
-
-.board .band .level {
-  right: -5px;
-  bottom: -3px;
-}
-
-.scroll .board li.is-me {
-  background: #f0cf87;
-}
-
-.board .rank {
-  font-family: var(--display);
-  font-size: 23px;
-  text-align: center;
-}
-
-/* The player's own level, their counts and their deeds. */
-.standing {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 14px 0 4px;
-  text-align: left;
-}
-
-.standing .level {
-  position: static;
-  min-width: 44px;
-  height: 46px;
-  border-width: 2px;
-  border-radius: 9px 9px 20px 20px;
-  font-size: 29px;
-  line-height: 38px;
-}
-
-.standing b:not(.level) {
-  font-family: var(--name);
-  font-size: 23px;
+.badge span {
+  top: calc(56 * var(--k));
+  font-size: calc(17 * var(--k));
 }
 
 .rank-bar {
-  display: block;
-  width: 150px;
-  height: 9px;
-  border-radius: 5px;
-  background: linear-gradient(90deg, #c8321f, #e9a92f) 0 / calc(var(--u) * 100%) 100% no-repeat, #d3ae72;
+  position: relative;
+  width: 100%;
+  height: calc(45 * var(--k));
+  background: url('../../assets/art/scroll-bar.webp') center / 100% 100% no-repeat;
 }
 
-.scroll .board-word + dl {
-  margin-top: 10px;
+.rank-bar i {
+  position: absolute;
+  top: 31.5%;
+  left: 14.5%;
+  width: calc(var(--u) * 74.5%);
+  height: 36%;
+  border-radius: 0 3px 3px 0;
+  background: url('../../assets/art/scroll-bar-fill.webp') left / 100% 100% no-repeat;
+}
+
+.rank-bar b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16.5%;
+  color: #fff1cc;
+  font-family: var(--name);
+  font-size: calc(14 * var(--k));
+  line-height: calc(43 * var(--k));
+  text-shadow: 0 1px 2px #14204a;
+}
+
+.scroll .rank-xp {
+  margin: calc(-5 * var(--k)) 0 0;
+  font-weight: 800;
+  font-size: calc(15 * var(--k));
+}
+
+.scroll dl.box {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(1 * var(--k)) 0;
+  margin: calc(6 * var(--k)) 0;
+  padding: calc(10 * var(--k)) calc(14 * var(--k));
+  background: linear-gradient(#ecd6a8, #ecd6a8) center / calc(100% - 24px) calc(100% - 24px) no-repeat;
+  border-image: url('../../assets/art/scroll-box.webp') 24 fill / calc(12 * var(--k));
+  font-size: calc(15.5 * var(--k));
+  line-height: 1.2;
+  text-align: left;
+}
+
+/* A thin line leads from each name to its number. */
+.box dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+
+.box dt::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  margin-right: 7px;
+  background: rgba(130, 85, 40, 0.4);
+}
+
+.box dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+}
+
+/* The list turns by itself, unless the phone is too short for that. */
+#notice-body > .deed-box {
+  display: flex;
+  flex: 1 0 calc(190 * var(--k));
+  flex-direction: column;
+  min-height: 0;
+  height: 0;
+  margin-top: calc(4 * var(--k));
+  padding: 0 calc(5 * var(--k)) calc(6 * var(--k));
+  border-radius: 9px;
+  background: linear-gradient(transparent calc(16 * var(--k)), #cdab79 0);
+}
+
+.deed-box .ribbon {
+  flex: none;
+}
+
+.scroll .deeds {
+  flex: 1;
+  min-height: 0;
+  margin-top: calc(3 * var(--k));
+  padding-right: calc(4 * var(--k));
+  overflow: hidden auto;
+}
+
+.deeds::-webkit-scrollbar {
+  width: 8px;
+}
+
+.deeds::-webkit-scrollbar-track {
+  border-radius: 4px;
+  background: #a98656;
+}
+
+.deeds::-webkit-scrollbar-thumb {
+  border: 1.5px solid #6b431c;
+  border-radius: 4px;
+  background: #d9a868;
 }
 
 .deeds li {
   display: grid;
-  grid-template-columns: 34px 1fr auto;
+  grid-template-columns: calc(38 * var(--k)) 1fr auto;
   align-items: center;
-  gap: 9px;
-  padding: 6px 0;
-  border-top: 1px solid #d9b77e;
+  gap: calc(6 * var(--k));
+  margin-bottom: calc(5 * var(--k));
+  padding: calc(4 * var(--k)) calc(9 * var(--k)) calc(4 * var(--k)) calc(4 * var(--k));
+  border: 1.5px solid #e2c391;
+  border-radius: 7px;
+  background: linear-gradient(#fbeccb, #f3dcb0);
+  box-shadow: 0 2px 2px rgba(80, 45, 15, 0.4);
   text-align: left;
 }
 
-.deeds .level {
-  position: static;
-  height: 30px;
-  padding: 0;
-  border-radius: 6px 6px 14px 14px;
-  font-size: 18px;
-  line-height: 25px;
+.gem,
+.at-home {
+  height: calc(38 * var(--k));
+  background: url('../../assets/art/scroll-gem.webp') center / contain no-repeat;
+  color: #fff1cc;
+  font-family: var(--name);
+  font-weight: 700;
+  font-style: normal;
+  font-size: calc(16 * var(--k));
+  line-height: calc(37 * var(--k));
   text-align: center;
+  text-shadow: 0 1px 2px #14204a;
 }
 
 /* Those only the player's own phone knows of. */
-.deeds .at-home {
-  width: 30px;
-  height: 30px;
-  background: url('../../assets/art/badge-village.webp') center / contain no-repeat;
+.at-home {
+  background-image: url('../../assets/art/badge-village.webp');
 }
 
-.deeds li:not(.is-done) .at-home {
-  opacity: 0.45;
-}
-
-.deeds li:not(.is-done) .level {
-  background: #cbb791;
+.deeds li:not(.is-done) i {
+  filter: grayscale(0.75);
   opacity: 0.75;
-}
-
-.deeds li:not(.is-done) span {
-  opacity: 0.72;
 }
 
 .deeds span {
   display: grid;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 
 .deeds b {
-  font-size: 17px;
+  font-family: var(--name);
+  font-size: calc(17 * var(--k));
 }
 
 .deeds small {
   font-weight: 500;
-  font-size: 15px;
+  font-size: calc(14.5 * var(--k));
 }
 
 .deeds .so-far {
@@ -217,23 +232,79 @@ button.row:active {
 }
 
 .deeds em {
-  color: #a8321f;
+  color: #b3261a;
   font-weight: 800;
   font-style: normal;
-  font-size: 15px;
+  font-size: calc(16 * var(--k));
 }
 
-.scroll-page > div > .band {
-  position: relative;
-  width: 132px;
-  height: 92px;
-  margin: 6px auto 0;
+/* The leaderboard. */
+.scroll .strip {
+  height: calc(27 * var(--k));
+  margin: 0 0 calc(6 * var(--k));
+  padding: 0 calc(16 * var(--k));
+  background: url('../../assets/art/scroll-strip.webp') center / 100% 100% no-repeat;
+  font-weight: 500;
+  font-size: calc(13.8 * var(--k));
+  line-height: calc(26 * var(--k));
+  white-space: nowrap;
 }
 
-.board .band {
+.board li {
+  margin-bottom: calc(6 * var(--k));
+  border: 1.5px solid #c9a270;
+  border-radius: 10px;
+  background: #fdf1d6;
+}
+
+.scroll .board .is-me {
+  background: #f6d68c;
+}
+
+.board .row {
+  display: grid;
+  grid-template-columns: calc(40 * var(--k)) calc(70 * var(--k)) 1fr auto;
+  align-items: center;
+  gap: calc(6 * var(--k));
+  width: 100%;
+  padding: calc(5 * var(--k)) calc(9 * var(--k)) calc(5 * var(--k)) calc(5 * var(--k));
+  color: inherit;
+  text-align: left;
+}
+
+.board .rank {
+  height: calc(42 * var(--k));
+  background: url('../../assets/art/scroll-rank-4.webp') center / contain no-repeat;
+  color: #fff1cc;
+  font-family: var(--name);
+  font-size: calc(20 * var(--k));
+  line-height: calc(38 * var(--k));
+  text-align: center;
+  text-shadow: 0 1px 3px #2b1204, 0 0 2px #2b1204;
+}
+
+.board .rank-1 {
+  background-image: url('../../assets/art/scroll-rank-1.webp');
+}
+
+.board .rank-2 {
+  background-image: url('../../assets/art/scroll-rank-2.webp');
+}
+
+.board .rank-3 {
+  background-image: url('../../assets/art/scroll-rank-3.webp');
+}
+
+.scroll .band {
   position: relative;
   width: 100%;
-  height: 46px;
+  height: calc(52 * var(--k));
+}
+
+#notice-body > .band {
+  width: calc(140 * var(--k));
+  height: calc(96 * var(--k));
+  margin: 0 auto;
 }
 
 /* The leader comes last, over the others. */
@@ -254,24 +325,35 @@ button.row:active {
   left: 18%;
   width: 64%;
   height: 100%;
-  filter: drop-shadow(0 0 2px #fbeccb) drop-shadow(0 0 1px #fbeccb);
+  filter: drop-shadow(0 0 2px #fdf1d6) drop-shadow(0 0 1px #fdf1d6);
 }
 
-.board .champion,
-.board .won-gold {
+/* A gold coin with their level. */
+.board .band .level {
+  right: -3px;
+  bottom: -3px;
+  min-width: calc(23 * var(--k));
+  height: calc(23 * var(--k));
+  border-radius: 99px;
+  line-height: calc(20 * var(--k));
+}
+
+.champion,
+.won-gold {
   display: grid;
   min-width: 0;
   line-height: 1.1;
 }
 
-.board .won-gold {
+.won-gold {
   justify-items: end;
 }
 
-.board .won-gold b {
+.won-gold b {
   display: flex;
   align-items: center;
   gap: 3px;
+  font-size: calc(20 * var(--k));
 }
 
 .board .tok {
@@ -279,76 +361,121 @@ button.row:active {
   height: 18px;
 }
 
-.board .champion b {
-  font-size: 17px;
+.champion b {
+  font-family: var(--name);
+  font-size: calc(17 * var(--k));
 }
 
 .board small {
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: calc(13.5 * var(--k));
 }
 
-.board-foot p,
-.board-word {
-  margin: 12px 0 8px;
+/* While nobody has a score yet. */
+.nobody {
+  padding: calc(13 * var(--k)) calc(20 * var(--k));
+  background: linear-gradient(#f5e1b9, #f5e1b9) center / calc(100% - 24px) calc(100% - 24px) no-repeat;
+  border-image: url('../../assets/art/scroll-box-fine.webp') 92 fill / calc(46 * var(--k));
+}
+
+.nobody img {
+  display: block;
+  width: calc(144 * var(--k));
+  margin: 0 auto calc(5 * var(--k));
+}
+
+.nobody > b {
+  font-family: var(--name);
+  font-size: calc(19 * var(--k));
+}
+
+.scroll .nobody ol {
+  margin-top: calc(6 * var(--k));
+}
+
+.nobody li {
+  height: calc(42 * var(--k));
+  padding-left: calc(62 * var(--k));
+  background: url('../../assets/art/scroll-empty-row.webp') center / 100% 100% no-repeat;
+  color: rgba(74, 44, 23, 0.55);
+  font-family: var(--name);
   font-weight: 700;
-  font-size: 16px;
-  line-height: 1.25;
+  font-size: calc(17 * var(--k));
+  line-height: calc(40 * var(--k));
+  text-align: left;
 }
 
-.board-foot .board-mine {
+/* It keeps to the bottom of the page while there are few names. */
+.board-foot {
+  margin-top: auto;
+  padding: calc(6 * var(--k)) 0;
+}
+
+/* A long name takes two lines. */
+.scroll .is-name {
+  font-size: calc(15 * var(--k));
+}
+
+.scroll .is-small {
+  font-size: calc(13.8 * var(--k));
+  white-space: nowrap;
+}
+
+.board-foot .leaf {
+  margin-top: calc(6 * var(--k));
+}
+
+.scroll .not-here {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 700;
+  font-size: calc(16 * var(--k));
+  white-space: nowrap;
+}
+
+.not-here::before,
+.not-here::after {
+  content: '';
+  flex: 1;
+  height: calc(11 * var(--k));
+  background: url('../../assets/art/scroll-line-end.webp') right / auto 100% no-repeat;
+}
+
+.not-here::after {
+  scale: -1 1;
+}
+
+.board-mine {
+  margin: 0 0 calc(6 * var(--k));
   color: #a8321f;
+  font-weight: 800;
+  font-size: calc(16 * var(--k));
 }
 
 .board-name {
-  margin: 14px 0;
+  margin: calc(10 * var(--k)) 0;
   font-weight: 700;
-  font-size: 19px;
+  font-size: calc(18 * var(--k));
 }
 
 .board-name b {
   display: block;
   color: #a8321f;
   font-family: var(--display);
-  font-size: 32px;
+  font-size: calc(31 * var(--k));
   line-height: 1.05;
 }
 
-.tips div {
-  display: grid;
-  flex: 1;
-  gap: 5px;
-  font-size: 18px;
-}
-
-@media (max-width: 340px) {
-  .tabs {
-    gap: 2px;
-    margin-inline: -14px;
+/* A page on a short phone turns as one, with no second list inside it. */
+@media (max-height: 660px) {
+  #notice-body > .deed-box {
+    flex: none;
+    height: auto;
   }
 
-  .tabs .leaf {
-    padding-inline: 6px;
-    font-size: 16px;
-  }
-
-  .spans .leaf {
-    padding-inline: 9px;
-    font-size: 17px;
-    white-space: nowrap;
-  }
-
-  .board .row {
-    grid-template-columns: 20px 54px 1fr auto;
-    gap: 5px;
-    padding-inline: 4px;
-  }
-
-  .board .band {
-    height: 38px;
-  }
-
-  .board .champion b {
-    font-size: 15px;
+  .scroll .deeds {
+    overflow: visible;
   }
 }

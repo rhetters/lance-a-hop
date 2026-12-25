@@ -106,19 +106,21 @@ looked at. The first time, the panel tells how it works.
   - **The Tower.** The hero stays in one place, facing left, while the tower turns and sinks to bring the next step round. The land far below looks smaller and smaller.
   - **Log Run.** Over a wide river on logs that drift past. The hero looks to where the next log will be, and from when the finger is down stays with that one log.
   - **Lantern Path.** A path through the woods. All the lanterns go out and come on as one, dark for longer the farther one gets.
-    Then all is black but the hero.
-    They burn steadily until the first hop.
+    All is black but the hero and, while they burn, the ground about each lantern.
+    They burn steadily until the first hop. So that nobody waits for the light before every hop, each second under 100 is worth 1 point at the end.
   - **The Targets.** Archers' targets, each smaller than the last.
-  - **Beat the Bell.** 50 seconds to reach the end. Every perfect landing makes the hero brace 5% faster, up to twice as fast.
-    A fall only costs time.
+  - **Beat the Bell.** 55 seconds to reach the end. Every perfect landing makes the hero brace 5% faster, up to twice as fast.
+    Any other landing, or a fall, takes them back to the speed of the road. A fall only costs time.
 - 40 platforms, under a minute. One fall ends the try, except before the bell. Try as often as you like: the best one counts,
   on a leaderboard page of its own.
-- It pays no gold, which would be won too fast here and make side quests pointless. It counts a score instead, by the road's own numbers, with
-  50 more for reaching the end, and before the bell 2 for each second left. XP is the road's own. Trumpets tell of a perfect landing in
+- It pays no gold, which would be won too fast here and make side quests pointless. It counts a score instead, by the road's own numbers,
+  but a Rally lasts as long as the streak, so each perfect landing in a row scores more than the last, with
+  50 more for reaching the end, and before the bell 2 for each second left. The time is only ever added, and stays small next to the
+  landings. The panel at the end counts all of it up: the landings, the end, and a bar of the time that was left running out into the score. XP is the road's own. Trumpets tell of a perfect landing in
   place of coins: one, then two, up to five for each in a row.
   Nothing is doubled, and nothing is lost by missing a course.
-- Simulated, a steady hand (a hold off by 45 ms) finishes nearly always and scores 130 to 310, a shaky one (60 ms) finishes the
-  Targets and the Log Run in 55, and beats the bell in 45 of 100 tries. Simulated players, not real ones: watch the testers.
+- Simulated, a steady hand (a hold off by 45 ms) finishes nearly always and scores 130 to 400, a shaky one (60 ms) finishes the
+  Targets and the Log Run in 55 of 100 tries. Without a pause both beat the bell, by 4 seconds. Simulated players, not real ones: watch the testers.
 
 ## Side quests
 
@@ -220,7 +222,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   The Joust has the only other lesson, on the same ribbon.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
   Pause and the map stay at the top left. The map is the coach's here, and its red count tells of a new stage. Menu has a red
-  count while a new side quest has not been looked at.
+  count of what is new on the menu.
 - **Share**, at the end of a run and at the Grail, makes a picture of the party, the gold and the stage, and hands it to the
   phone's own share sheet.
 - **Buzz**: the phone buzzes lightly on a landing, more on a perfect one, longest on a fall. Android only on the web.
@@ -234,19 +236,22 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
 - **Hear ye**, the parchment pinned to the Side Quests plank on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
-  tidings (what is new, in the owner's words), the **Deeds**, the **Leaderboard** (the Daily, this week and all time, by most gold in one go), whose tab has a red 1 until it is first opened and
-  whose Choose a name has one until there is a name, and a page for a **gift** to the maker.
+  tidings (what is new, in the owner's words), the **Achievements** (deeds in the code), the **Leaderboard** (the Daily, this week and all time, by most gold in one go), whose tab has a red 1 until it is first opened and
+  whose Choose a name has one until there is a name, and a page for a **gift** to the maker. Its wood, paper, ribbons and shields are cut from
+  the owner's templates by `art/tools/cut_scroll.py`, and stretch to fit the phone.
+- **Red counts add up.** A button that leads to others with a red count shows the sum of them and pulses: Scores and Menu on the panel of a
+  side quest, and Menu at the end of a run.
 
-## Deeds and the player's level
+## Achievements and the player's level
 
 `src/data/deeds.js`, `src/sim/record.js`.
 
-- Thirty-two deeds. Those done on the road, at the Daily and at side quests are worth 5 to 80 points by how hard they are. The four about Camelot and
-  its people have a small house instead of a number: only the player's phone knows of them, so they give no points. A ribbon tells of a new one, and the Deeds page lists them all
+- Thirty-two achievements, called deeds in the code. Those done on the road, at the Daily and at side quests are worth 5 to 80 points by how hard they are. The four about Camelot and
+  its people have a small house instead of a number: only the player's phone knows of them, so they give no points. A ribbon tells of a new one, and the Achievements page lists them all
   with how far along the others are.
 - The **player's level** comes from those points and 2 for every level gained by any hero. It is only for show and changes no play.
 - On the leaderboard it is worked out by the server from what was really ridden (`leaderboard.md`), so nobody can make one up. It
-  can be lower than the player's own, which also knows of quests from before they took a name. It stands on a gold shield by the party. A touch on the line shows that player's counts and deeds.
+  can be lower than the player's own, which also knows of quests from before they took a name. It stands on a gold shield by the party. A touch on the line shows that player's counts and achievements.
 - Older saves are given what they have earned at once, as a red count, without a ribbon for each.
 
 ## Looks

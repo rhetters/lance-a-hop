@@ -16,7 +16,7 @@ import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { createSideQuest } from './side-quest.js';
-import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
+import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, scrollNews, sideMarks, sidesModel, signs, villageModel } from './ui/models.js';
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
@@ -31,7 +31,8 @@ import { LEVELS, load, loadRides, save, saveRides, resetProgress } from './platf
 const params = new URLSearchParams(location.search);
 // Only on the local dev server, never in the built game.
 const DEBUG = import.meta.env.DEV && params.has('debug');
-const debugStart = DEBUG ? Math.max(0, Math.min(9, parseInt(params.get('world') || '1', 10) - 1)) * 40 + (params.has('gate') ? 0 : params.has('last') ? 36 : 6) : 0;
+// A stage is begun a little way in, unless none was asked for.
+const debugStart = DEBUG && ['world', 'gate', 'last'].some((k) => params.has(k)) ? Math.max(0, Math.min(9, parseInt(params.get('world') || '1', 10) - 1)) * 40 + (params.has('gate') ? 0 : params.has('last') ? 36 : 6) : 0;
 const debugSeed = DEBUG && params.has('seed') ? parseInt(params.get('seed'), 10) >>> 0 : 0;
 
 const store = load();
@@ -102,6 +103,7 @@ function payGold() {
 
 // The game's own frame, input and pause go to the side quest while its screen is up.
 const side = createSideQuest({
+  marks: () => sideMarks(store),
   view,
   store,
   audio,
@@ -302,10 +304,15 @@ const ui = createUI({
     acc = 0;
   },
   onNotice() {
-    store.heard = TIDINGS[0];
+    store.heard = TIDINGS[0].line;
     openScroll();
   },
   onScores: () => openScroll('daily'),
+  // Some of what it told of has now been seen.
+  onNoticeClosed() {
+    audio.gift(false);
+    if (screen === 'side') ui.markSide(sideMarks(store));
+  },
   // The first time, the panel tells what a Daily is.
   onDaily() {
     ui.showMap(null);
@@ -326,13 +333,13 @@ const ui = createUI({
     await sendRides();
     return readBoard(span, store.boardKey || undefined);
   },
-  async onJoin(name) {
+  async onTakeName(name) {
     store.boardKey = newKey();
     store.boardName = name;
     save(store);
     await sendRides();
   },
-  async onUnjoin() {
+  async onDropName() {
     const { error } = await leaveBoard(store.boardKey);
     if (error) return false;
     store.boardKey = '';
@@ -536,6 +543,9 @@ const ui = createUI({
     for (const res of Object.keys(bought.goods)) ui.fly(res, from, bought.goods[res]);
     ui.renderVillage({ ...villageModel(store), beckon: id });
   },
+  onGift(on) {
+    audio.gift(on);
+  },
   onBeacon() {
     audio.chime();
   },
@@ -558,7 +568,7 @@ function openScroll(at) {
   sendRides();
   save(store);
   ui.renderMenu(menuModel(store));
-  ui.showNotice({ shop, name: store.boardName, newBoard: !store.boardSeen, record: recordOf(store), party: store.party, seen: store.deedsSeen.slice(), course: courseOf(turnOf(Date.now())).name }, at);
+  ui.showNotice({ shop, name: store.boardName, newBoard: scrollNews(store).board > 0, record: recordOf(store), party: store.party, seen: store.deedsSeen.slice(), course: courseOf(turnOf(Date.now())).name }, at);
 }
 
 view.weather.onGust = () => {

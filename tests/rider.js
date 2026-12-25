@@ -16,13 +16,13 @@ function distance(run) {
 }
 
 // Plays a course of the Daily as a steady hand would, and stops hopping well from platform `until` on.
-export function ride(id, seed, { rest = 0.1, until = Infinity } = {}) {
+export function ride(id, seed, { rest = 0.1, until = Infinity, hear = () => {} } = {}) {
   const run = createCourse(id, seed);
   for (let i = 0; i < 60 * 300 && !run.over; i++) {
     if (run.mode === 'idle' && run.modeTime > rest && (id !== 'logs' || distance(run) < 4)) run.press(TICK * 0.3);
     else if (run.mode === 'charging' && (run.reached >= until || run.holdTime + TICK / 2 >= chargeForDistance(Math.min(JUMP.Dmax, distance(run))) * JUMP.chargeTime / run.quick)) run.release(TICK * 0.2);
     run.step();
-    run.drain(() => {});
+    run.drain(hear);
   }
   return run;
 }

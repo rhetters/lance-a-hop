@@ -4,6 +4,7 @@ import { JUMP } from '../src/data/config.js';
 import { COURSE, COURSES, DAILY } from '../src/data/dailies.js';
 import { closesAt, courseOf, createCourse, seedOf, turnOf } from '../src/sim/course.js';
 import { replayCourse } from '../src/sim/replay.js';
+import { applyLanding, createScore } from '../src/sim/scoring.js';
 import { ride } from './rider.js';
 import { newDaily } from '../src/sim/progress.js';
 
@@ -98,9 +99,45 @@ test('before the bell every perfect landing makes the hero brace faster, up to a
   assert.equal(ride('tower', seedOf(3)).quick, 1);
 });
 
+test('before the bell a miss takes the hero back to the speed of the road', () => {
+  const run = createCourse('bell', seedOf(3));
+  run.quick = 1.5;
+  run.press();
+  run.release();
+  for (let i = 0; i < 90; i++) run.step();
+  assert.equal(run.quick, 1);
+});
+
+test('the time left at the end adds a little, and the score is the sum of what is shown', () => {
+  for (const { id } of COURSES) {
+    const scores = [0.1, 1].map((rest) => {
+      const run = createCourse(id, seedOf(2));
+      let sum = null;
+      const done = ride(id, seedOf(2), { rest: id === 'bell' ? rest / 4 : rest, hear: (e) => e.type === 'over' && ({ sum } = e) });
+      assert.equal(sum.landed + sum.prize + sum.bonus, done.gold, id);
+      assert.ok(sum.bonus <= sum.landed / 4, `${id}: ${sum.bonus} for the time, ${sum.landed} for the landings`);
+      assert.equal(run.gold, 0);
+      return sum.bonus;
+    });
+    if (COURSE[id].time) assert.ok(scores[0] > scores[1], id);
+    else assert.deepEqual(scores, [0, 0], id);
+  }
+});
+
 test('the Daily waits for the first quest, and tells of a new course until it is looked at', () => {
   assert.equal(newDaily({ runs: 0, dailySeen: -1 }, DAILY.first), false);
   assert.equal(newDaily({ runs: 1, dailySeen: -1 }, DAILY.first), true);
   assert.equal(newDaily({ runs: 1, dailySeen: 0 }, DAILY.first), false);
   assert.equal(newDaily({ runs: 1, dailySeen: 0 }, DAILY.first + 3 * DAY), true);
+});
+
+test('a perfect landing never scores less than the one before it in a streak', () => {
+  const score = createScore();
+  let last = 0;
+  for (let i = 0; i < DAILY.last; i++) {
+    const { points } = applyLanding(score, 'perfect', true);
+    assert.ok(points > last, `landing ${i + 1} gave ${points} after ${last}`);
+    last = points;
+  }
+  assert.ok(applyLanding(score, 'landed', true).points < last);
 });

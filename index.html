@@ -149,11 +149,12 @@
         <div class="r-panel">
           <h2 class="r-world" id="side-title"></h2>
           <p id="side-line"></p>
+          <ul class="side-sum" id="side-sum" hidden></ul>
           <p class="side-pay" id="side-pay" hidden></p>
           <div class="foot">
-            <button type="button" class="plank to-left" id="side-back">Menu</button>
+            <button type="button" class="plank to-left" id="side-back">Menu<small hidden></small></button>
             <button type="button" class="r-again" id="side-go"></button>
-            <button type="button" class="plank plank-anew" id="side-board" hidden>Scores</button>
+            <button type="button" class="plank plank-anew" id="side-board" hidden>Scores<small hidden></small></button>
           </div>
         </div>
       </section>
@@ -205,9 +206,11 @@
       <section class="scroll" id="notice" hidden>
         <div class="scroll-page">
           <h2>Hear ye</h2>
-          <nav class="tabs" id="notice-tabs" hidden></nav>
-          <div id="notice-body"></div>
-          <button type="button" class="r-again" id="notice-back">Close</button>
+          <nav class="tabs" id="notice-tabs"></nav>
+          <div class="scroll-paper">
+            <div id="notice-body"></div>
+          </div>
+          <button type="button" class="scroll-close" id="notice-back">Close</button>
         </div>
       </section>
 

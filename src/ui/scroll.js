@@ -1,11 +1,12 @@
-// The Hear ye scroll on the menu: tidings and deeds, the leaderboard, and tips to the maker.
-import { TIDINGS, TIPS } from '../data/notices.js';
+// The Hear ye scroll on the menu: tidings, achievements, the leaderboard, and gifts for the maker.
+import { GIFT, TIDINGS, TIPS } from '../data/notices.js';
 import { nameOf, pickName } from '../data/names.js';
 import { art } from '../assets/art.js';
 import { DEEDS } from '../data/deeds.js';
 import { WORLDS } from '../data/worlds.js';
 import { deedsDone, standing } from '../sim/record.js';
 import { worldOf } from '../sim/generation.js';
+import { sparkle } from './grail-banner.js';
 import { levelMark, tok } from './parts.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,17 +18,42 @@ function make(tag, name, ...inside) {
   return node;
 }
 
-function leaf(label, fn) {
-  const b = make('button', 'leaf', label);
+function leaf(label, fn, name = 'leaf') {
+  const b = make('button', name, label);
   b.type = 'button';
   b.addEventListener('click', fn);
   return b;
 }
 
+function pic(name, look = '') {
+  const img = make('img', look);
+  img.alt = '';
+  img.src = art(name);
+  return img;
+}
+
+// The name of a page or of a part of it, on a ribbon.
+const ribbon = (words, look = '') => make('h3', `ribbon ${look}`, make('span', '', words));
+
 // With a red 1, for something still to be done there.
 function marked(button, n = 1) {
   button.append(make('small', '', String(n)));
   return button;
+}
+
+// Sparks that fly out of a button all at once, to every side.
+function shower(at, count) {
+  for (let i = 0; i < count; i++) {
+    const s = make('i', 'fleck');
+    const turn = (i / count) * Math.PI * 2;
+    const far = 72 + ((i * 29) % 70);
+    s.style.setProperty('--x', `${Math.round(Math.cos(turn) * far * 1.35)}px`);
+    s.style.setProperty('--y', `${Math.round(Math.sin(turn) * far * 0.85)}px`);
+    s.style.setProperty('--size', `${18 + ((i * 7) % 19)}px`);
+    s.style.setProperty('--long', `${800 + ((i * 97) % 500)}ms`);
+    at.append(s);
+    setTimeout(() => s.remove(), 1400);
+  }
 }
 
 export function createScroll(el, handlers) {
@@ -41,23 +67,27 @@ export function createScroll(el, handlers) {
   function fill(...parts) {
     turn += 1;
     body.replaceChildren(...parts);
+    body.scrollTop = 0;
   }
 
   function tidings() {
-    fill(make('h3', '', 'Tidings'), make('ul', 'tidings', ...TIDINGS.map((line) => make('li', '', line))));
+    const line = () => make('i', 'line');
+    const cards = TIDINGS.map((t, i) => make('li', 'card', ribbon(t.title, i ? 'is-star' : 'is-seal'), make('p', '', t.line)));
+    fill(ribbon('Tidings', 'has-leaves'), line(), make('ul', 'tidings', ...cards), line());
   }
 
-  // The player's own level, on a shield, with how far it is to the next.
+  // A player's level on a shield, and how far it is to the next.
   function rank(record) {
-    const { level, u } = standing(record);
-    const bar = make('i', 'rank-bar');
+    const { level, u, left, need } = standing(record);
+    const bar = make('div', 'rank-bar', make('i', ''), make('b', '', 'XP'));
     bar.style.setProperty('--u', u);
-    return make('div', 'standing', levelMark(level), make('div', '', make('b', '', `Level ${level}`), bar));
+    const badge = make('div', 'badge', make('b', '', String(level)), make('span', '', `Level ${level}`));
+    return make('div', 'standing', badge, bar, make('p', 'rank-xp', `${left} / ${need} XP`));
   }
 
   function counts(record) {
     const { farthest, gold, streak, runs, perfects, grails, people, levels } = record;
-    const list = make('dl');
+    const list = make('dl', 'box');
     for (const [name, value] of [
       ['Farthest platform', farthest],
       ['Farthest stage', `${worldOf(farthest) + 1}. ${WORLDS[worldOf(farthest)].name}`],
@@ -68,7 +98,8 @@ export function createScroll(el, handlers) {
       ['Grails found', grails],
       ['People in Camelot', people],
       ['Hero levels gained', levels],
-    ]) list.append(make('dt', '', name), make('dd', '', String(value)));
+    // What only another player's own phone knows is left out.
+    ]) if (value !== undefined) list.append(make('dt', '', name), make('dd', '', String(value)));
     return list;
   }
 
@@ -80,16 +111,16 @@ export function createScroll(el, handlers) {
     const list = make('ul', 'deeds');
     for (const d of own ? [...done, ...DEEDS.filter((o) => !done.includes(o))] : done) {
       const has = done.includes(d);
-      const row = make('li', has ? 'is-done' : '', d.points ? levelMark(d.points) : make('i', 'at-home'), make('span', '', make('b', '', d.name), make('small', '', d.how)));
+      const row = make('li', has ? 'is-done' : '', make('i', d.points ? 'gem' : 'at-home', String(d.points || '')), make('span', '', make('b', '', d.name), make('small', '', d.how)));
       if (has && isNew(d)) row.append(make('em', '', 'New'));
       if (!has && d.goal > 1) row.append(make('small', 'so-far', `${record[d.count]}/${d.goal}`));
       list.append(row);
     }
-    return [make('h3', '', `Deeds, ${done.length} of ${DEEDS.length}`), list];
+    return make('div', 'deed-box', ribbon(`Achievements, ${done.length} of ${DEEDS.length}`, 'is-long'), list);
   }
 
   function deeds() {
-    fill(rank(model.record), make('p', 'board-word', 'Deeds with a number and hero levels raise your own level.'), counts(model.record), ...deedList(model.record, true));
+    fill(rank(model.record), make('p', 'board-word is-small', 'Achievements and hero levels raise your own level.'), counts(model.record), deedList(model.record, true));
     handlers.onDeeds();
   }
 
@@ -97,20 +128,16 @@ export function createScroll(el, handlers) {
   function look({ name, hero, party, record }) {
     const { name: called, place } = nameOf(name);
     fill(
-      make('div', 'spans to-board', leaf('Back', board)), band(party || [hero]), make('p', 'board-name', make('b', '', called), place),
-      rank(record), counts(record), ...deedList(record, false),
+      make('div', 'spans', leaf('Back', board)), band(party || [hero]), make('p', 'board-name', make('b', '', called), place),
+      rank(record), counts(record), deedList(record, false),
     );
-    el.notice.querySelector('.scroll-page').scrollTop = 0;
   }
 
   // Whoever led the quest stands in front, and the rest of the party behind on either side.
   function band(party) {
     const box = make('div', 'pic band');
     for (const id of party) {
-      const img = make('img', '');
-      img.alt = '';
-      img.src = art(`hero-${id}`);
-      box.prepend(img);
+      box.prepend(pic(`hero-${id}`));
     }
     return box;
   }
@@ -120,7 +147,7 @@ export function createScroll(el, handlers) {
     const who = make('span', 'champion', make('b', '', called), make('small', '', place));
     const won = make('span', 'won-gold', make('b', '', ...(span === 'daily' ? [] : [tok('gold')]), String(score)), make('small', '', `Platform ${hops}`));
     const riders = band(party || [hero]);
-    const row = make(record ? 'button' : 'div', 'row', make('b', 'rank', String(at)), riders, who, won);
+    const row = make(record ? 'button' : 'div', 'row', make('b', `rank rank-${Math.min(at, 4)}`, String(at)), riders, who, won);
     // Their level stands by the party, and a touch shows all they have done.
     if (record) {
       row.type = 'button';
@@ -135,23 +162,26 @@ export function createScroll(el, handlers) {
       const b = leaf(label, () => {
         span = id;
         board();
-      });
+      }, 'plate');
       b.setAttribute('aria-pressed', String(id === span));
       return b;
     }));
     const list = make('ol', 'board');
     const foot = make('div', 'board-foot');
-    fill(spans, list, foot);
+    fill(ribbon('Leaderboard', 'has-cups'), spans, list, foot);
     if (model.name) {
       const { name, place } = nameOf(model.name);
-      foot.append(make('p', '', `You are ${name} ${place}`), leaf('Remove my name', leave));
-    } else foot.append(make('p', '', 'Your name is not here yet'), marked(leaf('Choose a name', () => choose())));
-    if (span === 'daily') list.before(make('p', 'board-word', `${model.course}. The course changes every 3 days.`));
+      foot.append(ribbon(`You are ${name} ${place}`, 'is-long is-name'), leaf('Remove my name', leave));
+    } else foot.append(make('p', 'not-here', 'Your name is not here yet'), marked(leaf('Choose a name', () => choose())));
+    if (span === 'daily') list.before(make('p', 'strip', make('b', '', model.course), ' · The course changes every 3 days.'));
     const mine = turn;
     const { error, top, me } = await handlers.onBoard(span);
     if (mine !== turn) return;
     if (error) return void list.before(make('p', 'board-word', 'The herald cannot be reached. Try again soon.'));
-    if (!top.length) return void list.before(make('p', 'board-word', 'No scores here yet. Be the first.'));
+    if (!top.length) {
+      const rows = [1, 2, 3].map((n) => make('li', '', `Rank ${n}`));
+      return void list.replaceWith(make('div', 'nobody', pic('scroll-empty'), make('b', '', 'No scores here yet. Be the first!'), make('ol', '', ...rows)));
+    }
     let rank = 0;
     top.forEach((row, i) => {
       if (!i || row.score < top[i - 1].score) rank = i + 1;
@@ -166,50 +196,71 @@ export function createScroll(el, handlers) {
     const take = leaf('Take it', async () => {
       take.disabled = true;
       model.name = name;
-      await handlers.onJoin(name);
+      await handlers.onTakeName(name);
       board();
     });
     fill(
-      make('h3', '', 'Choose your name'),
+      ribbon('Choose your name', 'has-leaves is-wide'),
       make('p', 'board-name', make('b', '', called), place),
       make('div', 'spans', leaf('Another', () => choose()), take),
-      make('p', 'board-word', 'Everyone can see this name, your best quests, your level and your deeds. Nothing else about you is kept.'),
+      make('p', 'board-word', 'Everyone can see this name, your best quests, your level and your achievements. Nothing else about you is kept.'),
     );
   }
 
   function leave() {
     const remove = leaf('Remove it', async () => {
       remove.disabled = true;
-      if (await handlers.onUnjoin()) {
+      if (await handlers.onDropName()) {
         model.name = null;
         board();
       } else word.textContent = 'The herald cannot be reached. Try again soon.';
     });
     const word = make('p', 'board-word', 'Your name and scores will be taken off the leaderboard.');
-    fill(make('h3', '', 'Remove your name'), word, make('div', 'spans', leaf('Keep it', board), remove));
+    fill(ribbon('Remove your name', 'has-leaves is-wide'), word, make('div', 'spans', leaf('Keep it', board), remove));
   }
 
   async function tips() {
     const row = make('div', 'tips');
-    const word = make('p', 'board-word', 'This game is free, and made by one pair of hands. If you enjoy it, you can leave a small gift.');
-    fill(make('h3', '', 'A gift for the maker'), word, row);
+    const word = make('p', '', GIFT);
+    let picked = 0;
+    const pay = leaf('Pay', async () => {
+      pay.disabled = true;
+      const given = await model.shop.give(picked);
+      pay.disabled = false;
+      if (!given || mine !== turn) return;
+      handlers.onGift(true);
+      // The shorter words take up as much room, so that nothing moves.
+      word.style.height = `${word.offsetHeight}px`;
+      word.classList.add('is-thanks');
+      word.replaceChildren('You have a good heart.', make('br', ''), 'Thank you!');
+    }, 'plate pay');
+    pay.disabled = true;
+    const sparks = make('span', 'pay-sparks');
+    sparkle(sparks, 22, 0);
+    pay.append(sparks);
+    fill(ribbon('A Gift for the Maker', 'has-leaves is-wide'), make('i', 'line has-heart'), make('div', 'card gift', word, pic('scroll-gift-hands')), row, pay);
     const mine = turn;
     const prices = await model.shop.prices();
     if (mine !== turn) return;
-    TIPS.forEach((name, i) => {
-      const give = leaf(prices[i], async () => {
-        give.disabled = true;
-        const given = await model.shop.give(i);
-        give.disabled = false;
-        if (given && mine === turn) word.textContent = 'You have a good heart. The maker thanks you.';
-      });
-      row.append(make('div', '', make('b', '', name), give));
+    const pick = (n) => {
+      if (n === TIPS.length - 1) shower(pay, 34);
+      picked = n;
+      pay.dataset.gift = n;
+      [...row.children].forEach((card, i) => card.setAttribute('aria-pressed', String(i === n)));
+    };
+    TIPS.forEach((tip, i) => {
+      const card = leaf(tip.name, () => pick(i), 'tip');
+      card.append(pic(`scroll-gift-${tip.art}`), make('b', '', prices[i]));
+      row.append(card);
     });
+    pick(0);
+    pay.disabled = false;
   }
 
-  const PAGES = [['Tidings', tidings, () => true], ['Deeds', deeds, () => true], ['Leaderboard', board, () => true], ['Gift', tips, () => !!model.shop]];
+  const PAGES = [['Tidings', tidings, () => true], ['Achievements', deeds, () => true], ['Leaderboard', board, () => true], ['Gift', tips, () => !!model.shop]];
 
   function turnTo(page) {
+    handlers.onGift(false);
     for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.firstChild.data === page[0]));
     for (const b of tabs.children) if (b.firstChild.data === page[0]) b.querySelector('small')?.remove();
     page[1]();
@@ -222,12 +273,11 @@ export function createScroll(el, handlers) {
       if (at) span = at;
       const pages = PAGES.filter((p) => p[2]());
       tabs.replaceChildren(...pages.map((p) => {
-        const tab = leaf(p[0], () => turnTo(p));
+        const tab = leaf(p[0], () => turnTo(p), 'tab');
         if (p[1] === board && model.newBoard) return marked(tab);
         const fresh = p[1] === deeds ? deedsDone(model.record).filter((d) => !model.seen.includes(d.id)).length : 0;
         return fresh ? marked(tab, fresh) : tab;
       }));
-      tabs.hidden = pages.length < 2;
       turnTo(at ? pages.find((p) => p[1] === board) : pages[0]);
       el.notice.hidden = false;
     },

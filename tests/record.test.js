@@ -26,7 +26,7 @@ test('every deed is its own and counts something kept, and those with points som
 test('a new player is level 1 with no deeds, and an old save is given what it has earned', () => {
   const fresh = recordOf(saveFrom({}));
   assert.deepEqual(deedsDone(fresh), []);
-  assert.deepEqual(standing(fresh), { level: 1, u: 0, points: 0 });
+  assert.deepEqual(standing(fresh), { level: 1, u: 0, left: 0, need: 10, points: 0 });
   const old = recordOf(saveFrom({ farthest: 399, grail: true, best: 3500, topStreak: 12, runs: 40, tier: 4, xp: { lance: 300 } }));
   const names = deedsDone(old).map((d) => d.id);
   for (const id of ['river', 'heavens', 'grail', 'gold3000', 'streak10', 'runs10', 'kingdom', 'hero10']) assert.ok(names.includes(id), id);
