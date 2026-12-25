@@ -248,11 +248,13 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 `src/data/deeds.js`, `src/sim/record.js`.
 
-- Thirty-two achievements, called deeds in the code. Those done on the road, at the Daily and at side quests are worth 5 to 80 points by how hard they are. The four about Camelot and
+- Thirty-two achievements, called deeds in the code. Those done on the road, at the Daily and at side quests are worth 5 to 250 points by how hard they are. The four about Camelot and
   its people have a small house instead of a number: only the player's phone knows of them, so they give no points. A ribbon tells of a new one, and the Achievements page lists them all
   with how far along the others are.
 - The **player's level** comes from those points and 2 for every level gained by any hero. It is only for show and changes no play.
-  With every achievement done and all nine people at level 30 it is 22, the most there is.
+  Level 30 is the highest (`RANK`), and takes every achievement and all nine people at their own top level.
+- The points come from 6,000 simulated quests by shaky to superb players. A middling one finds the Grail in about 20 minutes of play, wins a
+  streak of 10 in 3 hours and gets there without a fall in 40. Only a superb one ever has a streak of 50. Not real players: watch the testers.
 - On the leaderboard it is worked out by the server from what was really ridden (`leaderboard.md`), so nobody can make one up. It
   can be lower than the player's own, which also knows of quests from before they took a name. It stands on a gold shield by the party. A touch on the line shows that player's counts and achievements.
 - Older saves are given what they have earned at once, as a red count, without a ribbon for each.

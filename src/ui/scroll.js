@@ -82,7 +82,7 @@ export function createScroll(el, handlers) {
     const bar = make('div', 'rank-bar', make('i', ''), make('b', '', 'XP'));
     bar.style.setProperty('--u', u);
     const badge = make('div', 'badge', make('b', '', String(level)), make('span', '', `Level ${level}`));
-    return make('div', 'standing', badge, bar, make('p', 'rank-xp', `${left} / ${need} XP`));
+    return make('div', 'standing', badge, bar, make('p', 'rank-xp', u === 1 ? 'The highest level' : `${left} / ${need} XP`));
   }
 
   function counts(record) {
@@ -111,7 +111,7 @@ export function createScroll(el, handlers) {
     const list = make('ul', 'deeds');
     for (const d of own ? [...done, ...DEEDS.filter((o) => !done.includes(o))] : done) {
       const has = done.includes(d);
-      const row = make('li', has ? 'is-done' : '', make('i', d.points ? 'gem' : 'at-home', String(d.points || '')), make('span', '', make('b', '', d.name), make('small', '', d.how)));
+      const row = make('li', has ? 'is-done' : '', make('i', d.points ? `gem${d.points > 99 ? ' is-big' : ''}` : 'at-home', String(d.points || '')), make('span', '', make('b', '', d.name), make('small', '', d.how)));
       if (has && isNew(d)) row.append(make('em', '', 'New'));
       if (!has && d.goal > 1) row.append(make('small', 'so-far', `${record[d.count]}/${d.goal}`));
       list.append(row);

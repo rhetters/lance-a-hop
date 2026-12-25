@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEEDS } from '../src/data/deeds.js';
+import { GROWTH, HEROES } from '../src/data/heroes.js';
 import { addTo, deedsDone, emptyTally, recordOf, recordOfTally, standing } from '../src/sim/record.js';
 import { load } from '../src/platform/save.js';
 
@@ -38,8 +39,19 @@ test('the level only ever goes up with deeds and heroes', () => {
   let before = 0;
   for (const levels of [0, 5, 20, 100, 882]) {
     const { level, u } = standing({ ...low, levels });
-    assert.ok(level >= before && u >= 0 && u < 1);
+    assert.ok(level >= before && u >= 0 && u <= 1);
     before = level;
+  }
+});
+
+test('level 30 is the highest, and takes every achievement', () => {
+  const all = Object.fromEntries(DEEDS.map((d) => [d.count, d.goal]));
+  const levels = HEROES.length * (GROWTH.most - 1);
+  const top = standing({ ...all, levels });
+  assert.deepEqual([top.level, top.u], [30, 1]);
+  assert.equal(standing({ ...all, levels: 1e6 }).level, 30);
+  for (const d of DEEDS.filter((o) => o.points)) {
+    assert.equal(standing({ ...all, levels, [d.count]: d.goal - 1 }).level < 30, true, d.id);
   }
 });
 
