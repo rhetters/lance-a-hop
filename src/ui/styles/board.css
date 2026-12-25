@@ -411,9 +411,19 @@
   padding: calc(6 * var(--k)) 0;
 }
 
-/* A long name takes two lines. */
-.scroll .is-name {
-  font-size: calc(15 * var(--k));
+/* The name on one line and the place on the next, clear of both edges. */
+.scroll .ribbon.is-name {
+  align-content: center;
+  gap: calc(2 * var(--k));
+  height: calc(60 * var(--k));
+  padding-bottom: calc(12 * var(--k));
+  font-size: calc(16.5 * var(--k));
+  white-space: nowrap;
+}
+
+.is-name small {
+  font-weight: 500;
+  font-size: calc(14 * var(--k));
 }
 
 .scroll .is-small {

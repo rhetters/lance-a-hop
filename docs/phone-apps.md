@@ -25,7 +25,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Silent switch (`app.js`) | `navigator.audioSession` | Check on an iPhone |
 | Back button | Not handled | Android expects it: close a sheet, then the page, then leave |
 | Upright only | Asked for in the manifest | Set in each native project |
-| Tips (`tips.js`) | None | Three small purchases that can be bought again: crust $1, pie $4, feast $8 |
+| Tips (`tips.js`) | The page is there, but Pay only says that it is not ready yet | Three small purchases that can be bought again: crust $1, pie $4, feast $8 |
 | Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Capacitor's haptics, for iPhones too |
 | Sharing a picture (`share.js`) | `navigator.share`, or a download | Capacitor's share sheet |
 

@@ -1,5 +1,5 @@
 // The Hear ye scroll on the menu: tidings, achievements, the leaderboard, and gifts for the maker.
-import { GIFT, TIDINGS, TIPS } from '../data/notices.js';
+import { GIFT, GIFT_LATER, TIDINGS, TIPS } from '../data/notices.js';
 import { nameOf, pickName } from '../data/names.js';
 import { art } from '../assets/art.js';
 import { DEEDS } from '../data/deeds.js';
@@ -171,7 +171,9 @@ export function createScroll(el, handlers) {
     fill(ribbon('Leaderboard', 'has-cups'), spans, list, foot);
     if (model.name) {
       const { name, place } = nameOf(model.name);
-      foot.append(ribbon(`You are ${name} ${place}`, 'is-long is-name'), leaf('Remove my name', leave));
+      const banner = ribbon(`You are ${name}`, 'is-long is-name');
+      banner.append(make('small', '', place));
+      foot.append(banner, leaf('Remove my name', leave));
     } else foot.append(make('p', 'not-here', 'Your name is not here yet'), marked(leaf('Choose a name', () => choose())));
     if (span === 'daily') list.before(make('p', 'strip', make('b', '', model.course), ' · The course changes every 3 days.'));
     const mine = turn;
@@ -225,14 +227,14 @@ export function createScroll(el, handlers) {
     let picked = 0;
     const pay = leaf('Pay', async () => {
       pay.disabled = true;
-      const given = await model.shop.give(picked);
+      const given = model.shop.closed || (await model.shop.give(picked));
       pay.disabled = false;
       if (!given || mine !== turn) return;
       handlers.onGift(true);
       // The shorter words take up as much room, so that nothing moves.
-      word.style.height = `${word.offsetHeight}px`;
+      word.style.minHeight = `${word.offsetHeight}px`;
       word.classList.add('is-thanks');
-      word.replaceChildren('You have a good heart.', make('br', ''), 'Thank you!');
+      word.replaceChildren(...(model.shop.closed ? [GIFT_LATER] : ['You have a good heart.', make('br', ''), 'Thank you!']));
     }, 'plate pay');
     pay.disabled = true;
     const sparks = make('span', 'pay-sparks');
@@ -257,7 +259,7 @@ export function createScroll(el, handlers) {
     pay.disabled = false;
   }
 
-  const PAGES = [['Tidings', tidings, () => true], ['Achievements', deeds, () => true], ['Leaderboard', board, () => true], ['Gift', tips, () => !!model.shop]];
+  const PAGES = [['Tidings', tidings], ['Achievements', deeds], ['Leaderboard', board], ['Gift', tips]];
 
   function turnTo(page) {
     handlers.onGift(false);
@@ -271,14 +273,13 @@ export function createScroll(el, handlers) {
     open(next, at = '') {
       model = next;
       if (at) span = at;
-      const pages = PAGES.filter((p) => p[2]());
-      tabs.replaceChildren(...pages.map((p) => {
+      tabs.replaceChildren(...PAGES.map((p) => {
         const tab = leaf(p[0], () => turnTo(p), 'tab');
         if (p[1] === board && model.newBoard) return marked(tab);
         const fresh = p[1] === deeds ? deedsDone(model.record).filter((d) => !model.seen.includes(d.id)).length : 0;
         return fresh ? marked(tab, fresh) : tab;
       }));
-      turnTo(at ? pages.find((p) => p[1] === board) : pages[0]);
+      turnTo(at ? PAGES.find((p) => p[1] === board) : PAGES[0]);
       el.notice.hidden = false;
     },
   };
