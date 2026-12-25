@@ -71,7 +71,9 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 - Every hero has a level. A good landing teaches 1, a perfect one 2, to whoever made it. The first level comes within a
   first run, and each one after takes a little more. The Daily teaches the same, side quests nothing.
 - **Levels change nothing about play**, so a grown hero has no edge on the leaderboard. They make the coach cheaper:
-  1% off for every level in the party, those who ride added up, until it is free (`coachOff` in `src/sim/progress.js`).
+  1% off for every level in the party, those who ride added up (`coachOff` in `src/sim/progress.js`).
+- **Level 30 is the most**, so three at the top take 90% off and the coach is never free. It takes 1,798 learned, about 900
+  perfect landings by that one hero.
 - A new level is a shaft of light, gold rings and a run up the lute, over in a second and never in front of the next platform.
 - They show as a small gold shield: on the faces during a quest, in a ring that fills towards the next; on the People page
   with a bar; on the stumps of the menu; and at the end of a run with what each rider learned.
@@ -250,6 +252,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   its people have a small house instead of a number: only the player's phone knows of them, so they give no points. A ribbon tells of a new one, and the Achievements page lists them all
   with how far along the others are.
 - The **player's level** comes from those points and 2 for every level gained by any hero. It is only for show and changes no play.
+  With every achievement done and all nine people at level 30 it is 22, the most there is.
 - On the leaderboard it is worked out by the server from what was really ridden (`leaderboard.md`), so nobody can make one up. It
   can be lower than the player's own, which also knows of quests from before they took a name. It stands on a gold shield by the party. A touch on the line shows that player's counts and achievements.
 - Older saves are given what they have earned at once, as a red count, without a ribbon for each.

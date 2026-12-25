@@ -7,7 +7,7 @@ owner's word.
 ## The order
 
 1. **Leaderboard.** Done (`docs/leaderboard.md`).
-2. **A gift to the maker.** The page is built and hidden: `?debug` on the dev server shows it with pretend prices. It is
+2. **A gift to the maker.** The page is there, but Pay only says that it is not ready yet. `?pay` on the dev server shows it with a pretend shop. It is
    paid through the stores, so `shop` in `src/platform/tips.js` is filled in with the apps.
 3. **The store apps**, by wrapping this same game with Capacitor.
 4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.

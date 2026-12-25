@@ -54,7 +54,8 @@ export const HEROES = [
 
 // What a hero learns from a landing, and how much the first level takes. Each level after takes `more` than
 // the one before. Levels make the coach cheaper and change nothing about the hop, so the leaderboard stays fair.
-export const GROWTH = { landing: 1, perfect: 2, first: 6, more: 4, most: 99 };
+// With `most` at 30, a full party of three takes 90 hundredths off the coach, so it is never free.
+export const GROWTH = { landing: 1, perfect: 2, first: 6, more: 4, most: 30 };
 
 // `needs` names a building that must stand first. `from` names the building this one grows out of,
 // on the same plot. `everyone` waits until all the people are recruited but the one whose home it is. `note` says what it brings. `the` is what to say

@@ -230,8 +230,8 @@ export function openSides(save) {
   });
 }
 
-// How much the coach takes off, in hundredths: one for every level in the party, until it is free.
-export const coachOff = (save) => Math.min(100, partyLevel(save));
+// How much the coach takes off, in hundredths: one for every level in the party. GROWTH.most keeps it to 90.
+export const coachOff = partyLevel;
 
 // Every stage the coach goes to, what it costs (`full` before the party's levels are counted), and whether
 // the purse holds enough. The first is free and always open.

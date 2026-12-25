@@ -86,7 +86,7 @@ export function createMap(el, handlers) {
   function price({ full, fare }) {
     const was = document.createElement('s');
     was.textContent = String(full);
-    return [...(fare < full ? [was] : []), ...(fare ? [String(fare), tok('gold')] : ['Free'])];
+    return [...(fare < full ? [was] : []), String(fare), tok('gold')];
   }
 
   function choose(stage) {
