@@ -16,7 +16,7 @@ import { createScroll } from './scroll.js';
 // Told once each, to new players. Two short lines at most, to be read between two hops.
 const LESSON_WORDS = {
   hop: 'Hold and release to jump.\nHold longer to jump farther.',
-  middle: 'Land in the center\nto get double gold.',
+  middle: 'Land in the center to\nget double gold and XP.',
   slide: 'No need to slide your finger.\nJust hold and release.',
 };
 
@@ -37,7 +37,6 @@ export function createUI(handlers) {
     streakValue: $('streak-value'),
     scoreCoin: $('score-coin'),
     riders: $('riders'),
-    lesson: $('lesson'),
     intro: $('intro'),
     toast: $('toast'),
     flyers: $('flyers'),
@@ -404,15 +403,13 @@ export function createUI(handlers) {
       el.app.classList.toggle('calm', value);
     },
 
-    // Tells the player what to do: `how` picks the words. A side quest also has a gauntlet that shows
-    // the press, and `u` is how much of its hold is done.
-    teach(how, u = 0, say = LESSON_WORDS) {
-      if (how) el.lesson.style.setProperty('--held', Math.min(1, u).toFixed(3));
+    // Tells the player what to do: `how` picks the words.
+    teach(how, say = LESSON_WORDS) {
       if (how === taught) return;
       taught = how;
-      show(el.lesson, !!how);
+      show(el.intro, !!how);
       if (!how) return;
-      el.lesson.dataset.how = how;
+      el.intro.dataset.how = how;
       el.intro.textContent = say[how];
     },
 

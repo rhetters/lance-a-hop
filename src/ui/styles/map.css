@@ -257,7 +257,7 @@
   width: calc(var(--wide) * 0.47);
   height: calc(var(--wide) * 0.21);
   /* The face of the ribbon ends well above its tails. */
-  padding-bottom: calc(var(--wide) * 0.058);
+  padding-bottom: calc(var(--wide) * 0.069);
   background: url('../../assets/art/ribbon-greet.webp') center / 100% 100% no-repeat;
   filter: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.5));
   color: var(--umber);

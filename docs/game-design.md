@@ -115,7 +115,7 @@ button until the list is looked at. One that has been played stays open, for pla
   it. The rivals ride faster and faster, and from the third on may spur their horses on the way.
 - The ring turns green while letting go would be a perfect hit. On the strike every hero's weapon is thrust
   steeply up and a little to the right, over the rail.
-- **The first time**, the first two rivals wait (`JOUST.lesson`): the hand shows the press, and once the rival is in the
+- **The first time**, the first two rivals wait (`JOUST.lesson`): the ribbon says to press, and once the rival is in the
   ring everything stands still until the player lets go on green. Letting go too soon only lifts the lance again.
 - Its gold: 2 for a rival thrown, or 4 if perfectly, times how many in a row, up to five times. Throwing all eight
   adds 15. It lasts half a minute. Simulated, a beginner makes about 15, a middling player 36 to 55, a sharp one 90
@@ -161,8 +161,10 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - Nine **heroes** differ in looks only. Each needs a building, then costs prestige, the flags of the
   Royal Arches. Gold recruits nobody. The first arch is mostly by platform 8, so the first friend comes soon.
   Those not yet recruited are black silhouettes.
-- The Round Table Hall waits for the Mage Tower, so King Arthur's home is the last to be built.
+- The Round Table Hall waits until everyone but King Arthur is recruited, and with them their homes, so he always comes last.
 - The Holy Grail Beacon costs nothing and waits for the Grail. It lights the Grail over the great hall.
+- Everything with a red count, or something new in it, pulses and glows in the same way (`beckons.css`). With Motion set to
+  Less it only glows.
 - Red counts on the People and town buttons say how many things can be done there now. Back always leads to
   where the player came from: the menu or the end of a run.
 
@@ -176,9 +178,9 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   anything in that corner do nothing, so none is a hop by mistake.
   The streak shows from two in a row, as a banner with the number under it. The number warms from white to flame
   until ten, and from five a fire burns behind it. Once broken, the fire fades first and then the words.
-- **The first lesson** is a ribbon with two short lines: how to hop, for the first three good landings, then the double gold
+- **The first lesson** is a ribbon with two short lines: how to hop, for the first three good landings, then the double gold and XP
   in the center, for five more (`LESSON`). The first time a finger slides, it is told once ever that there is no need.
-  The Joust has the only other lesson, with a pressing hand.
+  The Joust has the only other lesson, on the same ribbon.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
   Pause and the map stay at the top left. The map is the coach's here, and its red count tells of a new stage. Menu has a red
   count while a new side quest has not been looked at.

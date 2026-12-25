@@ -65,7 +65,6 @@
   font-weight: 800;
   font-size: 15px;
   line-height: 21px;
-  animation: news-pop 900ms var(--spring) 3;
 }
 
 /* Clear of the words above it. */

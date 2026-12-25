@@ -1,0 +1,32 @@
+/* The one way to call for a look: a pulse and a glow. For everything with a red count or something new
+   behind it, and for what a new player should press next. Below the other files, as it adds to their shadows. */
+.beckons,
+.has-news,
+.pick.is-new,
+:is(.side, .to-side, .to-map, .plank, .leaf):has(> small:not([hidden])) {
+  /* A pale rim, laid twice, with gold round it: gold alone is lost on the grass. */
+  --rim: drop-shadow(0 0 3px #fffbd0);
+  /* `--stand` is the shadow a button always has, and `--lean` how far it grows. */
+  filter: var(--stand, brightness(1)) var(--rim) var(--rim) drop-shadow(0 0 9px #ffab00);
+  animation: var(--beckons, beckons) 1.1s ease-in-out infinite;
+}
+
+.pick.is-new {
+  --lean: 1.025;
+}
+
+@keyframes beckons {
+  0%, 100% { filter: var(--stand, brightness(1)) brightness(1) drop-shadow(0 0 1px rgba(255, 251, 208, 0.4)) drop-shadow(0 0 1px rgba(255, 251, 208, 0.4)) drop-shadow(0 0 4px rgba(255, 171, 0, 0.4)) drop-shadow(0 0 4px rgba(255, 171, 0, 0.4)); scale: 1; }
+  50% { filter: var(--stand, brightness(1)) brightness(1.16) var(--rim) var(--rim) drop-shadow(0 0 7px #ffab00) drop-shadow(0 0 7px rgba(255, 171, 0, 0.7)); scale: var(--lean, 1.07); }
+}
+
+/* With less motion the glow stays and the pulse does not. */
+.calm {
+  --beckons: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --beckons: none;
+  }
+}

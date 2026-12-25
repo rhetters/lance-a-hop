@@ -50,11 +50,15 @@ export function upgradeTier(save) {
   return { ok: true, tier: next.tier };
 }
 
+// Whether all have been recruited but whoever lives in this building.
+const hasEveryoneElse = (save, id) => HEROES.every((h) => h.needs === id || save.recruited.includes(h.id));
+
 export function buildingState(save, id) {
   const b = buildingById(id);
   if (save.built.includes(id)) return 'built';
   if (b.grail && !save.grail) return 'locked';
   if (save.tier < b.tier || (b.needs && !save.built.includes(b.needs))) return 'locked';
+  if (b.everyone && !hasEveryoneElse(save, id)) return 'locked';
   return canAfford(save, b.cost) ? 'ready' : 'short';
 }
 

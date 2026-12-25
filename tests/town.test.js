@@ -96,6 +96,7 @@ test('every step can be bought in order, and never asks for something not yet fo
     for (const res of ['wood', 'stone']) assert.ok(!cost[res] || gather[res] > 0, `${id} asks for ${res} too soon`);
     bank(s, cost);
     if (id === 'beacon') s.grail = true;
+    if (id === 'roundTable') s.recruited = HEROES.map((h) => h.id).filter((h) => h !== 'arthur');
     assert.equal(worksList(s).ahead[0], id);
     assert.equal((rank ? upgradeTier(s) : build(s, id)).ok, true, id);
   }
@@ -149,15 +150,16 @@ test('buildings need their tier and their cost, and are built once', () => {
   assert.equal(build(s, 'tiltyard').reason, 'tier');
 });
 
-test('the Round Table Hall waits for the Mage Tower, but stays where it already stands', () => {
-  const s = { ...fresh(), tier: 4 };
-  bank(s, rich);
-  bank(s, buildingById('tower').cost);
+test('the Round Table Hall waits for everyone but Arthur, but stays where it already stands', () => {
+  const others = HEROES.map((h) => h.id).filter((id) => id !== 'arthur');
+  const s = { ...fresh(), tier: 4, recruited: others.slice(0, -1) };
   bank(s, buildingById('roundTable').cost);
   assert.equal(buildingState(s, 'roundTable'), 'locked');
-  assert.equal(build(s, 'tower').ok, true);
+  assert.equal(heroState(s, 'arthur'), 'locked');
+  s.recruited = others;
   assert.equal(build(s, 'roundTable').ok, true);
-  assert.equal(buildingState({ ...s, built: ['roundTable'] }, 'roundTable'), 'built');
+  assert.notEqual(heroState(s, 'arthur'), 'locked');
+  assert.equal(buildingState({ ...fresh(), built: ['roundTable'] }, 'roundTable'), 'built');
 });
 
 test('recruiting needs the building and the price, and fills the party while there is room', () => {

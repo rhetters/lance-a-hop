@@ -121,10 +121,10 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
       field?.resize();
     },
 
-    // What to tell the player to do now: how, how far along, and in what words.
+    // What to tell the player to do now, and in what words.
     lesson() {
       const how = on && !paused && game.lesson ? run.how() : '';
-      return [how, how ? run.force() : 0, game.lesson];
+      return [how, game.lesson];
     },
 
     gold: () => run.gold,

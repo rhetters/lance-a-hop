@@ -11,7 +11,8 @@
   height: 63px;
   transform-origin: 50% 8%;
   background: url('../../assets/art/notice.webp') center / contain no-repeat;
-  filter: drop-shadow(1px 4px 2px rgba(40, 18, 4, 0.55));
+  --stand: drop-shadow(1px 4px 2px rgba(40, 18, 4, 0.55));
+  filter: var(--stand);
 }
 
 .notice::after {
@@ -20,11 +21,7 @@
   inset: -4px;
 }
 
-/* Something new to read: it pulses, with a count, until it is opened. */
-.has-news {
-  animation: beckons 1.1s ease-in-out infinite;
-}
-
+/* Something new to read: a count, until it is opened. */
 .notice.has-news::before {
   content: '1';
   position: absolute;

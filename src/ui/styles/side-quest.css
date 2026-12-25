@@ -12,7 +12,8 @@
   border-width: 15px;
   border-image: url('../../assets/art/btn-plank.webp') 48 fill / 15px;
   background: url('../../assets/art/btn-plank.webp') center / 100% 100% no-repeat border-box;
-  filter: drop-shadow(0 3px 0 #3d1c0a) drop-shadow(0 5px 4px rgba(40, 20, 5, 0.45));
+  --stand: drop-shadow(0 3px 0 #3d1c0a) drop-shadow(0 5px 4px rgba(40, 20, 5, 0.45));
+  filter: var(--stand);
   color: var(--cream);
   font-family: var(--name);
   font-weight: 700;
@@ -98,7 +99,7 @@
 }
 
 .pick.is-new {
-  box-shadow: inset 0 0 0 2px #f3cf6d, 0 0 10px rgba(255, 214, 80, 0.55);
+  box-shadow: inset 0 0 0 2px #f3cf6d;
 }
 
 .pick.is-new small {

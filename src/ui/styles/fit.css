@@ -32,16 +32,13 @@
   .map-sash,
   .sash-shine,
   .spot img,
-  .side small:not([hidden]),
   .coin.bump,
   .streak b.jumps,
   .is-fire .blaze,
   .blaze i,
   .to-map small.pops,
-  .plank small,
   .rises .level,
   .rises.ringed::before,
-  .leaf small,
   .spot em,
   #score.bump {
     animation: none;

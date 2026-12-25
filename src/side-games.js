@@ -44,7 +44,7 @@ export const GAMES = {
     rivals: rivalsOf,
     charge: (run) => run.force(),
     // What a new player is told on the first rivals.
-    lesson: { show: 'Press and hold', hold: 'Hold until the ring is green', now: 'Green. Let go' },
+    lesson: { show: 'Press and hold\nto lower your lance.', hold: 'Keep holding until\nthe ring turns green.', now: 'The ring is green.\nLet go now.' },
     // How often the hero may still fall, shown like the party on the road.
     start(hero, ui) {
       ui.setRiders(Array(JOUST.falls).fill(hero.id), 0);

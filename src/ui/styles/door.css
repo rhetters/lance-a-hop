@@ -38,7 +38,7 @@
   place-content: center;
   width: min(76%, 320px);
   aspect-ratio: 590 / 150;
-  padding-bottom: min(6%, 24px);
+  padding-bottom: min(6.9%, 29px);
   background: url('../../assets/art/ribbon-greet.webp') center / 100% 100% no-repeat;
   color: var(--umber);
   font-family: var(--display);
