@@ -133,7 +133,8 @@ export function villageModel(store) {
       grows: !!b.from,
       name: b.name,
       note: b.note || homeOf(id),
-      wants: store.tier < b.tier ? `Upgrade to a ${TIERS[b.tier].name}` : b.needs ? toBuild(b.needs) : b.everyone ? 'Recruit everyone else' : b.grail ? 'Find the Holy Grail' : '',
+      // Everyone's homes take a Kingdom, so asking for them all says it whole at any rank.
+      wants: b.everyone ? 'Recruit all other people' : store.tier < b.tier ? `Upgrade to a ${TIERS[b.tier].name}` : b.needs ? toBuild(b.needs) : b.grail ? 'Find the Holy Grail' : '',
     };
   };
   // What can be worked towards now comes before what is locked.
