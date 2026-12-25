@@ -87,7 +87,7 @@ export function createMap(el, handlers) {
     // No amount of gold opens a stage the player has not come to on their own.
     const stop = coach.stops[stage];
     go.style.visibility = stop ? '' : 'hidden';
-    $('map-deal').textContent = stop && stage ? `${coach.deal.off}% off \u00b7 Party level ${coach.deal.level}` : '';
+    $('map-deal').textContent = stop && stage ? `Party level \u00b7 ${coach.off}% off` : '';
     if (!stop) {
       $('map-title').textContent = `Stage ${stage + 1}`;
       $('map-line').textContent = 'Reach it on foot first';

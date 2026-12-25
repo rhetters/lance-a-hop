@@ -8,14 +8,14 @@ import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
 import { chargeForDistance } from './sim/jump.js';
-import { coachStops, farthestStage, freeContinues, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
+import { coachOff, coachStops, farthestStage, freeContinues, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
 import { growth, learn } from './sim/levels.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { createSideQuest } from './side-quest.js';
-import { dealModel, farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
+import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
@@ -165,7 +165,7 @@ function syncOptions() {
 
 // The map to begin a quest from, with `stage` picked.
 function openCoach(stage) {
-  ui.showCoach({ stops: coachStops(store), deal: dealModel(store), stage, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage() });
+  ui.showCoach({ stops: coachStops(store), off: coachOff(store), stage, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage() });
   store.coachSeen = Math.max(store.coachSeen, farthestPaid(store));
   save(store);
 }
