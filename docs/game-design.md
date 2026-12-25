@@ -45,8 +45,10 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 
 - A landing pays 1. Perfect landings in a row pay 2, 4, 6, 8 and so on.
 - Five perfect in a row start a Rally: eight landings pay double, and the rim forgives more. A ribbon
-  follows the lance. When it ends the streak starts over.
-- Reaching the Grail pays 1,000.
+  follows the lance. When it ends the pay starts over from 2, but
+  the streak on screen counts on until a landing is not perfect.
+- Reaching the Grail pays 1,000. If nobody fell on the way, alone or in a party, all the gold of the quest is then multiplied
+  by 1.5 (`QUEST`). Both are counted up at the top of the screen, one after the other, before the purse is filled.
 - The score is counted as gold on screen and paid into the purse when the run ends, however it ends.
 
 ## Missing
@@ -159,6 +161,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - Nine **heroes** differ in looks only. Each needs a building, then costs prestige, the flags of the
   Royal Arches. Gold recruits nobody. The first arch is mostly by platform 8, so the first friend comes soon.
   Those not yet recruited are black silhouettes.
+- The Round Table Hall waits for the Mage Tower, so King Arthur's home is the last to be built.
 - The Holy Grail Beacon costs nothing and waits for the Grail. It lights the Grail over the great hall.
 - Red counts on the People and town buttons say how many things can be done there now. Back always leads to
   where the player came from: the menu or the end of a run.
@@ -169,10 +172,13 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   is tried at once; only where the browser forbids it does "Tap to enter" come first.
 - **During a quest**: gold and platform at the top middle with the streak under them, pause and map top left with
   the party's faces and levels under them, purse top right. Nothing else.
+  A touch on the face of one who still waits puts them on the road there and then, in the other's place. Touches that just miss
+  anything in that corner do nothing, so none is a hop by mistake.
   The streak shows from two in a row, as a banner with the number under it. The number warms from white to flame
   until ten, and from five a fire burns behind it. Once broken, the fire fades first and then the words.
-- **The first lesson**: a pressing hand until three good landings. A finger that drags is told to hold still.
-  The Joust has the only other one.
+- **The first lesson** is a ribbon with two short lines: how to hop, for the first three good landings, then the double gold
+  in the center, for five more (`LESSON`). The first time a finger slides, it is told once ever that there is no need.
+  The Joust has the only other lesson, with a pressing hand.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
   Pause and the map stay at the top left. The map is the coach's here, and its red count tells of a new stage. Menu has a red
   count while a new side quest has not been looked at.

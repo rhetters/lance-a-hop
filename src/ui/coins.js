@@ -79,6 +79,25 @@ export function createCoins(el, handlers, isCalm) {
     }
   }
 
+  // Coins stream from something on the screen up into the count.
+  function shower(from) {
+    if (isCalm()) return;
+    const a = middle(from);
+    const b = middle(el.scoreCoin);
+    for (let i = 0; i < 16; i++) {
+      const side = (((i * 37) % 100) / 100 - 0.5) * 220;
+      const low = 20 + ((i * 53) % 40);
+      throwToken('gold', [
+        { transform: `translate(${a.x}px, ${a.y}px) scale(0.4)`, offset: 0, easing: 'cubic-bezier(0.15, 0.7, 0.4, 1)' },
+        { transform: `translate(${a.x + side}px, ${a.y + low}px) scale(1.35) rotate(${side}deg)`, offset: 0.45, easing: 'cubic-bezier(0.6, 0, 0.8, 0.35)' },
+        { transform: `translate(${b.x}px, ${b.y}px) scale(0.8)`, offset: 1 },
+      ], { duration: 640, delay: i * 45 }, () => {
+        restart(el.scoreCoin, 'bump');
+        handlers.onBanked();
+      });
+    }
+  }
+
   // Gold for a landing: what it was worth, and coins that leap up into the count.
   function earn(from, points, perfect) {
     const label = document.createElement('b');
@@ -141,5 +160,5 @@ export function createCoins(el, handlers, isCalm) {
     }
   }
 
-  return { earn, fly, middle, pour, setPurse };
+  return { earn, fly, middle, pour, setPurse, shower };
 }

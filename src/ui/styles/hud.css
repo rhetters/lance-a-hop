@@ -21,6 +21,27 @@
   transform: translateY(2px) scale(0.93);
 }
 
+/* The ground about the shield, the map and the faces. A touch that misses them does nothing. */
+.corner {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: calc(env(safe-area-inset-left) + 78px);
+  height: calc(env(safe-area-inset-top) + 82px);
+  touch-action: none;
+}
+
+.on-play .corner {
+  display: block;
+  width: calc(env(safe-area-inset-left) + 142px);
+}
+
+.on-side .corner {
+  display: block;
+}
+
 /* Score sits top centre during play. */
 .hud-score {
   position: absolute;
@@ -347,7 +368,23 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  pointer-events: none;
+  touch-action: none;
+}
+
+.riders::before {
+  content: '';
+  position: absolute;
+  inset: -14px -26px -26px -40px;
+}
+
+.riders button {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.riders li:has(button:active) {
+  scale: 0.92;
 }
 
 .on-sheet .riders {
@@ -606,14 +643,14 @@
   will-change: transform;
 }
 
-/* The first lesson: a gauntlet that presses and holds in the open ground, with a ring that fills. */
+/* The lesson of The Joust: a gauntlet that presses and holds, with a ring that fills. It lies low on the right,
+   clear of the riders. On the road there are only words. */
 .press {
   position: absolute;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 21%);
+  right: 7%;
+  bottom: calc(env(safe-area-inset-bottom) + 12%);
   width: 104px;
   height: 104px;
-  translate: -50% 0;
   pointer-events: none;
 }
 
@@ -666,14 +703,11 @@
   70%, 100% { transform: translateY(16px) scale(1.12); }
 }
 
-/* In The Joust the hand lies low on the right, clear of the riders, and its ring turns green with the other. */
-.on-side .press {
-  left: auto;
-  right: 7%;
-  bottom: calc(env(safe-area-inset-bottom) + 12%);
-  translate: none;
+.on-play .press {
+  display: none;
 }
 
+/* The ring turns green with the one round the rival. */
 .on-side .intro {
   bottom: calc(env(safe-area-inset-bottom) + 2%);
 }
@@ -704,7 +738,7 @@
   to { transform: scale(1.18); filter: brightness(1.25) drop-shadow(0 0 8px #ffd84f); }
 }
 
-/* The first run's one instruction, on a ribbon in the open ground under the hero. */
+/* What to do, on a ribbon in the open ground under the hero. */
 .intro {
   position: absolute;
   bottom: calc(env(safe-area-inset-bottom) + 8%);
@@ -726,6 +760,16 @@
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* On the road it has two lines, and is the whole lesson. */
+.on-play .intro {
+  width: min(96%, 460px);
+  aspect-ratio: 590 / 165;
+  padding-bottom: min(7%, 32px);
+  font-size: clamp(19px, calc(var(--u) * 0.06), 28px);
+  line-height: 1.2;
+  white-space: pre;
 }
 
 .toast {

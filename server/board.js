@@ -38,9 +38,10 @@ const isRun = (r) => !!r && isCount(r.seed, 0, 0xffffffff) && isCount(r.party, 1
 const isParty = (riders, hero, count) => riders === undefined || (Array.isArray(riders) && riders.length === count && riders[0] === hero
   && new Set(riders).size === count && riders.every((id) => HEROES.some((h) => h.id === id)));
 
-// Phones run a saved copy of the game for one visit after an update, so quests under the first rules
-// still come in. Those had checkpoints; without any, a quest comes out the same under either.
-const asNow = (rules, run) => (rules === 1 && run?.checkpoints === 0 ? { ...run, free: 0 } : rules === RULES ? run : null);
+// Phones run a saved copy of the game for one visit after an update, so quests under older rules
+// still come in. The first had checkpoints; without any, a quest comes out the same. The second did not yet
+// pay more for a Grail without a fall, and is told again as if it did.
+const asNow = (rules, run) => (rules === 1 && run?.checkpoints === 0 ? { ...run, free: 0 } : rules === 2 || rules === RULES ? run : null);
 
 async function placeOf(db, id, span, now) {
   const { score, hops, where, bind } = SPANS[span];

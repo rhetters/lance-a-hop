@@ -133,6 +133,26 @@
   font-size: 28px;
 }
 
+/* Nobody fell: the ribbon is stamped anew, larger and in a glow. */
+.found.is-flawless {
+  animation: flawless 700ms var(--spring);
+  filter: drop-shadow(0 0 16px rgba(255, 206, 70, 0.95));
+}
+
+.found.is-flawless b {
+  font-size: 34px;
+}
+
+@keyframes flawless {
+  0% { scale: 1.9; opacity: 0; filter: brightness(2.4) drop-shadow(0 0 30px #ffd84f); }
+  45% { scale: 0.94; opacity: 1; }
+  100% { scale: 1; }
+}
+
+.calm .found.is-flawless {
+  animation: none;
+}
+
 /* The Grail's banner, under the hero. First the glow, then the ribbon out of it, then the words. */
 .won {
   position: absolute;

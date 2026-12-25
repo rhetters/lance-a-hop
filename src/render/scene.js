@@ -490,6 +490,12 @@ export class GameRenderer {
     if (!this.reduceMotion) this.effects.levelUp(platform);
   }
 
+  // A puff that hides one hero turning into another.
+  tradePlaces({ x, z, r }) {
+    this.effects.ring(x, 0.04, z, '#FFF3B8', r * 0.2, r * 1.4, 0.45, 0.9);
+    this.effects.puff(x, 0.7, z, '#FFF3B8', 16, 1.5, 0.2, 1.2, 0.5);
+  }
+
   // Screen position in CSS pixels, relative to the canvas.
   project(x, y, z) {
     const v = this._v.set(x, y, z).project(this.camera);

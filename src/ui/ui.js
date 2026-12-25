@@ -1,7 +1,8 @@
 // Screens, HUD and sheets. The game talks to this module only through the API it returns.
 
-import { RALLY } from '../data/config.js';
+import { QUEST, RALLY } from '../data/config.js';
 import { art } from '../assets/art.js';
+import { heroById } from '../data/heroes.js';
 import { createMenuStage } from './menu-stage.js';
 import { hasMap } from './map-spots.js';
 import { createMap } from './map-page.js';
@@ -12,7 +13,12 @@ import { createPeoplePage } from './people-page.js';
 import { createTownPage } from './town-page.js';
 import { createScroll } from './scroll.js';
 
-const LESSON_WORDS = { show: 'Hold, then release.', hold: 'Hold', now: 'Let go', still: 'Hold still. No need to pull.' };
+// Told once each, to new players. Two short lines at most, to be read between two hops.
+const LESSON_WORDS = {
+  hop: 'Hold and release to jump.\nHold longer to jump farther.',
+  middle: 'Land in the center\nto get double gold.',
+  slide: 'No need to slide your finger.\nJust hold and release.',
+};
 
 const $ = (id) => document.getElementById(id);
 
@@ -84,6 +90,8 @@ export function createUI(handlers) {
   const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'), [...document.querySelectorAll('.stumps b')]);
   let shownScore = -1;
   let shownStreak = 0;
+  // While the gold of the Grail is counted up, the count is not the quest's own.
+  let tallying = false;
   let streakTimer = 0;
   let shownNews = 0;
   let shownHops = -1;
@@ -188,6 +196,35 @@ export function createUI(handlers) {
     node.append(levelMark(grown.level));
   }
 
+  function paintScore(n) {
+    el.score.textContent = String(n);
+    // Smaller as it grows, to stay clear of the map and the purse.
+    el.score.parentElement.style.setProperty('--fit', String(Math.min(1, 2.6 / String(n).length)));
+    if (shownScore >= 0 && n > shownScore) {
+      el.score.classList.remove('bump');
+      void el.score.offsetWidth;
+      el.score.classList.add('bump');
+    }
+    shownScore = n;
+  }
+
+  // The count at the top climbs to `to`, with coins streaming into it from the Grail's ribbon.
+  function climb(to, mine, done) {
+    const from = shownScore;
+    const long = calm ? 0 : 900;
+    const begun = performance.now() + (calm ? 0 : 420);
+    coins.shower(el.found);
+    const count = (now) => {
+      if (mine !== showing) return;
+      const u = long ? Math.max(0, Math.min(1, (now - begun) / long)) : 1;
+      const n = Math.round(from + (to - from) * u);
+      if (n !== shownScore) paintScore(n);
+      if (u < 1) requestAnimationFrame(count);
+      else done?.();
+    };
+    requestAnimationFrame(count);
+  }
+
   return {
     setScreen(name) {
       el.app.classList.toggle('on-menu', name === 'menu');
@@ -212,16 +249,8 @@ export function createUI(handlers) {
     },
 
     setScore(n) {
-      if (n === shownScore) return;
-      el.score.textContent = String(n);
-      // Smaller as it grows, to stay clear of the map and the purse.
-      el.score.parentElement.style.setProperty('--fit', String(Math.min(1, 2.6 / String(n).length)));
-      if (shownScore >= 0 && n > shownScore) {
-        el.score.classList.remove('bump');
-        void el.score.offsetWidth;
-        el.score.classList.add('bump');
-      }
-      shownScore = n;
+      if (n === shownScore || tallying) return;
+      paintScore(n);
     },
 
     // How far along the road, by platforms. Kept in words, so that it is never taken for the gold.
@@ -375,8 +404,8 @@ export function createUI(handlers) {
       el.app.classList.toggle('calm', value);
     },
 
-    // The first lesson: a gauntlet that shows the press, then answers the player's own. `how` is
-    // show, hold, now or still, and `u` how much of the hold is done.
+    // Tells the player what to do: `how` picks the words. A side quest also has a gauntlet that shows
+    // the press, and `u` is how much of its hold is done.
     teach(how, u = 0, say = LESSON_WORDS) {
       if (how) el.lesson.style.setProperty('--held', Math.min(1, u).toFixed(3));
       if (how === taught) return;
@@ -388,12 +417,21 @@ export function createUI(handlers) {
     },
 
     // The party and who has fallen. `growth` is how far along each is; without it the faces are only a count.
+    // A touch on one who still waits puts them on the road.
     setRiders(ids, now, growth) {
       show(el.riders, ids.length > 0);
       el.riders.replaceChildren(...ids.map((id, i) => {
         const li = document.createElement('li');
         li.className = i < now ? 'has-fallen' : i === now ? 'is-now' : '';
         face(li, id, growth?.[i]);
+        if (growth && i > now) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.quiet = '1';
+          b.setAttribute('aria-label', `${heroById(id).name} rides now`);
+          b.addEventListener('click', () => handlers.onRider(i));
+          li.append(b);
+        }
         return li;
       }));
     },
@@ -419,9 +457,6 @@ export function createUI(handlers) {
     earn: coins.earn,
     setPurse: coins.setPurse,
     fly: coins.fly,
-    pourFrom(node, amount) {
-      coins.pour(amount, $(node));
-    },
 
     toast(text) {
       el.toast.textContent = text;
@@ -526,13 +561,38 @@ export function createUI(handlers) {
       requestAnimationFrame(count);
     },
 
-    showGrail(points) {
-      $('found-points').textContent = `+${points}`;
+    // First the Grail's gold goes on to the count. If nobody fell, that is told, and the whole of it
+    // multiplied. Only then does it pour into the purse.
+    showGrail({ earned, points, flawless, score }) {
+      showing += 1;
+      const mine = showing;
+      const then = (wait, fn) => setTimeout(() => mine === showing && fn(), wait);
+      const tell = (what, worth) => {
+        el.found.firstElementChild.textContent = what;
+        $('found-points').textContent = worth;
+      };
+      tallying = true;
+      paintScore(earned);
+      tell('The Holy Grail', `+${points}`);
+      el.found.classList.remove('is-flawless');
       show(el.found, true);
+      const finish = () => {
+        tallying = false;
+        then(500, () => coins.pour(score, el.found));
+      };
+      then(800, () => climb(earned + points, mine, flawless ? null : finish));
+      if (flawless) {
+        then(3000, () => {
+          tell('Nobody fell', `${QUEST.flawless}x gold`);
+          restart(el.found, 'is-flawless');
+          handlers.onFlawless();
+        });
+        then(4300, () => climb(score, mine, finish));
+      }
       writeWon(el.won);
       show(el.won, true);
       clearTimeout(homeTimer);
-      homeTimer = setTimeout(() => show(el.wonHome, true), HOME_AFTER);
+      homeTimer = setTimeout(() => show(el.wonHome, true), HOME_AFTER + (flawless ? 2000 : 0));
     },
 
     showPause(value) {
@@ -550,6 +610,7 @@ export function createUI(handlers) {
 
     hidePanels() {
       showing += 1;
+      tallying = false;
       show(el.found, false);
       show(el.won, false);
       clearTimeout(homeTimer);

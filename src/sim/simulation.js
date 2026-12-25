@@ -1,7 +1,7 @@
 import { FALL, GEN, JUMP, LIFECYCLE, RELAY, CONTINUE, TICK, ROYAL, PICKUP, QUEST } from '../data/config.js';
 import { createGenerator, worldOf } from './generation.js';
 import { arcHeight, chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
-import { applyLanding, createScore } from './scoring.js';
+import { applyLanding, breakStreak, createScore } from './scoring.js';
 import { fallAt, planDrop, planFall, speedOf } from './tumble.js';
 import { isOpen } from '../data/worlds.js';
 import { holeGap, holeLines, isHoled } from './hole.js';
@@ -238,9 +238,11 @@ export function createSimulation(seed, startIndex = 0) {
     const w = worldOf(sim.cur);
     if (w !== prevWorld) emit('world', { world: w, index: sim.cur });
     if (sim.cur === QUEST.last) {
-      sim.score.total += QUEST.points;
+      const earned = sim.score.total;
+      const flawless = sim.rider === 0 && sim.continued === 0;
+      sim.score.total = Math.round((earned + QUEST.points) * (flawless ? QUEST.flawless : 1));
       setMode('grail');
-      emit('grail', { index: sim.cur, points: QUEST.points, score: sim.score.total, topStreak: sim.score.topStreak });
+      emit('grail', { index: sim.cur, earned, points: QUEST.points, flawless, score: sim.score.total, topStreak: sim.score.topStreak });
     }
   }
 
@@ -249,7 +251,7 @@ export function createSimulation(seed, startIndex = 0) {
   function relay(rider) {
     const p = platform(sim.cur);
     sim.rider = rider;
-    sim.score.streak = 0;
+    breakStreak(sim.score);
     sim.score.rallyLeft = 0;
     sim.fall = null;
     sim.holdTime = 0;

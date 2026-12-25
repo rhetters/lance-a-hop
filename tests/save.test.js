@@ -79,6 +79,18 @@ test('what heroes have learned is kept, and older saves start from nothing', () 
   assert.equal(loadFrom({ runs: 9 }).xp.lance, 0);
 });
 
+test('only new players are told of the middle of the platform', () => {
+  assert.equal(loadFrom(null).middleLearned, 0);
+  assert.equal(loadFrom({ learned: 3 }).middleLearned, 5);
+  assert.equal(loadFrom({ learned: 3, middleLearned: 2 }).middleLearned, 2);
+});
+
+test('a finger that slides is told so once, and never those who have played before', () => {
+  assert.equal(loadFrom(null).slideTold, false);
+  assert.equal(loadFrom({ runs: 3 }).slideTold, true);
+  assert.equal(loadFrom({ runs: 3, slideTold: false }).slideTold, false);
+});
+
 test('whoever has won gold at The Joust is not taught it again', () => {
   assert.equal(loadFrom(null).joustLearned, false);
   assert.equal(loadFrom({ joustBest: 20 }).joustLearned, true);

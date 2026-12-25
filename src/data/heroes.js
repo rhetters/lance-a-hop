@@ -72,7 +72,7 @@ export const BUILDINGS = [
   { id: 'keep', name: 'Pendragon Keep', the: '', tier: 3, cost: { wood: 56, stone: 60, gold: 300 } },
   { id: 'bower', name: 'Rose Bower', the: 'the', tier: 3, cost: { wood: 70, stone: 50, gold: 380 } },
   { id: 'tower', name: 'Mage Tower', tier: 4, cost: { wood: 80, stone: 90, gold: 600 } },
-  { id: 'roundTable', name: 'Round Table Hall', the: 'the', tier: 4, cost: { wood: 110, stone: 120, gold: 900 }, note: 'A second free continue, and King Arthur', free: 1 },
+  { id: 'roundTable', name: 'Round Table Hall', the: 'the', tier: 4, cost: { wood: 110, stone: 120, gold: 900 }, needs: 'tower', note: 'A second free continue, and King Arthur', free: 1 },
   // Paid for by winning the Grail. It has no plot: it lights the Grail over the great hall.
   { id: 'beacon', name: 'Holy Grail Beacon', tier: 0, cost: {}, grail: true, note: 'Shines over all Camelot' },
 ];

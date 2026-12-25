@@ -63,6 +63,8 @@ export const WORLD = {
 export const QUEST = {
   last: WORLD.platformsPerWorld * WORLD.count - 1,
   points: 1000,
+  // What all the gold of the quest is multiplied by when nobody fell on the way.
+  flawless: 1.5,
 };
 
 export const RALLY = {
@@ -83,12 +85,13 @@ export const LIFECYCLE = {
   sinkRest: 1.6,
 };
 
-// The first lesson: how many good landings it stays for, how far a finger may stray before it is
-// told to hold still, and for how many runs a pulling finger is still corrected.
+// The first lesson: how many good landings the hop is told of for, for how many more the middle is, how far a
+// finger may stray before it is told, once ever, that there is no need, and for how long in milliseconds.
 export const LESSON = {
   hops: 3,
+  middle: 5,
   stray: 26,
-  runs: 6,
+  told: 5000,
 };
 
 // How the next of the party hops in after a fall: from how far behind, how long it takes, how high.

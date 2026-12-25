@@ -4,7 +4,7 @@ import { createGenerator } from '../src/sim/generation.js';
 import { createSimulation } from '../src/sim/simulation.js';
 import { QUEST, ROYAL, WORLD } from '../src/data/config.js';
 import { HEROES, BUILDINGS, TIERS, STEPS, heroById, buildingById, pickupKind, gatherFrom } from '../src/data/heroes.js';
-import { build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, leaveParty, joinParty, partySize, worksList, trade, wanting, rankNeeds } from '../src/sim/progress.js';
+import { build, buildingState, recruit, heroState, upgradeTier, nextTier, buildable, readyPeople, settleParty, lead, swapIn, tradePlaces, leaveParty, joinParty, partySize, worksList, trade, wanting, rankNeeds } from '../src/sim/progress.js';
 import { bank, hopTo, distanceToNext } from './helpers.js';
 
 const rich = { gold: 9999, wood: 9999, stone: 9999, prestige: 999 };
@@ -149,6 +149,17 @@ test('buildings need their tier and their cost, and are built once', () => {
   assert.equal(build(s, 'tiltyard').reason, 'tier');
 });
 
+test('the Round Table Hall waits for the Mage Tower, but stays where it already stands', () => {
+  const s = { ...fresh(), tier: 4 };
+  bank(s, rich);
+  bank(s, buildingById('tower').cost);
+  bank(s, buildingById('roundTable').cost);
+  assert.equal(buildingState(s, 'roundTable'), 'locked');
+  assert.equal(build(s, 'tower').ok, true);
+  assert.equal(build(s, 'roundTable').ok, true);
+  assert.equal(buildingState({ ...s, built: ['roundTable'] }, 'roundTable'), 'built');
+});
+
 test('recruiting needs the building and the price, and fills the party while there is room', () => {
   const s = { ...fresh(), tier: 1 };
   assert.equal(heroState(s, 'galahop'), 'locked');
@@ -174,6 +185,11 @@ test('recruiting needs the building and the price, and fills the party while the
   assert.equal(lead(s, 'percivault'), true);
   assert.deepEqual(s.party, ['percivault', 'bounceivere', 'galahop']);
   assert.equal(lead(s, 'lance'), false, 'not in the party');
+  const [first, second, ...others] = s.party;
+  assert.equal(tradePlaces(s, 0, 1), true);
+  assert.deepEqual([s.party, s.hero], [[second, first, ...others], second]);
+  assert.equal(tradePlaces(s, 0, 7), false, 'nobody there');
+  assert.equal(tradePlaces(s, 1, 0), true);
 });
 
 test('a party made smaller stays so until the player adds someone', () => {

@@ -7,8 +7,7 @@ import { TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
 import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { worldOf } from './sim/generation.js';
-import { chargeForDistance } from './sim/jump.js';
-import { coachOff, coachStops, farthestStage, freeContinues, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, upgradeTier } from './sim/progress.js';
+import { coachOff, coachStops, farthestStage, freeContinues, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, tradePlaces, upgradeTier } from './sim/progress.js';
 import { growth, learn } from './sim/levels.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
@@ -56,8 +55,8 @@ let lastAudioWorld = -1;
 let learnedBefore = { ...store.xp };
 // Gold is paid out once for each run.
 let paid = false;
-// Set while a finger is being pulled about instead of held still.
-let pulled = 0;
+// Until when the player is told that a finger need not slide.
+let slideUntil = 0;
 
 function applyParty() {
   sim.setParty(store.party.length);
@@ -234,6 +233,16 @@ const ui = createUI({
       opened: tellStage(),
       names: WORLDS.map((w) => w.name),
     });
+  },
+  // One of those still waiting takes over from the hero, there on the platform.
+  onRider(i) {
+    if (screen !== 'play' || paused || !['idle', 'landing'].includes(sim.mode)) return;
+    if (i <= sim.rider || !tradePlaces(store, sim.rider, i)) return;
+    save(store);
+    applyParty();
+    showRiders();
+    audio.relay();
+    view.tradePlaces(sim.gen.get(sim.cur));
   },
   onCoach(stage) {
     ui.showMap(null);
@@ -416,6 +425,9 @@ const ui = createUI({
   onTally(u) {
     audio.tally(u);
   },
+  onFlawless() {
+    audio.levelUp();
+  },
   onPour() {
     audio.pour();
   },
@@ -506,21 +518,13 @@ function restartRun() {
   newRun();
 }
 
-// The first lesson lasts until a few hops have gone well. After that only a finger that pulls, as
-// if on a sling, is set right, and only in the first runs.
+// The first lesson, in words on a ribbon: how to hop, and then where to land.
 function teach() {
   if (screen === 'side') return ui.teach(...side.lesson());
   if (screen !== 'play' || paused || !['idle', 'charging', 'landing', 'flying'].includes(sim.mode)) return ui.teach('');
-  const pulling = performance.now() < pulled && store.runs <= LESSON.runs;
-  if (store.learned >= LESSON.hops && !pulling) return ui.teach('');
-  if (sim.mode === 'flying' || sim.mode === 'landing') return pulling ? undefined : ui.teach('');
-  if (sim.mode === 'idle') return ui.teach(pulling ? 'still' : 'show');
-  const next = sim.gen.get(sim.cur + 1);
-  const far = Math.hypot(next.x - sim.pos.x, next.z - sim.pos.z);
-  const need = chargeForDistance(far);
-  const short = chargeForDistance(far - next.r * 0.35);
-  if (pulling) return ui.teach('still', sim.charge / need);
-  return ui.teach(sim.charge >= short ? 'now' : 'hold', sim.charge / need);
+  if (performance.now() < slideUntil) return ui.teach('slide');
+  if (store.learned < LESSON.hops) return ui.teach('hop');
+  return ui.teach(store.middleLearned < LESSON.middle ? 'middle' : '');
 }
 
 // Sim time since the last tick, so a hold is measured between ticks rather than rounded to them.
@@ -536,7 +540,10 @@ bindInput(canvas, {
     if (sim.pressStart(lead())) audio.chargeStart();
   },
   move(far) {
-    if (far > LESSON.stray && sim.mode === 'charging') pulled = performance.now() + 2200;
+    if (store.slideTold || far <= LESSON.stray || sim.mode !== 'charging') return;
+    store.slideTold = true;
+    slideUntil = performance.now() + LESSON.told;
+    save(store);
   },
   up() {
     audio.unlock();
@@ -631,6 +638,7 @@ function handle(e) {
       if (e.points > 0) {
         ui.earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
         if (store.learned < LESSON.hops) store.learned += 1;
+        else if (store.middleLearned < LESSON.middle) store.middleLearned += 1;
         grow(e);
       }
       break;
@@ -689,8 +697,7 @@ function handle(e) {
       sendBest();
       audio.setScene('grail');
       audio.triumph();
-      ui.showGrail(e.points);
-      ui.pourFrom('found', e.score);
+      ui.showGrail(e);
       break;
     case 'results': {
       const isBest = keepScore(e);

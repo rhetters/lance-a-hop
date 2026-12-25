@@ -133,6 +133,15 @@ export function lead(save, id) {
   return true;
 }
 
+// Two of the party ride in each other's places.
+export function tradePlaces(save, a, b) {
+  const { party } = save;
+  if (a === b || !party[a] || !party[b]) return false;
+  [party[a], party[b]] = [party[b], party[a]];
+  save.hero = party[0];
+  return true;
+}
+
 // `id` rides in the place of `out`.
 export function swapIn(save, id, out) {
   const at = save.party.indexOf(out);

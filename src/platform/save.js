@@ -29,6 +29,10 @@ const DEFAULTS = {
   motion: true,
   // Good landings so far, up to the number the first lesson lasts for.
   learned: 0,
+  // Good landings made since then, while the lesson was about the middle of the platform.
+  middleLearned: 0,
+  // Told once that a finger need not slide.
+  slideTold: false,
   gold: 0,
   // Gold earned on a run that has not ended yet, kept in case the game is closed.
   onRoad: 0,
@@ -92,10 +96,13 @@ function clean(data) {
   delete out.introSeen;
   delete out.villageCalls;
   delete out.seen;
-  for (const k of ['learned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'wood', 'stone', 'prestige', 'tier', 'places']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  for (const k of ['learned', 'middleLearned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'wood', 'stone', 'prestige', 'tier', 'places']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   // Whoever played before the map told of it knows already.
   if (data?.stageSeen === undefined) out.stageSeen = farthestStage(out);
   out.sideSeen = Array.isArray(data?.sideSeen) ? data.sideSeen.slice() : openSides(out);
+  // Those who had the first lesson before there was a second know the middle by now.
+  if (data?.middleLearned === undefined && out.learned >= LESSON.hops) out.middleLearned = LESSON.middle;
+  out.slideTold = data?.slideTold === undefined ? out.runs > 0 : data.slideTold === true;
   // Whoever has won gold at it knows how already.
   out.joustLearned = data?.joustLearned === undefined ? out.joustBest > 0 : data.joustLearned === true;
   out.xp = Object.fromEntries(HEROES.map(({ id }) => [id, Math.max(0, Math.floor(Number(data?.xp?.[id]) || 0))]));
@@ -130,7 +137,7 @@ export function save(data) {
 }
 
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, learned: data.learned, boardKey: data.boardKey, boardName: data.boardName, boardSeen: data.boardSeen, heard: data.heard };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, learned: data.learned, middleLearned: data.middleLearned, slideTold: data.slideTold, boardKey: data.boardKey, boardName: data.boardName, boardSeen: data.boardSeen, heard: data.heard };
   Object.assign(data, clean(keep));
   save(data);
   return data;

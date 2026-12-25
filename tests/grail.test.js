@@ -24,19 +24,39 @@ test('the Grail stands on the last platform of the Heavens and nothing else does
   assert.ok(!p.pickup && !p.royal && p.kind !== 'gate');
 });
 
-test('reaching it pays 1,000 once, and the hero stays there until the player leaves', () => {
+test('reaching it pays 1,000 once, and half as much again on everything if nobody fell, and the hero stays there until the player leaves', () => {
   for (const seed of [1, 2, 3, 4]) {
     const sim = createSimulation(seed, QUEST.last - 3);
     const events = [];
     for (let i = 0; i < 3; i++) events.push(...hopTo(sim, distanceToNext(sim)));
     assert.equal(sim.cur, QUEST.last);
     const earned = events.filter((e) => e.type === 'land').reduce((n, e) => n + e.points, 0);
-    assert.equal(sim.score.total, earned + 1000);
-    assert.equal(events.filter((e) => e.type === 'grail').length, 1);
+    assert.equal(sim.score.total, Math.round((earned + 1000) * 1.5));
+    const [won, ...more] = events.filter((e) => e.type === 'grail');
+    assert.equal(more.length, 0);
+    assert.deepEqual([won.earned, won.points, won.flawless, won.score], [earned, 1000, true, sim.score.total]);
     assert.equal(sim.pressStart(), false);
     const rest = until(sim, () => false, 1800);
     assert.equal(sim.mode, 'grail');
     assert.ok(!rest.some((e) => e.type === 'results'));
+  }
+});
+
+test('one fall on the way, by any of the party, and the gold is not multiplied', () => {
+  for (const party of [1, 2]) {
+    const sim = createSimulation(2, QUEST.last - 3);
+    sim.setParty(party);
+    sim.setFree(1);
+    sim.score.total = 500;
+    hopTo(sim, distanceToNext(sim) - sim.gen.get(sim.cur + 1).r - 0.3);
+    sim.suspend();
+    sim.goOn();
+    sim.suspend();
+    const events = [];
+    for (let i = 0; i < 3; i++) events.push(...hopTo(sim, distanceToNext(sim)));
+    const won = events.find((e) => e.type === 'grail');
+    assert.equal(won.flawless, false);
+    assert.equal(won.score, won.earned + 1000);
   }
 });
 

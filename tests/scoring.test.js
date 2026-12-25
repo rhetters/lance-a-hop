@@ -33,7 +33,7 @@ test('Rally triggers on the fifth perfect, never on the fourth', () => {
   assert.equal(s.rallyLeft, 8);
 });
 
-test('Rally doubles points, lasts 8 landings, survives misses, and resets the streak at the end', () => {
+test('Rally doubles points, lasts 8 landings, survives misses, and starts the pay over at the end', () => {
   const s = createScore();
   for (let i = 0; i < 5; i++) applyLanding(s, 'perfect');
   assert.equal(applyLanding(s, 'landed').points, 2);
@@ -47,6 +47,19 @@ test('Rally doubles points, lasts 8 landings, survives misses, and resets the st
   const last = applyLanding(s, 'perfect');
   assert.equal(last.rallyEnded, true);
   assert.equal(s.rallyLeft, 0);
-  assert.equal(s.streak, 0);
+  assert.equal(s.streak, 7, 'the streak itself goes on');
   assert.equal(s.topStreak, 7);
+  assert.equal(applyLanding(s, 'perfect').points, 2);
+});
+
+test('the streak counts every perfect landing in a row, however many Rallies it holds', () => {
+  const s = createScore();
+  const seen = Array.from({ length: 30 }, () => {
+    applyLanding(s, 'perfect');
+    return s.streak;
+  });
+  assert.deepEqual(seen, seen.map((_, i) => i + 1));
+  assert.equal(s.topStreak, 30);
+  applyLanding(s, 'landed');
+  assert.equal(s.streak, 0);
 });
