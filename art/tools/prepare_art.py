@@ -730,12 +730,40 @@ def world():
     save(cut(play.crop((1294, 1592, 1442, 1750)), green, one=True), 'd-fence')
 
 
+def golden_stone(full):
+    """The Village's stone off the map, gilded, to lie over the stone of any stage that can be paid for."""
+    k, (x, y) = full.width / 980, (304, 1566)
+    box = [round(k * v) for v in (x - 45, y - 28, x + 45, y + 36)]
+    cut = full.convert('RGB').crop(box).resize((360, 256), Image.LANCZOS)
+
+    def shape(over):
+        mask = Image.new('L', (1440, 1024))
+        draw = ImageDraw.Draw(mask)
+        # From the round top down to its wider foot.
+        for u in np.linspace(0, 1, 40):
+            at, wide, high = 24.6 + 9.2 * u, 36.2 + 3.4 * u + over, 19 + u + over
+            draw.ellipse([16 * v for v in (44.2 - wide, at - high, 44.2 + wide, at + high)], fill=255)
+        return mask.resize((360, 256), Image.LANCZOS)
+
+    light = np.asarray(cut.convert('L')).astype(float)
+    ramp = ([0, 45, 95, 130, 165, 185, 215], [(58, 26, 6), (92, 44, 8), (196, 120, 20), (232, 160, 32), (255, 208, 70), (255, 226, 112), (255, 246, 190)])
+    gold = np.stack([np.interp(light, ramp[0], [c[i] for c in ramp[1]]) for i in range(3)], -1)
+    out = Image.fromarray(gold.round().astype('uint8')).convert('RGBA')
+    # Its dark edge is laid a little wider, so that no grey shows round it.
+    edge = Image.new('RGBA', out.size, (58, 26, 6, 255))
+    edge.paste(out, mask=shape(-0.6))
+    edge.putalpha(shape(1.4))
+    out = edge
+    save(out.resize((180, 128), Image.LANCZOS), 'map-gold', 92)
+
+
 def stage_map():
     """The map of the ten stages, off its white sheet, and the two icons."""
     sheet = load('stage-map.jpg')
     full = cut(sheet, lambda r, g, b: (r > 232) & (g > 228) & (b > 218), one=True)
     print('map', full.size, 'from', sheet.size)
     save(full, 'map', 86)
+    golden_stone(full)
     icons = load('map-icons.webp')
     for name, box in {'map-button': (0, 0, 1050, 1125), 'notice': (1050, 0, 2000, 1125)}.items():
         img = icons.crop(box)

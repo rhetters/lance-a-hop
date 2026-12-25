@@ -192,6 +192,16 @@
   font-weight: 700;
 }
 
+/* There is gold enough to be taken here, so the painted stone is covered by a golden one. */
+.spot.is-paid::before {
+  content: '';
+  position: absolute;
+  width: calc(var(--wide) * 0.0918);
+  aspect-ratio: 90 / 64;
+  translate: -49% -42.6%;
+  background: url('../../assets/art/map-gold.webp') center / 100% 100% no-repeat;
+}
+
 /* The number is cut into the stone. */
 .spot b {
   position: absolute;

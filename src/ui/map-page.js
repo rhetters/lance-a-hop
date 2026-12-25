@@ -23,13 +23,14 @@ export function createMap(el, handlers) {
     el.app.classList.toggle('on-map', on);
   }
 
-  // `opened` is a stage to tell the player they have unlocked.
-  function draw({ stage, heroId, farthest, names, opened }, pick) {
+  // The stone of every stage the purse is enough for is golden. `opened` is a stage to tell the player they have unlocked.
+  function draw({ stage, stops, heroId, farthest, names, opened }, pick) {
     $('map-land').style.backgroundImage = `url("${art('map')}")`;
     $('map-spots').replaceChildren(...SPOTS.map(([x, y], i) => {
       const at = document.createElement(pick ? 'button' : 'div');
       at.className = i === stage ? 'spot is-here' : 'spot';
       at.classList.toggle('is-ahead', i > farthest);
+      at.classList.toggle('is-paid', !!stops[i]?.enough);
       at.style.left = `${x}%`;
       at.style.top = `${y}%`;
       const number = document.createElement('b');

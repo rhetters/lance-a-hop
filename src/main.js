@@ -225,6 +225,7 @@ const ui = createUI({
     const hops = next ? WORLD.platformsPerWorld : QUEST.last - from;
     ui.showMap({
       stage,
+      stops: coachStops(store),
       name: WORLDS[stage].name,
       line: `${sim.cur - from}/${hops} to ${next ? next.name : 'the Holy Grail'}`,
       goal: next ? 'flag' : 'grail',
