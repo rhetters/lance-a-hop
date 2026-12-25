@@ -29,7 +29,8 @@ What it turns away:
 - **Quests begun by coach** are counted for levels and deeds but never put on a board. They take nobody's farthest platform beyond
   where the player has come on foot.
 - **Who rode** is sent with a quest, also when two trade places on the way, so each landing is credited to whoever made it.
-- **Camelot and its people** cannot be told again, so the board does not know of them, and their deeds give no points.
+- **Camelot and its people** are never sent. The board tells them by the rides: who has ridden, how many together, and whether a continue was
+  free (`recordOfTally` in `src/sim/record.js`). So a deed of Camelot shows there after the next quest, and somebody recruited once they have ridden.
 - **Offline, or without a name,** the last 20 rides wait on the phone (`lance-a-hop.rides`), always with the best quest among them.
 - **What is kept:** a hash of a random secret made on the device, the picked name, who was in the party, scores, platforms, the
   counts, when the first ride came in and how long was ridden. No email, address or account. A player who loses their save

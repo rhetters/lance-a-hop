@@ -14,13 +14,13 @@ function saveFrom(saved) {
   }
 }
 
-test('every deed is its own and counts something kept, and those with points something the server counts too', () => {
+test('every deed is its own and counts something that both the phone and the server keep', () => {
   assert.equal(new Set(DEEDS.map((d) => d.id)).size, DEEDS.length);
   assert.equal(new Set(DEEDS.map((d) => d.name)).size, DEEDS.length);
   const [own, told] = [recordOf(saveFrom({})), recordOfTally(emptyTally())];
   for (const d of DEEDS) {
     assert.ok(d.goal > 0 && Number.isInteger(own[d.count]), d.id);
-    assert.equal(!!d.points, d.count in told, d.id);
+    assert.ok(d.points > 0 && Number.isInteger(told[d.count]), d.id);
   }
 });
 
@@ -50,9 +50,19 @@ test('level 30 is the highest, and takes every achievement', () => {
   const top = standing({ ...all, levels });
   assert.deepEqual([top.level, top.u], [30, 1]);
   assert.equal(standing({ ...all, levels: 1e6 }).level, 30);
-  for (const d of DEEDS.filter((o) => o.points)) {
+  for (const d of DEEDS) {
     assert.equal(standing({ ...all, levels, [d.count]: d.goal - 1 }).level < 30, true, d.id);
   }
+});
+
+test('the server tells Camelot by who rode, how many together and with what', () => {
+  const { tier: before, ...old } = emptyTally();
+  assert.equal(before, 0);
+  const town = (tally) => [recordOfTally(tally).tier, recordOfTally(tally).people];
+  assert.deepEqual(town({ ...old, xp: { lance: 9 } }), [0, 1], 'counted before the town was');
+  assert.deepEqual(town(addTo({ ...old, xp: { lance: 9 }, courses: [] }, { tier: 2, xp: { uther: 4 } })), [3, 2], 'the Keep stands in a City');
+  assert.deepEqual(town({ ...old, xp: { arthur: 1 } }), [4, 1], 'a king needs a Kingdom');
+  assert.deepEqual(town(addTo(emptyTally(), { tier: 4 })), [4, 0]);
 });
 
 test('what came of each ride is added up', () => {

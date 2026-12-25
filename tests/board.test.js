@@ -152,6 +152,11 @@ test('the coach takes nobody farther than they have come', async () => {
   assert.deepEqual([after.farthest, after.grails, after.runs], [farthest, 0, 2]);
 });
 
+test('a party of three says there is a Town, and a free continue a Kingdom', () => {
+  const tier = (party, free) => replayQuest(play(3, party, free, 8).run).tier;
+  assert.deepEqual([tier(1, 0), tier(2, 0), tier(3, 0), tier(1, 1), tier(3, 2)], [0, 1, 2, 4, 4]);
+});
+
 test('landings are credited to whoever made them, when two trade places on the way', () => {
   const { run } = play(3, 1, 0, 10);
   const two = play(4, 2, 0, 30).run;

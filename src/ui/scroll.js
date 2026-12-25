@@ -85,7 +85,7 @@ export function createScroll(el, handlers) {
     return make('div', 'standing', badge, bar, make('p', 'rank-xp', u === 1 ? 'The highest level' : `${left} / ${need} XP`));
   }
 
-  function counts(record) {
+  function counts(record, own) {
     const { farthest, gold, streak, runs, perfects, grails, people, levels } = record;
     const list = make('dl', 'box');
     for (const [name, value] of [
@@ -96,10 +96,9 @@ export function createScroll(el, handlers) {
       ['Perfect landings', perfects],
       ['Quests ridden', runs],
       ['Grails found', grails],
-      ['People in Camelot', people],
+      ...(own ? [['People in Camelot', people]] : []),
       ['Hero levels gained', levels],
-    // What only another player's own phone knows is left out.
-    ]) if (value !== undefined) list.append(make('dt', '', name), make('dd', '', String(value)));
+    ]) list.append(make('dt', '', name), make('dd', '', String(value)));
     return list;
   }
 
@@ -111,7 +110,7 @@ export function createScroll(el, handlers) {
     const list = make('ul', 'deeds');
     for (const d of own ? [...done, ...DEEDS.filter((o) => !done.includes(o))] : done) {
       const has = done.includes(d);
-      const row = make('li', has ? 'is-done' : '', make('i', d.points ? `gem${d.points > 99 ? ' is-big' : ''}` : 'at-home', String(d.points || '')), make('span', '', make('b', '', d.name), make('small', '', d.how)));
+      const row = make('li', has ? 'is-done' : '', make('i', d.points > 99 ? 'gem is-big' : 'gem', String(d.points)), make('span', '', make('b', '', d.name), make('small', '', d.how)));
       if (has && isNew(d)) row.append(make('em', '', 'New'));
       if (!has && d.goal > 1) row.append(make('small', 'so-far', `${record[d.count]}/${d.goal}`));
       list.append(row);
@@ -120,7 +119,7 @@ export function createScroll(el, handlers) {
   }
 
   function deeds() {
-    fill(rank(model.record), make('p', 'board-word is-small', 'Achievements and hero levels raise your own level.'), counts(model.record), deedList(model.record, true));
+    fill(rank(model.record), make('p', 'board-word is-small', 'Achievements and hero levels raise your own level.'), counts(model.record, true), deedList(model.record, true));
     handlers.onDeeds();
   }
 
@@ -129,7 +128,7 @@ export function createScroll(el, handlers) {
     const { name: called, place } = nameOf(name);
     fill(
       make('div', 'spans', leaf('Back', board)), band(party || [hero]), make('p', 'board-name', make('b', '', called), place),
-      rank(record), counts(record), deedList(record, false),
+      rank(record), counts(record, false), deedList(record, false),
     );
   }
 

@@ -160,8 +160,7 @@
   text-align: left;
 }
 
-.gem,
-.at-home {
+.gem {
   height: calc(38 * var(--k));
   background: url('../../assets/art/scroll-gem.webp') center / contain no-repeat;
   color: #fff1cc;
@@ -177,11 +176,6 @@
 /* Three figures still fit in the gem. */
 .gem.is-big {
   font-size: calc(12.5 * var(--k));
-}
-
-/* Those only the player's own phone knows of. */
-.at-home {
-  background-image: url('../../assets/art/badge-village.webp');
 }
 
 .deeds li:not(.is-done) i {

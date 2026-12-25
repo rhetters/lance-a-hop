@@ -68,8 +68,10 @@ export function replayQuest({ seed, start, free, holds, waits, crew }) {
     });
   });
   if (!told) return null;
+  // Two ride from the Village on, three from the Town, and only a Kingdom gives a free continue.
+  const tier = free ? 4 : party - 1;
   const seconds = holds.reduce((sum, h, i) => sum + Math.max(0, h) + 0.4 + waits[i] * TICK, 0);
-  return { ...got, score: sim.score.total, hops: sim.reached, farthest: sim.reached, streak: sim.score.topStreak, gold: sim.score.total, seconds };
+  return { ...got, tier, score: sim.score.total, hops: sim.reached, farthest: sim.reached, streak: sim.score.topStreak, gold: sim.score.total, seconds };
 }
 
 // A Daily: every hop as the ticks on which it was begun and made, and how long it was held.
