@@ -5,7 +5,7 @@ import { WORLD } from '../src/data/config.js';
 import { coachStops, payFare, returnFare } from '../src/sim/progress.js';
 import { createSimulation } from '../src/sim/simulation.js';
 
-const player = (more) => ({ gold: 0, fare: 0, farthest: 0, grail: false, ...more });
+const player = (more) => ({ party: [], xp: {}, gold: 0, fare: 0, farthest: 0, grail: false, ...more });
 
 test('there is a fare for every stage, each dearer than the last', () => {
   assert.equal(FARES.length, WORLD.count);
@@ -27,6 +27,20 @@ test('the coach goes only where the player has been, for the full fare', () => {
   assert.equal(payFare(p, 1).ok, false);
   returnFare(p);
   assert.deepEqual([p.gold, p.fare], [350, 0]);
+});
+
+test('every level in the party takes a hundredth off the fare, until it is free', () => {
+  const fares = (more) => coachStops(player({ farthest: 85, ...more })).map((s) => s.fare);
+  // 48 learned is level 5.
+  assert.deepEqual(fares({ party: ['lance'], xp: { lance: 48 } }), [0, 95, 285]);
+  assert.deepEqual(fares({ party: ['lance', 'galahop'], xp: { lance: 48 } }), [0, 94, 282]);
+  assert.deepEqual(fares({ party: ['galahop'], xp: { lance: 48 } }), [0, 99, 297], 'only those who ride count');
+  assert.deepEqual(fares({ party: ['lance', 'galahop'], xp: { lance: 1e6, galahop: 1e6 } }), [0, 0, 0]);
+  const p = player({ party: ['lance'], xp: { lance: 48 }, gold: 95, farthest: 85 });
+  assert.equal(payFare(p, 1).ok, true);
+  assert.deepEqual([p.gold, p.fare], [0, 95]);
+  returnFare(p);
+  assert.equal(p.gold, 95);
 });
 
 test('a quest by coach begins on the first platform of its stage, and says so', () => {

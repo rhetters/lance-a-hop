@@ -552,6 +552,15 @@ li:not(.is-riding) > .riding {
   color: #f2a08e;
 }
 
+/* Joining the party costs nothing, so it is green to tell it from recruiting. */
+.act.adds {
+  border-image-source: url('../../assets/art/btn-green.webp');
+  background-image: url('../../assets/art/btn-green.webp');
+  --face: url('../../assets/art/btn-green.webp');
+  text-shadow: 0 1px 2px rgba(0, 30, 5, 0.85);
+  --lip: #123c12;
+}
+
 /* A trade at the Market, in blue to tell it from building: the word, and the gold for it underneath. */
 .act.buys {
   border-image-source: url('../../assets/art/btn-blue.webp');

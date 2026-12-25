@@ -25,9 +25,8 @@ export function createMap(el, handlers) {
 
   // `opened` is a stage to tell the player they have unlocked.
   function draw({ stage, heroId, farthest, names, opened }, pick) {
-    const land = $('map-land');
-    land.style.backgroundImage = `url("${art('map')}")`;
-    land.replaceChildren(...SPOTS.map(([x, y], i) => {
+    $('map-land').style.backgroundImage = `url("${art('map')}")`;
+    $('map-spots').replaceChildren(...SPOTS.map(([x, y], i) => {
       const at = document.createElement(pick ? 'button' : 'div');
       at.className = i === stage ? 'spot is-here' : 'spot';
       at.classList.toggle('is-ahead', i > farthest);
@@ -74,6 +73,13 @@ export function createMap(el, handlers) {
     }));
   }
 
+  // The full fare is crossed out beside what the coach asks of this party.
+  function price({ full, fare }) {
+    const was = document.createElement('s');
+    was.textContent = String(full);
+    return [...(fare < full ? [was] : []), ...(fare ? [String(fare), tok('gold')] : ['Free'])];
+  }
+
   function choose(stage) {
     coach.stage = stage;
     draw({ ...coach, farthest: coach.stops.length - 1 }, choose);
@@ -81,16 +87,17 @@ export function createMap(el, handlers) {
     // No amount of gold opens a stage the player has not come to on their own.
     const stop = coach.stops[stage];
     go.style.visibility = stop ? '' : 'hidden';
+    $('map-deal').textContent = stop && stage ? `${coach.deal.off}% off \u00b7 Party level ${coach.deal.level}` : '';
     if (!stop) {
       $('map-title').textContent = `Stage ${stage + 1}`;
       $('map-line').textContent = 'Reach it on foot first';
       go.disabled = true;
       return;
     }
-    const { fare, enough } = stop;
+    const { enough } = stop;
     $('map-title').textContent = `Stage ${stage + 1} \u00b7 ${coach.names[stage]}`;
     $('map-line').textContent = !stage ? 'Counts for the leaderboard' : enough ? 'The coach will take you there' : 'You need more gold';
-    go.replaceChildren(...(stage ? [String(fare), tok('gold')] : ['Quest']));
+    go.replaceChildren(...(stage ? price(stop) : ['Begin']));
     go.disabled = !enough;
   }
 
@@ -103,6 +110,7 @@ export function createMap(el, handlers) {
       if (!model) return;
       $('map-title').textContent = `Stage ${model.stage + 1} \u00b7 ${model.name}`;
       $('map-line').replaceChildren(model.line, tok(model.goal));
+      $('map-deal').textContent = '';
       $('map-close').hidden = true;
       go.textContent = 'Resume';
       go.disabled = false;

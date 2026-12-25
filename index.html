@@ -145,10 +145,41 @@
       </section>
 
       <section class="map" id="map" hidden>
-        <div class="map-land" id="map-land"></div>
+        <div class="map-land" id="map-land">
+          <!-- A sash across the empty corner of the sky. -->
+          <svg class="map-sash" viewBox="0 0 600 176" role="img" aria-label="The Quest for the Holy Grail">
+            <defs>
+              <linearGradient id="sash-silk" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#8d1712"/><stop offset=".14" stop-color="#c92b1f"/><stop offset=".3" stop-color="#ab1d17"/>
+                <stop offset=".5" stop-color="#d63525"/><stop offset=".7" stop-color="#ab1d17"/><stop offset=".86" stop-color="#c92b1f"/><stop offset="1" stop-color="#8d1712"/>
+              </linearGradient>
+              <linearGradient id="sash-gold" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#fff6c4"/><stop offset=".5" stop-color="#ffd95e"/><stop offset="1" stop-color="#eda42c"/>
+              </linearGradient>
+              <path id="sash-high" d="M70 66Q300 34 530 66"/>
+              <path id="sash-low" d="M70 128Q300 96 530 128"/>
+              <clipPath id="sash-cut"><path d="M58 30Q300-6 542 30V150Q300 114 58 150z"/></clipPath>
+            </defs>
+            <g stroke="#4a0d08" stroke-width="4" stroke-linejoin="round">
+              <path d="M104 62L4 72L34 118L8 168L104 156z M496 62L596 72L566 118L592 168L496 156z" fill="#96190f"/>
+              <path d="M58 150L104 144V166z M542 150L496 144V166z" fill="#4a0d08"/>
+              <path d="M58 30Q300-6 542 30V150Q300 114 58 150z" fill="url(#sash-silk)"/>
+            </g>
+            <path d="M58 40Q300 4 542 40M58 140Q300 104 542 140" fill="none" stroke="#f3bf4a" stroke-width="5"/>
+            <image href="/src/assets/art/grail.svg" x="74" y="47" width="66" height="84"/>
+            <image href="/src/assets/art/grail.svg" x="460" y="47" width="66" height="84"/>
+            <g class="sash-words" text-anchor="middle">
+              <text font-size="41"><textPath href="#sash-high" startOffset="50%">The Quest for the</textPath></text>
+              <text font-size="72"><textPath href="#sash-low" startOffset="50%">Holy Grail</textPath></text>
+            </g>
+            <g clip-path="url(#sash-cut)"><path class="sash-shine" d="M-90-10h60l-40 180h-60z" fill="#fff3c0"/></g>
+          </svg>
+          <div id="map-spots"></div>
+        </div>
         <footer>
           <h2 id="map-title"></h2>
           <p id="map-line"></p>
+          <p class="deal" id="map-deal"></p>
         </footer>
         <div class="map-foot">
           <button type="button" class="plank to-left" id="map-close" hidden>Back</button>

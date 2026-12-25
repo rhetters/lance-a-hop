@@ -3,9 +3,9 @@ import { TIDINGS } from '../data/notices.js';
 import { WORLDS } from '../data/worlds.js';
 import { HEROES, TIERS, heroById, buildingById } from '../data/heroes.js';
 import { SIDE_QUESTS } from '../data/side-quests.js';
-import { growth } from '../sim/levels.js';
+import { growth, partyLevel } from '../sim/levels.js';
 import { hasMap } from './map-spots.js';
-import { coachStops, wanting, buildingState, heroState, nextTier, rankNeeds, canAfford, buildable, readyPeople, worksList, openSides } from '../sim/progress.js';
+import { coachOff, coachStops, wanting, buildingState, heroState, nextTier, rankNeeds, canAfford, buildable, readyPeople, worksList, openSides } from '../sim/progress.js';
 
 // What to do about something that is missing, in words.
 function toBuild(id) {
@@ -44,6 +44,9 @@ export const farthestPaid = (store) => coachStops(store).findLastIndex((s) => s.
 
 // Stages the coach can now take the player to, and could not when the map was last opened.
 export const newStops = (store) => (hasMap() ? Math.max(0, farthestPaid(store) - store.coachSeen) : 0);
+
+// What the party's levels take off the coach.
+export const dealModel = (store) => ({ off: coachOff(store), level: partyLevel(store) });
 
 // How the party has grown since `before`, what each had learned when the quest began.
 export function grownModel(store, before) {

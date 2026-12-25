@@ -53,7 +53,7 @@ export const HEROES = [
 ];
 
 // What a hero learns from a landing, and how much the first level takes. Each level after takes `more` than
-// the one before. Levels are for pride only: they change nothing about the hop, so the leaderboard stays fair.
+// the one before. Levels make the coach cheaper and change nothing about the hop, so the leaderboard stays fair.
 export const GROWTH = { landing: 1, perfect: 2, first: 6, more: 4, most: 99 };
 
 // `needs` names a building that must stand first. `from` names the building this one grows out of,
@@ -82,7 +82,7 @@ export const BUILDINGS = [
 export const TRADE = { wood: 2, stone: 3 };
 
 // What the coach asks, in gold from the purse, to begin a quest at each stage instead of the first. Only
-// to stages the player has once reached. A quest begun by coach does not count on the leaderboard.
+// to stages the player has once reached. Each level in the party takes a hundredth off. A quest begun by coach does not count on the leaderboard.
 export const FARES = [0, 100, 300, 600, 1000, 1500, 2200, 3000, 4000, 5500];
 
 // Hamlet, Village, Town, City, Kingdom. Each step is an upgrade of the great hall. `party` is how many may

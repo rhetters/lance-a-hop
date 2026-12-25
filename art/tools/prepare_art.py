@@ -18,15 +18,20 @@ def save(img, name, quality=88):
     img.save(OUT / f'{name}.webp', quality=quality, method=4)
 
 
-def blue_button():
-    """The red button with a blue face and the same gold rim, for a trade."""
+def tinted_buttons():
+    """The red button with the same gold rim and another face: blue for a trade, green for joining the party."""
     p = np.asarray(Image.open(OUT / 'btn-red.webp').convert('RGBA')).astype(float)
     r, g, b = p[..., 0], p[..., 1], p[..., 2]
     # In the gold of the rim, green is well above blue.
     red = np.clip((r - g - 1.1 * np.maximum(0, g - b)) / np.maximum(1, 0.35 * r), 0, 1)[..., None]
-    blue = np.stack([0.2 * r + 0.4 * b, 0.5 * r + 0.4 * g, 1.12 * r], -1)
-    p[..., :3] += (blue - p[..., :3]) * red
-    save(Image.fromarray(np.clip(p, 0, 255).round().astype('uint8')), 'btn-blue', 92)
+    faces = {
+        'btn-blue': [0.2 * r + 0.4 * b, 0.5 * r + 0.4 * g, 1.12 * r],
+        'btn-green': [0.25 * r + 0.4 * b, 0.72 * r + 0.4 * g, 0.2 * r + 0.3 * b],
+    }
+    for name, face in faces.items():
+        q = p.copy()
+        q[..., :3] += (np.stack(face, -1) - p[..., :3]) * red
+        save(Image.fromarray(np.clip(q, 0, 255).round().astype('uint8')), name, 92)
 
 
 def flame(tall):
@@ -301,7 +306,7 @@ def frame():
     save(row, 'row', 92)
 
     save(cut(stretch(v.crop((953, 1256, 1179, 1353)), 40), lambda r, g, b: (b > r - 10), erode=0), 'btn-red', 92)
-    blue_button()
+    tinted_buttons()
     save(cut(stretch(v.crop((953, 1637, 1179, 1735)), 40), lambda r, g, b: (b > r + 25), erode=0), 'btn-grey', 92)
 
     title = v.crop((384, 880, 864, 996))
@@ -752,7 +757,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'blue': blue_button, 'side': side_village}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

@@ -1,4 +1,5 @@
 // Pure economy rules over the saved state: building, trading, upgrading, recruiting.
+import { partyLevel } from './levels.js';
 import { HEROES, BUILDINGS, FARES, TIERS, STEPS, TRADE, heroById, buildingById } from '../data/heroes.js';
 import { SIDE_QUESTS } from '../data/side-quests.js';
 import { worldOf } from './generation.js';
@@ -215,9 +216,17 @@ export function openSides(save) {
   });
 }
 
-// Every stage the coach goes to, and whether the purse holds enough. The first is free and always open.
+// How much the coach takes off, in hundredths: one for every level in the party, until it is free.
+export const coachOff = (save) => Math.min(100, partyLevel(save));
+
+// Every stage the coach goes to, what it costs (`full` before the party's levels are counted), and whether
+// the purse holds enough. The first is free and always open.
 export function coachStops(save) {
-  return FARES.slice(0, farthestStage(save) + 1).map((fare) => ({ fare, enough: save.gold >= fare }));
+  const off = coachOff(save);
+  return FARES.slice(0, farthestStage(save) + 1).map((full) => {
+    const fare = Math.round((full * (100 - off)) / 100);
+    return { full, fare, enough: save.gold >= fare };
+  });
 }
 
 // The fare is kept apart until the first hop, so that it can be given back.

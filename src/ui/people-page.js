@@ -91,7 +91,7 @@ export function createPeoplePage(el, handlers) {
           li.append(t);
         }
       } else if (joined) {
-        li.append(action(joining === r.id ? 'Not now' : 'Add to party', true, () => {
+        const add = action(joining === r.id ? 'Not now' : 'Add to party', true, () => {
           if (room) {
             handlers.onJoin(r.id);
             return;
@@ -103,7 +103,9 @@ export function createPeoplePage(el, handlers) {
           }
           joining = joining === r.id ? '' : r.id;
           draw();
-        }));
+        });
+        add.classList.toggle('adds', joining !== r.id);
+        li.append(add);
       } else {
         const b = action('Recruit', r.state === 'ready', () => handlers.onRecruit(r.id));
         b.classList.toggle('beckons', beckon === r.id);

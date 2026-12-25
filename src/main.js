@@ -15,7 +15,7 @@ import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { createSideQuest } from './side-quest.js';
-import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
+import { dealModel, farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
@@ -165,7 +165,7 @@ function syncOptions() {
 
 // The map to begin a quest from, with `stage` picked.
 function openCoach(stage) {
-  ui.showCoach({ stops: coachStops(store), stage, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage() });
+  ui.showCoach({ stops: coachStops(store), deal: dealModel(store), stage, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage() });
   store.coachSeen = Math.max(store.coachSeen, farthestPaid(store));
   save(store);
 }

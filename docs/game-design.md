@@ -65,7 +65,8 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 
 - Every hero has a level. A good landing teaches 1, a perfect one 2, to whoever made it. The first level comes within a
   first run, and each one after takes a little more. Side quests teach nothing.
-- **Levels change nothing about play.** They are for pride, so a grown hero has no edge on the leaderboard.
+- **Levels change nothing about play**, so a grown hero has no edge on the leaderboard. They make the coach cheaper:
+  1% off for every level in the party, those who ride added up, until it is free (`coachOff` in `src/sim/progress.js`).
 - A new level is a shaft of light, gold rings and a run up the lute, over in a second and never in front of the next platform.
 - They show as a small gold shield: on the faces during a quest, in a ring that fills towards the next; on the People page
   with a bar; on the stumps of the menu; and at the end of a run with what each rider learned.
@@ -177,9 +178,11 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   count while a new side quest has not been looked at.
 - **Settings**: Volume (everything), Music (songs only), Motion, Reset progress with a confirm. Motion set to
   Less stills sway, shake and gusts.
-- **The coach.** Quest on the menu opens the map, with the free first stage picked. From there a quest begins at any stage the player has once reached, for gold from the purse
+- **The coach.** Quest on the menu opens the map, with the free first stage picked and Begin under it. A red sash over the map's empty corner reads The Quest for the Holy Grail. From there a quest begins at any stage the player has once reached, for gold from the purse
   (never farther, however rich: the rest are locked on the map; `FARES` in `src/data/heroes.js`): River 100, Fields 300, and dearer from there to 5,500 for the Heavens. It gives gold
   a use once the town is built. At the end of a run a red count on the map shows when a new stage can be paid for, until the map is opened. The
+  party's levels take 1% off each: the map says so in yellow (26% off · Party level 26) under a stage that is paid for, and
+  crosses out the full fare. The
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
 - **Hear ye**, the parchment pinned to the Side Quests plank on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
