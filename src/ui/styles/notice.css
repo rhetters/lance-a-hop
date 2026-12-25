@@ -1,15 +1,17 @@
 /* The Hear ye scroll. */
 
-/* The parchment on the menu, as large as the map and placed with it in hud.css, and the scroll that opens from it. */
+/* The parchment on the menu, pinned to the right end of the side quests' plank, and the scroll that opens from it. */
 .notice {
   position: absolute;
   z-index: 4;
-  right: auto;
-  bottom: calc(env(safe-area-inset-bottom) + var(--hang));
-  left: var(--aside);
-  height: calc(var(--wide) * 0.95);
+  /* Its pin goes into the wood; the rest hangs over the end of the plank and the top of Quest. */
+  bottom: calc(env(safe-area-inset-bottom) + 87px);
+  left: calc(50% + 22px);
+  width: 66px;
+  height: 63px;
+  transform-origin: 50% 8%;
   background: url('../../assets/art/notice.webp') center / contain no-repeat;
-  filter: drop-shadow(0 2px 2px rgba(60, 40, 10, 0.35));
+  filter: drop-shadow(1px 4px 2px rgba(40, 18, 4, 0.55));
 }
 
 .notice::after {

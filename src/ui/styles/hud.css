@@ -110,19 +110,6 @@
   inset: -4px -5px;
 }
 
-/* On the menu it lies between the people and the side quests, and the parchment opposite, by the town. The
-   shield is not as tall as the town, so the map may lie lower. */
-.on-menu .to-map,
-.notice {
-  --aside: calc(50% + max(84px, var(--u) * 0.1285 + 38px - var(--wide) / 2));
-  top: auto;
-  left: auto;
-  right: var(--aside);
-  bottom: calc(env(safe-area-inset-bottom) + max(112px, var(--hang) - 20px));
-  width: var(--wide);
-  height: calc(var(--wide) * 0.84);
-}
-
 .to-map small {
   position: absolute;
   z-index: 1;

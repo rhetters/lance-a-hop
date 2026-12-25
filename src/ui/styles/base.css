@@ -95,10 +95,6 @@ body {
   width: min(100vw, calc(100dvh * 0.62));
   margin: 0 auto;
   overflow: hidden;
-  /* The map and the parchment on the menu: how large they are, and how high the parchment hangs. The stumps
-     stand on top of that. Up to 600px wide both have to clear the shield and the town; beyond, there is room beside. */
-  --wide: clamp(62px, calc(var(--u) * 0.125), 94px);
-  --hang: clamp(112px, (600px - var(--u)) * 1000, var(--u) * 0.22 + 58px);
 }
 
 #stage {

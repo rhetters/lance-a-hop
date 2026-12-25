@@ -16,6 +16,7 @@ import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { createSideQuest } from './side-quest.js';
 import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
+import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
 import { leaveBoard, newKey, readBoard, sendRide } from './platform/board.js';
@@ -162,6 +163,13 @@ function syncOptions() {
   view.reduceMotion = !store.motion;
 }
 
+// The map to begin a quest from, with `stage` picked.
+function openCoach(stage) {
+  ui.showCoach({ stops: coachStops(store), stage, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage() });
+  store.coachSeen = Math.max(store.coachSeen, farthestPaid(store));
+  save(store);
+}
+
 function pause() {
   if (['asking', 'grail'].includes(sim.mode)) return;
   paused = true;
@@ -178,7 +186,12 @@ const ui = createUI({
     }
     else if (screen === 'menu') ui.showSettings(true);
   },
+  // The map asks where to set out from. The first stage is free, and picked already.
   onQuest() {
+    if (hasMap()) {
+      openCoach(0);
+      return;
+    }
     audio.cue('tucket');
     goScreen('play');
   },
@@ -192,13 +205,9 @@ const ui = createUI({
     goScreen(cameFrom);
   },
   onMap() {
-    // From the menu, or once a run is over, the coach waits there for the next one.
-    if (screen === 'menu' || sim.mode === 'results') {
-      const best = farthestPaid(store);
-      ui.showCoach({ stops: coachStops(store), stage: best, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage() });
-      store.coachSeen = Math.max(store.coachSeen, best);
-      save(store);
-      if (screen === 'menu') ui.renderMenu(menuModel(store));
+    // Once a run is over, the coach waits there for the next one.
+    if (sim.mode === 'results') {
+      openCoach(farthestPaid(store));
       return;
     }
     if (['asking', 'grail'].includes(sim.mode)) return;

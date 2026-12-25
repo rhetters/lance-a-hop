@@ -258,12 +258,11 @@
 
 .stumps {
   position: absolute;
-  --foot: calc(var(--hang) + var(--wide) * 0.95 + 13px - var(--u) * 0.087);
   left: 49%;
-  /* High enough that the parchment and its count hang clear below the bark. The picture ends in grass. */
-  bottom: calc(env(safe-area-inset-bottom) + max(18%, var(--foot)));
+  /* High enough to clear the signs below. The picture ends in grass. */
+  bottom: calc(env(safe-area-inset-bottom) + max(18%, 150px));
   /* Smaller on a short screen, so that the hero stays out of the title. */
-  width: min(88%, 100dvh - var(--foot) - 140px);
+  width: min(88%, 100dvh - 300px);
   translate: -50% 0;
   aspect-ratio: 963 / 528;
   background: url('../../assets/art/stumps.webp') center / 100% 100% no-repeat;

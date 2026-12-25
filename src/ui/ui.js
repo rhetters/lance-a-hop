@@ -202,7 +202,7 @@ export function createUI(handlers) {
       people.forget();
       clearTimeout(newsTimer);
       show(el.stageSign, false);
-      show(el.toMap, ['play', 'menu'].includes(name) && hasMap());
+      show(el.toMap, name === 'play' && hasMap());
       if (name !== 'play') {
         this.teach('');
         show(el.riders, false);
@@ -433,12 +433,11 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, newStops, levels }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, levels }) {
       show(el.menuGrail, grail);
       stage.setParty(party, levels);
       dressSigns(signs);
       $('to-notice').classList.toggle('has-news', news);
-      this.setMapNews(newStops);
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good evening' : 'Good morrow'}, ${heroName}`;
       el.questNote.replaceChildren(...(best > 0 ? [`Best ${best}`, tok('gold')] : []));
       if (calls && !el.villageSparks.childElementCount) sparkle(el.villageSparks, 18, 0);

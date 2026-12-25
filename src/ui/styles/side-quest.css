@@ -24,7 +24,8 @@
 
 .to-side span {
   position: absolute;
-  inset: -15px;
+  /* To the left, clear of the parchment pinned to the right end. */
+  inset: -15px 23px -15px -15px;
   display: grid;
   place-content: center;
 }
@@ -60,7 +61,8 @@
 .to-side small {
   box-sizing: border-box;
   top: -24px;
-  right: -13px;
+  right: auto;
+  left: -20px;
   line-height: 20px;
   text-shadow: none;
 }

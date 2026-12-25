@@ -80,7 +80,6 @@ export function menuModel(store) {
     grail: store.grail,
     justWon: store.justWon,
     levels: store.party.map((id) => growth(store.xp[id]).level),
-    newStops: newStops(store),
     news: store.heard !== TIDINGS[0],
     // The glow is kept for the Beacon.
     calls: buildingState(store, 'beacon') === 'ready',

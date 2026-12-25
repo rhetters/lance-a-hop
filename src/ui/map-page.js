@@ -62,6 +62,8 @@ export function createMap(el, handlers) {
         const banner = document.createElement('em');
         // To whichever side has the room.
         banner.className = x < 50 ? 'to-right' : '';
+        // The hero on the Village stands where the banner of the River would go.
+        if (i === 1 && stage === 0) banner.className = 'above';
         const small = document.createElement('small');
         small.textContent = "You've unlocked";
         banner.append(small, `the ${names[i]}`);

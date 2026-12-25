@@ -134,9 +134,9 @@ Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, He
 - The Mine is dark but for a light about the hero, which always reaches the next platform. Snow falls on the
   Mountain; its gusts are only for show. Weather never moves the hero.
 - Scenery never stands in front of the top of a platform, and no gateway post crosses a hop.
-- A ribbon names each stage as the hero comes to it. The map, beside the pause shield (on the menu, between the people and the side quests), shows the way so far;
+- A ribbon names each stage as the hero comes to it. The map, beside the pause shield, shows the way so far;
   stages not yet reached show only a number. Setting foot in a stage for the first time puts a red count on the map,
-  and a banner beside the hero there says it is unlocked. The count on the menu's map is another: a fare within reach.
+  and a banner beside the hero there says it is unlocked.
 - The hop to the **Grail** is always a full charge from middle to middle. Landing there saves the best score at
   once, plays its song and writes the banner. The hero stays until the player returns. The Grail then floats
   over the menu, and the quest can be ridden again.
@@ -177,12 +177,12 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   count while a new side quest has not been looked at.
 - **Settings**: Volume (everything), Music (songs only), Motion, Reset progress with a confirm. Motion set to
   Less stills sway, shake and gusts.
-- **The coach.** The map on the menu begins a quest at any stage the player has once reached, for gold from the purse
+- **The coach.** Quest on the menu opens the map, with the free first stage picked. From there a quest begins at any stage the player has once reached, for gold from the purse
   (never farther, however rich: the rest are locked on the map; `FARES` in `src/data/heroes.js`): River 100, Fields 300, and dearer from there to 5,500 for the Heavens. It gives gold
-  a use once the town is built. A red count shows when a new stage can be paid for, until the map is opened. The
+  a use once the town is built. At the end of a run a red count on the map shows when a new stage can be paid for, until the map is opened. The
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
-- **Hear ye**, the parchment on the menu between the side quests and the town, pulses with a red 1 until the newest tidings have been opened. It holds
+- **Hear ye**, the parchment pinned to the Side Quests plank on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
   tidings (what is new, in the owner's words) and the player's own deeds, the **Leaderboard** (this week and all time, by most gold in one quest), whose tab has a red 1 until it is first opened and
   whose Choose a name has one until there is a name, and a page for a **gift** to the maker.
 
