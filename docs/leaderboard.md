@@ -52,18 +52,6 @@ The server runs a copy of `src/sim` and `src/data`. **After changing anything th
 would now come out differently, also raise `RULES` in `src/sim/replay.js`; rides from the old rules are then turned away. Put
 the server online just before the game.
 
-## Before the Daily goes live
-
-The online table is from before the server counted anything itself, and its lines cannot be turned into counts. The owner has said
-that it may be wiped. Once, in this order (delete this section afterwards):
-
-1. `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --command "DROP TABLE riders"`
-2. `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --file server/schema.sql`
-3. `npx wrangler deploy --config server/wrangler.toml`
-4. Then the game itself.
-
-Everyone keeps their name: it is on their phone, and their line comes back with the next ride.
-
 ## Looking after the server
 
 From the root of the repo; `npx wrangler login` first if it asks (the owner clicks Allow):
