@@ -1,4 +1,4 @@
-// The rules of Bucket Brigade. No screen and no sound. The leaderboard does not use it.
+// The rules of Bucket Brigade. No screen and no sound. The leaderboard tells it again, so deploy the server after a change.
 import { TICK } from '../data/config.js';
 import { BRIGADE } from '../data/side-quests.js';
 import { mulberry32 } from './rng.js';

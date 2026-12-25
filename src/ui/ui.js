@@ -18,6 +18,10 @@ const LESSON_WORDS = {
   hop: 'Hold and release to jump.\nHold longer to jump farther.',
   middle: 'Land in the center to\nget double gold and XP.',
   slide: 'No need to slide your finger.\nJust hold and release.',
+  sink: 'The marsh pulls you down.\nDo not stand too long.',
+  ice: 'Cracked ice is thin.\nHop off before it breaks.',
+  crumble: 'The road falls behind you.\nKeep moving.',
+  drift: 'The clouds drift.\nThey stop when you jump.',
 };
 
 const $ = (id) => document.getElementById(id);
@@ -94,8 +98,10 @@ export function createUI(handlers) {
   let streakTimer = 0;
   let shownNews = 0;
   let shownHops = -1;
+  let shownClock = null;
   let signTimer = 0;
   let newsTimer = 0;
+  let news = [];
   let toastTimer = 0;
   let homeTimer = 0;
   let askTimer = 0;
@@ -114,6 +120,7 @@ export function createUI(handlers) {
   on('to-side', () => handlers.onSide());
   on('side-go', () => handlers.onSideGo());
   on('side-back', () => handlers.onSideBack());
+  on('side-board', () => handlers.onScores());
   on('pick-back', () => handlers.onSideClose());
   on('to-people', () => handlers.onPeople());
   on('to-village', () => handlers.onVillage());
@@ -126,6 +133,8 @@ export function createUI(handlers) {
   on('won-home', () => handlers.onHall());
   on('go-on', () => handlers.onGoOn());
   on('give-up', () => handlers.onGiveUp());
+  on('return-go', () => handlers.onReturn());
+  on('return-no', () => handlers.onForget());
   on('resume', () => handlers.onResume());
   on('restart', () => handlers.onRestart());
   on('leave', () => handlers.onLeave());
@@ -140,6 +149,14 @@ export function createUI(handlers) {
     }
   }
   for (const id of ['p-motion', 'opt-motion']) on(id, () => handlers.onMotion());
+  for (const id of ['p-buzz', 'opt-buzz']) on(id, () => handlers.onBuzz());
+  for (const id of ['r-share', 'won-share']) {
+    on(id, async () => {
+      $(id).disabled = true;
+      await handlers.onShare();
+      $(id).disabled = false;
+    });
+  }
   on('opt-reset', () => {
     show(el.reset, false);
     show(el.confirm, true);
@@ -233,10 +250,12 @@ export function createUI(handlers) {
       el.app.classList.toggle('on-people', name === 'people');
       el.app.classList.toggle('on-village', name === 'village');
       el.app.classList.toggle('on-side', name === 'side');
+      if (name !== 'side') this.countPoints(false);
       show(el.people, name === 'people');
       show(el.village, name === 'village');
       people.forget();
       clearTimeout(newsTimer);
+      news = [];
       show(el.stageSign, false);
       show(el.toMap, name === 'play' && hasMap());
       if (name !== 'play') {
@@ -258,6 +277,17 @@ export function createUI(handlers) {
       shownHops = n;
       show(el.hops, n > 0);
       el.hopsValue.textContent = String(n);
+    },
+
+    // Seconds until the bell, or null where there is none.
+    setClock(left) {
+      const now = left === null ? null : Math.ceil(left);
+      if (now === shownClock) return;
+      shownClock = now;
+      show($('clock'), now !== null);
+      if (now === null) return;
+      $('clock').textContent = `${Math.floor(now / 60)}:${String(now % 60).padStart(2, '0')}`;
+      $('clock').classList.toggle('is-late', now <= 10);
     },
 
     // The menu's buttons come in.
@@ -293,6 +323,20 @@ export function createUI(handlers) {
       }, 600);
     },
 
+    // The game was closed in the middle of a quest.
+    askToReturn(found) {
+      show($('return'), !!found);
+      sheetMode(!!found);
+      if (!found) return;
+      const { hops, gold, stage } = found;
+      $('return-line').textContent = `Your quest waits in the ${stage}, on platform ${hops}, with ${gold} gold.`;
+    },
+
+    // At the Daily points are counted, not gold: no coins, and the purse is put away.
+    countPoints(on) {
+      el.app.classList.toggle('on-points', on);
+    },
+
     // Which side quest to play.
     chooseSide(games) {
       show($('pick'), !!games);
@@ -324,11 +368,12 @@ export function createUI(handlers) {
       show($('side'), !!panel);
       sheetMode(!!panel);
       if (!panel) return;
-      const { title, line, pay = null, go } = panel;
+      const { title, line, pay = null, points = false, go, board } = panel;
+      show($('side-board'), !!board);
       $('side-title').textContent = title;
       $('side-line').textContent = line;
       show($('side-pay'), pay !== null);
-      if (pay !== null) $('side-pay').replaceChildren(String(pay), tok('gold'));
+      if (pay !== null) $('side-pay').replaceChildren(...(points ? [`Score ${pay}`] : [String(pay), tok('gold')]));
       $('side-go').textContent = go;
       // A thumb still busy with the last throw starts nothing.
       $('side-go').disabled = pay !== null;
@@ -350,8 +395,23 @@ export function createUI(handlers) {
 
     // The same ribbon, once whatever else is being told has been read.
     unlocked(name) {
-      clearTimeout(newsTimer);
-      newsTimer = setTimeout(() => this.announce("You've unlocked", name), 2800);
+      this.tellLater("You've unlocked", name);
+    },
+
+    // One after another. Over a panel there is no room for the ribbon.
+    tellLater(words, name) {
+      news.push([words, name]);
+      if (news.length > 1) return;
+      const next = () => {
+        const [what, who] = news[0];
+        if (el.app.classList.contains('on-sheet')) this.toast(`${what}: ${who}`);
+        else this.announce(what, who);
+        newsTimer = setTimeout(() => {
+          news.shift();
+          if (news.length) next();
+        }, 2900);
+      };
+      newsTimer = setTimeout(next, 2800);
     },
 
     showMap: map.show,
@@ -465,11 +525,13 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, levels }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, levels, daily }) {
+      show($('quest-news'), daily);
       show(el.menuGrail, grail);
       stage.setParty(party, levels);
       dressSigns(signs);
-      $('to-notice').classList.toggle('has-news', news);
+      $('to-notice').classList.toggle('has-news', news > 0);
+      $('to-notice').dataset.n = news;
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good evening' : 'Good morrow'}, ${heroName}`;
       el.questNote.replaceChildren(...(best > 0 ? [`Best ${best}`, tok('gold')] : []));
       if (calls && !el.villageSparks.childElementCount) sparkle(el.villageSparks, 18, 0);
@@ -589,7 +651,10 @@ export function createUI(handlers) {
       writeWon(el.won);
       show(el.won, true);
       clearTimeout(homeTimer);
-      homeTimer = setTimeout(() => show(el.wonHome, true), HOME_AFTER + (flawless ? 2000 : 0));
+      homeTimer = setTimeout(() => {
+        show(el.wonHome, true);
+        show($('won-share'), true);
+      }, HOME_AFTER + (flawless ? 2000 : 0));
     },
 
     showPause(value) {
@@ -612,6 +677,7 @@ export function createUI(handlers) {
       show(el.won, false);
       clearTimeout(homeTimer);
       show(el.wonHome, false);
+      show($('won-share'), false);
       show(el.results, false);
       show(el.settings, false);
       show(el.pausePanel, false);
@@ -619,7 +685,13 @@ export function createUI(handlers) {
       sheetMode(false);
     },
 
-    setOptions({ sound, music, motion, soundLevel, musicLevel }) {
+    setOptions({ sound, music, motion, soundLevel, musicLevel, buzz }) {
+      // Only for phones that can.
+      for (const id of ['p-buzz', 'opt-buzz']) {
+        show($(id), buzz !== null);
+        $(id).setAttribute('aria-pressed', String(!!buzz));
+        $(id).querySelector('.state').textContent = buzz ? 'On' : 'Off';
+      }
       for (const [name, on, level] of [['sound', sound, soundLevel], ['music', music, musicLevel]]) {
         for (const at of ['p', 'opt']) {
           const button = $(`${at}-${name}`);

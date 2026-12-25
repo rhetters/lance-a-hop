@@ -87,15 +87,28 @@
   list-style: none;
 }
 
-.scroll .board li {
+.board li {
+  border-radius: 9px;
+}
+
+.board .row {
   display: grid;
   grid-template-columns: 26px 66px 1fr auto;
   align-items: center;
   gap: 7px;
-  margin: 0;
+  width: 100%;
   padding: 5px 8px;
-  border-radius: 9px;
+  color: inherit;
   text-align: left;
+}
+
+button.row:active {
+  transform: translateY(2px);
+}
+
+.board .band .level {
+  right: -5px;
+  bottom: -3px;
 }
 
 .scroll .board li.is-me {
@@ -108,6 +121,115 @@
   text-align: center;
 }
 
+/* The player's own level, their counts and their deeds. */
+.standing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0 4px;
+  text-align: left;
+}
+
+.standing .level {
+  position: static;
+  min-width: 44px;
+  height: 46px;
+  border-width: 2px;
+  border-radius: 9px 9px 20px 20px;
+  font-size: 29px;
+  line-height: 38px;
+}
+
+.standing b:not(.level) {
+  font-family: var(--name);
+  font-size: 23px;
+}
+
+.rank-bar {
+  display: block;
+  width: 150px;
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #c8321f, #e9a92f) 0 / calc(var(--u) * 100%) 100% no-repeat, #d3ae72;
+}
+
+.scroll .board-word + dl {
+  margin-top: 10px;
+}
+
+.deeds li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0;
+  border-top: 1px solid #d9b77e;
+  text-align: left;
+}
+
+.deeds .level {
+  position: static;
+  height: 30px;
+  padding: 0;
+  border-radius: 6px 6px 14px 14px;
+  font-size: 18px;
+  line-height: 25px;
+  text-align: center;
+}
+
+/* Those only the player's own phone knows of. */
+.deeds .at-home {
+  width: 30px;
+  height: 30px;
+  background: url('../../assets/art/badge-village.webp') center / contain no-repeat;
+}
+
+.deeds li:not(.is-done) .at-home {
+  opacity: 0.45;
+}
+
+.deeds li:not(.is-done) .level {
+  background: #cbb791;
+  opacity: 0.75;
+}
+
+.deeds li:not(.is-done) span {
+  opacity: 0.72;
+}
+
+.deeds span {
+  display: grid;
+  line-height: 1.15;
+}
+
+.deeds b {
+  font-size: 17px;
+}
+
+.deeds small {
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.deeds .so-far {
+  font-weight: 700;
+}
+
+.deeds em {
+  color: #a8321f;
+  font-weight: 800;
+  font-style: normal;
+  font-size: 15px;
+}
+
+.scroll-page > div > .band {
+  position: relative;
+  width: 132px;
+  height: 92px;
+  margin: 6px auto 0;
+}
+
 .board .band {
   position: relative;
   width: 100%;
@@ -115,7 +237,7 @@
 }
 
 /* The leader comes last, over the others. */
-.board .band img {
+.scroll .band img {
   position: absolute;
   bottom: 5px;
   left: 0;
@@ -123,11 +245,11 @@
   height: 74%;
 }
 
-.board .band img:nth-last-child(3) {
+.scroll .band img:nth-last-of-type(3) {
   left: 50%;
 }
 
-.board .band img:last-child {
+.scroll .band img:last-of-type {
   bottom: 0;
   left: 18%;
   width: 64%;
@@ -200,7 +322,23 @@
 }
 
 @media (max-width: 340px) {
-  .scroll .board li {
+  .tabs {
+    gap: 2px;
+    margin-inline: -14px;
+  }
+
+  .tabs .leaf {
+    padding-inline: 6px;
+    font-size: 16px;
+  }
+
+  .spans .leaf {
+    padding-inline: 9px;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+
+  .board .row {
     grid-template-columns: 20px 54px 1fr auto;
     gap: 5px;
     padding-inline: 4px;

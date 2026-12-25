@@ -27,7 +27,7 @@
         <button type="button" class="to-side" id="to-side"><span>Side Quests</span><small id="side-news" hidden></small></button>
         <nav class="menu-row">
           <button type="button" class="side side-people" id="to-people"><span class="side-name">People</span><small></small></button>
-          <button type="button" class="quest" id="to-quest"><span>Quest</span><small id="quest-note"></small></button>
+          <button type="button" class="quest" id="to-quest"><span>Quest</span><small id="quest-note"></small><i class="count" id="quest-news" hidden>1</i></button>
           <button type="button" class="side side-village" id="to-village"><span class="side-name" id="village-name">Hamlet</span><small></small><span class="sparks" id="village-sparks" aria-hidden="true" hidden></span></button>
         </nav>
       </section>
@@ -41,7 +41,8 @@
       <button id="crest" class="crest" type="button" aria-label="Pause and settings"></button>
 
       <div class="hud-score" id="hud-score">
-        <div class="earned"><i class="tok tok-gold" id="score-coin"></i><span id="score">0</span></div>
+        <div class="earned"><i class="tok tok-gold" id="score-coin"></i><em>Score</em><span id="score">0</span></div>
+        <div class="clock" id="clock" role="timer" hidden></div>
         <div class="hops" id="hops" hidden>Platform <b id="hops-value">0</b></div>
         <div class="streak" id="streak" hidden><span>Streak</span><div class="blaze" aria-hidden="true"><i></i></div><b id="streak-value"></b></div>
       </div>
@@ -60,6 +61,7 @@
       <p class="found" id="found" hidden><span>The Holy Grail</span><b id="found-points"></b></p>
       <div class="won" id="won" hidden></div>
       <button type="button" class="r-again won-home" id="won-home" hidden>Return to the Kingdom</button>
+      <button type="button" class="plank won-share" id="won-share" hidden>Share</button>
       <p class="toast" id="toast" hidden></p>
       <div class="flyers" id="flyers"></div>
 
@@ -105,6 +107,7 @@
           <div class="foot">
             <button type="button" class="plank to-left" id="to-hall">Menu<small hidden></small></button>
             <button type="button" class="r-again" id="again">Again</button>
+            <button type="button" class="plank plank-anew" id="r-share">Share</button>
           </div>
         </div>
       </section>
@@ -117,6 +120,17 @@
           <div class="foot">
             <button type="button" class="plank to-left" id="give-up">End</button>
             <button type="button" class="r-again" id="go-on"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet sheet-ask" id="return" hidden>
+        <div class="r-panel">
+          <h2 class="r-world">Welcome back</h2>
+          <p id="return-line"></p>
+          <div class="foot">
+            <button type="button" class="plank to-left" id="return-no">End</button>
+            <button type="button" class="r-again" id="return-go">Ride on</button>
           </div>
         </div>
       </section>
@@ -139,6 +153,7 @@
           <div class="foot">
             <button type="button" class="plank to-left" id="side-back">Menu</button>
             <button type="button" class="r-again" id="side-go"></button>
+            <button type="button" class="plank plank-anew" id="side-board" hidden>Scores</button>
           </div>
         </div>
       </section>
@@ -184,6 +199,7 @@
           <button type="button" class="plank to-left" id="map-close" hidden>Back</button>
           <button type="button" class="r-again" id="map-back"></button>
         </div>
+        <button type="button" class="to-daily" id="map-daily" hidden><span>Daily Challenge</span><i class="lock"></i><small class="count" hidden>1</small></button>
       </section>
 
       <section class="scroll" id="notice" hidden>
@@ -210,6 +226,7 @@
               <button type="button" class="state" id="p-music" aria-pressed="true" aria-label="Music">On</button>
             </div>
             <button type="button" class="opt" id="p-motion" aria-pressed="true">Motion <span class="state">Full</span></button>
+            <button type="button" class="opt" id="p-buzz" aria-pressed="true" hidden>Buzz <span class="state">On</span></button>
           </div>
           <div class="foot">
             <button type="button" class="plank to-left" id="leave">Menu</button>
@@ -234,6 +251,7 @@
               <button type="button" class="state" id="opt-music" aria-pressed="true" aria-label="Music">On</button>
             </div>
             <button type="button" class="opt" id="opt-motion" aria-pressed="true">Motion <span class="state">Full</span></button>
+            <button type="button" class="opt" id="opt-buzz" aria-pressed="true" hidden>Buzz <span class="state">On</span></button>
           </div>
           <div class="foot" id="reset-foot">
             <button type="button" class="plank to-left" id="settings-back">Back</button>

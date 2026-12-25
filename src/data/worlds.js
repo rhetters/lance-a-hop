@@ -36,7 +36,7 @@ export const WORLDS = [
     name: 'Marsh',
     sky: '#DCE3DA', hazard: '#9AAE9E',
     types: ['reedPallet', 'drownedStump', 'coracle'],
-    hazardKind: 'mud', landing: 'cloth', key: '#F4EAD8', baseNote: 50,
+    twist: 'sink', hazardKind: 'mud', landing: 'cloth', key: '#F4EAD8', baseNote: 50,
   },
   {
     name: 'Mine',
@@ -48,13 +48,13 @@ export const WORLDS = [
     name: 'Mountain',
     sky: '#DCE8EF', hazard: '#D3E0E8',
     types: ['snowCrag', 'snowStump', 'frozenCask'],
-    hazardKind: 'snow', landing: 'ice', key: '#FFF4E6', baseNote: 52, snow: true,
+    twist: 'ice', hazardKind: 'snow', landing: 'ice', key: '#FFF4E6', baseNote: 52, snow: true,
   },
   {
     name: 'Cinder Keep',
     sky: '#4A3A36', hazard: '#2B2321',
     types: ['charredBeams', 'brokenTower', 'collapsedArch'],
-    hazardKind: 'ash', landing: 'stone', key: '#FFB98A', baseNote: 45,
+    twist: 'crumble', hazardKind: 'ash', landing: 'stone', key: '#FFB98A', baseNote: 45,
     // Stretches where the floor has fallen in, by platform within the world.
     open: [[9, 16], [25, 33]],
   },
@@ -62,7 +62,7 @@ export const WORLDS = [
     name: 'Heavens',
     sky: '#F1D9B6', hazard: '#F7EEE0',
     types: ['cloudStone', 'bannerBase', 'bellTop'],
-    hazardKind: 'cloud', landing: 'stone', key: '#FFEAD0', baseNote: 55,
+    twist: 'drift', hazardKind: 'cloud', landing: 'stone', key: '#FFEAD0', baseNote: 55,
     open: [[0, 39]],
   },
 ];

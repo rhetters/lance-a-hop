@@ -107,7 +107,7 @@ export function createCoins(el, handlers, isCalm) {
     label.style.top = `${from.y}px`;
     label.addEventListener('animationend', () => label.remove());
     el.flyers.append(label);
-    if (isCalm()) return;
+    if (isCalm() || el.app.classList.contains('on-points')) return;
     const to = middle(el.scoreCoin);
     const n = perfect ? Math.min(2 + Math.ceil(points / 2), 8) : 1;
     for (let i = 0; i < n; i++) {

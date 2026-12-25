@@ -1,4 +1,4 @@
-// The rules of The Joust. No screen and no sound. The leaderboard does not use it.
+// The rules of The Joust. No screen and no sound. The leaderboard tells it again, so deploy the server after a change.
 import { TICK } from '../data/config.js';
 import { JOUST } from '../data/side-quests.js';
 import { mulberry32 } from './rng.js';

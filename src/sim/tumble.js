@@ -150,7 +150,7 @@ export function fallAt(fall, t, out) {
     out.y = -FALL.dangle * u - 0.1 * Math.max(0, t / fall.hang);
     return out;
   }
-  const top = fall.hang ? -FALL.dangle - 0.1 : 0;
+  const top = fall.hang ? -FALL.dangle - 0.1 : fall.top || 0;
   const s = Math.min(t, fall.thud) - fall.hang;
   if (fall.drop) {
     // Leaves at the speed it came in with and eases to a steady one, sideways and down.

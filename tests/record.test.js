@@ -1,0 +1,54 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DEEDS } from '../src/data/deeds.js';
+import { addTo, deedsDone, emptyTally, recordOf, recordOfTally, standing } from '../src/sim/record.js';
+import { load } from '../src/platform/save.js';
+
+function saveFrom(saved) {
+  globalThis.window = { localStorage: { getItem: () => JSON.stringify(saved) } };
+  try {
+    return load();
+  } finally {
+    delete globalThis.window;
+  }
+}
+
+test('every deed is its own and counts something kept, and those with points something the server counts too', () => {
+  assert.equal(new Set(DEEDS.map((d) => d.id)).size, DEEDS.length);
+  assert.equal(new Set(DEEDS.map((d) => d.name)).size, DEEDS.length);
+  const [own, told] = [recordOf(saveFrom({})), recordOfTally(emptyTally())];
+  for (const d of DEEDS) {
+    assert.ok(d.goal > 0 && Number.isInteger(own[d.count]), d.id);
+    assert.equal(!!d.points, d.count in told, d.id);
+  }
+});
+
+test('a new player is level 1 with no deeds, and an old save is given what it has earned', () => {
+  const fresh = recordOf(saveFrom({}));
+  assert.deepEqual(deedsDone(fresh), []);
+  assert.deepEqual(standing(fresh), { level: 1, u: 0, points: 0 });
+  const old = recordOf(saveFrom({ farthest: 399, grail: true, best: 3500, topStreak: 12, runs: 40, tier: 4, xp: { lance: 300 } }));
+  const names = deedsDone(old).map((d) => d.id);
+  for (const id of ['river', 'heavens', 'grail', 'gold3000', 'streak10', 'runs10', 'kingdom', 'hero10']) assert.ok(names.includes(id), id);
+  assert.ok(standing(old).level > 8);
+});
+
+test('the level only ever goes up with deeds and heroes', () => {
+  const low = recordOf(saveFrom({}));
+  let before = 0;
+  for (const levels of [0, 5, 20, 100, 882]) {
+    const { level, u } = standing({ ...low, levels });
+    assert.ok(level >= before && u >= 0 && u < 1);
+    before = level;
+  }
+});
+
+test('what came of each ride is added up', () => {
+  const tally = emptyTally();
+  addTo(tally, { runs: 1, farthest: 90, perfects: 4, xp: { lance: 30 }, course: null });
+  addTo(tally, { runs: 1, farthest: 50, perfects: 2, xp: { lance: 30, uther: 5 }, course: 'tower' });
+  addTo(tally, { course: 'tower' });
+  const { runs, farthest, perfects, courses, topLevel } = recordOfTally(tally);
+  assert.deepEqual([runs, farthest, perfects, courses], [2, 90, 6, 1]);
+  assert.ok(topLevel > 1);
+});

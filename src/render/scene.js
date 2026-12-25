@@ -15,6 +15,7 @@ import { Gloom } from './gloom.js';
 import { Weather } from './weather.js';
 import { Grail } from './grail.js';
 import { Splash } from './splash.js';
+import { Twisting } from './twisting.js';
 
 const POOL = GEN.ahead + GEN.behind + 3;
 const PICKUP_POOL = 5;
@@ -127,6 +128,7 @@ export class GameRenderer {
     this.collected = new Set();
     this.celebrated = new Set();
 
+    this.twisting = new Twisting();
     this.painted = new Painted(this.scene, this.camOffset, this.renderer);
     this.gather = gatherFrom([]);
     this.chasm = new Chasm(this.scene, this.camOffset.clone().normalize());
@@ -194,7 +196,7 @@ export class GameRenderer {
     return slot ? slot.mesh.position.y : 0;
   }
 
-  syncPlatforms(sim, now) {
+  syncPlatforms(sim, now, dt) {
     const lo = Math.max(sim.gen.base, sim.cur - GEN.behind);
     const hi = Math.min(QUEST.last, sim.cur + GEN.visibleAhead);
     const fresh = this.seed !== sim.seed;
@@ -229,6 +231,7 @@ export class GameRenderer {
         slot.born = fresh || i <= sim.cur ? -1e9 : now;
         slot.y = 0;
         slot.v = 0;
+        this.twisting.dress(sim, slot, p);
         this.byIndex.set(i, slot);
       }
       const slot = this.byIndex.get(i);
@@ -236,11 +239,12 @@ export class GameRenderer {
         const u = Math.min(1, (now - slot.born) / GEN.revealTime);
         slot.reveal = u;
         const drop = u >= 1 ? 0 : (1 - easeOut(u)) * 1.6;
-        slot.mesh.position.y = drop + slot.y;
+        this.twisting.move(sim, slot, p, dt, now, this.reduceMotion);
+        slot.mesh.position.y = drop + slot.y + slot.low;
         const bulge = 1 - slot.y * SQUISH.bulge;
         slot.mesh.scale.set(slot.s * bulge, 1, slot.s * bulge);
       }
-      if (si < POOL && !isOpen(p) && !slot?.deep) {
+      if (si < POOL && !isOpen(p) && !slot?.deep && !slot?.broken && !slot?.gone) {
         const len = p.r * 2.4;
         const off = 0.45 * p.r + 0.35;
         this._p.set(p.x + SHADOW_DIR.x * off, SCENE.hazardY + 0.015, p.z + SHADOW_DIR.z * off);
@@ -391,7 +395,17 @@ export class GameRenderer {
         if (slot) slot.v -= e.kind === 'perfect' ? SQUISH.perfectImpulse : SQUISH.landImpulse;
         break;
       }
+      case 'strain':
+        if (e.how === 'ice') this.effects.puff(sim.pos.x, 0, sim.pos.z, '#F6FAFC', 5, 1.5, 0.05, 0.8, 0.35);
+        break;
+      case 'gaveWay': {
+        const { x, z } = sim.gen.get(e.index);
+        this.twisting.give(this.byIndex.get(e.index), e.how, this.clock);
+        if (e.how !== 'sink') this.effects.puff(x, -0.2, z, e.how === 'ice' ? '#DCEFF7' : '#5B4D48', 20, 2.6, 0.17, 1.6, 0.7);
+        break;
+      }
       case 'relay':
+        this.twisting.mend(this.byIndex.get(sim.cur), this.clock);
         this.effects.stars();
         this.splash.stop();
         this.shake = 0;
@@ -523,7 +537,9 @@ export class GameRenderer {
     const f = CAMERA.followFraction;
     // One hopping in from behind is met where they will stand.
     const at = sim.mode === 'joining' ? sim.gen.get(sim.cur) : sim.pos;
-    this.focusTarget.set(at.x + (next.x - at.x) * f, 0, at.z + (next.z - at.z) * f);
+    // The picture keeps still while a cloud drifts.
+    const to = next.home || next;
+    this.focusTarget.set(at.x + (to.x - at.x) * f, 0, at.z + (to.z - at.z) * f);
   }
 
   snapCamera(sim) {
@@ -534,8 +550,9 @@ export class GameRenderer {
   }
 
   render(sim, alpha, dt, now, panel = false) {
+    this.clock = now;
     this.updateSquish(sim, dt);
-    this.syncPlatforms(sim, now);
+    this.syncPlatforms(sim, now, dt);
     const pal = this.updatePalette(sim, dt);
     const ip = this.interp.set(
       sim.prev.x + (sim.pos.x - sim.prev.x) * alpha,
@@ -544,7 +561,7 @@ export class GameRenderer {
     );
     const grounded = sim.mode === 'idle' || sim.mode === 'charging' || sim.mode === 'landing' || sim.mode === 'grail';
     const block = this.byIndex.get(sim.cur);
-    this.knight.yOffset = grounded && block ? block.y : 0;
+    this.knight.yOffset = grounded && block ? block.y + block.low : 0;
     this.knight.gust = this.gust || 0;
     this.knight.update(sim, ip, dt, now);
     if (sim.fall?.drop && sim.fall.t >= sim.fall.hang && isDown(sim)) this.sink(sim.fall, ip.y);
@@ -556,6 +573,7 @@ export class GameRenderer {
     let groundY = SCENE.hazardY;
     for (let i = Math.max(sim.gen.base, sim.cur - 1); i <= Math.min(QUEST.last, sim.cur + 3); i++) {
       const p = sim.gen.get(i);
+      if (this.byIndex.get(i)?.broken || this.byIndex.get(i)?.gone) continue;
       if (Math.hypot(ip.x - p.x, ip.z - p.z) < p.r * 0.98 && ip.y >= -0.05) groundY = 0;
     }
     const height = Math.max(0, ip.y - groundY);

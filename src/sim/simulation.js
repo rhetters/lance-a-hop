@@ -1,10 +1,11 @@
-import { FALL, GEN, JUMP, LIFECYCLE, RELAY, CONTINUE, TICK, ROYAL, PICKUP, QUEST } from '../data/config.js';
+import { FALL, GEN, JUMP, LIFECYCLE, RELAY, CONTINUE, TICK, ROYAL, PICKUP, QUEST, TWIST } from '../data/config.js';
 import { createGenerator, worldOf } from './generation.js';
 import { arcHeight, chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
 import { applyLanding, breakStreak, createScore } from './scoring.js';
 import { fallAt, planDrop, planFall, speedOf } from './tumble.js';
 import { isOpen } from '../data/worlds.js';
 import { holeGap, holeLines, isHoled } from './hole.js';
+import { drift, limitOf, sunk, twistAt } from './twists.js';
 import { gatherFrom, pickupKind } from '../data/heroes.js';
 
 // The hero is falling or lies fallen.
@@ -49,7 +50,16 @@ export function createSimulation(seed, startIndex = 0) {
     continued: 0,
     started: false,
     // How long each hop of this run was held, in seconds. The whole run can be told again from these.
+    // -1 is a platform that gave way before the hop.
     holds: [],
+    // And how many ticks the hero had stood there by then.
+    waits: [],
+    // Ticks on this platform so far.
+    ticks: 0,
+    // How many quarters of the time it holds have been told of.
+    strain: 0,
+    // How many seconds the hero is ahead of the crumbling road, counted on landing.
+    grace: TWIST.crumble.most,
     events: [],
   };
 
@@ -91,6 +101,44 @@ export function createSimulation(seed, startIndex = 0) {
     sim.free = count;
   };
 
+  const stood = () => sim.ticks * TICK;
+
+  // How many seconds are left before this platform gives way.
+  sim.timeLeft = () => limitOf(sim.gen, platform(sim.cur), sim.grace) - stood();
+
+  sim.sunk = () => sunk(platform(sim.cur), stood());
+
+  function sway() {
+    if (drift(sim.gen, sim.cur + 1, stood())) faceNext();
+  }
+
+  // As if the hero had stood here so long. For telling a quest again.
+  sim.waitFor = function waitFor(ticks) {
+    sim.ticks = ticks;
+    sway();
+  };
+
+  // The time on this platform is up. True if it was.
+  sim.giveWay = function giveWay() {
+    if (sim.timeLeft() > 0) return false;
+    sim.holds.push(-1);
+    sim.waits.push(sim.ticks);
+    sim.holdTime = 0;
+    sim.charge = 0;
+    const how = twistAt(platform(sim.cur));
+    const at = { x: sim.pos.x, z: sim.pos.z };
+    const dir = { ...sim.facing };
+    emit('gaveWay', { index: sim.cur, how });
+    if (how === 'sink') {
+      const plan = { kind: 'face', from: at, to: at, face: dir, head: dir, hang: 0, thud: 0.12, top: -sim.sunk(), wet: true };
+      sim.fall = { ...plan, start: at, t: 0, down: false, rest: LIFECYCLE.sinkRest };
+      sim.pos.y = plan.top;
+      sim.prev.y = plan.top;
+      startFall(at);
+    } else fallAtSpot(at, dir, null, { down: 1, along: 0.8 }, sim.cur);
+    return true;
+  };
+
   sim.reset = function reset(newSeed, start = 0) {
     sim.seed = newSeed >>> 0;
     sim.gen = createGenerator(sim.seed);
@@ -109,6 +157,10 @@ export function createSimulation(seed, startIndex = 0) {
     sim.continued = 0;
     sim.started = false;
     sim.holds = [];
+    sim.waits = [];
+    sim.ticks = 0;
+    sim.strain = 0;
+    sim.grace = TWIST.crumble.most;
     sim.holdTime = 0;
     sim.charge = 0;
     sim.events.length = 0;
@@ -139,12 +191,14 @@ export function createSimulation(seed, startIndex = 0) {
     if (sim.mode !== 'charging') return false;
     sim.holdTime += lead;
     sim.holds.push(sim.holdTime);
+    sim.waits.push(sim.ticks);
     const c = chargeFromHold(sim.holdTime);
     const h = hopFromCharge(c);
+    sway();
     faceNext();
     Object.assign(sim.hop, {
       sx: sim.pos.x, sz: sim.pos.z, dx: sim.facing.x, dz: sim.facing.z,
-      D: h.distance, T: h.flightTime, H: h.apex, t: 0, c,
+      D: h.distance, T: h.flightTime, H: h.apex, t: 0, c, low: -sim.sunk(),
     });
     setMode('flying');
     if (!sim.started) {
@@ -196,6 +250,25 @@ export function createSimulation(seed, startIndex = 0) {
     return { ...plan, wet: along.every((w) => w !== null && w > 0) };
   }
 
+  // Works out how a hero comes down who is not on a platform. `gone` is one that has just given way.
+  function fallAtSpot(lp, dir, target, speed, gone = -1) {
+    const columns = [];
+    for (let i = Math.max(sim.gen.base, sim.cur - 3); i <= sim.cur + 4; i++) if (i !== gone) columns.push(platform(i));
+    const lines = holeLines(sim.gen, sim.cur - 3, sim.cur + 4);
+    const hole = lines.length ? (x, z) => holeGap(lines, x, z) : null;
+    let plan;
+    if (overAir() || sim.sky(lp.x, lp.z) > FALL.rim) plan = planDrop(lp, dir, target, columns, speed);
+    else if (hole && hole(lp.x, lp.z) < -FALL.rim) plan = planDrop(lp, dir, target, columns, speed, hole);
+    else plan = planGround(lp, dir, target, columns, hole);
+    sim.fall = { ...plan, start: lp, t: 0, down: false, rest: plan.wet ? LIFECYCLE.sinkRest : LIFECYCLE.fallRest };
+    startFall(lp);
+  }
+
+  function startFall(lp) {
+    setMode('falling');
+    emit('fall', { x: lp.x, z: lp.z, kind: sim.fall.kind, drop: !!sim.fall.drop, hang: sim.fall.hang });
+  }
+
   function land() {
     const h = sim.hop;
     const lp = sim.landingPoint();
@@ -207,23 +280,18 @@ export function createSimulation(seed, startIndex = 0) {
     const forgiveness = sim.score.rallyLeft > 0 ? JUMP.edgeForgivenessRally : JUMP.edgeForgiveness;
     const res = resolveLanding(lp.x, lp.z, candidates, sim.cur, forgiveness);
     if (res.kind === 'fall') {
-      const columns = [];
-      for (let i = Math.max(sim.gen.base, sim.cur - 3); i <= sim.cur + 4; i++) columns.push(platform(i));
-      const dir = { x: h.dx, z: h.dz };
-      const speed = speedOf(h);
-      const lines = holeLines(sim.gen, sim.cur - 3, sim.cur + 4);
-      const hole = lines.length ? (x, z) => holeGap(lines, x, z) : null;
-      let plan;
-      if (overAir() || sim.sky(lp.x, lp.z) > FALL.rim) plan = planDrop(lp, dir, res.platform, columns, speed);
-      else if (hole && hole(lp.x, lp.z) < -FALL.rim) plan = planDrop(lp, dir, res.platform, columns, speed, hole);
-      else plan = planGround(lp, dir, res.platform, columns, hole);
-      sim.fall = { ...plan, start: lp, t: 0, down: false, rest: plan.wet ? LIFECYCLE.sinkRest : LIFECYCLE.fallRest };
-      setMode('falling');
-      emit('fall', { x: lp.x, z: lp.z, kind: sim.fall.kind, drop: !!sim.fall.drop, hang: sim.fall.hang });
+      fallAtSpot(lp, { x: h.dx, z: h.dz }, res.platform, speedOf(h));
       return;
     }
     const prevWorld = worldOf(sim.cur);
     const result = applyLanding(sim.score, res.kind);
+    // Back on the same one, the time goes on from where it was.
+    if (res.platform.index !== sim.cur) {
+      const { most, gain } = TWIST.crumble;
+      sim.grace = twistAt(platform(sim.cur)) === 'crumble' ? Math.min(most, sim.grace - stood() + gain) : most;
+      sim.ticks = 0;
+      sim.strain = 0;
+    }
     sim.cur = res.platform.index;
     if (sim.cur > sim.reached) sim.reached = sim.cur;
     setMode('landing');
@@ -251,6 +319,11 @@ export function createSimulation(seed, startIndex = 0) {
   function relay(rider) {
     const p = platform(sim.cur);
     sim.rider = rider;
+    // The platform stands again for whoever comes next.
+    sim.ticks = 0;
+    sim.strain = 0;
+    sim.grace = TWIST.crumble.most;
+    sway();
     breakStreak(sim.score);
     sim.score.rallyLeft = 0;
     sim.fall = null;
@@ -261,7 +334,7 @@ export function createSimulation(seed, startIndex = 0) {
     faceNext();
     const { x: dx, z: dz } = sim.facing;
     const { distance: D, time: T, apex: H } = RELAY;
-    Object.assign(sim.hop, { sx: p.x - dx * D, sz: p.z - dz * D, dx, dz, D, T, H, t: 0, c: 0.5 });
+    Object.assign(sim.hop, { sx: p.x - dx * D, sz: p.z - dz * D, dx, dz, D, T, H, t: 0, c: 0.5, low: 0 });
     sim.pos.x = sim.hop.sx;
     sim.pos.y = 0;
     sim.pos.z = sim.hop.sz;
@@ -293,8 +366,13 @@ export function createSimulation(seed, startIndex = 0) {
     if (price === null) return results();
     // Waits for the player: goOn or giveUp.
     setMode('asking');
-    emit('ask', { price, gold: sim.score.total, last: sim.continued + 1 === CONTINUE.prices.length });
+    sim.askAgain();
   }
+
+  sim.askAgain = function askAgain() {
+    const price = nextPrice();
+    emit('ask', { price, gold: sim.score.total, last: sim.continued + 1 === CONTINUE.prices.length });
+  };
 
   // The whole party rides again from where the last of them fell.
   sim.goOn = function goOn() {
@@ -316,6 +394,19 @@ export function createSimulation(seed, startIndex = 0) {
     });
   }
 
+  function stand() {
+    if (!twistAt(platform(sim.cur)) && !twistAt(platform(Math.min(QUEST.last, sim.cur + 1)))) return;
+    sim.ticks += 1;
+    sway();
+    const left = sim.timeLeft();
+    const quarter = left < Infinity ? Math.floor((4 * stood()) / (stood() + left)) : 0;
+    if (quarter > sim.strain && quarter < 4) {
+      sim.strain = quarter;
+      emit('strain', { how: twistAt(platform(sim.cur)), quarter });
+    }
+    sim.giveWay();
+  }
+
   sim.step = function step() {
     sim.prev.x = sim.pos.x;
     sim.prev.y = sim.pos.y;
@@ -323,9 +414,13 @@ export function createSimulation(seed, startIndex = 0) {
     sim.time += TICK;
     sim.modeTime += TICK;
     switch (sim.mode) {
+      case 'idle':
+        stand();
+        break;
       case 'charging':
         sim.holdTime += TICK;
         sim.charge = chargeFromHold(sim.holdTime);
+        stand();
         break;
       case 'joining':
       case 'flying': {
@@ -334,7 +429,8 @@ export function createSimulation(seed, startIndex = 0) {
         const s = Math.min(1, h.t / h.T);
         sim.pos.x = h.sx + h.dx * h.D * s;
         sim.pos.z = h.sz + h.dz * h.D * s;
-        sim.pos.y = arcHeight(s, h.H);
+        // Out of the mud and up, and back down to where it was if the hop goes nowhere.
+        sim.pos.y = arcHeight(s, h.H) + h.low * (1 - s);
         if (s >= 1) (sim.mode === 'joining' ? joined : land)();
         break;
       }

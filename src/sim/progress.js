@@ -1,4 +1,5 @@
 // Pure economy rules over the saved state: building, trading, upgrading, recruiting.
+import { turnOf } from './course.js';
 import { partyLevel } from './levels.js';
 import { HEROES, BUILDINGS, FARES, TIERS, STEPS, TRADE, heroById, buildingById } from '../data/heroes.js';
 import { SIDE_QUESTS } from '../data/side-quests.js';
@@ -255,3 +256,7 @@ export function returnFare(save) {
   save.gold += save.fare;
   save.fare = 0;
 }
+
+// The Daily opens once a quest has been ridden. Then each new course is told of until it is looked at.
+export const dailyOpen = (store) => store.runs > 0;
+export const newDaily = (store, now) => dailyOpen(store) && store.dailySeen !== turnOf(now);

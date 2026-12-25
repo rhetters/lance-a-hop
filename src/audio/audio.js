@@ -2,6 +2,7 @@ import { WORLDS } from '../data/worlds.js';
 import { respectSilentSwitch } from '../platform/app.js';
 import { FALL } from '../data/config.js';
 import { ONCE, Songs } from './songs.js';
+import { streakChord } from './tunes.js';
 import longFall from '../assets/sounds/long-fall.mp3';
 import bigBubble from '../assets/sounds/big-bubble.mp3';
 import tada from '../assets/sounds/tada.mp3';
@@ -309,7 +310,8 @@ export class Audio {
     this.knock(this.ctx.currentTime, 1400 + 600 * charge, 2.5, 0.05, 0.06);
   }
 
-  land(kind) {
+  // With `brass`, a perfect one is told by trumpets and not by coins.
+  land(kind, brass = false) {
     this.perfects = kind === 'perfect' ? this.perfects + 1 : 0;
     if (!this.ready) return;
     const t = this.ctx.currentTime;
@@ -329,8 +331,18 @@ export class Audio {
     } else {
       this.knock(t, 500, 0.8, 0.18, 0.1, 'lowpass');
     }
-    if (kind === 'perfect') this.jackpot(t + 0.02);
-    else if (kind === 'landed') this.clink(t + 0.03, 0.4);
+    if (kind === 'perfect' && brass) this.trumpets(t + 0.02);
+    else if (kind === 'perfect') this.jackpot(t + 0.02);
+    else if (kind === 'landed' && !brass) this.clink(t + 0.03, 0.4);
+  }
+
+  // One more trumpet for each perfect landing in a row, up to five.
+  trumpets(when) {
+    const { root, minor } = this.key();
+    const notes = streakChord(this.perfects, minor);
+    const long = 0.34 + 0.06 * notes.length;
+    const gain = 0.1 / notes.length ** 0.55;
+    notes.forEach((n, i) => this.horn(mtof(root + n), when + i * 0.008, long, gain));
   }
 
   // A log split by a thrown lance, with more coins for each in a row.
@@ -520,6 +532,16 @@ export class Audio {
     o.stop(t + 0.25);
   }
 
+  // The last seconds before the bell.
+  tick() {
+    if (this.ready) this.pluck(1180, this.ctx.currentTime, 0.12, 0.07);
+  }
+
+  // The lanterns of the Daily go out, or come on again.
+  lamps(on) {
+    if (this.ready) this.pluck(on ? 740 : 370, this.ctx.currentTime, 0.1, 0.22);
+  }
+
   // The Holy Grail Beacon. The recording is a quiet one, with a moment of nothing before it.
   chime() {
     if (!this.ready) return;
@@ -625,6 +647,27 @@ export class Audio {
     this.thump(t + 0.005, 120, 0.6, 0.12);
     this.knock(t + 0.015, 1850, 22, 0.5, 0.3);
     this.knock(t + 0.015, 2930, 26, 0.3, 0.22);
+  }
+
+  // A platform about to give way: `quarter` is how much of its time has gone.
+  strain(how, quarter) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    if (how === 'ice') {
+      this.knock(t, 2600 + quarter * 300, 9, 0.18 + quarter * 0.08, 0.05);
+      this.knock(t + 0.045, 3700, 12, 0.14, 0.04);
+    } else if (how === 'crumble') this.knock(t, 170, 0.7, 0.1 + quarter * 0.07, 0.3, 'lowpass');
+    else this.knock(t, 480 - quarter * 60, 2, 0.08 + quarter * 0.03, 0.2, 'lowpass');
+  }
+
+  giveWay(how) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    if (how === 'ice') [0, 0.03, 0.07, 0.13].forEach((at, i) => this.knock(t + at, 4200 - i * 750, 5, 0.5 - i * 0.08, 0.12));
+    else if (how === 'crumble') {
+      [0, 0.06, 0.15].forEach((at, i) => this.knock(t + at, 420 - i * 90, 0.8, 0.5, 0.22, 'lowpass'));
+      this.thump(t, 58, 0.6, 0.35);
+    }
   }
 
   // Into the river: the splash, and one big bubble after it.

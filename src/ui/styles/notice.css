@@ -23,7 +23,7 @@
 
 /* Something new to read: a count, until it is opened. */
 .notice.has-news::before {
-  content: '1';
+  content: attr(data-n);
   position: absolute;
   z-index: 1;
   top: -5px;

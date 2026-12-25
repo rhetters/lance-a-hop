@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { WORLD } from '../src/data/config.js';
 import { load, resetProgress } from '../src/platform/save.js';
 import { openSides } from '../src/sim/progress.js';
+import { RULES } from '../src/sim/replay.js';
 
 function loadFrom(saved) {
   globalThis.window = { localStorage: { getItem: () => (saved ? JSON.stringify(saved) : null), setItem() {} } };
@@ -40,6 +41,16 @@ test('gold from a run cut short is kept', () => {
   const data = loadFrom({ gold: 10, onRoad: 32 });
   assert.equal(data.gold, 42);
   assert.equal(data.onRoad, 0);
+});
+
+test('a quest cut short waits with its gold, and one from other rules only pays', () => {
+  const road = { rules: RULES, seed: 5, start: 0, party: 1, free: 0, holds: [0.4], waits: [0], crew: [[0, ['lance']]] };
+  const kept = loadFrom({ gold: 10, onRoad: 32, road });
+  assert.deepEqual([kept.gold, kept.onRoad, kept.road], [10, 32, road]);
+  for (const bad of [{ ...road, rules: RULES - 1 }, { ...road, waits: [] }, { ...road, holds: 'x' }, { ...road, crew: undefined }, 7]) {
+    const paid = loadFrom({ gold: 10, onRoad: 32, road: bad });
+    assert.deepEqual([paid.gold, paid.onRoad, paid.road], [42, 0, null]);
+  }
 });
 
 test('music starts at full, and a save still at the old level moves up once', () => {

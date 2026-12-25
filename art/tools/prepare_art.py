@@ -34,6 +34,13 @@ def tinted_buttons():
         save(Image.fromarray(np.clip(q, 0, 255).round().astype('uint8')), name, 92)
 
 
+def daily_challenge():
+    """The button of the Daily on the quest map. Its words are written by the game."""
+    img = load('daily-challenge.webp')
+    img = img.crop(img.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox())
+    save(img.resize((360, round(360 * img.height / img.width)), Image.LANCZOS), 'daily-challenge')
+
+
 def flame(tall):
     """flame.svg as a picture, `tall` pixels high."""
     svg = (OUT / 'flame.svg').read_text(encoding='utf-8')
@@ -785,7 +792,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

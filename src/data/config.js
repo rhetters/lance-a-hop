@@ -78,6 +78,21 @@ export const SCORE = {
   rallyMultiplier: 2,
 };
 
+// What the platforms of four later stages do while the hero stands on them (`twist` in worlds.js). Seconds and
+// world units. See docs/game-design.md.
+export const TWIST = {
+  // How many platforms at the start of a stage behave as always.
+  calm: 3,
+  // The Marsh: every platform goes down under the hero.
+  sink: { time: 4, depth: 1.2 },
+  // The Mountain: so many are thin ice, which cracks and then breaks.
+  ice: { odds: 0.5, time: 2.2 },
+  // Cinder Keep: the road crumbles from behind. Each platform won gains some time, up to the most.
+  crumble: { most: 5, gain: 1.4 },
+  // The Heavens: clouds drift to and fro while the hero waits. `spare` is kept from the longest hop.
+  drift: { far: 0.4, least: 0.15, time: 4, spare: 0.3 },
+};
+
 export const LIFECYCLE = {
   // How long the hero lies there before the results come up.
   fallRest: 0.64,
@@ -92,6 +107,8 @@ export const LESSON = {
   middle: 5,
   stray: 26,
   told: 5000,
+  // Up to which platform of a stage its own ways are told of.
+  twist: 8,
 };
 
 // How the next of the party hops in after a fall: from how far behind, how long it takes, how high.

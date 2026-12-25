@@ -33,3 +33,9 @@ export function songNames(files) {
   }
   return names;
 }
+
+// Perfect landings in a row at the Daily: one trumpet, then two, up to five, and five from there on.
+export function streakChord(streak, minor) {
+  const third = minor ? 3 : 4;
+  return [0, third, 7, 12, 12 + third].slice(0, Math.max(0, Math.min(5, streak)));
+}

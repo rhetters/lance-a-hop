@@ -2,11 +2,9 @@
 // particular to each one is in side-games.js.
 import { TICK } from './data/config.js';
 import { heroById } from './data/heroes.js';
-import { SIDE_QUESTS } from './data/side-quests.js';
-import { GAMES } from './side-games.js';
-import { freshSeed } from './sim/rng.js';
+import { gameOf } from './side-games.js';
 
-export function createSideQuest({ view, store, audio, ui, heroId, earned, open, leave }) {
+export function createSideQuest({ view, store, audio, ui, heroId, earned, landed, rode, open, leave }) {
   // Each field is made when it is first wanted.
   const fields = {};
   let game = null;
@@ -17,59 +15,68 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
   let on = false;
   let paused = false;
   let acc = 0;
+  let last = 0;
 
   function setOut() {
     hero = heroById(heroId());
-    // Only The Joust has a lesson. It is given until it has been learned once.
-    run = game.rules(freshSeed(), !!game.lesson && !store.joustLearned);
+    run = game.make(store);
     field.fresh(hero, game.rivals?.(hero));
   }
 
+  // The time since the last tick, for those that count it.
+  const lead = () => Math.min(TICK * 3, acc + Math.min(0.05, (performance.now() - last) / 1000));
+
   // Whatever has been earned is kept, however the quest ends.
   function pay() {
-    if (!on) return;
+    if (!on) return 0;
     on = false;
     audio.chargeStop();
-    store.gold += run.gold;
+    if (!game.scores) store.gold += run.gold;
     store.onRoad = 0;
-    store[game.best] = Math.max(store[game.best], run.gold);
+    const best = game.keep(run, store);
+    const told = game.told(run, hero.id);
+    if (told) rode(game.kind, told, run.gold);
     earned();
+    return best;
   }
 
   function handle(e) {
     field.onEvent(e);
     game.hear(e, { audio, field, hero, ui: ui() });
+    if (e.type === 'land' && e.points > 0) landed(e, hero.id);
     if (e.type === 'learned') {
       store.joustLearned = true;
       earned();
     }
     if (e.type !== 'over') return;
-    const best = store[game.best];
-    pay();
+    const best = pay();
     audio.results(e.gold > best);
-    if (e.gold) audio.treasure();
+    if (e.gold && !game.scores) audio.treasure();
     const { title, line } = game.ending(e);
-    ui().showSide({ title, line: `${line} ${e.gold > best ? 'Your best yet.' : `Your best is ${best}.`}`, pay: e.gold, go: 'Again' });
+    ui().showSide({ title, line: `${line} ${e.gold > best ? 'Your best yet.' : `Your best is ${best}.`}`, pay: e.gold, points: game.scores, go: 'Again', board: game.board });
   }
 
   return {
-    offer(id) {
-      game = { ...GAMES[id], ...SIDE_QUESTS[id] };
-      field = fields[id] ||= game.makeField(view);
+    // `first` is what a newcomer to it is told instead.
+    offer(id, first = null) {
+      game = gameOf(id);
+      field = fields[game.key] ||= game.makeField(view);
       setOut();
       open();
       field.resize();
-      ui().showSide({ title: game.name, line: game.line, go: 'Begin' });
+      ui().countPoints(!!game.scores);
+      ui().showSide(first ? { ...first, line: `${first.line} ${game.how}` } : { title: game.name, line: game.line, go: 'Begin', board: game.board });
     },
 
     begin() {
       pay();
+      if (game.stale?.()) return void this.offer('daily');
       setOut();
       on = true;
       paused = false;
       acc = 0;
       ui().showSide(null);
-      game.start?.(hero, ui());
+      game.start?.(hero, ui(), store);
     },
 
     quit() {
@@ -80,11 +87,11 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
     },
 
     down() {
-      if (on && !paused && run.press()) audio.chargeStart();
+      if (on && !paused && run.press(lead())) audio.chargeStart();
     },
 
     up() {
-      if (on && !paused && run.release()) audio.chargeStop();
+      if (on && !paused && run.release(lead())) audio.chargeStop();
     },
 
     cancel() {
@@ -104,22 +111,30 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
     },
 
     frame(dt, now) {
-      if (on && !paused) {
+      last = performance.now();
+      if (!paused) {
         acc = Math.min(acc + dt, TICK * 8);
         while (acc >= TICK) {
-          run.step();
+          if (!on) game.idle?.(run);
+          else run.step();
           acc -= TICK;
         }
         run.drain(handle);
         // Thrown with the finger still down.
         if (run.down) audio.chargeStop();
       }
-      field.render(run, paused ? 0 : dt, now);
+      field.render(run, paused ? 0 : dt, now, paused ? 1 : acc / TICK);
+      ui().setClock(on ? run.left ?? null : null);
     },
 
     resize() {
       field?.resize();
     },
+
+    isDaily: () => game?.kind === 'daily',
+
+    // How far along the course, where there is one.
+    hops: () => run.reached || 0,
 
     // What to tell the player to do now, and in what words.
     lesson() {
@@ -131,7 +146,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, open, 
     charge: () => game.charge(run),
     streak: () => (on ? run.streak : 0),
     // Not yet in the purse.
-    owed: () => (on ? run.gold : 0),
+    owed: () => (on && !game.scores ? run.gold : 0),
     // For looking closer, on the dev server.
     get field() {
       return field;

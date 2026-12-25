@@ -1,5 +1,4 @@
 // Talks to the leaderboard's server. Without a connection every call simply fails and the game goes on.
-import { RULES } from '../sim/replay.js';
 
 // Where the server lives. On the dev server it is the one that `npm run board` starts, so trying things
 // out never touches the real board.
@@ -21,5 +20,4 @@ async function ask(path, body) {
 
 export const readBoard = (span, key) => ask('/board', { span, key });
 export const leaveBoard = (key) => ask('/leave', { key });
-export const sendRide = ({ boardKey, boardName }, { hero, riders, seed, party, free, holds }) =>
-  ask('/ride', { key: boardKey, name: boardName, hero, riders, rules: RULES, run: { seed, party, free, holds } });
+export const sendRide = ({ boardKey, boardName }, { rules, kind, ride }) => ask('/ride', { key: boardKey, name: boardName, rules, kind, ride });

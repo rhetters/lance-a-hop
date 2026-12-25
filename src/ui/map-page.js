@@ -18,6 +18,14 @@ export function createMap(el, handlers) {
     if (!go.disabled) handlers.onCoach(coach.stage);
   });
 
+  $('map-daily').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (coach.dailyOpen) return void handlers.onDaily();
+    $('map-title').textContent = 'Daily Challenge';
+    $('map-line').textContent = 'Ride a quest first';
+    $('map-deal').textContent = '';
+  });
+
   function open(on) {
     el.map.hidden = !on;
     el.app.classList.toggle('on-map', on);
@@ -113,6 +121,7 @@ export function createMap(el, handlers) {
       $('map-line').replaceChildren(model.line, tok(model.goal));
       $('map-deal').textContent = '';
       $('map-close').hidden = true;
+      $('map-daily').hidden = true;
       go.textContent = 'Resume';
       go.disabled = false;
       go.style.visibility = '';
@@ -123,6 +132,9 @@ export function createMap(el, handlers) {
       coach = { ...model };
       open(true);
       $('map-close').hidden = false;
+      $('map-daily').hidden = false;
+      $('map-daily').classList.toggle('is-locked', !model.dailyOpen);
+      $('map-daily').querySelector('small').hidden = !model.newDaily;
       choose(model.stage);
     },
   };

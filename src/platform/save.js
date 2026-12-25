@@ -2,8 +2,12 @@ import { LESSON } from '../data/config.js';
 import { farthestStage, openSides, settleParty } from '../sim/progress.js';
 import { BUILDINGS, HEROES, TIERS } from '../data/heroes.js';
 import { isName } from '../data/names.js';
+import { RULES } from '../sim/replay.js';
 
 const KEY = 'lance-a-hop.v2';
+// Rides the leaderboard has not had yet, apart from the rest because they are long and seldom change.
+const RIDES = 'lance-a-hop.rides';
+const MOST_RIDES = 20;
 
 // Where the two sliders start, from 0 to 1.
 export const LEVELS = { soundLevel: 1, musicLevel: 1 };
@@ -22,20 +26,44 @@ const DEFAULTS = {
   // The farthest platform ever reached.
   farthest: 0,
   runs: 0,
+  // Counts for the player's record, see src/sim/record.js: the farthest platform with nobody fallen, Grails found and how,
+  // perfect landings, and flags won.
+  clean: 0,
+  grails: 0,
+  cleanGrails: 0,
+  loneGrails: 0,
+  perfects: 0,
+  flags: 0,
+  // The courses of the Daily the player has finished.
+  courses: [],
+  // Which Daily was last looked at, and the most gold from one try at it.
+  daily: { turn: -1, best: 0 },
+  // Which Daily the player has last looked at.
+  dailySeen: -1,
+  // Whether the player has been told how the Daily works.
+  dailyTold: false,
+  // The deeds the player has looked at since they were done.
+  deedsSeen: [],
   sound: true,
   music: true,
   ...LEVELS,
   fullMusic: false,
   motion: true,
+  // Whether the phone may buzz.
+  buzz: true,
   // Good landings so far, up to the number the first lesson lasts for.
   learned: 0,
   // Good landings made since then, while the lesson was about the middle of the platform.
   middleLearned: 0,
   // Told once that a finger need not slide.
   slideTold: false,
+  // The stages with ways of their own the player has been through.
+  twistsTold: [],
   gold: 0,
   // Gold earned on a run that has not ended yet, kept in case the game is closed.
   onRoad: 0,
+  // The quest being ridden, all that it takes to tell it again, or null. See `roadNow` in main.js.
+  road: null,
   // What the coach was paid for a quest that has not had its first hop.
   fare: 0,
   // The farthest stage the player has seen the coach could take them to.
@@ -65,11 +93,14 @@ const DEFAULTS = {
   heard: '',
   // Whether the leaderboard has ever been looked at.
   boardSeen: false,
-  // The leaderboard: a secret only this device knows, the name picked, and the best run not yet sent.
+  // The leaderboard: a secret only this device knows, and the name picked.
   boardKey: '',
   boardName: null,
-  unsent: null,
 };
+
+// One from other rules might come out differently, so it only pays its gold.
+const isRoad = (r) => !!r && r.rules === RULES && [r.seed, r.start, r.party, r.free].every(Number.isInteger) && Array.isArray(r.holds) && r.holds.length > 0
+  && Array.isArray(r.waits) && r.waits.length === r.holds.length && Array.isArray(r.crew);
 
 function clean(data) {
   const out = { ...DEFAULTS, ...data };
@@ -83,20 +114,25 @@ function clean(data) {
   // Earlier versions saved null until the player chose. Only a player's own choice turns it off.
   out.music = out.music !== false;
   out.grail = out.grail === true;
+  out.buzz = out.buzz !== false;
+  out.deedsSeen = Array.isArray(out.deedsSeen) ? out.deedsSeen.slice() : [];
   out.justWon = out.justWon === true;
   if (!isName(out.boardName) || !out.boardKey) Object.assign(out, { boardKey: '', boardName: null });
   out.boardSeen = out.boardSeen === true || !!out.boardName;
-  if (!Array.isArray(out.unsent?.holds)) out.unsent = null;
-  // A quest from the days of checkpoints is still good if it had none.
-  if (out.unsent?.checkpoints === 0) out.unsent = { ...out.unsent, free: 0, checkpoints: undefined };
-  if (out.unsent && !Number.isInteger(out.unsent.free)) out.unsent = null;
+  out.courses = Array.isArray(out.courses) ? out.courses.slice() : [];
+  out.daily = Number.isInteger(out.daily?.turn) && Number.isInteger(out.daily.best) ? { turn: out.daily.turn, best: out.daily.best } : { ...DEFAULTS.daily };
+  if (!Number.isInteger(out.dailySeen)) out.dailySeen = -1;
+  out.dailyTold = out.dailyTold === true;
   if (typeof out.heard !== 'string') out.heard = '';
   if (out.introSeen) out.learned = LESSON.hops;
   // Left by earlier versions.
   delete out.introSeen;
   delete out.villageCalls;
   delete out.seen;
-  for (const k of ['learned', 'middleLearned', 'farthest', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'wood', 'stone', 'prestige', 'tier', 'places']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  delete out.unsent;
+  for (const k of ['learned', 'middleLearned', 'farthest', 'clean', 'grails', 'cleanGrails', 'loneGrails', 'perfects', 'flags', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'wood', 'stone', 'prestige', 'tier', 'places']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  // Won before they were counted.
+  if (out.grail) out.grails = Math.max(1, out.grails);
   // Whoever played before the map told of it knows already.
   if (data?.stageSeen === undefined) out.stageSeen = farthestStage(out);
   out.sideSeen = Array.isArray(data?.sideSeen) ? data.sideSeen.slice() : openSides(out);
@@ -105,10 +141,13 @@ function clean(data) {
   out.slideTold = data?.slideTold === undefined ? out.runs > 0 : data.slideTold === true;
   // Whoever has won gold at it knows how already.
   out.joustLearned = data?.joustLearned === undefined ? out.joustBest > 0 : data.joustLearned === true;
+  out.twistsTold = Array.isArray(out.twistsTold) ? out.twistsTold.slice() : [];
   out.xp = Object.fromEntries(HEROES.map(({ id }) => [id, Math.max(0, Math.floor(Number(data?.xp?.[id]) || 0))]));
   out.tier = Math.min(out.tier, TIERS.length - 1);
-  out.gold += out.onRoad + out.fare;
-  out.onRoad = 0;
+  if (!isRoad(out.road)) out.road = null;
+  // The gold of a quest that can be ridden on is paid out when it ends.
+  out.gold += (out.road ? 0 : out.onRoad) + out.fare;
+  if (!out.road) out.onRoad = 0;
   out.fare = 0;
   // From before a mill or a quarry grew out of anything.
   for (const b of BUILDINGS) if (b.from && out.built.includes(b.id) && !out.built.includes(b.from)) out.built.push(b.from);
@@ -136,8 +175,28 @@ export function save(data) {
   }
 }
 
+export function loadRides() {
+  try {
+    const rides = JSON.parse(window.localStorage.getItem(RIDES));
+    return Array.isArray(rides) ? rides.filter((r) => r?.rules === RULES) : [];
+  } catch {
+    return [];
+  }
+}
+
+// Without a name on the leaderboard they pile up, so only the last few are kept, and always the best quest.
+export function saveRides(rides) {
+  const best = rides.reduce((b, r) => (r.score > (b?.score ?? 0) ? r : b), null);
+  while (rides.length > MOST_RIDES) rides.splice(rides[0] === best ? 1 : 0, 1);
+  try {
+    window.localStorage.setItem(RIDES, JSON.stringify(rides));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, learned: data.learned, middleLearned: data.middleLearned, slideTold: data.slideTold, boardKey: data.boardKey, boardName: data.boardName, boardSeen: data.boardSeen, heard: data.heard };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, buzz: data.buzz, learned: data.learned, middleLearned: data.middleLearned, slideTold: data.slideTold, twistsTold: data.twistsTold, boardKey: data.boardKey, boardName: data.boardName, boardSeen: data.boardSeen, heard: data.heard, dailyTold: data.dailyTold };
   Object.assign(data, clean(keep));
   save(data);
   return data;

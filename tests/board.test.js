@@ -1,18 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSimulation } from '../src/sim/simulation.js';
-import { RULES, replay } from '../src/sim/replay.js';
+import { RULES, replayQuest } from '../src/sim/replay.js';
 import { chargeForDistance } from '../src/sim/jump.js';
 import { mulberry32 } from '../src/sim/rng.js';
 import { JUMP, TICK } from '../src/data/config.js';
 import { isName, nameOf, pickName } from '../src/data/names.js';
 import { handle, weekOf } from '../server/board.js';
 import { localDatabase } from '../server/local.js';
+import { DAILY } from '../src/data/dailies.js';
+import { courseOf, seedOf, turnOf } from '../src/sim/course.js';
+import { createJoust } from '../src/sim/joust.js';
+import { ride as rideCourse } from './rider.js';
 
 // Plays a run tick by tick as the game does, with holds that fall between ticks.
-function play(seed, party, free, hops, miss = 0.05) {
+const HEROES = ['lance', 'uther', 'merlin'];
+function play(seed, party, free, hops, miss = 0.05, start = 0) {
   const rnd = mulberry32(seed + 99).next;
-  const sim = createSimulation(seed);
+  const sim = createSimulation(seed, start);
   sim.setParty(party);
   sim.setFree(free);
   const over = () => ['results', 'grail'].includes(sim.mode);
@@ -33,7 +38,7 @@ function play(seed, party, free, hops, miss = 0.05) {
     sim.step();
     sim.giveUp();
   }
-  return { score: sim.score.total, hops: sim.reached, run: { seed, party, free, holds: sim.holds } };
+  return { score: sim.score.total, hops: sim.reached, run: { seed, start, free, holds: sim.holds, waits: sim.waits, crew: [[0, HEROES.slice(0, party)]] } };
 }
 
 test('a run told again from its holds comes to the same score and platform', () => {
@@ -41,7 +46,8 @@ test('a run told again from its holds comes to the same score and platform', () 
   for (let seed = 1; seed <= 40; seed++) {
     const { score, hops, run } = play(seed, 1 + (seed % 3), seed % 3, seed % 10 ? 120 : 600, seed % 10 ? 0.05 : 0.003);
     most = Math.max(most, hops);
-    assert.deepEqual(replay(JSON.parse(JSON.stringify(run))), { score, hops }, `seed ${seed}`);
+    const told = replayQuest(JSON.parse(JSON.stringify(run)));
+    assert.deepEqual([told.score, told.hops], [score, hops], `seed ${seed}`);
   }
   assert.ok(most > 150, `went no farther than ${most}`);
 });
@@ -56,7 +62,7 @@ function server() {
     return { status: res.status, ...(await res.json()) };
   };
 }
-const ride = (key, played, more) => ({ key, name: [0, 1, 2], hero: 'lance', rules: RULES, run: played.run, ...more });
+const ride = (key, played, more) => ({ key, name: [0, 1, 2], rules: RULES, kind: 'quest', ride: played.run, ...more });
 
 test('the board ranks riders by the score it works out', async () => {
   const ask = server();
@@ -72,39 +78,34 @@ test('the board ranks riders by the score it works out', async () => {
 test('only a better run counts, and a new week starts afresh', async () => {
   const ask = server();
   const [low, high] = [play(3, 1, 0, 8), play(4, 3, 2, 80)].sort((a, b) => a.score - b.score);
+  const next = play(6, 1, 0, 8);
   await ask('/ride', ride(KEYS[0], high));
   assert.deepEqual((await ask('/ride', ride(KEYS[0], low))).beats, { all: false, week: false });
   const later = NOW + 7 * 24 * 3600 * 1000;
   assert.equal((await ask('/board', { span: 'week' }, later)).top.length, 0);
-  assert.deepEqual((await ask('/ride', ride(KEYS[0], low), later)).beats, { all: false, week: true });
-  assert.equal((await ask('/board', { span: 'week' }, later)).top[0].score, low.score);
+  assert.deepEqual((await ask('/ride', ride(KEYS[0], next), later)).beats, { all: false, week: true });
+  assert.equal((await ask('/board', { span: 'week' }, later)).top[0].score, next.score);
   assert.equal((await ask('/board', { span: 'all' }, later)).top[0].score, high.score);
   assert.equal(weekOf(Date.UTC(2026, 11, 20, 23, 59)) + 1, weekOf(Date.UTC(2026, 11, 21)));
-});
-
-test('a quest from before continues still counts, unless it had checkpoints', async () => {
-  const ask = server();
-  const old = play(3, 2, 0, 10);
-  const { free, ...run } = old.run;
-  assert.equal(free, 0);
-  assert.equal((await ask('/ride', ride(KEYS[0], old, { rules: 1, run: { ...run, checkpoints: 0 } }))).score, old.score);
-  assert.equal((await ask('/ride', ride(KEYS[0], old, { rules: 1, run: { ...run, checkpoints: 1 } }))).status, 400);
 });
 
 test('nonsense is refused, and leaving wipes the rider', async () => {
   const ask = server();
   const good = play(3, 1, 0, 10);
   const { run } = good;
+  const no = (more) => ({ ride: { ...run, ...more } });
   for (const bad of [
-    { key: 'short' }, { name: ['Rude', 0, 0] }, { name: [0, 0, 999] }, { hero: 'nobody' }, { rules: RULES + 1 }, { run: null },
-    { run: { ...run, party: 9 } }, { run: { ...run, holds: ['x'] } }, { run: { ...run, holds: [] } },
-    { run: { ...run, party: 1, holds: [0, 0, ...run.holds, 9, 9, 9, 9, 9, 9] } },
-  ]) assert.equal((await ask('/ride', ride(KEYS[0], good, bad))).status, 400, JSON.stringify(bad).slice(0, 60));
+    { key: 'short' }, { name: ['Rude', 0, 0] }, { name: [0, 0, 999] }, { rules: RULES - 1 }, { ride: null }, { kind: 'constructor' }, { kind: 'daily' }, { kind: 'side' },
+    no({ crew: [] }), no({ crew: [[0, ['nobody']]] }), no({ crew: [[0, ['lance', 'lance']]] }), no({ crew: [[1, ['lance']]] }), no({ crew: [[0, ['lance']], [2, ['uther']]] }), no({ start: 41 }), no({ start: 400 }),
+    no({ holds: ['x'] }), no({ waits: undefined }), no({ waits: [1] }), no({ waits: run.waits.map(() => -1) }), no({ holds: [] }),
+    no({ holds: [0, 0, ...run.holds, 9, 9, 9, 9, 9, 9], waits: Array(run.holds.length + 8).fill(0) }),
+  ]) assert.equal((await ask('/ride', ride(KEYS[0], good, bad))).status, 400, JSON.stringify(bad).slice(0, 80));
   assert.equal((await ask('/board', { span: 'constructor' })).status, 400);
   assert.equal((await ask('/constructor', {})).status, 404);
   await ask('/ride', ride(KEYS[0], good));
   await ask('/leave', { key: KEYS[0] });
   assert.equal((await ask('/board', { span: 'all' })).top.length, 0);
+  assert.equal((await ask('/ride', ride(KEYS[0], good))).score, good.score, 'nothing of the rider is left');
 });
 
 test('every name that can be picked is a real one', () => {
@@ -117,18 +118,100 @@ test('every name that can be picked is a real one', () => {
 
 test('the board shows who rode in each best quest', async () => {
   const ask = server();
-  const [low, high] = [play(3, 1, 0, 8), play(4, 3, 2, 80)].sort((a, b) => a.score - b.score);
-  const all = ['uther', 'lance', 'merlin'];
-  await ask('/ride', ride(KEYS[0], high, { hero: 'uther', riders: all.slice(0, high.run.party) }));
+  const high = play(4, 3, 2, 80);
+  await ask('/ride', ride(KEYS[0], { run: { ...high.run, crew: [[0, ['uther', 'lance', 'merlin']]] } }));
   const later = NOW + 7 * 24 * 3600 * 1000;
-  await ask('/ride', ride(KEYS[0], low, { hero: 'lance', riders: ['lance', 'merlin', 'uther'].slice(0, low.run.party) }), later);
-  const best = (await ask('/board', { span: 'all' }, later)).top[0];
-  assert.deepEqual([best.hero, best.party], ['uther', all.slice(0, high.run.party)]);
-  assert.deepEqual((await ask('/board', { span: 'week' }, later)).top[0].party[0], 'lance');
-  // The game before this did not say who rode.
-  assert.equal((await ask('/ride', ride(KEYS[1], high))).score, high.score);
-  assert.equal((await ask('/board', { span: 'all' }, later)).top.find((t) => t.hero === 'lance').party, null);
-  for (const riders of [['uther'], ['lance', 'uther', 'merlin'], ['uther', 'uther', 'lance'], ['uther', 'nobody', 'lance'], 'uther']) {
-    if (high.run.party === 3) assert.equal((await ask('/ride', ride(KEYS[2], high, { hero: 'uther', riders }))).status, 400);
+  await ask('/ride', ride(KEYS[0], play(3, 1, 0, 8)), later);
+  assert.deepEqual((await ask('/board', { span: 'all' }, later)).top[0].party, ['uther', 'lance', 'merlin']);
+  assert.deepEqual((await ask('/board', { span: 'week' }, later)).top[0].party, ['lance']);
+});
+
+const recordAt = async (ask, now) => (await ask('/board', { span: 'all', key: KEYS[0] }, now)).top[0].record;
+
+test('levels and deeds are counted by the server, and no ride counts twice', async () => {
+  const ask = server();
+  const good = play(4, 3, 2, 80);
+  await ask('/ride', ride(KEYS[0], good, { record: { grails: 9 }, tally: { grails: 9 } }));
+  const once = await recordAt(ask);
+  const told = replayQuest(good.run);
+  assert.deepEqual([once.farthest, once.runs, once.perfects, once.grails, once.gold], [good.hops, 1, told.perfects, 0, good.score]);
+  assert.ok(once.levels > 0);
+  assert.equal((await ask('/ride', ride(KEYS[0], good))).status, 400);
+  assert.deepEqual(await recordAt(ask), once);
+  assert.equal((await ask('/record', { key: KEYS[0], record: once })).status, 404);
+});
+
+test('the coach takes nobody farther than they have come', async () => {
+  const ask = server();
+  await ask('/ride', ride(KEYS[0], play(3, 1, 0, 8)));
+  const { farthest } = await recordAt(ask);
+  const far = play(5, 3, 2, 600, 0, 360);
+  assert.equal(far.hops, 399);
+  assert.equal((await ask('/ride', ride(KEYS[0], far))).kept, true);
+  const after = await recordAt(ask);
+  assert.deepEqual([after.farthest, after.grails, after.runs], [farthest, 0, 2]);
+});
+
+test('landings are credited to whoever made them, when two trade places on the way', () => {
+  const { run } = play(3, 1, 0, 10);
+  const two = play(4, 2, 0, 30).run;
+  assert.deepEqual(Object.keys(replayQuest(run).xp), ['lance']);
+  const { xp } = replayQuest({ ...two, crew: [[0, ['lance', 'uther']], [3, ['uther', 'lance']]] });
+  assert.ok(xp.lance > 0 && xp.uther > 0);
+});
+
+test('nobody rides for longer than there has been time', async () => {
+  const ask = server();
+  // Each stands about for an hour before the first hop.
+  const slow = (seed) => {
+    const { run } = play(seed, 1, 0, 3);
+    return ride(KEYS[0], { run: { ...run, waits: run.waits.map((w, i) => (i ? w : 60 * 3600)) } });
+  };
+  for (let seed = 1; seed <= 7; seed++) assert.equal((await ask('/ride', slow(seed))).status, 200);
+  assert.equal((await ask('/ride', slow(8))).status, 400);
+  assert.equal((await ask('/ride', slow(8), NOW + 24 * 3600 * 1000)).status, 200);
+});
+
+const TURN = turnOf(NOW + 24 * 3600 * 1000);
+const DAY1 = NOW + 24 * 3600 * 1000;
+const daily = (run, more) => ({ turn: TURN, hero: 'uther', hops: run.hops, ticks: run.ticks, ...more });
+
+test('the Daily has a board of its own, with the best try of each', async () => {
+  const ask = server();
+  const { id } = courseOf(TURN);
+  const [poor, good] = [rideCourse(id, seedOf(TURN), { until: 9, rest: 0.2 }), rideCourse(id, seedOf(TURN))];
+  const send = (key, run, now = DAY1, more = {}) => ask('/ride', { key, name: [0, 1, 2], rules: RULES, kind: 'daily', ride: daily(run, more) }, now);
+  assert.equal((await send(KEYS[0], good)).score, good.gold);
+  assert.equal((await send(KEYS[0], poor)).beats.daily, false);
+  assert.deepEqual((await send(KEYS[1], poor)).place, { rank: 2, score: poor.gold, hops: poor.reached });
+  const { top } = await ask('/board', { span: 'daily', key: KEYS[1] }, DAY1);
+  assert.deepEqual(top.map((t) => [t.score, t.me, t.party]), [[good.gold, false, ['uther']], [poor.gold, true, ['uther']]]);
+  assert.equal(top[0].record.courses, 1);
+  assert.equal((await ask('/board', { span: 'all' }, DAY1)).top.length, 0, 'it is no quest');
+  const next = DAY1 + (DAILY.days * 24 + 2) * 3600 * 1000;
+  assert.equal((await ask('/board', { span: 'daily' }, next)).top.length, 0);
+  assert.equal((await send(KEYS[2], good, next)).status, 400, 'its time is over');
+  for (const more of [{ turn: TURN + 1 }, { hero: 'nobody' }, { ticks: 1e9 }, { hops: [], ticks: 0 }, { hops: good.hops.map(([t]) => [t - 20, 0.8]) }, { hops: [[5, 3]] }]) {
+    assert.equal((await send(KEYS[2], good, DAY1, more)).status, 400, JSON.stringify(more).slice(0, 60));
   }
+});
+
+test('a side quest is told again too', async () => {
+  const ask = server();
+  const run = createJoust(7, false);
+  const touches = [];
+  let ticks = 0;
+  for (; ticks < 60 * 120 && run.mode === 'playing'; ticks++) {
+    const name = run.held === null ? 'press' : run.rival && run.rival.d !== undefined && ticks % 50 === 0 ? 'release' : null;
+    if (name && (name !== 'press' || ticks % 50 === 10)) {
+      touches.push([ticks, name]);
+      run[name]();
+    }
+    run.step();
+  }
+  await ask('/ride', ride(KEYS[0], play(3, 1, 0, 8)));
+  const side = (more) => ask('/ride', { key: KEYS[0], name: [0, 1, 2], rules: RULES, kind: 'side', ride: { id: 'joust', seed: 7, taught: false, touches, ticks, ...more } });
+  assert.equal((await side()).kept, true);
+  assert.equal((await recordAt(ask)).joust, run.gold);
+  for (const bad of [{ id: 'constructor' }, { touches: [[0, 'finish']] }, { touches: [[9, 'press'], [3, 'press']] }, { ticks: 0 }]) assert.equal((await side(bad)).status, 400);
 });

@@ -47,12 +47,19 @@ Two things flow the other way: the picture tells the simulation where solid thin
 | How a screen looks | its file in `src/ui/styles/` |
 | The map and the coach | `src/ui/map-page.js`; fares in `src/data/heroes.js`, rules in `src/sim/progress.js` |
 | Side quests | `src/side-quest.js` runs them and `src/side-games.js` lists them; numbers `src/data/side-quests.js`, rules `src/sim/save-village.js`, `joust.js` and `bucket-brigade.js`, pictures `src/render/village-field.js`, `joust-field.js` and `brigade-field.js` on the shared `field.js` |
+| The Daily | `src/daily.js` is run by `src/side-quest.js`; numbers and order `src/data/dailies.js`, rules `src/sim/course.js`, pictures `src/render/course-field.js` with `course-tower.js`, `course-river.js`, `course-road.js` and `lanterns.js`. `?debug&daily=0` to `4` opens any of them |
 | A song's volume or key | `src/audio/tunes.js` |
 | A sound effect | `src/audio/audio.js` |
+| What sinks, breaks, crumbles or drifts | `src/sim/twists.js`, drawn by `src/render/twisting.js`; numbers `TWIST` |
+| Deeds and the player's level | `src/data/deeds.js`, `src/sim/record.js` |
+| The picture to share | `src/ui/quest-picture.js` |
 | Anything saved | `DEFAULTS` and `clean` in `src/platform/save.js`, with a test |
 
 ## Things that are easy to break
 
+- **Every ride is told again** by the server, and a quest also after the game was closed (`src/sim/replay.js`): quests from
+  their seed, holds and waits, the Daily and side quests from the ticks on which the finger did something.
+  Whatever changes how one goes must follow from those alone.
 - **Order of the styles.** `styles/index.css` loads them in an order that counts: later wins, and `fit.css` (small
   and wide screens) stays last.
 - **Hero models** come from `art/tools/pack_hero.py`, which stores weights for plume, cape and arms. The joints

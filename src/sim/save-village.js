@@ -1,5 +1,5 @@
-// The rules of Save the Village. No screen and no sound, like the rest of src/sim. The leaderboard does not
-// use it, so changing it needs nothing from the server.
+// The rules of Save the Village. No screen and no sound, like the rest of src/sim. The leaderboard
+// tells it again, so deploy the server after a change.
 import { TICK } from '../data/config.js';
 import { VILLAGE } from '../data/side-quests.js';
 import { mulberry32 } from './rng.js';

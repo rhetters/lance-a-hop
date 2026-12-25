@@ -73,6 +73,39 @@
   animation: coin-bump 200ms var(--spring);
 }
 
+/* Where points are counted there is a word in place of the coin. */
+.earned em {
+  display: none;
+  color: #fff6d2;
+  -webkit-text-stroke: 6px #4a240b;
+  paint-order: stroke fill;
+  font-family: var(--name);
+  font-weight: 700;
+  font-style: normal;
+  font-size: 27px;
+  line-height: 0.9;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.on-points .earned {
+  flex-direction: column;
+  gap: 0;
+}
+
+.on-points .earned em {
+  display: block;
+}
+
+.on-points .earned .tok,
+.on-points .purse {
+  display: none;
+}
+
+.on-points #score {
+  margin-top: -6px;
+}
+
 #score {
   display: block;
   color: #ffd84f;
@@ -111,6 +144,22 @@
 
 .hops b {
   font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Until the bell of the Daily. */
+.clock {
+  color: #fff6d2;
+  -webkit-text-stroke: 5px #4a240b;
+  paint-order: stroke fill;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 27px;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.clock.is-late {
+  color: #ff9d6b;
 }
 
 /* The map, next to the shield. */

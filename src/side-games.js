@@ -1,16 +1,18 @@
 // The side quests there are: what each says, how it sounds, and which rules and which field it has.
-import { BRIGADE, JOUST, VILLAGE } from './data/side-quests.js';
+import { BRIGADE, JOUST, SIDE_QUESTS, VILLAGE } from './data/side-quests.js';
 import { HEROES } from './data/heroes.js';
+import { freshSeed } from './sim/rng.js';
 import { createVillageRun } from './sim/save-village.js';
 import { createJoust } from './sim/joust.js';
 import { createBrigade } from './sim/bucket-brigade.js';
 import { VillageField } from './render/village-field.js';
 import { JoustField } from './render/joust-field.js';
 import { BrigadeField } from './render/brigade-field.js';
+import { dailyGame } from './daily.js';
 
 const rivalsOf = (hero) => HEROES.filter((h) => h.id !== hero.id);
 
-export const GAMES = {
+const GAMES = {
   village: {
     line: 'Burning logs are rolling towards the huts. Hold to aim your lance, and let go to throw. Longer streaks pay more.',
     rules: createVillageRun,
@@ -109,3 +111,51 @@ export const GAMES = {
     },
   },
 };
+
+// Writes down what the player does and on which tick, for the leaderboard to tell again.
+function recorded(run, seed, taught) {
+  const touches = [];
+  const told = { seed, taught, touches, ticks: 0 };
+  let inside = false;
+  for (const name of ['press', 'release', 'cancel']) {
+    const act = run[name];
+    run[name] = () => {
+      // A release may drop the finger itself, and will again when it is told.
+      if (inside) return act();
+      touches.push([told.ticks, name]);
+      inside = true;
+      const done = act();
+      inside = false;
+      return done;
+    };
+  }
+  const { step } = run;
+  run.step = () => {
+    told.ticks += 1;
+    step();
+  };
+  run.told = told;
+  return run;
+}
+
+export function gameOf(id) {
+  if (id === 'daily') return dailyGame();
+  const game = { ...GAMES[id], ...SIDE_QUESTS[id] };
+  return {
+    ...game,
+    key: id,
+    kind: 'side',
+    make(store) {
+      const seed = freshSeed();
+      // Only The Joust has a lesson. It is given until it has been learned once.
+      const taught = !!game.lesson && !store.joustLearned;
+      return recorded(game.rules(seed, taught), seed, taught);
+    },
+    keep(run, store) {
+      const best = store[game.best];
+      store[game.best] = Math.max(best, run.gold);
+      return best;
+    },
+    told: (run) => (run.told.ticks ? { id, ...run.told } : null),
+  };
+}

@@ -1,0 +1,54 @@
+// A player's record: the plain counts that deeds and the player's own level are worked out from. The phone keeps one
+// in the save, and the leaderboard's server keeps its own, out of the quests it has told again.
+import { DEEDS, RANK } from '../data/deeds.js';
+import { growth } from './levels.js';
+
+const ADDED = ['grails', 'cleanGrails', 'loneGrails', 'perfects', 'flags', 'runs'];
+const MOST = ['farthest', 'clean', 'streak', 'gold', 'village', 'joust', 'brigade'];
+
+// What the server knows of someone who has not sent anything yet.
+export const emptyTally = () => ({ ...Object.fromEntries([...ADDED, ...MOST].map((k) => [k, 0])), courses: [], xp: {} });
+
+// Adds what came of one quest.
+export function addTo(tally, got) {
+  for (const k of ADDED) tally[k] += got[k] || 0;
+  for (const k of MOST) tally[k] = Math.max(tally[k], got[k] || 0);
+  for (const [id, xp] of Object.entries(got.xp || {})) tally.xp[id] = (tally.xp[id] || 0) + xp;
+  if (got.course && !tally.courses.includes(got.course)) tally.courses.push(got.course);
+  return tally;
+}
+
+function withLevels({ xp, courses, ...counts }, ids) {
+  const levels = ids.map((id) => growth(xp[id]).level);
+  return { ...counts, courses: courses.length, topLevel: Math.max(1, ...levels), levels: levels.reduce((sum, n) => sum + n - 1, 0) };
+}
+
+export const recordOfTally = (tally) => withLevels(tally, Object.keys(tally.xp));
+
+// The player's own, with what only their phone knows.
+export function recordOf(save) {
+  const { farthest, clean, grails, cleanGrails, loneGrails, perfects, flags, runs, courses, xp, tier, recruited } = save;
+  return {
+    ...withLevels({
+      farthest, clean, grails, cleanGrails, loneGrails, perfects, flags, runs, courses, xp, streak: save.topStreak, gold: save.best,
+      village: save.villageBest, joust: save.joustBest, brigade: save.brigadeBest,
+    }, recruited),
+    tier, people: recruited.length,
+  };
+}
+
+export const deedsDone = (record) => DEEDS.filter((d) => record[d.count] >= d.goal);
+
+// The player's own level, and how far it is to the next, from 0 to 1.
+export function standing(record) {
+  const points = deedsDone(record).reduce((sum, d) => sum + (d.points || 0), 0) + record.levels * RANK.hero;
+  let level = 1;
+  let left = points;
+  let need = RANK.first;
+  while (left >= need) {
+    left -= need;
+    need += RANK.more;
+    level += 1;
+  }
+  return { level, u: left / need, points };
+}

@@ -25,6 +25,9 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
   and ends the streak.
 - A press cut off by the phone (a call, a system gesture) is dropped without a hop.
 - Leaving the app pauses the game. It comes back with the hero standing, never in mid-air.
+- **A quest cut short** by the phone closing the game waits. The next time, a sheet over the menu offers Ride on or End, and
+  the quest goes on with its gold, streak and party as they were. It is told again from its holds, as on the leaderboard.
+  After an update that changes the rules it only pays its gold. Menu on the pause sheet still ends a quest.
 
 ## The road
 
@@ -66,7 +69,7 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 `GROWTH` in `src/data/heroes.js`, `src/sim/levels.js`.
 
 - Every hero has a level. A good landing teaches 1, a perfect one 2, to whoever made it. The first level comes within a
-  first run, and each one after takes a little more. Side quests teach nothing.
+  first run, and each one after takes a little more. The Daily teaches the same, side quests nothing.
 - **Levels change nothing about play**, so a grown hero has no edge on the leaderboard. They make the coach cheaper:
   1% off for every level in the party, those who ride added up, until it is free (`coachOff` in `src/sim/progress.js`).
 - A new level is a shaft of light, gold rings and a run up the lute, over in a second and never in front of the next platform.
@@ -90,6 +93,32 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 - The first recruits join by themselves. Later ones ask whose place to take.
 - **A smaller party** is a boast. Remove on the People page sends someone home, down to one, and the party then stays
   that small: nobody joins it by themselves until the player adds them. The leaderboard shows who rode.
+
+## The Daily
+
+`src/data/dailies.js` for every number, `src/sim/course.js` for the rules.
+
+A short course for one hero, the leader of the party, to train for the road. Its button, the owner's painting "Daily Challenge", stands
+on the quest map and is locked until a quest has been ridden. A red 1 on it, and on Quest on the menu, tells of a new course until it is
+looked at. The first time, the panel tells how it works.
+
+- **A new course every 3 days**, at midnight UTC, the same for everyone. Five take turns, and each is laid out anew when its turn comes:
+  - **The Tower.** The hero stays in one place, facing left, while the tower turns and sinks to bring the next step round. The land far below looks smaller and smaller.
+  - **Log Run.** Over a wide river on logs that drift past. The hero looks to where the next log will be, and from when the finger is down stays with that one log.
+  - **Lantern Path.** A path through the woods. All the lanterns go out and come on as one, dark for longer the farther one gets.
+    Then all is black but the hero.
+    They burn steadily until the first hop.
+  - **The Targets.** Archers' targets, each smaller than the last.
+  - **Beat the Bell.** 50 seconds to reach the end. Every perfect landing makes the hero brace 5% faster, up to twice as fast.
+    A fall only costs time.
+- 40 platforms, under a minute. One fall ends the try, except before the bell. Try as often as you like: the best one counts,
+  on a leaderboard page of its own.
+- It pays no gold, which would be won too fast here and make side quests pointless. It counts a score instead, by the road's own numbers, with
+  50 more for reaching the end, and before the bell 2 for each second left. XP is the road's own. Trumpets tell of a perfect landing in
+  place of coins: one, then two, up to five for each in a row.
+  Nothing is doubled, and nothing is lost by missing a course.
+- Simulated, a steady hand (a hold off by 45 ms) finishes nearly always and scores 130 to 310, a shaky one (60 ms) finishes the
+  Targets and the Log Run in 55, and beats the bell in 45 of 100 tries. Simulated players, not real ones: watch the testers.
 
 ## Side quests
 
@@ -136,6 +165,14 @@ Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, He
 - Where one ends and the next begins is a place: a river bank, a moat, a cliff edge. Never a fade.
 - The Mine is dark but for a light about the hero, which always reaches the next platform. Snow falls on the
   Mountain; its gusts are only for show. Weather never moves the hero.
+- **Four later stages play differently** (`TWIST`, `src/sim/twists.js`). The hop is never changed, only the platforms, and
+  the first three of a stage are always calm. The first time, a ribbon says what happens.
+  - Marsh: platforms sink while the hero stands, and go under in 4 seconds.
+  - Mountain: about half the platforms are cracked ice, which breaks after 2.2 seconds.
+  - Cinder Keep: the road falls away behind. The hero has at most 5 seconds of lead, and each landing wins back 1.4.
+  - Heavens: about every other cloud drifts to and fro, never two in a row or out of reach, and stops when the hero jumps.
+  - Whoever goes down with a platform has fallen as usual, and it is whole again for the next of the party.
+  - Simulated: a good player still always finds the Grail, a middling one in 78 of 100 quests instead of 94. Watch the testers.
 - Scenery never stands in front of the top of a platform, and no gateway post crosses a hop.
 - A ribbon names each stage as the hero comes to it. The map, beside the pause shield, shows the way so far;
   stages not yet reached show only a number. Setting foot in a stage for the first time puts a red count on the map,
@@ -184,7 +221,10 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
   Pause and the map stay at the top left. The map is the coach's here, and its red count tells of a new stage. Menu has a red
   count while a new side quest has not been looked at.
-- **Settings**: Volume (everything), Music (songs only), Motion, Reset progress with a confirm. Motion set to
+- **Share**, at the end of a run and at the Grail, makes a picture of the party, the gold and the stage, and hands it to the
+  phone's own share sheet.
+- **Buzz**: the phone buzzes lightly on a landing, more on a perfect one, longest on a fall. Android only on the web.
+- **Settings**: Volume (everything), Music (songs only), Motion, Buzz (only where the phone can), Reset progress with a confirm. Motion set to
   Less stills sway, shake and gusts.
 - **The coach.** Quest on the menu opens the map, with the free first stage picked and Begin under it. A red sash over the map's empty corner reads The Quest for the Holy Grail. From there a quest begins at any stage the player has once reached, for gold from the purse
   (never farther, however rich: the rest are locked on the map; `FARES` in `src/data/heroes.js`): River 100, Fields 300, and dearer from there to 5,500 for the Heavens. It gives gold
@@ -194,8 +234,20 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
 - **Hear ye**, the parchment pinned to the Side Quests plank on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
-  tidings (what is new, in the owner's words) and the player's own deeds, the **Leaderboard** (this week and all time, by most gold in one quest), whose tab has a red 1 until it is first opened and
+  tidings (what is new, in the owner's words), the **Deeds**, the **Leaderboard** (the Daily, this week and all time, by most gold in one go), whose tab has a red 1 until it is first opened and
   whose Choose a name has one until there is a name, and a page for a **gift** to the maker.
+
+## Deeds and the player's level
+
+`src/data/deeds.js`, `src/sim/record.js`.
+
+- Thirty-two deeds. Those done on the road, at the Daily and at side quests are worth 5 to 80 points by how hard they are. The four about Camelot and
+  its people have a small house instead of a number: only the player's phone knows of them, so they give no points. A ribbon tells of a new one, and the Deeds page lists them all
+  with how far along the others are.
+- The **player's level** comes from those points and 2 for every level gained by any hero. It is only for show and changes no play.
+- On the leaderboard it is worked out by the server from what was really ridden (`leaderboard.md`), so nobody can make one up. It
+  can be lower than the player's own, which also knows of quests from before they took a name. It stands on a gold shield by the party. A touch on the line shows that player's counts and deeds.
+- Older saves are given what they have earned at once, as a red count, without a ribbon for each.
 
 ## Looks
 
@@ -227,5 +279,5 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 ## Not in the game
 
-No ads, no energy or daily timers, no chests, nothing sold that changes play. A gift to the maker gives nothing but
+No ads, no energy, no timers to wait for, no rewards for coming back every day, no chests, nothing sold that changes play. A gift to the maker gives nothing but
 thanks. Players never type anything others can see.
