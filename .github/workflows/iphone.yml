@@ -21,20 +21,21 @@ jobs:
     env:
       OUT: ${{ github.workspace }}/try-out
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          # Capacitor's tool asks for 24.
+          node-version: 24
           cache: npm
       - name: Put the game into the project
         run: |
+          set -o pipefail
           mkdir -p "$OUT"
-          npm ci
-          npm run ios
+          (npm ci && npm run ios) 2>&1 | tee prepare.txt
       - name: Build it as for a real iPhone, unsigned
         run: |
           set -o pipefail
-          xcodebuild -version | tee "$OUT/report.txt"
+          xcodebuild -version | tee -a "$OUT/report.txt"
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
             -derivedDataPath build/real CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build-real.txt | grep -E 'error:|warning: .*(App/|deprecat)|BUILD' | tail -40 | tee -a "$OUT/report.txt"
           du -sh build/real/Build/Products/Release-iphoneos/App.app | awk '{print "App size " $1}' | tee -a "$OUT/report.txt"
@@ -75,6 +76,7 @@ jobs:
       - name: Report
         if: always()
         run: |
+          tail -40 prepare.txt > "$OUT/prepare.txt" 2>/dev/null || true
           tail -60 console.txt > "$OUT/console.txt" 2>/dev/null || true
           grep -hE 'error' build-real.txt build-virtual.txt 2>/dev/null | head -30 > "$OUT/errors.txt" || true
           echo "From ${GITHUB_SHA}: ${{ job.status }}" >> "$OUT/report.txt"
