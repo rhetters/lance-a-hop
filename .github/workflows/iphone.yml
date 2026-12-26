@@ -1,5 +1,5 @@
 # Builds the iPhone app on GitHub's Mac and tries it on a virtual iPhone. It is not sent to Apple from here. What came of it, with
-# pictures, goes to the branch `iphone-try`, which holds nothing but the last try. See docs/phone-apps.md.
+# pictures, goes to the branches `iphone-try-...`, one for each kind of Mac, which hold nothing but the last try. See docs/phone-apps.md.
 name: iPhone app
 
 on:
@@ -16,7 +16,12 @@ concurrency:
 
 jobs:
   try:
-    runs-on: macos-26
+    # GitHub is often short of one kind of Mac, so both are asked.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     env:
       OUT: ${{ github.workspace }}/try-out
@@ -81,7 +86,7 @@ jobs:
           grep -hE 'error' build-real.txt build-virtual.txt 2>/dev/null | head -30 > "$OUT/errors.txt" || true
           echo "From ${GITHUB_SHA}: ${{ job.status }}" >> "$OUT/report.txt"
           cd "$OUT"
-          git init -q -b iphone-try
+          git init -q -b try
           git add -A
           git -c user.name=robot -c user.email=robot@users.noreply.github.com commit -qm "The last try of the iPhone app"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" iphone-try
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "try:iphone-try-${{ matrix.mac }}"
