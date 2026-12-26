@@ -1161,6 +1161,7 @@ if (DEBUG) window.lah = { sim, view, store, get side() { return side; } };
 findRoad();
 openDoor();
 sendRides();
+shop.settle();
 drainEvents();
 requestAnimationFrame((t) => {
   last = t;

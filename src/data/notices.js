@@ -12,6 +12,10 @@ export const GIFT = 'This game is free, and awesome! If you enjoy it, you can le
 // What Pay says until there is a way to pay.
 export const GIFT_LATER = "Yeah.. this isn't implemented yet, but you have a good heart. Thank you!";
 
-// What a tip to the maker is called, from the least to the most. The owner's prices are $1, $4 and
+// What it says when the store takes its time with a payment, and when it cannot be reached.
+export const GIFT_SLOW = 'Your gift is on its way. Thank you!';
+export const GIFT_AWAY = 'The store cannot be reached. Try again soon.';
+
+// What a tip to the maker is called, from the least to the most. The `id` is its name in both stores, and never changes. The owner's prices are $1, $4 and
 // $8; they are entered in the stores, which turn them into each country's money.
-export const TIPS = [{ name: 'A crust', art: 'crust' }, { name: 'A pie', art: 'pie' }, { name: 'A feast', art: 'feast' }];
+export const TIPS = [{ id: 'gift_crust', name: 'A crust', art: 'crust' }, { id: 'gift_pie', name: 'A pie', art: 'pie' }, { id: 'gift_feast', name: 'A feast', art: 'feast' }];

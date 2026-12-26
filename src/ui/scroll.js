@@ -1,5 +1,5 @@
 // The Hear ye scroll on the menu: tidings, achievements, the leaderboard, and gifts for the maker.
-import { GIFT, GIFT_LATER, TIDINGS, TIPS } from '../data/notices.js';
+import { GIFT, GIFT_AWAY, GIFT_LATER, GIFT_SLOW, TIDINGS, TIPS } from '../data/notices.js';
 import { nameOf, pickName } from '../data/names.js';
 import { DEEDS } from '../data/deeds.js';
 import { WORLDS } from '../data/worlds.js';
@@ -214,9 +214,10 @@ export function createScroll(el, handlers, isCalm) {
     let picked = 0;
     const pay = leaf('Pay', async () => {
       pay.disabled = true;
-      const given = model.shop.closed || (await model.shop.give(picked));
+      const how = model.shop.closed ? 'given' : await model.shop.give(picked);
       pay.disabled = false;
-      if (!given || mine !== turn) return;
+      if (how === 'kept' || mine !== turn) return;
+      if (how !== 'given') return void (word.textContent = how === 'later' ? GIFT_SLOW : GIFT_AWAY);
       handlers.onGift(true);
       // The shorter words take up as much room, so that nothing moves.
       word.style.minHeight = `${word.offsetHeight}px`;
@@ -231,6 +232,11 @@ export function createScroll(el, handlers, isCalm) {
     const mine = turn;
     const prices = await model.shop.prices();
     if (mine !== turn) return;
+    if (!prices) {
+      pay.remove();
+      word.textContent = GIFT_AWAY;
+      return;
+    }
     const pick = (n) => {
       if (n === TIPS.length - 1) shower(pay, 34);
       picked = n;
