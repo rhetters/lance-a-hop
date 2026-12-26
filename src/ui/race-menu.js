@@ -5,7 +5,7 @@ import { picture } from './parts.js';
 
 const $ = (id) => document.getElementById(id);
 
-const PICTURES = { race: 'side-joust', tower: 'b-tower', logs: 'o-log', lantern: 'm-mooring', targets: 'daily-challenge' };
+const PICTURES = { race: 'side-joust', tower: 'b-tower', logs: 'o-log', lantern: 'm-mooring', targets: 'target' };
 
 export function createRaceMenu({ show, sheetMode, map }) {
   // `pick` is told what was chosen, and `back` that nothing was.

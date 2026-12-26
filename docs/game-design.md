@@ -130,7 +130,7 @@ looked at. The first time, the panel tells how it works.
   - **Lantern Path.** A path through the woods. All the lanterns go out and come on as one, dark for longer the farther one gets.
     All is black but the hero and, while they burn, the ground about each lantern.
     They burn steadily until the first hop. So that nobody waits for the light before every hop, each second under 100 is worth 1 point at the end.
-  - **The Targets.** Four targets slide from side to side on rails, and the farther one is, the smaller, faster and richer: from 4 points
+  - **The Targets.** The owner's painting of a target on a stand. Four of them slide upright from side to side on rails, and the farther one is, the smaller, faster and richer: from 4 points
     for the gold of the nearest to 12 for that of the farthest. The aim goes straight out and back while the finger is down, and letting go
     throws the hero's own weapon. The try is over at 100 points or after two minutes, so what counts is how fast one gets there.
   - **Horse Race.** The track of the races among friends, with the same speed that knows no end. Each second under 60 is worth 3 points.
@@ -143,7 +143,7 @@ looked at. The first time, the panel tells how it works.
   place of coins: one, then two, up to five for each in a row.
   Nothing is doubled, and nothing is lost by missing a course.
 - Simulated, a steady hand (a hold off by 45 ms) finishes nearly always and scores 130 to 400, a shaky one (60 ms) finishes the
-  Log Run in 55 of 100 tries. At The Targets, throwing only at the farthest takes 20 to 30 seconds, only at the nearest nearly the whole time. Simulated players, not real ones: watch the testers.
+  Log Run in 55 of 100 tries. At The Targets, throwing only at the farthest takes a sure hand 20 seconds and a steady one 20 to 40, only at the nearest 80. Simulated players, not real ones: watch the testers.
 
 ## Side quests
 

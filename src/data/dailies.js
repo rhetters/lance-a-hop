@@ -43,19 +43,21 @@ export const RANGE = {
   lanes: [-0.9, 0.9, -2.7, 2.7],
   // How far to either side a target slides, rim included.
   wide: 4.5,
-  // Each track: how far up it is, how large and how fast its target, and points for the gold, the red and the rest.
+  // Each track: how far up the aim must go for the middle of its target, how large the painted rings are and how fast it
+  // slides, and points for the gold, the red and the rest. No board hides the rings of the one behind it.
   tracks: [
-    { d: 8, r: 1.45, pace: 2.4, worth: [4, 3, 2] },
-    { d: 12.5, r: 1.2, pace: 2.6, worth: [6, 4, 3] },
-    { d: 17, r: 0.98, pace: 2.9, worth: [9, 6, 4] },
-    { d: 21.5, r: 0.8, pace: 3.2, worth: [12, 8, 5] },
+    { d: 8, r: 1.05, pace: 2.4, worth: [4, 3, 2] },
+    { d: 12.5, r: 0.88, pace: 2.6, worth: [6, 4, 3] },
+    { d: 16.25, r: 0.72, pace: 2.9, worth: [9, 6, 4] },
+    { d: 19.3, r: 0.58, pace: 3.2, worth: [12, 8, 5] },
   ],
-  // Where the gold and the red end, as a share of the target.
-  rings: [0.34, 0.66, 1],
-  // How much a throw that is too long or too short counts, next to one that is off to the side.
-  slack: 0.5,
+  // Where the gold and the red end on the painted board, as a share of the rings.
+  rings: [0.33, 0.55, 1],
+  // How much of a way up the field is seen on the screen: the sine of the camera's pitch. The boards stand upright, so a
+  // throw counts where it is seen to strike.
+  slack: 0.574,
   // The longest throw, and the seconds the aim takes to get there. Held on, it comes back as fast.
-  far: 20.6,
+  far: 19,
   reach: 1.4,
   // Seconds in the air: always, and as much more for the longest throw. Then seconds until the next weapon is in hand.
   flight: [0.1, 0.22],

@@ -5,7 +5,7 @@ import { WORLDS } from './worlds.js';
 
 export const RACE = {
   // Goes up whenever a change would make a course or a hop come out differently, so that all in a race have the same game.
-  rules: 3,
+  rules: 4,
   most: 4,
   // Seconds from Begin until they are off.
   count: 4,

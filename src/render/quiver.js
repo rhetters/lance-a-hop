@@ -4,6 +4,8 @@ import { UP, put } from './field.js';
 import { weaponFor } from './weapons.js';
 
 const SIZE = KNIGHT_SCALE * 1.15;
+// Into the ground, a little to the side.
+const DOWN = put(new THREE.Vector3(), 0.45, -1, -0.1).normalize();
 
 // A hero's own weapon, as often as it can be in the air or stuck in something at once.
 export class Quiver {
@@ -65,9 +67,9 @@ export class Quiver {
     this.pose(this.at, this.next);
   }
 
-  // Leaves one where it came down for so many seconds. `spot` may go on moving.
-  stick(spot, left) {
-    this.stuck.push({ spot, left });
+  // Leaves one where it came down for so many seconds. `spot` may go on moving, and `dir` is the way it points.
+  stick(spot, left, dir = DOWN) {
+    this.stuck.push({ spot, left, dir });
     if (this.stuck.length > this.count) this.stuck.shift();
   }
 
@@ -77,7 +79,7 @@ export class Quiver {
     for (const s of this.stuck) {
       this.at.copy(s.spot);
       this.at.y -= Math.max(0, 0.25 - s.left) * 6;
-      this.pose(this.at, put(this.next, 0.45, -1, -0.1).normalize());
+      this.pose(this.at, s.dir);
     }
   }
 }

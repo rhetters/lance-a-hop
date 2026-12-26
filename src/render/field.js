@@ -162,7 +162,7 @@ export class Field {
     for (let i = 0; i < DOTS; i++) {
       const u = (i + 1) * 1.15 + 0.2;
       const shown = u < long - 1.1;
-      put(this.v, side + ((x - side) * u) / Math.max(0.1, long), shown ? 0.04 : -5, stand + ((d - stand) * u) / Math.max(0.1, long));
+      put(this.v, side + ((x - side) * u) / Math.max(0.1, long), shown ? 0.04 : -60, stand + ((d - stand) * u) / Math.max(0.1, long));
       this.dots.setMatrixAt(i, this.m.makeTranslation(this.v));
     }
     this.dots.instanceMatrix.needsUpdate = true;

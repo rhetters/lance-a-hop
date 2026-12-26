@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { JUMP } from '../src/data/config.js';
+import { CAMERA, JUMP } from '../src/data/config.js';
 import { COURSE, COURSES, DAILY, RANGE } from '../src/data/dailies.js';
 import { closesAt, courseOf, createCourse, seedOf, turnOf } from '../src/sim/course.js';
 import { replayCourse } from '../src/sim/replay.js';
@@ -123,6 +123,9 @@ test('the farthest target is the smallest and pays the most, and every one of th
     for (const x of lanes) assert.ok(xs.some((at) => Math.abs(at - x) < 0.1), `${k} ${x}`);
   });
   assert.ok(tracks.at(-1).d < RANGE.stand + RANGE.far);
+  // As seen on the screen: no board reaches up to the rings of the one behind it.
+  assert.ok(Math.abs(RANGE.slack - Math.sin((CAMERA.pitchDeg * Math.PI) / 180)) < 0.001);
+  tracks.slice(1).forEach((t, i) => assert.ok((t.d - tracks[i].d) * RANGE.slack > tracks[i].r * 1.6 + t.r));
 });
 
 test('when the time is up at The Targets the points so far are kept', () => {

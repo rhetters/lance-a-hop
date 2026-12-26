@@ -3,44 +3,12 @@ import { SCENE } from '../data/config.js';
 import { put } from './field.js';
 import { Lanterns, layPath } from './lanterns.js';
 import { paintedPlatform, texture } from './painted.js';
-import { art } from '../assets/art.js';
 
-// The Lantern Path, which stands along a road, and the target that the range has too.
+// The Lantern Path, which stands along a road.
 const SHOWN = 16;
 export const ROAD = {
   lantern: { ground: 'g-forest', sheets: [[4, 'mossStump'], [4, 'fallenTrunk']], sides: [['o-fir', 2.3], ['o-oak', 2.7], ['o-fir', 2], ['o-fern', 1], ['o-toadstools', 0.8]], near: 2.2, tries: 16 },
 };
-
-// An archer's target on a drum of straw. Its rings are those of RANGE in dailies.js, and the gold in the middle is a bullseye.
-export function targetMaterial() {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 512;
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  const straw = new Image();
-  straw.onload = () => {
-    const g = c.getContext('2d');
-    g.drawImage(straw, 0, 0);
-    for (const [r, colour] of [[1, '#4a2a12'], [0.96, '#f6ecd6'], [0.83, '#3f8fc4'], [0.66, '#d63a2a'], [0.36, '#5a2a08'], [0.34, '#ffd23f']]) {
-      g.fillStyle = colour;
-      g.beginPath();
-      g.arc(256, 256, 254 * r, 0, Math.PI * 2);
-      g.fill();
-    }
-    // Straw shows through the paint.
-    g.strokeStyle = 'rgba(70, 40, 10, 0.1)';
-    g.lineWidth = 2;
-    for (let r = 12; r < 246; r += 11) {
-      g.beginPath();
-      g.arc(256, 256, r, 0, Math.PI * 2);
-      g.stroke();
-    }
-    map.needsUpdate = true;
-  };
-  straw.src = art('fields-bushel');
-  return new THREE.MeshBasicMaterial({ map, vertexColors: true });
-}
 
 export function dressRoad(field, run, rng, look) {
   const ground = texture(look.ground);
