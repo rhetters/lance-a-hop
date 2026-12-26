@@ -39,7 +39,7 @@ src/audio/            effects, songs
 src/platform/         the device: input, saving, leaving and returning, offline
 src/assets/           what ships: art, models, fonts, sounds, music
 server/               the leaderboard's server
-android/              the Android app around the game (docs/phone-apps.md)
+android/, ios/        the store apps around the game (docs/phone-apps.md)
 public/               app icons and the web manifest
 art/                  what does NOT ship: paintings and models as delivered, and tools/ that turn them into src/assets
 tests/                unit tests

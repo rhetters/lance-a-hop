@@ -11,7 +11,8 @@ game is being built, and closes once the apps are out. The owner said to start o
    Not yet tried with a real store: that needs the developer accounts. In each store make three one-time products that can be bought
    again, called `gift_crust` ($1), `gift_pie` ($4) and `gift_feast` ($8). Until all three are there, the page says that the store cannot be reached.
 3. **The store apps**, by wrapping this same game with Capacitor. The Android app runs on a virtual phone. Still to do for it: the gifts tried for real, the page
-   behind friends' links, a signing key, and a try on a real phone. The owner wants the iPhone app out first (2026-12-26); it is not begun.
+   behind friends' links, a signing key, and a try on a real phone. The owner wants the iPhone app out first (2026-12-26); it runs on a virtual iPhone. Still to do for it: his Apple account, signing,
+   TestFlight, the gifts and the links tried for real.
 4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.
 
 ## The Android app
@@ -26,6 +27,18 @@ phone `hop` in `android-avd`).
 
 The game fills the screen. On a phone whose web view is older than version 140, a plain strip stays beside the camera hole.
 
+## The iPhone app
+
+`ios/` is the project. It cannot be built on Windows, so GitHub's Mac does it (`.github/workflows/iphone.yml`), free for a public repo:
+
+1. Push to the branch `iphone`: `git push -f origin HEAD:iphone`. Nothing of it goes live, and nothing is sent to Apple.
+2. It builds the app as for a real phone, unsigned, and once more for a virtual one, where `ios/try/robot.js` plays it.
+3. The report and the pictures come back on the branch `iphone-try`. `gh` and a login are not needed for that.
+
+Often GitHub has no Mac free and gives up after 15 minutes; then push again. The virtual phone has no graphics chip and draws a few frames a
+second: it shows whether things work, not how they feel. `npm run ios` stops on Windows at a link it may not make; the Mac does that part.
+The app is for iPhones only; an iPad runs it in a frame. `PrivacyInfo.xcprivacy` must agree with `server/pages/privacy.html`.
+
 ## One game, two stores
 
 The iPhone app, the Android app and, until they are out, the testers' website run the same `dist/`. Do not copy the game or fork it for a
@@ -36,11 +49,11 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Saving (`save.js`) | `localStorage` | Done: `keep.js` has a second copy in native storage, which comes back if the first is gone |
 | Leaving and returning (`app.js`) | `visibilitychange`, `pagehide` | The same, checked on real phones |
 | Offline (`app.js`) | Service worker | Done: the app carries its files, and `keepOffline` does nothing there |
-| Silent switch (`app.js`) | `navigator.audioSession` | Check on an iPhone |
+| Silent switch (`app.js`) | `navigator.audioSession` | The app sets it; listen on a real iPhone |
 | Back button (`app.js`, `ui/back.js`) | None | Done: closes a sheet, then the page, pauses a ride, then leaves |
-| Upright only | Asked for in the manifest | Set for Android. The iPhone project still needs it |
+| Upright only | Asked for in the manifest | Done in both projects |
 | Tips (`tips.js`) | Pay only says that it is not ready yet | Done in the game. The products have to be made in each store |
-| Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Android the same. iPhones have taps of their own, not tried yet |
+| Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Android the same. iPhones have taps of their own, which answer; to be felt on a real one |
 | Sharing a picture (`share.js`) | `navigator.share`, or a download | Done: Capacitor's share sheet |
 | Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. The page is online (`server/pages/join.html`). **Still missing:** the signing key's fingerprint in `server/pages/.well-known/assetlinks.json`, and for the iPhone an `apple-app-site-association` beside it and a button to the App Store on the page |
 | Being told of a race | Only seen while the game is open | Later, if wanted: a push message. It needs the player's leave and a service that sends it |
@@ -57,7 +70,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 - **Size.** The build is about 36 MB, 25 of it songs, at 128 kbit/s and in full length. No song may be cut. The originals at 256 are on the owner's PC in `lance-a-hop-backups` and in the repo's history. On the web
   songs stream; in an app they come along, and so play offline.
 - **Native folders.** Capacitor makes `ios/` and `android/` at the root. Keep them in the repo, without build output.
-  An iPhone build needs a Mac. GitHub lends one (`macos-26`), free for a public repo like this. Not tried yet.
+  Once the repo is private, GitHub's Mac costs minutes of the owner's plan.
 - **Accounts.** Apple charges yearly and Google once. The owner opens both accounts and holds the passwords and
   signing keys. Keys never go in this repo.
 - **What Google asks of a personal account** (read on 2026-12-26). $25 once, proof of who the owner is, and a real Android phone with Android 10 or
