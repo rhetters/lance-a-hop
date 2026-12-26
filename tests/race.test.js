@@ -180,7 +180,7 @@ function together(kind, seed, late) {
 test("on every course and stage a friend's hero does what they did on their own phone, falls and all", () => {
   let gave = 0;
   let fell = 0;
-  for (const { id, last } of [RACE_ON.horses, ...RACE_ON.dailies, ...RACE_ON.stages]) {
+  for (const { id, last } of [...RACE_ON.dailies, ...RACE_ON.stages]) {
     for (const [seed, late] of [[1, 5], [2, 30]]) {
       const { run, rival, seen } = together(id, seed, late);
       assert.ok(run.finished && rival.run.finished, `${id}: a fall does not end it`);
@@ -196,7 +196,7 @@ test("on every course and stage a friend's hero does what they did on their own 
 });
 
 test('a friend whose hops were lost is put where they are', () => {
-  for (const { id } of [RACE_ON.horses, RACE_ON.dailies[1], RACE_ON.stages[5]]) {
+  for (const { id } of [RACE_ON.dailies[0], RACE_ON.dailies[2], RACE_ON.stages[5]]) {
     const rival = createRival(id, 7);
     rival.hear(0, [0.4, 0, 30, 6, 0]);
     rival.hear(5, [0.4, 12, 500, 476, 0]);

@@ -17,10 +17,10 @@ export const RACE = {
   idle: 15 * 60,
 };
 
-// What friends can do together, by the word that the game and the server know it by: the quest, the horses, each course of
-// the Daily, and each stage of the map. `last` is how many platforms, or carrots, come after the first.
+// What friends can do together, by the word that the game and the server know it by: the quest, each course of the
+// Daily, and each stage of the map. `last` is how many platforms, or carrots, come after the first.
 const HORSES = {
-  id: 'race', name: 'Horses', step: 'Carrot', last: DAILY.last,
+  id: 'race', name: 'Horse Race', how: 'Carrots down a track', step: 'Carrot', last: DAILY.last,
   line: 'First to the last carrot wins. Every good landing makes your horse faster.',
 };
 
@@ -35,10 +35,10 @@ export const MOST_FREE = CONTINUE.prices.length;
 // What makes each course what it is, in a few words for the menu.
 const HOW = { tower: 'Hop up round the wall', logs: 'Logs that drift past', lantern: 'The lights go out', targets: `First to ${RANGE.goal} points` };
 
-// The horses are a Daily too, and have a place of their own in the menu.
-const dailies = COURSES.filter(({ id }) => id !== HORSES.id).map(({ id, name }) => (id === 'targets'
+// The horses stand on top.
+const dailies = [HORSES, ...COURSES.filter(({ id }) => id !== HORSES.id).map(({ id, name }) => (id === 'targets'
   ? { id, name, how: HOW[id], step: 'Points', last: RANGE.goal, line: `First to ${RANGE.goal} points wins. The far targets are worth the most.` }
-  : { id, name, how: HOW[id], step: 'Platform', last: DAILY.last, line: 'First to the end wins. A fall only costs time.' }));
+  : { id, name, how: HOW[id], step: 'Platform', last: DAILY.last, line: 'First to the end wins. A fall only costs time.' }))];
 
 const stages = WORLDS.map(({ name }, stage) => {
   const next = WORLDS[stage + 1];
@@ -49,7 +49,7 @@ const stages = WORLDS.map(({ name }, stage) => {
   };
 });
 
-export const RACE_ON = { quest: TOGETHER, horses: HORSES, dailies, stages };
-const ALL = new Map([TOGETHER, HORSES, ...dailies, ...stages].map((k) => [k.id, k]));
+export const RACE_ON = { quest: TOGETHER, dailies, stages };
+const ALL = new Map([TOGETHER, ...dailies, ...stages].map((k) => [k.id, k]));
 export const isRaceKind = (id) => ALL.has(id);
 export const raceKind = (id) => ALL.get(id) || HORSES;

@@ -6,8 +6,8 @@ nobody has to leave for it. Whoever leads begins.
 
 | | Course | Song |
 |---|---|---|
-| Horses | Carrots down a tournament track, on hobby horses. Nobody falls: beside a carrot the horse stumbles | The town's |
-| Dailies | The other four, whichever is the Daily now | The side quests' |
+| Dailies: Horse Race | Carrots down a tournament track, on hobby horses. Nobody falls: beside a carrot the horse stumbles | The town's |
+| Dailies: the other four | Each of them, whichever is the Daily now | The side quests' |
 | Map | Any of the ten stages, from its start to the next one | That stage's |
 | The Quest | The whole road, from the first stage | The quest's |
 
@@ -86,7 +86,7 @@ they cost nothing while nobody does anything.
 | `src/render/villagers.js` | The crowd, drawn and moved as one mesh |
 | `src/render/course-field.js`, `src/render/stage-field.js` | The picture of a course, and of a stage, with the friends in it |
 | `src/sim/range.js`, `src/render/range-field.js` | The Targets, and their picture |
-| `src/ui/race-menu.js` | Race or Quest, then Horses, Dailies or Map |
+| `src/ui/race-menu.js` | Race or Quest, then Dailies or Map |
 | `src/ui/race-panel.js`, `src/ui/styles/race.css` | The panel, the faces on the line at the top, the names and the count |
 | `tests/together.test.js` | Whole quests on several phones, with late news, broken lines and friends who leave |
 | `tests/race.test.js` | Whole races with several players, broken lines, sleep and strangers, and every course ridden beside a friend |

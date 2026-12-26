@@ -1,11 +1,11 @@
-// What friends do together: the quest, or a race on horses, a course of the Daily, or a stage of the map, which opens the
-// painted map itself.
+// What friends do together: the quest, or a race on a course of the Daily or on a stage of the map, which opens the painted
+// map itself.
 import { RACE_ON } from '../data/race.js';
 import { picture } from './parts.js';
 
 const $ = (id) => document.getElementById(id);
 
-const PICTURES = { tower: 'b-tower', logs: 'o-log', lantern: 'm-mooring', targets: 'daily-challenge' };
+const PICTURES = { race: 'side-joust', tower: 'b-tower', logs: 'o-log', lantern: 'm-mooring', targets: 'daily-challenge' };
 
 export function createRaceMenu({ show, sheetMode, map }) {
   // `pick` is told what was chosen, and `back` that nothing was.
@@ -57,8 +57,7 @@ export function createRaceMenu({ show, sheetMode, map }) {
 
   function races() {
     fill('Race', [
-      option('side-joust', 'Horses', 'Carrots on a tournament track', () => choose(RACE_ON.horses.id)),
-      option('daily-challenge', 'Dailies', 'Any of the other courses', dailies),
+      option('daily-challenge', 'Dailies', 'Horses, targets and more', dailies),
       option('map', 'Map', 'Any of the ten stages', stages),
     ], first);
   }

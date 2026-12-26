@@ -98,10 +98,10 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 
 ## Races
 
-Two to four friends race at the same time: on **Horses**, on any of the four other **Dailies**, or on any
+Two to four friends race at the same time: on any of the five **Dailies**, or on any
 of the ten stages on the **Map**, also those a player has not reached. On the courses and stages a fall costs only time.
 
-**Horses** is down a tournament track, on hobby horses, between stands of cheering villagers.
+The **Horse Race** is down a tournament track, on hobby horses, between stands of cheering villagers.
 Carrots lie on the sand, 40 of them, new for every race and the same for everyone in it. They go any way but back, near or
 far, some in a row the same way before it turns. Nothing marks where a landing counts, and each player eats their own.
 
