@@ -21,12 +21,11 @@ export async function sharePicture(canvas, name, text) {
 }
 
 // The code comes after a #, which no server is told of.
-const INVITE = /^#friend=(\w{6})$/;
+const LINK = /^#(friend|race)=(\w{6})$/;
 
-// Hands an invitation to the phone's own share sheet, or copies it where there is none. Says which, or false for neither.
-export async function shareInvite(code) {
-  const url = `${window.location.origin}${window.location.pathname}#friend=${code}`;
-  const text = `Be my friend in Lance-a-Hop. Tap the link, or type the code ${code} under Social.`;
+// Hands a code to the phone's own share sheet, or copies it where there is none. Says which, or false for neither.
+async function send(kind, code, text) {
+  const url = `${window.location.origin}${window.location.pathname}#${kind}=${code}`;
   try {
     if (navigator.share) {
       await navigator.share({ text, url });
@@ -39,16 +38,18 @@ export async function shareInvite(code) {
   }
 }
 
-// The code in the link the game was opened with, once. Also calls `later` when one comes while the game is open.
-export function inviteInLink(later) {
+export const shareInvite = (code) => send('friend', code, `Be my friend in Lance-a-Hop. Tap the link, or type the code ${code} under Social.`);
+export const shareRace = (code) => send('race', code, 'Race me in Lance-a-Hop. Tap the link, or look under Social in the game.');
+
+// The `kind` and `code` of the link the game was opened with, once, or null. Also calls `later` when one comes while
+// the game is open.
+export function codeInLink(later) {
   const take = () => {
-    const code = INVITE.exec(window.location.hash)?.[1].toUpperCase() || '';
-    if (code) window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    return code;
+    const [, kind, code] = LINK.exec(window.location.hash) || [];
+    if (!code) return null;
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    return { kind, code: code.toUpperCase() };
   };
-  window.addEventListener('hashchange', () => {
-    const code = take();
-    if (code) later(code);
-  });
+  window.addEventListener('hashchange', () => later(take()));
   return take();
 }

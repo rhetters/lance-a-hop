@@ -30,6 +30,12 @@ export const COURSE = {
   lantern: { r: [0.95, 0.65], gap: [0.8, 1.8], on: [1.4, 0.6], off: [1.2, 2.2], time: 100, spare: 1 },
   targets: { r: [1.05, 0.42], gap: [0.8, 2] },
   // Seconds until the bell, and points for each one left over. Every perfect landing in a row makes the hero brace
-  // this much faster, up to `most` times as fast.
-  bell: { r: [0.95, 0.65], gap: [0.8, 1.9], time: 55, spare: 2, quicker: 0.05, most: 2 },
+  // this much faster, up to `most` times as fast. With `again` whoever falls gets up and goes on.
+  bell: { r: [0.95, 0.65], gap: [0.8, 1.9], time: 55, spare: 2, quicker: 0.05, most: 2, again: true },
+  // A race among friends, as in race.js: on hobby horses down a tournament track, from carrot to carrot. Nobody
+  // falls. Whoever comes down beside a carrot stumbles for `stumble` seconds and has lost their speed. The carrots lie
+  // within `lane` of the middle, and no horse gets further from it than `wall`. From one to the next it is near, middling
+  // or far, one of `gaps`. `row` is how many go the same way before it turns by at least `turn`, and `lean` the most that
+  // a hop goes to the side, as a share of it.
+  race: { lane: 2.1, wall: 2.8, r: [0.9, 0.68], gaps: [[0.2, 0.6], [0.7, 1.4], [1.6, 2.6]], row: [1, 4], turn: 0.35, lean: 0.9, quicker: 0.05, most: 2, stumble: 0.8 },
 };

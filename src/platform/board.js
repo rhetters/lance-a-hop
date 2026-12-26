@@ -3,7 +3,7 @@
 // Where the server lives. On the dev server it is the one that `npm run board` starts, so trying things
 // out never touches the real board.
 const LIVE = 'https://lance-a-hop-board.lance-a-hop.workers.dev';
-const HOME = import.meta.env.DEV ? `http://${window.location.hostname}:8787` : LIVE;
+export const HOME = import.meta.env.DEV ? `http://${window.location.hostname}:8787` : LIVE;
 
 export const newKey = () => [...window.crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -21,6 +21,7 @@ async function ask(path, body) {
 export const readBoard = (span, key, friends) => ask('/board', { span, key, friends });
 export const readFriends = (key) => ask('/friends', { key });
 export const newInvite = ({ boardKey, boardName, hero }) => ask('/invite', { key: boardKey, name: boardName, hero });
+export const openRace = ({ boardKey, boardName, hero }) => ask('/race', { key: boardKey, name: boardName, hero });
 export const readInvite = (code, key) => ask('/invited', { code, key });
 export const takeInvite = ({ boardKey, boardName, hero }, code) => ask('/accept', { key: boardKey, name: boardName, hero, code });
 export const endFriendship = (key, pair) => ask('/unfriend', { key, pair });

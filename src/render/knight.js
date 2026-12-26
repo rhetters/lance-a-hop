@@ -8,6 +8,9 @@ import { weaponFor } from './weapons.js';
 
 // How far the free arm swings back in the air, and out from the side, in degrees.
 const SWING = [46, 18];
+// The free hand on the stick of a horse: how far the arm turns ahead, in radians, and how far it reaches inward.
+const REIN = [1.1, 0.8];
+export const HORSE = 1.25;
 // Where the plain figure's fist is.
 const PLAIN_GRIP = [0.08, 0.3, 0.22];
 // Once the lance is level the upper arm hangs down and back, the elbow tucks in, and the wrist gives a little.
@@ -60,10 +63,20 @@ export class Knight {
     this.strikeT = 10;
     // Riding in the lists, where every weapon is lowered in front and struck with.
     this.tilting = false;
+    // On a hobby horse, which goes wherever the rider goes.
+    this.horse = null;
+    this.riding = false;
     this.facingAngle = 0;
     this.down = 0;
     this.yOffset = 0;
     this.setSkin(skin, HEROES[0].id);
+  }
+
+  mount(horse) {
+    this.horse = horse;
+    this.riding = this.tilting = true;
+    horse.scale.setScalar(HORSE / KNIGHT_SCALE);
+    this.root.add(horse);
   }
 
   setSkin(skin, id) {
@@ -178,11 +191,24 @@ export class Knight {
       this.root.rotation.y -= 0.55 * (this.weapon.aside ?? STRIKE.aside) * u;
       this.body.rotation.z = -0.2 * u;
     }
+    if (this.horse) this.gallop(sim);
     if (sim.mode === 'grail') this.rejoice(sim.modeTime);
     if (fall && fall.drop && fall.t >= fall.hang) this.poseDrop(fall, -pos.y);
     else if (fall) this.poseFall(fall, dt);
     this.updateCloth(sim, dt, now);
     this.updateLance(sim, dt, now);
+  }
+
+  // Rider and horse as one: up at the front for the leap, down for the landing, and all over the place after a stumble.
+  gallop(sim) {
+    let pitch = 0;
+    if (sim.mode === 'charging') pitch = 0.14 * sim.charge;
+    else if (inAir(sim)) pitch = 0.75 * (0.5 - Math.min(1, sim.hop.t / sim.hop.T));
+    else if (sim.tripped) pitch = -0.4 * Math.exp(-sim.modeTime * 4) * Math.cos(sim.modeTime * 17);
+    this.horse.position.y = this.skin.lift || 0;
+    this.horse.rotation.z = pitch;
+    this.body.rotation.z = pitch;
+    if (sim.tripped) this.root.rotation.x = 0.22 * Math.exp(-sim.modeTime * 3.5) * Math.sin(sim.modeTime * 14);
   }
 
   // Two glad little hops before the Grail, then the hero stands and looks.
@@ -290,8 +316,11 @@ export class Knight {
     uAir.value += (air - uAir.value) * (1 - Math.exp(-dt * 16));
     const [back, out] = this.skin.swing || SWING;
     const swing = 1 - Math.exp(-dt * 14);
-    uArm.value += (-THREE.MathUtils.degToRad(back) * air - uArm.value) * swing;
-    uOut.value += (Math.tan(THREE.MathUtils.degToRad(out)) * air - uOut.value) * swing;
+    // The free hand holds the horse's stick. Without a horse the arm swings.
+    const holds = this.riding && !isDown(sim);
+    const [ahead, inward] = this.skin.rein || REIN;
+    uArm.value += ((holds ? ahead : -THREE.MathUtils.degToRad(back) * air) - uArm.value) * swing;
+    uOut.value += ((holds ? -inward : Math.tan(THREE.MathUtils.degToRad(out)) * air) - uOut.value) * swing;
     uLand.value = land;
   }
 

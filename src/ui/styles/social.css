@@ -116,3 +116,11 @@
   border-radius: 9px;
   background: linear-gradient(#6fb64f, #3f8528);
 }
+
+/* The races that friends have open. */
+.races:not(:empty) {
+  display: grid;
+  justify-items: center;
+  gap: calc(6 * var(--k));
+  margin-bottom: calc(12 * var(--k));
+}

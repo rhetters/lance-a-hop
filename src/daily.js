@@ -19,6 +19,41 @@ function timeLeft() {
 // For looking at one of the others, on the dev server: &daily=0 to 4.
 const PICK = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('daily') : null;
 
+// What happens on a course, as it sounds and feels. A race counts no points.
+export function hearCourse(e, { audio, field, ui, counts = false }) {
+  if (e.type === 'release') audio.release(e.charge);
+  if (e.type === 'land') {
+    audio.land(e.kind, true);
+    if (e.points > 0) {
+      buzz(e.kind === 'perfect' ? 'perfect' : 'land');
+      if (counts) ui.earn(field.spot(), e.points, e.kind === 'perfect');
+    }
+  }
+  if (e.type === 'trip') {
+    audio.chargeStop();
+    audio.breakStreak();
+    audio.bump();
+    buzz('fall');
+  }
+  if (e.type === 'rallyStart') buzz('rally');
+  if (e.type === 'fall') {
+    audio.chargeStop();
+    audio.breakStreak();
+    buzz('fall');
+    if (e.kind === 'edge') audio.bump();
+    if (e.drop) audio.plunge(e.hang);
+  }
+  if (e.type === 'splash') {
+    if (e.wet) audio.sink();
+    else audio.whack();
+  }
+  if (e.type === 'rise') audio.relay();
+  if (e.type === 'lamps') audio.lamps(e.on);
+  if (e.type === 'toll') audio.tick();
+  if (e.type === 'bell') audio.chime();
+  if (e.type === 'over' && e.finished) audio.fanfare();
+}
+
 export function dailyGame() {
   const turn = PICK === null ? turnOf(Date.now()) : Number(PICK);
   const course = courseOf(turn);
@@ -48,33 +83,7 @@ export function dailyGame() {
       ui.announce('Daily Challenge', course.name);
       ui.setRiders([hero.id], 0, [growth(store.xp[hero.id])]);
     },
-    hear(e, { audio, field, ui }) {
-      if (e.type === 'release') audio.release(e.charge);
-      if (e.type === 'land') {
-        audio.land(e.kind, true);
-        if (e.points > 0) {
-          buzz(e.kind === 'perfect' ? 'perfect' : 'land');
-          ui.earn(field.spot(), e.points, e.kind === 'perfect');
-        }
-      }
-      if (e.type === 'rallyStart') buzz('rally');
-      if (e.type === 'fall') {
-        audio.chargeStop();
-        audio.breakStreak();
-        buzz('fall');
-        if (e.kind === 'edge') audio.bump();
-        if (e.drop) audio.plunge(e.hang);
-      }
-      if (e.type === 'splash') {
-        if (e.wet) audio.sink();
-        else audio.whack();
-      }
-      if (e.type === 'rise') audio.relay();
-      if (e.type === 'lamps') audio.lamps(e.on);
-      if (e.type === 'toll') audio.tick();
-      if (e.type === 'bell') audio.chime();
-      if (e.type === 'over' && e.finished) audio.fanfare();
-    },
+    hear: (e, parts) => hearCourse(e, { ...parts, counts: true }),
     ending: (e) => (e.finished
       ? { title: 'Course finished', line: `All ${DAILY.last} platforms.` }
       : { title: course.name, line: `Platform ${e.hops} of ${DAILY.last}.` }),

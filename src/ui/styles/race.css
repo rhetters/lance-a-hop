@@ -1,0 +1,208 @@
+/* A race among friends. */
+
+/* It has no score. The line at the top tells how far everyone is instead. */
+.on-race .hud-score > :not(.streak, .clock),
+.on-race .riders,
+.on-race .purse,
+.on-race #restart {
+  display: none;
+}
+
+/* Under the line: the time that is left, and then the streak. */
+.on-race .clock {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.on-race .clock:not([hidden]) ~ .streak {
+  top: 88px;
+}
+
+.on-race .streak {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.track {
+  position: absolute;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top) + 34px);
+  left: calc(env(safe-area-inset-left) + 92px);
+  right: calc(env(safe-area-inset-right) + 34px);
+  height: 12px;
+  border: 2px solid #3d1c0a;
+  border-radius: 8px;
+  background: linear-gradient(#e9cf98, #b98a4a);
+  box-shadow: 0 2px 3px rgba(40, 20, 5, 0.4);
+  pointer-events: none;
+}
+
+/* The end of the course. */
+.track::after {
+  content: '';
+  position: absolute;
+  right: -20px;
+  bottom: 0;
+  width: 34px;
+  height: 40px;
+  background: url('../../assets/art/pole-flag.webp') center bottom / contain no-repeat;
+}
+
+.track i {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(var(--at, 0) * 100%);
+  width: 32px;
+  height: 32px;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 2.5px solid #4f9a34;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #cfe8b4, #5f9a45);
+  transition: left 300ms ease-out;
+}
+
+/* Faces that are side by side do not hide each other. */
+.track i:nth-child(even) {
+  margin-top: -9px;
+}
+
+.track i:nth-child(odd) {
+  margin-top: 9px;
+}
+
+.track .is-me {
+  z-index: 2;
+  margin-top: 0 !important;
+  width: 38px;
+  height: 38px;
+  border-color: #ffe08a;
+  background: radial-gradient(circle at 50% 40%, #ffd566, #cf8c1f);
+}
+
+.track .is-away,
+.race-list .is-away {
+  opacity: 0.5;
+  filter: grayscale(0.8);
+}
+
+.track img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.race-tag {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  color: #eaffd6;
+  -webkit-text-stroke: 4px #24480f;
+  paint-order: stroke fill;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.on-sheet .race-tag {
+  visibility: hidden;
+}
+
+.race-count {
+  position: absolute;
+  z-index: 5;
+  top: 24%;
+  left: 0;
+  right: 0;
+  color: #ffe173;
+  -webkit-text-stroke: 12px #4a240b;
+  paint-order: stroke fill;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 110px;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+}
+
+.race-count.is-new {
+  animation: count 900ms var(--settle);
+}
+
+@keyframes count {
+  0% { scale: 1.7; opacity: 0; }
+  25%, 75% { scale: 1; opacity: 1; }
+  100% { scale: 0.9; opacity: 0; }
+}
+
+.race-list {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin: 8px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.race-list li {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 12px 0 10px;
+  border-radius: 8px;
+  background: rgba(20, 12, 4, 0.35);
+  box-shadow: inset 0 0 0 2px #4f9a34;
+  text-align: left;
+}
+
+.has-places li {
+  grid-template-columns: 34px 40px 1fr auto;
+}
+
+.race-list:not(.has-places) .race-place {
+  display: none;
+}
+
+.race-list .is-me {
+  box-shadow: inset 0 0 0 2px #f3cf6d;
+}
+
+.race-list img {
+  width: 40px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.race-list span {
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.05;
+}
+
+.race-list small {
+  color: #ffe0a0;
+  font-weight: 700;
+  font-size: 16px;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+.race-place {
+  color: #ffd65a;
+  font-family: var(--name);
+  font-size: 19px;
+  text-align: center;
+}

@@ -28,11 +28,13 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Tips (`tips.js`) | The page is there, but Pay only says that it is not ready yet | Three small purchases that can be bought again: crust $1, pie $4, feast $8 |
 | Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Capacitor's haptics, for iPhones too |
 | Sharing a picture (`share.js`) | `navigator.share`, or a download | Capacitor's share sheet |
+| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. The website is gone by then, so the address needs a home |
+| Being told of a race | Only seen while the game is open | Later, if wanted: a push message. It needs the player's leave and a service that sends it |
 
 ## Already right
 
 - Built with relative addresses (`base: './'`), so it runs from any folder, a native app's too.
-- Everything ships inside but the leaderboard; no tracking or accounts.
+- Everything ships inside but the leaderboard, friends and races; no tracking or accounts.
 - One place for input, saving and lifecycle. Notches and rounded corners are allowed for in the styles.
 - Icons are remade at any size from the paintings by `art/tools/make_icons.py`.
 
@@ -47,6 +49,17 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 - **Tips.** Apple's rules (3.1.1) name in-app purchase as the way to tip a developer, and have turned away links to outside
   tip pages. Links are allowed in the US only. Google's rules point the same way. So tips go through the stores, which
   keep a share. Read both rules again before release.
+- **Children and friends.** Read in December 2026, to be read again before release. Friends and races were made to stay clear of the strict rules:
+  names come from our lists, there is no chat, no search and no strangers, and nothing about a person is asked or kept.
+  - Apple: such names are not "user-generated content" (1.2), and there is no messaging to declare for the age rating. Do not choose the
+    **Kids Category** (1.3): it forbids links out and purchases without a parental gate, and it cannot really be left again.
+    An app with accounts must let them be deleted inside it (5.1.1): "Remove my name" does that.
+  - Google: the rules for social features speak of freely written content, which there is none of. If children are among the chosen
+    ages, the Families policy applies: no ads or trackers (there are none), honest answers on data, and a way for a parent to
+    turn social features off. A switch for that in the settings would be the safe thing to have.
+  - Laws on children's data (COPPA, GDPR) still ask for a privacy text that names what is kept, the secret key too.
+- **More than a website.** Apple turns away apps that are only a wrapped website (4.2). This is a whole game that plays offline, with its files
+  inside, so that should be fine.
 - **Privacy text.** Both stores want one, on the web, even for a game that keeps this little. What to say is under
   "What is kept" in `docs/leaderboard.md`.
 - **Rights.** See the end of `docs/art-and-sound.md`: the songs and four sounds are from Pixabay, and each one's page is still to be noted.

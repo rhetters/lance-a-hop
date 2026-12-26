@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import { KNIGHT_SCALE } from '../data/config.js';
 import { JOUST } from '../data/side-quests.js';
 import { mulberry32 } from '../sim/rng.js';
 import { heroModel } from './hero-model.js';
 import { Field, SLOPE, put } from './field.js';
 import { hobbyHorse } from './hobby-horse.js';
-import { Knight } from './knight.js';
+import { HORSE, Knight } from './knight.js';
 import { texture } from './painted.js';
 import { weaponFor } from './weapons.js';
 
@@ -16,7 +17,6 @@ const FOOT = 0.24;
 // The scenery repeats after this much.
 const SPAN = 56;
 const POST = 4;
-const HORSE = 1.25;
 const GREEN = '#4fd04a';
 // Up to this far from the rail nothing stands.
 const EDGE = 3.55;
@@ -39,7 +39,7 @@ export class JoustField extends Field {
 
   rider(knight, coat, shade = this.shade()) {
     knight.viewDir.copy(this.near);
-    knight.tilting = true;
+    knight.tilting = knight.riding = true;
     this.scene.add(knight.root);
     const horse = hobbyHorse(coat);
     horse.scale.setScalar(HORSE);
@@ -250,6 +250,7 @@ export class JoustField extends Field {
       put(at, rider.x, high, rider.d);
       put(shade.position, rider.x, 0.02, rider.d);
       horse.position.copy(at);
+      horse.position.y += (knight.skin.lift || 0) * KNIGHT_SCALE;
       horse.rotation.set(0, Math.atan2(-stub.facing.z, stub.facing.x), 0.1 * (beat - 0.5), 'YXZ');
     }
     shade.scale.set(1.7, 1, 1.7);

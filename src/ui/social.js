@@ -5,14 +5,31 @@ import { leaf, make, ribbon } from './leaves.js';
 const AWAY = 'The herald cannot be reached. Try again soon.';
 
 // The page itself belongs to the scroll, which lends it what it needs.
-export function createSocial({ fill, rider, look, handlers, model, turn, choose }) {
+export function createSocial({ fill, rider, look, handlers, model, turn, choose, shut, open }) {
   const word = (words) => make('p', 'board-word', words);
   const head = (words) => ribbon(words, 'has-leaves is-wide');
+
+  function race(code) {
+    shut();
+    handlers.onRace(code);
+  }
+
+  // The races that friends have open. They come and go while one waits, so it looks again, less and less often.
+  function racesOf(friends, box, mine, wait = 4000) {
+    box.replaceChildren(...friends.filter((f) => f.race).map((f) => leaf(`Join ${nameOf(f.name).name}`, () => race(f.race), 'leaf beckons')));
+    if (box.childElementCount) box.prepend(word('A race is open'));
+    setTimeout(async () => {
+      if (mine !== turn() || !open()) return;
+      const { friends: now } = document.hidden ? {} : await handlers.onFriends();
+      if (mine === turn() && open()) racesOf(now || friends, box, mine, Math.min(30_000, wait * 1.2));
+    }, wait);
+  }
 
   async function show() {
     const list = make('ol', 'board');
     const foot = make('div', 'board-foot');
-    fill(head('Your friends'), list, foot);
+    const box = make('div', 'races');
+    fill(head('Your friends'), box, list, foot);
     if (!model().name) {
       foot.append(word('Friends see each other by name, so choose yours first.'), leaf('Choose a name', () => choose(show)), make('br', ''), leaf('I have a code', type));
       return;
@@ -23,6 +40,10 @@ export function createSocial({ fill, rider, look, handlers, model, turn, choose 
     if (mine !== turn()) return;
     if (error) return void list.before(word(AWAY));
     if (!friends.length) list.before(word('No friends here yet. Invite one, and you will see each other here and on the leaderboard.'));
+    else {
+      foot.prepend(leaf('Race', () => race()), make('br', ''));
+      racesOf(friends, box, mine);
+    }
     for (const f of friends) {
       const row = rider({ ...f, friend: true }, () => look(f, show, make('div', 'spans', leaf('Remove friend', () => part(f)))));
       if (fresh.includes(f.pair)) row.querySelector('.champion b').append(make('em', '', 'New'));

@@ -53,6 +53,7 @@ Two things flow the other way: the picture tells the simulation where solid thin
 | What sinks, breaks, crumbles or drifts | `src/sim/twists.js`, drawn by `src/render/twisting.js`; numbers `TWIST` |
 | Deeds and the player's level | `src/data/deeds.js`, `src/sim/record.js` |
 | The picture to share | `src/ui/quest-picture.js` |
+| A race among friends | `docs/races.md`: `src/race.js` in the game, `server/race.js` on the server, numbers `src/data/race.js` |
 | Anything saved | `DEFAULTS` and `clean` in `src/platform/save.js`, with a test |
 
 ## Things that are easy to break

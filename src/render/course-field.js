@@ -4,9 +4,15 @@ import { DAILY } from '../data/dailies.js';
 import { mulberry32 } from '../sim/rng.js';
 import { ROAD, dressRoad } from './course-road.js';
 import { River } from './course-river.js';
+import { Tourney } from './course-tourney.js';
 import { Tower } from './course-tower.js';
-import { Field, put } from './field.js';
+import { Field, SLOPE, put } from './field.js';
+import { hobbyHorse } from './hobby-horse.js';
+import { Knight } from './knight.js';
 import { Splash } from './splash.js';
+
+// Across the screen, up, and up the field.
+const BESIDE = [[-0.5, 0, 0.12], [0.5, 0, 0.12], [0, 0, 0.5]];
 
 // The Daily's five courses, seen by the road's camera. What each is made of is in its own file: the tower, the river,
 // and the three that stand along a road.
@@ -21,8 +27,76 @@ export class CourseField extends Field {
     this.splash = new Splash(this.scene, this.facing, this.up);
     this.run = null;
     this.floor = SCENE.hazardY;
-    const parts = { tower: Tower, logs: River }[course.id];
+    const parts = { tower: Tower, logs: River, race: Tourney }[course.id];
     this.part = parts ? new parts(this) : null;
+    // The friends in a race: their heroes, and where each run stands.
+    this.others = [];
+    this.company = [];
+    // A friend to look at instead of the hero, once the hero is in.
+    this.watch = null;
+    if (this.id === 'race') this.knight.mount(hobbyHorse(0));
+  }
+
+  // Heroes to ride along. They are kept, as a figure takes a while to make.
+  bring(heroes) {
+    while (this.others.length < heroes.length) {
+      const knight = new Knight();
+      knight.mount(hobbyHorse(this.others.length + 1));
+      knight.viewDir.copy(this.near);
+      this.scene.add(knight.root);
+      this.others.push({ knight, shade: this.shade(), at: new THREE.Vector3(), id: null });
+    }
+    this.others.forEach((o, i) => {
+      const hero = heroes[i];
+      if (hero && o.id !== hero.id) {
+        o.id = hero.id;
+        o.knight.setSkin(hero.skin, hero.id);
+      }
+      o.knight.onReset();
+    });
+  }
+
+  // A carrot eaten, with gold for a perfect landing and no ring. The faster the horse, the more sand flies up.
+  crunch({ index, kind, x, z }) {
+    if (kind === 'same') return;
+    this.part.eat(index);
+    if (kind === 'perfect') this.part.hail(index === DAILY.last ? 1 : 0.35);
+    else if (index === DAILY.last) this.part.hail(1);
+    this.effects.puff(x, 0.35, z, '#F58A2A', 7, 1.7, 0.08, 2.2, 0.45);
+    if (kind === 'perfect') this.effects.puff(x, 0.5, z, '#FFD65A', 9, 2.4, 0.09, 3, 0.6);
+    if (this.run.quick > 1.3) this.effects.puff(x, 0, z, '#D9B06C', 8, 2.2, 0.1, 1.5, 0.5);
+  }
+
+  onRival(i, e) {
+    const { knight } = this.others[i];
+    if (e.type === 'release') knight.onRelease();
+    if (e.type === 'land') knight.onLand(e.kind === 'perfect');
+    if (e.type === 'rise') knight.onReset();
+  }
+
+  // A little to the side of the middle, so that everybody can be seen on one platform.
+  drawOthers(dt, now) {
+    this.others.forEach((o, i) => {
+      const it = this.company[i];
+      o.knight.root.visible = o.shade.visible = !!it && !it.hidden;
+      if (!o.shade.visible) return;
+      const { pos, prev, over } = it.run;
+      o.at.copy(pos);
+      if (!over) o.at.lerpVectors(prev, pos, it.alpha);
+      o.at.add(put(this.v, ...BESIDE[i]));
+      o.knight.update(it.run, o.at, dt, now);
+      o.shade.visible = it.run.mode !== 'falling';
+      o.shade.position.set(o.at.x, 0.03, o.at.z);
+      o.shade.material.opacity = 0.5;
+    });
+  }
+
+  // Where on the screen a friend's name goes, or null if they are out of sight.
+  over(i) {
+    const v = this.w.copy(this.others[i].at).addScaledVector(this.up, 1.75).project(this.camera);
+    if (!this.others[i].knight.root.visible || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 0.98) return null;
+    const wide = this.canvas.clientWidth;
+    return { x: Math.max(62, Math.min(wide - 62, (v.x * 0.5 + 0.5) * wide)), y: (-v.y * 0.5 + 0.5) * this.canvas.clientHeight };
   }
 
   fresh(hero) {
@@ -50,19 +124,26 @@ export class CourseField extends Field {
   }
 
   // Where the eye rests: between the hero and what comes next.
-  look(run, k) {
+  look(hero, k) {
+    const run = this.watch || hero;
     if (this.part?.still) this.focus.copy(this.part.still);
     else {
       const next = run.list[Math.min(DAILY.last, run.cur + 1)];
       const { x, z } = run.pos;
       if (this.id === 'logs') this.to.set(x, 0, z).addScaledVector(put(this.v, 0, 0, 1), 1.9);
-      else this.to.set(x + (next.x - x) * CAMERA.followFraction, 0, z + (next.z - z) * CAMERA.followFraction).addScaledVector(put(this.v, 0, 0, 1), 0.8);
+      else this.to.set(x + (next.x - x) * CAMERA.followFraction, 0, z + (next.z - z) * CAMERA.followFraction).addScaledVector(put(this.v, 0, 0, 1), this.watch ? (-0.3 * this.tall) / SLOPE : 0.8);
+      // Down the middle of the track, so that both stands stay in sight.
+      if (this.id === 'race') {
+        const off = (this.to.x + this.to.z) * 0.5 * 0.88;
+        this.to.x -= off;
+        this.to.z -= off;
+      }
       this.focus.lerp(this.to, k);
     }
   }
 
   resize() {
-    super.resize();
+    super.resize(this.id === 'race' ? 0.95 : 1);
     if (this.run) this.lookFrom(0);
   }
 
@@ -92,8 +173,10 @@ export class CourseField extends Field {
       this.knight.onLand(e.kind === 'perfect');
       const { x, z } = this.id === 'tower' ? this.part.hero : e;
       this.effects.puff(x, 0, z, this.id === 'logs' ? '#DFF3F0' : '#D9C39A', 6, 1.3, 0.07, 0.5, 0.35);
-      if (e.kind === 'perfect') this.perfect = true;
+      if (this.id === 'race') this.crunch(e);
+      else if (e.kind === 'perfect') this.perfect = true;
     }
+    if (e.type === 'trip') this.effects.puff(e.x, 0, e.z, '#D9B06C', 10, 1.8, 0.13, 0.9, 0.55);
     if (e.type === 'splash') {
       const [x, z] = [e.x + e.hx * 0.6, e.z + e.hz * 0.6];
       this.shake = 1;
@@ -129,8 +212,12 @@ export class CourseField extends Field {
     this.heroShade.position.set(this.at.x, 0.03, this.at.z);
     this.heroShade.scale.set(1.1, 1, 1.1);
     this.heroShade.material.opacity = 0.7 * Math.max(0.3, 1 - this.at.y * 0.3);
+    this.drawOthers(dt, now);
     this.look(run, 1 - Math.exp(-dt / CAMERA.responseTime * 1.6));
-    this.part?.update(run, dt, now, alpha);
+    // At full speed the rider shines.
+    if (this.id === 'race') this.knight.setRally(run.quick - 1, dt);
+    if (this.id === 'race') this.part.update(this.watch || run, dt, now, !this.watch);
+    else this.part?.update(run, dt, now, alpha);
     this.road?.update(run, dt, now);
     this.splash.update(dt);
     this.shape();

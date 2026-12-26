@@ -96,6 +96,17 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 - **A smaller party** is a boast. Remove on the People page sends someone home, down to one, and the party then stays
   that small: nobody joins it by themselves until the player adds them. The leaderboard shows who rode.
 
+## Races
+
+Two to four friends race at the same time, on hobby horses down a tournament track between stands of cheering villagers.
+Carrots lie on the sand, 40 of them, new for every race and the same for everyone in it. They go any way but back, near or
+far, some in a row the same way before it turns. Nothing marks where a landing counts, and each player eats their own.
+
+Nobody falls. Whoever comes down beside a carrot stumbles for 0.8 seconds and has lost their speed; whoever went too far goes
+for the next one. Every perfect landing in a row makes the horse brace 5% faster, up to twice as fast, so a clean ride
+beats a hasty one: a flawless one takes about 37 seconds, a steady one 50. Riders pass through each other,
+with names over the friends and all faces on a line at the top. Whoever is in looks on. A race pays nothing: it is for the fun of it. How it works is in `docs/races.md`.
+
 ## The Daily
 
 `src/data/dailies.js` for every number, `src/sim/course.js` for the rules.

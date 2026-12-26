@@ -62,6 +62,9 @@
       </div>
 
       <ul class="riders" id="riders" aria-label="Party" hidden></ul>
+      <div class="track" id="track" aria-hidden="true" hidden></div>
+      <div id="race-tags" aria-hidden="true"></div>
+      <p class="race-count" id="count" role="status" hidden></p>
 
       <div class="purse" id="purse">
         <div class="coin" id="purse-gold"><b>0</b><i class="tok tok-gold"></i></div>
@@ -169,6 +172,19 @@
             <button type="button" class="plank to-left" id="side-back">Menu<small hidden></small></button>
             <button type="button" class="r-again" id="side-go"></button>
             <button type="button" class="plank plank-anew" id="side-board" hidden>Scores<small hidden></small></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet sheet-side" id="race" hidden>
+        <div class="r-panel">
+          <h2 class="r-world" id="race-title"></h2>
+          <ul class="race-list" id="race-list"></ul>
+          <p id="race-line"></p>
+          <div class="foot">
+            <button type="button" class="plank to-left" id="race-leave">Leave</button>
+            <button type="button" class="r-again" id="race-go"></button>
+            <button type="button" class="plank plank-anew" id="race-call">Send link</button>
           </div>
         </div>
       </section>

@@ -52,3 +52,11 @@ CREATE TABLE IF NOT EXISTS invites (
   id TEXT NOT NULL,
   until INTEGER NOT NULL
 ) WITHOUT ROWID;
+
+-- The race a player has open, for their friends to find.
+CREATE TABLE IF NOT EXISTS races (
+  id TEXT PRIMARY KEY,
+  code TEXT NOT NULL,
+  until INTEGER NOT NULL
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS by_code ON races (code);

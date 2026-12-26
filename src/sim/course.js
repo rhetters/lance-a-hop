@@ -40,6 +40,34 @@ function layRoad(id, rng) {
   return list;
 }
 
+// Carrots down a track, any way but back: some in a row the same way, then a turn, now near and now far.
+function layTrack(rng) {
+  const { r, gaps, lane, lean: most, turn, row } = COURSE.race;
+  const list = [{ index: 0, x: 0, z: 0, r: 1.15 }];
+  let [a, d, lean, left] = [0, 0, 0, 0];
+  for (let i = 1; i <= DAILY.last; i++) {
+    const wide = i === DAILY.last ? 1.2 : mix(r, i / DAILY.last) * rng.range(0.92, 1.08);
+    const far = Math.min(JUMP.Dmax - 0.3, wide + list[i - 1].r + rng.range(...gaps[rng.int(0, gaps.length - 1)]));
+    // How much of a hop goes to the side: 0 is straight up the track.
+    let to = lean + rng.range(-0.1, 0.1);
+    left -= 1;
+    const fits = () => Math.abs(to) <= most && Math.abs(a + to * far) <= lane;
+    if (left < 0 || !fits()) {
+      left = rng.int(...row) - 1;
+      for (let n = 0; n < 12; n++) {
+        to = rng.range(-most, most);
+        if (fits() && Math.abs(to - lean) >= turn) break;
+      }
+      if (!fits()) to = -a / far;
+    }
+    lean = to;
+    a += to * far;
+    d += Math.sqrt(1 - to * to) * far;
+    list.push({ index: i, ...onGround(a, d), r: wide });
+  }
+  return list;
+}
+
 // Each lane is a row of logs that drifts one way. The first and the last lie still.
 function layRiver(rng) {
   const { gap, pace, every, r } = COURSE.logs;
@@ -57,7 +85,8 @@ function layRiver(rng) {
 export function createCourse(id, seed) {
   const rng = mulberry32(seed);
   const river = id === 'logs';
-  const list = river ? layRiver(rng) : layRoad(id, rng);
+  const list = river ? layRiver(rng) : id === 'race' ? layTrack(rng) : layRoad(id, rng);
+  const { quicker, most, again, stumble, wall } = COURSE[id];
   const run = {
     id,
     seed,
@@ -84,6 +113,8 @@ export function createCourse(id, seed) {
     ridden: 0,
     // Whether the lanterns are lit, for how long they have been, and for how much longer.
     lit: { on: true, since: 9, left: COURSE.lantern.on[0] },
+    // Whether the hero has just stumbled.
+    tripped: false,
     // How much faster than on the road the hero braces.
     quick: 1,
     // Every hop: the ticks on which the finger came down and went up, and how long that was.
@@ -156,8 +187,15 @@ export function createCourse(id, seed) {
   function hop() {
     run.hops.push([from, run.ticks, run.holdTime]);
     run.charge = chargeFromHold(run.holdTime * run.quick);
-    const { distance: D, flightTime: T, apex: H } = hopFromCharge(run.charge);
+    const { distance, flightTime: T, apex: H } = hopFromCharge(run.charge);
     faceNext();
+    let D = distance;
+    if (wall) {
+      // The horse pulls up before the fence.
+      const { a } = onRiver(run.pos);
+      const side = (run.facing.x + run.facing.z) * Math.SQRT1_2;
+      if (Math.abs(a + side * D) > wall) D = Math.max(0, (Math.sign(side) * wall - a) / side);
+    }
     Object.assign(run.hop, { sx: run.pos.x, sz: run.pos.z, dx: run.facing.x, dz: run.facing.z, D, T, H, t: 0 });
     chosen = null;
     run.started = true;
@@ -198,6 +236,22 @@ export function createCourse(id, seed) {
     return true;
   };
 
+  // A hop that a friend's phone tells of. It comes a little later than it was made, but goes just as far.
+  run.tell = function tell(hold) {
+    if (run.mode !== 'charging') return;
+    run.holdTime = hold;
+    hop();
+  };
+
+  // Puts a friend's hero where their own phone says they are.
+  run.place = function place(i) {
+    run.cur = i;
+    run.reached = Math.max(run.reached, i);
+    Object.assign(run.pos, { x: list[i].x, y: 0, z: list[i].z });
+    Object.assign(run.prev, run.pos);
+    faceNext();
+  };
+
   function resolve(at) {
     const forgiveness = run.score.rallyLeft > 0 ? JUMP.edgeForgivenessRally : JUMP.edgeForgiveness;
     const near = list.slice(run.cur, run.cur + 3);
@@ -221,7 +275,7 @@ export function createCourse(id, seed) {
     Object.assign(run.pos, at, { y: 0 });
     run.charge = 0;
     const { kind, platform } = resolve(at);
-    if (kind === 'fall') return tumble(at, platform);
+    if (kind === 'fall') return stumble ? trip() : tumble(at, platform);
     const { points, rallyStarted } = applyLanding(run.score, kind, true);
     run.cur = platform.index;
     run.reached = Math.max(run.reached, run.cur);
@@ -229,15 +283,37 @@ export function createCourse(id, seed) {
     faceNext();
     emit('land', { kind, points, index: run.cur, ...at, streak: run.score.streak });
     // Any other landing takes all of it away again.
-    if (id === 'bell') run.quick = kind === 'perfect' ? Math.min(COURSE.bell.most, run.quick + COURSE.bell.quicker) : 1;
+    if (quicker) run.quick = kind === 'perfect' ? Math.min(most, run.quick + quicker) : 1;
     if (rallyStarted) emit('rallyStart');
-    if (run.cur < DAILY.last) return undefined;
+    if (run.cur >= DAILY.last) finish();
+    return undefined;
+  }
+
+  // Beside the carrot, on the grass. Whoever went too far has left it behind, and goes for the next.
+  function trip() {
+    while (run.cur < DAILY.last) {
+      if (onRiver(run.pos).d <= onRiver(list[run.cur + 1]).d) break;
+      run.cur += 1;
+    }
+    run.reached = Math.max(run.reached, run.cur);
+    breakStreak(run.score);
+    run.score.rallyLeft = 0;
+    run.quick = 1;
+    run.tripped = true;
+    setMode('landing');
+    faceNext();
+    emit('trip', { x: run.pos.x, z: run.pos.z, index: run.cur });
+    // Past the last one is in, too.
+    if (run.cur >= DAILY.last) finish();
+  }
+
+  function finish() {
     run.finished = true;
     const { time: whole = 0, spare: each = 0 } = COURSE[id];
     const spare = Math.max(0, Math.floor(whole - run.ridden));
     const sum = { landed: run.gold, prize: DAILY.prize, spare, whole, bonus: spare * each };
     run.score.total += sum.prize + sum.bonus;
-    return end('grail', sum);
+    end('grail', sum);
   }
 
   function tumble(at, platform) {
@@ -260,7 +336,7 @@ export function createCourse(id, seed) {
     emit('over', { gold: run.gold, finished: run.finished, hops: run.reached, sum });
   }
 
-  // Back up where the hero fell from. Only the bell is not waiting.
+  // Back up where the hero fell from.
   function rise() {
     const { x, z } = list[run.cur];
     run.fall = null;
@@ -281,8 +357,8 @@ export function createCourse(id, seed) {
     }
     // The way down the tower is long enough to look at.
     if (f.t < f.thud + (f.drop ? 0 : f.rest)) return;
-    if (run.left === null) end('results');
-    else rise();
+    if (again) rise();
+    else end('results');
   }
 
   function burn() {
@@ -331,7 +407,10 @@ export function createCourse(id, seed) {
     } else if (run.mode === 'falling') falling();
     else {
       float();
-      if (run.mode === 'landing' && run.modeTime >= JUMP.landingLockout) setMode('idle');
+      if (run.mode === 'landing' && run.modeTime >= (run.tripped ? stumble : JUMP.landingLockout)) {
+        run.tripped = false;
+        setMode('idle');
+      }
     }
   };
 

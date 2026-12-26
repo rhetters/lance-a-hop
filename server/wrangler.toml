@@ -7,3 +7,12 @@ binding = "DB"
 database_name = "lance-a-hop-board"
 # Given by `npx wrangler d1 create lance-a-hop-board`. Not a secret.
 database_id = "5dc657f9-020f-48d0-b790-dff5b97c5a90"
+
+# One for each race that is open. The kind that keeps its data in SQLite is the one the free plan has.
+[[durable_objects.bindings]]
+name = "RACES"
+class_name = "Race"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Race"]

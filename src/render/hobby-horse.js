@@ -12,7 +12,7 @@ const STICK = { long: 1.12, tilt: 0.27, middle: [0.0, 0.2] };
 const HEAD = { size: [0.8, 0.8, 0.8], at: [0.18, 0.04] };
 
 const color = new THREE.Color();
-function paint(geo, shade) {
+export function paint(geo, shade) {
   const g = geo.index ? geo.toNonIndexed() : geo;
   g.deleteAttribute('uv');
   const n = g.attributes.position.count;

@@ -16,13 +16,14 @@ import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { createSideQuest } from './side-quest.js';
+import { createRace } from './race.js';
 import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, scrollNews, sideMarks, sidesModel, signs, villageModel } from './ui/models.js';
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack } from './platform/app.js';
 import { endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendRide, takeInvite } from './platform/board.js';
 import { buzz, canBuzz, setBuzz } from './platform/buzz.js';
-import { inviteInLink, shareInvite, sharePicture } from './platform/share.js';
+import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/share.js';
 import { questPicture } from './ui/quest-picture.js';
 import { deedsDone, recordOf } from './sim/record.js';
 import { shop } from './platform/tips.js';
@@ -102,7 +103,7 @@ function payGold() {
 }
 
 // The game's own frame, input and pause go to the side quest while its screen is up.
-const side = createSideQuest({
+const sides = createSideQuest({
   marks: () => sideMarks(store),
   view,
   store,
@@ -136,6 +137,16 @@ const side = createSideQuest({
   },
   leave: () => goScreen('menu'),
 });
+const race = createRace({ view, store, audio, ui: () => ui, open: () => goScreen('side'), leave: () => goScreen('menu') });
+// Whichever of the two is on.
+let side = sides;
+
+// Into a friend's race, or a new one of the player's own.
+function goRace(code) {
+  if (screen === 'play') newRun();
+  side = race;
+  race.enter(code);
+}
 
 function applyGather() {
   const gather = gatherFrom(store.built);
@@ -182,7 +193,10 @@ function goScreen(name) {
     showPurse();
     ui.settleResults(sim.score.total, signs(store));
   }
-  if (name === 'menu') ui.renderMenu(menuModel(store));
+  if (name === 'menu') {
+    ui.renderMenu(menuModel(store));
+    lookForFriends();
+  }
   if (name === 'people') ui.renderPeople(peopleModel(store));
   if (name === 'village') ui.renderVillage(villageModel(store));
   if (name === 'play') {
@@ -309,6 +323,13 @@ const ui = createUI({
   },
   onScores: () => openScroll('daily'),
   onSocial: () => openScroll('social'),
+  onRace: goRace,
+  onRaceGo: () => race.begin(),
+  onRaceLeave: () => race.quit(),
+  async onRaceCall() {
+    const how = await shareRace(race.code());
+    if (how === 'copied') ui.toast('The link is copied');
+  },
   // Some of what it told of has now been seen.
   onNoticeClosed() {
     audio.gift(false);
@@ -318,6 +339,7 @@ const ui = createUI({
   onDaily() {
     ui.showMap(null);
     if (screen === 'play') restartRun();
+    side = sides;
     side.offer('daily', store.dailyTold ? null : DAILY_NEWS);
     store.dailySeen = turnOf(Date.now());
     save(store);
@@ -333,6 +355,7 @@ const ui = createUI({
     const fresh = friends.map((f) => f.pair).filter((pair) => !store.friendsSeen.includes(pair));
     store.friendsSeen = friends.map((f) => f.pair);
     save(store);
+    races = friends.filter((f) => f.race).length;
     tellFriends(0);
     return { friends, fresh };
   },
@@ -370,7 +393,10 @@ const ui = createUI({
     save(store);
     ui.renderMenu(menuModel(store));
   },
-  onSidePick: (id) => side.offer(id),
+  onSidePick(id) {
+    side = sides;
+    side.offer(id);
+  },
   onSideGo() {
     if (side.isDaily()) store.dailyTold = true;
     side.begin();
@@ -581,26 +607,42 @@ const ui = createUI({
   },
 });
 
-// How many friends are new since the player last looked, and the code of an invitation that waits for an answer.
+// How many friends are new since the player last looked, how many have a race open, and the code of an invitation that
+// waits for an answer.
 let newFriends = 0;
+let races = 0;
 let invited = '';
 
 function tellFriends(n = newFriends) {
   newFriends = n;
-  ui.markSocial(newFriends + (invited ? 1 : 0));
+  ui.markSocial(newFriends + races + (invited ? 1 : 0));
 }
+
+// Not more often than this, in milliseconds, as every look costs the server something.
+const LOOK_AGAIN = 20_000;
+let looked = -LOOK_AGAIN;
 
 async function lookForFriends() {
-  if (!store.boardKey) return;
+  if (!store.boardKey || performance.now() - looked < LOOK_AGAIN) return;
+  looked = performance.now();
   const { friends } = await readFriends(store.boardKey);
-  if (friends) tellFriends(friends.filter((f) => !store.friendsSeen.includes(f.pair)).length);
+  if (!friends) return;
+  races = friends.filter((f) => f.race).length;
+  tellFriends(friends.filter((f) => !store.friendsSeen.includes(f.pair)).length);
 }
 
-// Asked at once on the menu. Elsewhere the red count on Social tells of it.
-function answerInvite(code) {
-  invited = code;
+// Followed at once on the menu. Elsewhere the red count on Social tells of a friend, and a race is let go.
+function answerLink(link) {
+  if (!link) return;
+  const free = screen === 'menu' && !paused;
+  if (link.kind === 'race') {
+    if (free && store.boardName) goRace(link.code);
+    else if (free) openScroll('social');
+    return;
+  }
+  invited = link.code;
   tellFriends();
-  if (invited && screen === 'menu' && !paused) openScroll('social');
+  if (free) openScroll('social');
 }
 
 function openScroll(at) {
@@ -740,14 +782,14 @@ bindInput(canvas, {
 // that tap is asked for. With the music turned off there is nothing to wait for.
 async function openDoor() {
   const silent = !store.sound || !store.music || !store.soundLevel || !store.musicLevel;
-  const came = inviteInLink(answerInvite);
+  const came = codeInLink(answerLink);
   if (silent || (await audio.tryNow(DOOR_WAIT))) {
     ui.enter();
-    answerInvite(came);
+    answerLink(came);
   } else {
     ui.askToEnter(() => {
       audio.unlock();
-      answerInvite(came);
+      answerLink(came);
     });
   }
   lookForFriends();
@@ -1021,13 +1063,14 @@ onAwayAndBack({
   away: leaveSafe,
   hidden() {
     audio.chargeStop();
-    if (screen === 'side' && side.pause()) ui.showPause(true);
+    if (screen === 'side' && side.pause(true)) ui.showPause(true);
     // Where platforms give way, the time only runs again when the player says so.
     if (screen === 'play' && !paused && sim.timeLeft() < Infinity) pause();
     audio.suspend();
   },
   back() {
     audio.resume();
+    if (screen === 'menu') lookForFriends();
     last = performance.now();
     acc = 0;
   },
@@ -1049,7 +1092,7 @@ canvas.addEventListener('webglcontextrestored', () => {
 keepOffline();
 
 // Test hook, on the local dev server with ?debug.
-if (DEBUG) window.lah = { sim, view, store, side };
+if (DEBUG) window.lah = { sim, view, store, get side() { return side; } };
 
 findRoad();
 openDoor();

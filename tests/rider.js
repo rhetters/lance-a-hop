@@ -15,12 +15,15 @@ function distance(run) {
   return far;
 }
 
-// Plays a course of the Daily as a steady hand would, and stops hopping well from platform `until` on.
-export function ride(id, seed, { rest = 0.1, until = Infinity, hear = () => {} } = {}) {
+// Plays a course as a steady hand would, stops hopping well from platform `until` on, and misses some, told by `rnd`.
+export function ride(id, seed, { rest = 0.1, until = Infinity, hear = () => {}, miss = 0, rnd = null } = {}) {
   const run = createCourse(id, seed);
+  let off = 0;
   for (let i = 0; i < 60 * 300 && !run.over; i++) {
-    if (run.mode === 'idle' && run.modeTime > rest && (id !== 'logs' || distance(run) < 4)) run.press(TICK * 0.3);
-    else if (run.mode === 'charging' && (run.reached >= until || run.holdTime + TICK / 2 >= chargeForDistance(Math.min(JUMP.Dmax, distance(run))) * JUMP.chargeTime / run.quick)) run.release(TICK * 0.2);
+    if (run.mode === 'idle' && run.modeTime > rest && (id !== 'logs' || distance(run) < 4)) {
+      run.press(TICK * 0.3);
+      off = rnd && rnd() < miss ? 1.6 : 0;
+    } else if (run.mode === 'charging' && (run.reached >= until || run.holdTime + TICK / 2 >= chargeForDistance(Math.min(JUMP.Dmax, distance(run) + off)) * JUMP.chargeTime / run.quick)) run.release(TICK * 0.2);
     run.step();
     run.drain(hear);
   }

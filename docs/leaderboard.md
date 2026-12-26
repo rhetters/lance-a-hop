@@ -45,9 +45,9 @@ What it turns away:
 
 | File | What |
 |---|---|
-| `server/board.js` | The whole server, a Cloudflare Worker |
+| `server/board.js` | The server, a Cloudflare Worker. Races are in `docs/races.md` |
 | `server/schema.sql` | Its tables (Cloudflare D1): players, rides already counted, the Daily, friends and their codes |
-| `server/local.js` | The same server on this computer: `npm run board` beside `npm run dev`. Forgets all when stopped |
+| `server/local.js` | The database for the tests. `npm run board`, beside `npm run dev`, runs the whole server on this computer with a board of its own (`.wrangler`) |
 | `src/platform/board.js` | The game's side |
 | `src/ui/scroll.js`, `src/ui/social.js` | The pages of the board and of friends |
 | `tests/board.test.js` | Plays quests, courses and a side quest tick by tick, checks that the replay agrees, and tries to cheat |
@@ -69,4 +69,5 @@ From the root of the repo; `npx wrangler login` first if it asks (the owner clic
   asks the real database something. Players' lines live there: never drop or clear the table unasked.
 
 The free plan allows 100,000 requests a day and 10 ms of work for each; telling a whole quest again takes a few.
-Beyond that the board stops until the next day, and the game goes on without it. Nothing is ever billed.
+Beyond that the board stops until the next day, and the game goes on without it. Nothing is ever billed. How many players that is
+enough for is in `docs/races.md`.

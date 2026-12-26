@@ -3,52 +3,53 @@
 
 // Heroes differ in looks only. What a run gathers comes from the buildings, so anyone may ride.
 // `skin` is how the sculpted figure holds itself, in its own measurements: where the fist grips the
-// weapon, the shoulder, elbow and wrist of that arm, the other shoulder, how far the free arm swings,
-// and the root of a plait. `color` is for the plain figure that stands in while the sculpt loads.
+// weapon, the shoulder, elbow and wrist of that arm, the other shoulder, how the free arm turns ahead and
+// inward to hold a hobby horse, how much higher that horse is held, how far the arm swings, and the
+// root of a plait. `color` is for the plain figure that stands in while the sculpt loads.
 export const HEROES = [
   {
     id: 'lance', name: 'Sir Lance-a-Hop', needs: null, cost: {},
-    skin: { color: '#D9432B', grip: [0.19, 0.33, 0.317], arm: [[0.012, 0.375, 0.17], [0.05, 0.325, 0.235], [0.127, 0.325, 0.291]], shoulder: [0.06, 0.37, -0.14], swing: [20, 5] },
+    skin: { color: '#D9432B', grip: [0.19, 0.33, 0.317], arm: [[0.012, 0.375, 0.17], [0.05, 0.325, 0.235], [0.127, 0.325, 0.291]], shoulder: [0.06, 0.37, -0.14], rein: [0.98, 0.71], swing: [20, 5] },
   },
   {
     id: 'galahop', name: 'Sir Gala-hop', needs: 'tiltyard', cost: { prestige: 1 },
     skin: { color: '#2F8A4A',
-      grip: [0.245, 0.235, 0.3], arm: [[0.03, 0.355, 0.2], [0.08, 0.27, 0.265], [0.179, 0.249, 0.286]], shoulder: [-0.02, 0.36, -0.17], swing: [20, 0] },
+      grip: [0.245, 0.235, 0.3], arm: [[0.03, 0.355, 0.2], [0.08, 0.27, 0.265], [0.179, 0.249, 0.286]], shoulder: [-0.02, 0.36, -0.17], rein: [1.17, 0.69], swing: [20, 0] },
   },
   {
     id: 'percivault', name: 'Sir Perci-vault', needs: 'smithy', cost: { prestige: 2 },
     skin: { color: '#7A4A2A',
-      grip: [-0.05, 0.17, 0.3], arm: [[-0.05, 0.39, 0.2], [-0.05, 0.29, 0.25], [-0.05, 0.218, 0.28]], shoulder: [-0.05, 0.37, -0.22] },
+      grip: [-0.05, 0.17, 0.3], arm: [[-0.05, 0.39, 0.2], [-0.05, 0.29, 0.25], [-0.05, 0.218, 0.28]], shoulder: [-0.05, 0.37, -0.22], rein: [1.02, 0.98] },
   },
   {
     id: 'bounceivere', name: 'Sir Bounce-ivere', needs: 'stables', cost: { prestige: 3 },
     skin: { color: '#2F62B8',
-      grip: [0.24, 0.24, 0.335], arm: [[0.02, 0.36, 0.21], [0.06, 0.27, 0.285], [0.168, 0.252, 0.315]], shoulder: [-0.02, 0.34, -0.2], swing: [20, 0] },
+      grip: [0.24, 0.24, 0.335], arm: [[0.02, 0.36, 0.21], [0.06, 0.27, 0.285], [0.168, 0.252, 0.315]], shoulder: [-0.02, 0.34, -0.2], rein: [1.32, 0.9], swing: [20, 0] },
   },
   {
     id: 'guinevault', name: 'Guinevault', needs: 'vault', cost: { prestige: 6 },
     skin: { color: '#1F8F86',
-      grip: [0.265, 0.375, 0.34], arm: [[0.05, 0.415, 0.18], [0.12, 0.395, 0.245], [0.207, 0.383, 0.302]], shoulder: [0, 0.38, -0.15], tail: [-0.14, 0.54, 0] },
+      grip: [0.265, 0.375, 0.34], arm: [[0.05, 0.415, 0.18], [0.12, 0.395, 0.245], [0.207, 0.383, 0.302]], shoulder: [0.07, 0.41, -0.18], rein: [0.5, 1.2], lift: 0.05, swing: [0, 0], tail: [-0.14, 0.54, 0] },
   },
   {
     id: 'uther', name: 'Uther Spring-dragon', needs: 'keep', cost: { prestige: 10 },
     skin: { color: '#2E7D3A',
-      grip: [0.185, 0.275, 0.32], arm: [[0, 0.365, 0.2], [0.055, 0.29, 0.25], [0.133, 0.281, 0.292]], shoulder: [0, 0.36, -0.2] },
+      grip: [0.185, 0.275, 0.32], arm: [[0, 0.365, 0.2], [0.055, 0.29, 0.25], [0.133, 0.281, 0.292]], shoulder: [0, 0.36, -0.2], rein: [1.08, 1.01] },
   },
   {
     id: 'lady', name: 'Lady of the Leap', needs: 'bower', cost: { prestige: 15 },
     skin: { color: '#F4EFE4',
-      grip: [0.185, 0.42, 0.305], arm: [[0.03, 0.43, 0.15], [0.09, 0.4, 0.215], [0.147, 0.412, 0.269]], shoulder: [0.04, 0.42, -0.15], swing: [22, 8] },
+      grip: [0.185, 0.42, 0.305], arm: [[0.03, 0.43, 0.15], [0.09, 0.4, 0.215], [0.147, 0.412, 0.269]], shoulder: [0.04, 0.42, -0.15], rein: [0, 1.15], swing: [22, 8] },
   },
   {
     id: 'merlin', name: 'Mini Merlin', needs: 'tower', cost: { prestige: 20 },
     skin: { color: '#3247A8',
-      grip: [0.17, 0.335, 0.32], arm: [[0.02, 0.4, 0.16], [0.075, 0.36, 0.22], [0.132, 0.345, 0.28]], shoulder: [0, 0.4, -0.16] },
+      grip: [0.17, 0.335, 0.32], arm: [[0.02, 0.4, 0.16], [0.075, 0.36, 0.22], [0.132, 0.345, 0.28]], shoulder: [0, 0.4, -0.16], rein: [0.77, 0.74] },
   },
   {
     id: 'arthur', name: 'King Arthur', needs: 'roundTable', cost: { prestige: 30 },
     skin: { color: '#F1ECE2',
-      grip: [0.26, 0.305, 0.325], arm: [[0.03, 0.4, 0.2], [0.09, 0.32, 0.265], [0.192, 0.311, 0.301]], shoulder: [0, 0.37, -0.2] },
+      grip: [0.26, 0.305, 0.325], arm: [[0.03, 0.4, 0.2], [0.09, 0.32, 0.265], [0.192, 0.311, 0.301]], shoulder: [0.12, 0.35, -0.2], rein: [0.8, 1.1] },
   },
 ];
 

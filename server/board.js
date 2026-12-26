@@ -2,11 +2,13 @@
 // It keeps no names, addresses or accounts: only a made-up name, the best scores and what it has counted itself.
 import { SIDE_QUESTS } from '../src/data/side-quests.js';
 import { QUEST, WORLD } from '../src/data/config.js';
-import { HEROES } from '../src/data/heroes.js';
 import { isName } from '../src/data/names.js';
 import { courseOf, seedOf, turnOf } from '../src/sim/course.js';
 import { addTo, emptyTally, recordOfTally } from '../src/sim/record.js';
 import { RULES, replayCourse, replayQuest, replaySide } from '../src/sim/replay.js';
+import { friendsOf, idOf, isCode, isHero, newCode } from './riders.js';
+
+export { Race } from './race.js';
 
 const TOP = 50;
 const MAX_BODY = 120_000;
@@ -22,6 +24,8 @@ const BEFORE = 8 * 3600;
 const INVITED = WEEK;
 const MOST_INVITES = 10;
 const MOST_FRIENDS = 100;
+// A race can be found by the friends of whoever opened it for this long, or until it closes.
+const RACE_OPEN = 3 * HOUR;
 // Weeks turn over at midnight before Monday, UTC. The first of January 1970 was a Thursday.
 export const weekOf = (now) => Math.floor((now + 3 * 24 * HOUR) / WEEK);
 
@@ -32,11 +36,6 @@ const SPANS = {
   daily: { from: 'dailies d JOIN riders r ON r.id = d.id', score: 'd.score', hops: 'd.hops', party: 'json_array(d.hero)', where: 'd.turn = ? AND d.score > 0', bind: (now) => [turnOf(now)] },
 };
 
-// Without letters and figures that look like others. A guess at one is of no use to anybody: there are 700 million.
-const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ2345679';
-const isCode = (code) => typeof code === 'string' && code.length === 6 && [...code].every((c) => LETTERS.includes(c));
-const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), (n) => LETTERS[n % LETTERS.length]).join('');
-
 const HEADERS = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': 'content-type',
@@ -45,15 +44,8 @@ const HEADERS = {
 const reply = (data, status = 200) => Response.json(data, { status, headers: HEADERS });
 const refuse = (why) => reply({ error: why }, 400);
 
-async function idOf(key) {
-  if (typeof key !== 'string' || !/^[0-9a-f]{32}$/.test(key)) return null;
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
-  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 const isCount = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 const isList = (list, most, each) => Array.isArray(list) && list.length <= most && list.every(each);
-const isHero = (id) => HEROES.some((h) => h.id === id);
 const isSeed = (n) => isCount(n, 0, 0xffffffff);
 // Ticks never go back.
 const isInOrder = (list) => list.every((it, i) => !i || it[0] >= list[i - 1][0]);
@@ -104,8 +96,6 @@ async function lineOf(db, id, name, hero, now) {
 
 // A line as the game is told of it. Whose it is stays here.
 const shown = ({ id, name, tally, party, ...row }) => ({ ...row, party: JSON.parse(party), name: JSON.parse(name), record: recordOfTally(JSON.parse(tally)) });
-
-const friendsOf = async (db, id) => (await db.prepare('SELECT friend FROM friends WHERE id = ?').bind(id).all()).results.map((f) => f.friend);
 
 async function placeOf(db, id, span, now) {
   const { from, score, hops, where, bind } = SPANS[span];
@@ -169,11 +159,21 @@ const ROUTES = {
     return reply({ score: told.score, beats, place });
   },
 
-  // All of the player's friends.
-  async '/friends'(_, db, id) {
+  // All of the player's friends, and the code of the race that each has open.
+  async '/friends'(_, db, id, now) {
     if (!id) return refuse('rider');
-    const { results } = await db.prepare('SELECT r.id AS id, r.name AS name, r.tally AS tally, COALESCE(r.party, json_array(r.hero)) AS party, r.best AS score, r.hops AS hops, f.pair AS pair FROM friends f JOIN riders r ON r.id = f.friend WHERE f.id = ? ORDER BY r.best DESC').bind(id).all();
+    const { results } = await db.prepare('SELECT r.id AS id, r.name AS name, r.tally AS tally, COALESCE(r.party, json_array(r.hero)) AS party, r.best AS score, r.hops AS hops, f.pair AS pair, o.code AS race FROM friends f JOIN riders r ON r.id = f.friend LEFT JOIN races o ON o.id = f.friend AND o.until > ? WHERE f.id = ? ORDER BY r.best DESC').bind(now, id).all();
     return reply({ friends: results.map(shown) });
+  },
+
+  // Opens a race that friends can come to, or leads back to the one the player still has open.
+  async '/race'({ name, hero }, db, id, now) {
+    if (!id || !isName(name) || !isHero(hero)) return refuse('rider');
+    await lineOf(db, id, name, hero, now);
+    const open = await db.prepare('SELECT code FROM races WHERE id = ? AND until > ?').bind(id, now).first();
+    const code = open?.code || newCode();
+    await db.prepare('INSERT OR REPLACE INTO races (id, code, until) VALUES (?, ?, ?)').bind(id, code, now + RACE_OPEN).run();
+    return reply({ code });
   },
 
   // A new code to hand to a friend.
@@ -221,7 +221,7 @@ const ROUTES = {
   // Takes the player off for good.
   async '/leave'(_, db, id) {
     if (!id) return refuse('rider');
-    for (const table of ['riders', 'rides', 'dailies', 'friends', 'invites']) await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
+    for (const table of ['riders', 'rides', 'dailies', 'friends', 'invites', 'races']) await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
     await db.prepare('DELETE FROM friends WHERE friend = ?').bind(id).run();
     return reply({ gone: true });
   },
@@ -241,6 +241,17 @@ export async function handle(request, db, now = Date.now()) {
   return route(body, db, await idOf(body.key), now);
 }
 
+// Into a race. Only for codes that are open, so that nobody can make Cloudflare keep races that are not there.
+async function toRace(request, env, code) {
+  if (request.headers.get('upgrade') !== 'websocket' || !isCode(code)) return refuse('race');
+  const open = await env.DB.prepare('SELECT 1 AS n FROM races WHERE code = ? AND until > ?').bind(code, Date.now()).first();
+  if (!open) return refuse('gone');
+  return env.RACES.get(env.RACES.idFromName(code)).fetch(request);
+}
+
 export default {
-  fetch: (request, env) => handle(request, env.DB),
+  fetch(request, env) {
+    const [, room, code] = new URL(request.url).pathname.split('/');
+    return room === 'race' && code ? toRace(request, env, code) : handle(request, env.DB);
+  },
 };

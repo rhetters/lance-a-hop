@@ -247,7 +247,7 @@ export function createScroll(el, handlers) {
     pay.disabled = false;
   }
 
-  const social = createSocial({ fill, rider, look, handlers, model: () => model, turn: () => turn, choose: (then) => choose(undefined, then) });
+  const social = createSocial({ fill, rider, look, handlers, shut: () => (el.notice.hidden = true), open: () => !el.notice.hidden, model: () => model, turn: () => turn, choose: (then) => choose(undefined, then) });
 
   const PAGES = [['Tidings', tidings], ['Achievements', deeds], ['Leaderboard', board], ['Gift', tips]];
 
