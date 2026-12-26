@@ -151,6 +151,7 @@ export function createUI(handlers) {
   on('restart', () => handlers.onRestart());
   on('leave', () => handlers.onLeave());
   on('settings-back', () => handlers.onSettingsBack());
+  on('privacy', () => handlers.onPrivacy());
   for (const id of ['p-sound', 'opt-sound']) on(id, () => handlers.onSound());
   for (const id of ['p-music', 'opt-music']) on(id, () => handlers.onMusic());
   for (const [name, handler] of [['sound', 'onSoundLevel'], ['music', 'onMusicLevel']]) {

@@ -1,0 +1,47 @@
+/* The few pages on the server: links from friends, and the privacy text. */
+@font-face { font-family: Title; src: url('title.woff2') format('woff2'); font-weight: 700; }
+@font-face { font-family: Text; src: url('text.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: Text; src: url('bold.woff2') format('woff2'); font-weight: 800; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: max(20px, env(safe-area-inset-top)) 16px 40px;
+  background: #cfe3d1;
+  color: #4a2c17;
+  font: 500 19px/1.45 Text, sans-serif;
+}
+
+main {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  border: 3px solid #b9853f;
+  border-radius: 14px;
+  background: #fbefcf;
+}
+
+h1 { margin: 0 0 12px; font: 700 40px/1.1 Title, serif; color: #1c2b45; }
+h2 { margin: 28px 0 6px; font-size: 22px; font-weight: 800; }
+p, ul { margin: 0 0 12px; }
+ul { padding-left: 22px; }
+b { font-weight: 800; }
+a { color: #8d1712; }
+
+.join { text-align: center; }
+.join img { width: 112px; border-radius: 24px; }
+.code { margin: 4px 0 16px; font-size: 44px; font-weight: 800; letter-spacing: 6px; color: #1c2b45; }
+.go {
+  display: inline-block;
+  margin: 4px 0 20px;
+  padding: 14px 34px;
+  border: 3px solid #e2b23a;
+  border-radius: 12px;
+  background: #b3271b;
+  color: #fff3d2;
+  font-size: 24px;
+  font-weight: 800;
+  text-decoration: none;
+}
+[hidden] { display: none; }

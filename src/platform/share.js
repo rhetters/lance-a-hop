@@ -36,8 +36,8 @@ export async function sharePicture(canvas, name, text) {
 }
 
 // The code comes after a #, which no server is told of. The app has no page of its own, so its links go by the
-// leaderboard's server: that opens the app, or says where to get it.
-const LINK = /#(friend|race)=(\w{6})$/;
+// leaderboard's server: that opens the app, or gives a button that does. The button has the code after a ? instead, which goes straight to the app.
+const LINK = /[#?](friend|race)=(\w{6})$/;
 const page = () => (inApp ? `${HOME}/join` : `${window.location.origin}${window.location.pathname}`);
 
 // Hands a code to the phone's own share sheet, or copies it where there is none. Says which, or false for neither.

@@ -1,6 +1,10 @@
 // The game as an app on its device: going away, coming back, the back button, and playing without a connection.
 import { App } from '@capacitor/app';
+import { HOME } from './board.js';
 import { inApp } from './home.js';
+
+// Both stores want the way to it inside the game. It opens in the phone's browser.
+export const showPrivacy = () => window.open(`${HOME}/privacy`, '_blank', 'noopener');
 
 // `away` is called whenever the game may be about to close, `hidden` when it goes out of sight, and
 // `back` when it is seen again. `away` can be called more than once.

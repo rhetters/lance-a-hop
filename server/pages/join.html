@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Lance-a-Hop</title>
+    <meta property="og:title" content="Lance-a-Hop" />
+    <meta property="og:description" content="A friend waits for you in the game." />
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <main class="join">
+      <img src="icon.png" alt="" />
+      <h1 id="title">Lance-a-Hop</h1>
+      <p id="line">This link has no code in it. Ask your friend to send it again.</p>
+      <p class="code" id="code" hidden></p>
+      <a class="go" id="go" hidden>Open the game</a>
+      <p id="how" hidden></p>
+    </main>
+    <script>
+      // The app opens by itself where the phone knows the link. This is for all others. The code stands after a #, so
+      // it stays on the phone.
+      const [, kind, small] = /^#(friend|race)=(\w{6})$/.exec(location.hash) || [];
+      const $ = (id) => document.getElementById(id);
+      if (small) {
+        const code = small.toUpperCase();
+        const race = kind === 'race';
+        $('title').textContent = race ? 'A race awaits' : 'A new friend';
+        $('line').textContent = race ? 'Your friend wants to play with you in Lance-a-Hop.' : 'Your friend wants to ride with you in Lance-a-Hop. The code is';
+        $('code').textContent = code;
+        $('code').hidden = race;
+        $('how').textContent = race ? 'Open the game and tap Social. Your friend is at the top of the list, with a Join button.' : 'Or open the game yourself, tap Social, then I have a code, and type it in.';
+        $('how').hidden = false;
+        if (/Android/.test(navigator.userAgent)) {
+          // Opens the game, or its page in the store for who does not have it.
+          $('go').href = `intent://${location.host}/join?${kind}=${code}#Intent;scheme=https;package=com.lanceahop.game;end`;
+          $('go').hidden = false;
+        }
+      }
+    </script>
+  </body>
+</html>

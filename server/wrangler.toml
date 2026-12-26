@@ -2,6 +2,10 @@ name = "lance-a-hop-board"
 main = "board.js"
 compatibility_date = "2026-12-01"
 
+# The page behind links from friends, the privacy text, and what tells Android that the links belong to the app.
+[assets]
+directory = "./pages"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "lance-a-hop-board"

@@ -20,7 +20,7 @@ import { createRace } from './race.js';
 import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, scrollNews, sideMarks, sidesModel, signs, villageModel } from './ui/models.js';
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
-import { keepOffline, onAwayAndBack, onBackButton } from './platform/app.js';
+import { keepOffline, onAwayAndBack, onBackButton, showPrivacy } from './platform/app.js';
 import { endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendRide, takeInvite } from './platform/board.js';
 import { buzz, canBuzz, setBuzz } from './platform/buzz.js';
 import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/share.js';
@@ -461,6 +461,7 @@ const ui = createUI({
   onSideBack: () => side.quit(),
   onSideClose: () => ui.chooseSide(null),
   onAgain: () => restartRun(),
+  onPrivacy: showPrivacy,
   onHall() {
     restartRun();
     goScreen('menu');

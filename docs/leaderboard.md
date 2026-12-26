@@ -47,6 +47,7 @@ What it turns away:
 |---|---|
 | `server/board.js` | The server, a Cloudflare Worker. Races are in `docs/races.md` |
 | `server/schema.sql` | Its tables (Cloudflare D1): players, rides already counted, the Daily, friends and their codes |
+| `server/pages/` | The page behind links from friends, and the privacy text. Put online together with the server |
 | `server/local.js` | The database for the tests. `npm run board`, beside `npm run dev`, runs the whole server on this computer with a board of its own (`.wrangler`) |
 | `src/platform/board.js` | The game's side |
 | `src/ui/scroll.js`, `src/ui/social.js` | The pages of the board and of friends |
