@@ -20,14 +20,15 @@ import { createRace } from './race.js';
 import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, scrollNews, sideMarks, sidesModel, signs, villageModel } from './ui/models.js';
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
-import { keepOffline, onAwayAndBack } from './platform/app.js';
+import { keepOffline, onAwayAndBack, onBackButton } from './platform/app.js';
 import { endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendRide, takeInvite } from './platform/board.js';
 import { buzz, canBuzz, setBuzz } from './platform/buzz.js';
 import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/share.js';
 import { questPicture } from './ui/quest-picture.js';
 import { recordOf } from './sim/record.js';
 import { shop } from './platform/tips.js';
-import { LEVELS, load, loadRides, save, saveRides, resetProgress } from './platform/save.js';
+import { LEVELS, load, loadRides, mend, save, saveNow, saveRides, resetProgress } from './platform/save.js';
+import { stepBack } from './ui/back.js';
 
 const params = new URLSearchParams(location.search);
 // Only on the local dev server, never in the built game.
@@ -1118,7 +1119,10 @@ function leaveSafe() {
 }
 
 onAwayAndBack({
-  away: leaveSafe,
+  away() {
+    leaveSafe();
+    saveNow();
+  },
   hidden() {
     audio.chargeStop();
     if (screen === 'side' && side.pause(true)) ui.showPause(true);
@@ -1147,7 +1151,9 @@ canvas.addEventListener('webglcontextrestored', () => {
   resize();
 });
 
+onBackButton(stepBack);
 keepOffline();
+mend(() => location.reload());
 
 // Test hook, on the local dev server with ?debug.
 if (DEBUG) window.lah = { sim, view, store, get side() { return side; } };

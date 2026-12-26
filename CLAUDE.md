@@ -17,7 +17,7 @@ questions yourself, keep replies short and plain, and ask only about taste, mone
    game for one visit after an update, and it still asks for the old ones.
 5. **The game is whole without a connection**, songs and leaderboard aside. Nothing is loaded from another site.
 6. **Anything that depends on the device goes in `src/platform/`**, nowhere else. See `docs/phone-apps.md`.
-7. **Do not start on the store apps unasked.** The plan is in that document.
+7. **The store apps** are begun, and how to build them is in that document. Never upload one, or choose a price or an account setting, unasked.
 8. **A change to the rules (`src/sim`, `config.js`) must also be deployed to the leaderboard's server**
    (`docs/leaderboard.md`).
 9. **Words in the game** are short and easy to read, with a touch of the medieval but no thou, thy or -eth, and with no exclamation marks, emoji or em
@@ -39,6 +39,7 @@ src/audio/            effects, songs
 src/platform/         the device: input, saving, leaving and returning, offline
 src/assets/           what ships: art, models, fonts, sounds, music
 server/               the leaderboard's server
+android/              the Android app around the game (docs/phone-apps.md)
 public/               app icons and the web manifest
 art/                  what does NOT ship: paintings and models as delivered, and tools/ that turn them into src/assets
 tests/                unit tests

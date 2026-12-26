@@ -27,4 +27,6 @@ without starting again.
 
 Each song's volume and key are set in `src/audio/tunes.js`; one that is not listed plays as it is.
 
-Songs loop. They stream, so they need a connection; offline the built-in music plays.
+Songs are MP3 at 128 kbit/s, which keeps the apps small.
+
+Songs loop. On the web they stream, so they need a connection; offline the built-in music plays. The apps carry them.

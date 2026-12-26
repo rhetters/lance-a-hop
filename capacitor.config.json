@@ -1,0 +1,9 @@
+{
+  "appId": "com.lanceahop.game",
+  "appName": "Lance-a-Hop",
+  "webDir": "dist",
+  "backgroundColor": "#CFE3D1",
+  "plugins": {
+    "SystemBars": { "hidden": true, "initialViewportFitValueHint": "cover" }
+  }
+}

@@ -3,6 +3,7 @@ import { farthestStage, openSides, settleParty } from '../sim/progress.js';
 import { BUILDINGS, HEROES, TIERS } from '../data/heroes.js';
 import { isName } from '../data/names.js';
 import { RULES } from '../sim/replay.js';
+import { bringBack, keep, keepNow } from './keep.js';
 
 const KEY = 'lance-a-hop.v2';
 // Rides the leaderboard has not had yet, apart from the rest because they are long and seldom change.
@@ -162,10 +163,43 @@ function clean(data) {
   return out;
 }
 
+// Whether there was nothing here at the start, and whether the second copy has just been put back.
+let empty = false;
+let broughtBack = false;
+
+function put(key, data) {
+  // What is in memory is from before, and must not take the place of what came back.
+  if (broughtBack) return;
+  const text = JSON.stringify(data);
+  // Until it is known whether there is a second copy, it is left alone.
+  if (!empty) keep(key, text);
+  try {
+    window.localStorage.setItem(key, text);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+// If the phone has cleared the save, the second copy is put in its place and the game starts again from it.
+export async function mend(again) {
+  if (!empty) return;
+  try {
+    broughtBack = await bringBack([KEY, RIDES]);
+  } catch {
+    /* there is none */
+  }
+  empty = false;
+  if (broughtBack) again();
+}
+
+// When the game may be about to close.
+export const saveNow = keepNow;
+
 // Private browsing can throw on any storage access, so every call is guarded.
 export function load() {
   try {
     const raw = window.localStorage.getItem(KEY);
+    empty = !raw;
     if (!raw) return clean({});
     return clean(JSON.parse(raw));
   } catch {
@@ -174,11 +208,7 @@ export function load() {
 }
 
 export function save(data) {
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(data));
-  } catch {
-    /* storage unavailable */
-  }
+  put(KEY, data);
 }
 
 export function loadRides() {
@@ -194,11 +224,7 @@ export function loadRides() {
 export function saveRides(rides) {
   const best = rides.reduce((b, r) => (r.score > (b?.score ?? 0) ? r : b), null);
   while (rides.length > MOST_RIDES) rides.splice(rides[0] === best ? 1 : 0, 1);
-  try {
-    window.localStorage.setItem(RIDES, JSON.stringify(rides));
-  } catch {
-    /* storage unavailable */
-  }
+  put(RIDES, rides);
 }
 
 export function resetProgress(data) {

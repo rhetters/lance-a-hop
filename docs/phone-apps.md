@@ -1,16 +1,28 @@
 # The way to the phone stores
 
 The goal is a **free** app on Google Play and the App Store. The website is only for the owner's testers while the
-game is being built, and closes once the apps are out. Nothing here is started: each step waits for the
-owner's word.
+game is being built, and closes once the apps are out. The owner said to start on 2026-12-26.
 
 ## The order
 
 1. **Leaderboard.** Done (`docs/leaderboard.md`).
 2. **A gift to the maker.** The page is there, but Pay only says that it is not ready yet. `?pay` on the dev server shows it with a pretend shop. It is
    paid through the stores, so `shop` in `src/platform/tips.js` is filled in with the apps. The owner wants it working in the first release.
-3. **The store apps**, by wrapping this same game with Capacitor.
+3. **The store apps**, by wrapping this same game with Capacitor. The Android app runs on a virtual phone. Still to do for it: the gifts, the page
+   behind friends' links, a signing key, and a try on a real phone. The iPhone app is not begun.
 4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.
+
+## The Android app
+
+`android/` is the project, `capacitor.config.json` its settings, and `com.lanceahop.game` its name in the store, which can never change once it
+has been uploaded. Java and Google's tools are on the owner's PC, outside the repo, in `C:\Dev\tools` (`jdk21`, `android-sdk`, and the virtual
+phone `hop` in `android-avd`).
+
+1. `npm run android` builds the game and puts it into the project.
+2. In `android/`, with `JAVA_HOME` and `ANDROID_HOME` set to those folders, `gradlew assembleDebug` makes `app/build/outputs/apk/debug/app-debug.apk`.
+3. `adb install -r` puts that on a phone. It talks to the real leaderboard, so do not take a name there when testing.
+
+The game fills the screen. On a phone whose web view is older than version 140, a plain strip stays beside the camera hole.
 
 ## One game, two stores
 
@@ -19,16 +31,16 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 
 | Subject | Now, on the web | What an app needs |
 |---|---|---|
-| Saving (`save.js`) | `localStorage` | iPhones can clear it when space is short. Keep a second copy in native storage and read it back if the first is gone |
+| Saving (`save.js`) | `localStorage` | Done: `keep.js` has a second copy in native storage, which comes back if the first is gone |
 | Leaving and returning (`app.js`) | `visibilitychange`, `pagehide` | The same, checked on real phones |
-| Offline (`app.js`) | Service worker | None: the app carries its files. `keepOffline` must do nothing there |
+| Offline (`app.js`) | Service worker | Done: the app carries its files, and `keepOffline` does nothing there |
 | Silent switch (`app.js`) | `navigator.audioSession` | Check on an iPhone |
-| Back button | Not handled | Android expects it: close a sheet, then the page, then leave |
-| Upright only | Asked for in the manifest | Set in each native project |
+| Back button (`app.js`, `ui/back.js`) | None | Done: closes a sheet, then the page, pauses a ride, then leaves |
+| Upright only | Asked for in the manifest | Set for Android. The iPhone project still needs it |
 | Tips (`tips.js`) | The page is there, but Pay only says that it is not ready yet | Three small purchases that can be bought again: crust $1, pie $4, feast $8 |
-| Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Capacitor's haptics, for iPhones too |
-| Sharing a picture (`share.js`) | `navigator.share`, or a download | Capacitor's share sheet |
-| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is the leaderboard's server on Cloudflare, which stays when the website closes |
+| Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Android the same. iPhones have taps of their own, not tried yet |
+| Sharing a picture (`share.js`) | `navigator.share`, or a download | Done: Capacitor's share sheet |
+| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. **Still missing:** the page itself, and beside it `/.well-known/assetlinks.json` with the signing key's fingerprint |
 | Being told of a race | Only seen while the game is open | Later, if wanted: a push message. It needs the player's leave and a service that sends it |
 
 ## Already right
@@ -40,7 +52,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 
 ## To settle on the way
 
-- **Size.** The build is about 60 MB, 49 of it songs at 256 kbit/s. The owner allows a lower bit rate, but no song may be cut: at 128 they come to about 25 MB. On the web
+- **Size.** The build is about 36 MB, 25 of it songs, at 128 kbit/s and in full length. No song may be cut. The originals at 256 are on the owner's PC in `lance-a-hop-backups` and in the repo's history. On the web
   songs stream; in an app they come along, and so play offline.
 - **Native folders.** Capacitor makes `ios/` and `android/` at the root. Keep them in the repo, without build output.
   An iPhone build needs a Mac or a cloud build service.
