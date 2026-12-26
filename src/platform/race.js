@@ -8,7 +8,8 @@ const DEAF = 6000;
 const TRIES = [200, 700, 1500, 2500, 4000, 5000, 6000];
 
 // `hear` is given all that the server says, and `lost` when the line goes, or for good.
-export function joinRace(code, { boardKey, boardName, hero }, hear) {
+// `kind` is what whoever opens it has chosen to race on.
+export function joinRace(code, { boardKey, boardName, hero, kind }, hear) {
   let ws = null;
   let done = false;
   let tries = 0;
@@ -22,13 +23,17 @@ export function joinRace(code, { boardKey, boardName, hero }, hear) {
     ws = mine;
     // One that never opens is given up like one that fell silent.
     listen(mine);
-    mine.onopen = () => mine.send(JSON.stringify({ t: 'join', rules: RACE.rules, key: boardKey, name: boardName, hero }));
+    mine.onopen = () => mine.send(JSON.stringify({ t: 'join', rules: RACE.rules, key: boardKey, name: boardName, hero, kind }));
     mine.onmessage = ({ data }) => {
       if (mine !== ws || done) return;
       clearTimeout(deaf);
       if (data === 'pong') return;
       const message = JSON.parse(data);
-      if (message.t === 'you') tries = 0;
+      if (message.t === 'you') {
+        tries = 0;
+        // It may have been changed since.
+        kind = undefined;
+      }
       if (message.t === 'sorry') stop();
       hear(message);
     };

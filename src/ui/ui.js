@@ -10,6 +10,7 @@ import { levelMark, picture, restart, tok } from './parts.js';
 import { HOME_AFTER, sparkle, writeWon } from './grail-banner.js';
 import { createCoins } from './coins.js';
 import { createPeoplePage } from './people-page.js';
+import { createRaceMenu } from './race-menu.js';
 import { createRacePanel } from './race-panel.js';
 import { createTownPage } from './town-page.js';
 import { createScroll } from './scroll.js';
@@ -121,6 +122,7 @@ export function createUI(handlers) {
   on('to-social', () => handlers.onSocial());
   on('race-leave', () => handlers.onRaceLeave());
   on('race-go', () => handlers.onRaceGo());
+  on('race-on', () => handlers.onRaceChange());
   on('race-call', () => handlers.onRaceCall());
   on('notice-back', () => {
     show(el.notice, false);
@@ -352,6 +354,7 @@ export function createUI(handlers) {
     },
 
     ...createRacePanel({ app: el.app, show, sheetMode }),
+    ...createRaceMenu({ show, sheetMode, map }),
 
     // Which side quest to play.
     chooseSide(games) {

@@ -1,18 +1,26 @@
 # Races, and how many players the server can carry
 
-Two to four friends on hobby horses, down the same tournament track at the same time, from carrot to carrot. The first to the
-last carrot wins. Nobody falls: beside a carrot the horse stumbles for a moment. A race gives no points, gold or experience, so
-nothing on the leaderboard depends on it.
+Two to four friends on the same course at the same time, and the first to the end wins. Whoever leads chooses what it is on:
+
+| | Course | Song |
+|---|---|---|
+| Horses | Carrots down a tournament track, on hobby horses. Nobody falls: beside a carrot the horse stumbles | The town's |
+| Dailies | Any of the five, whichever is the Daily now | The side quests' |
+| Map | Any of the ten stages, from its start to the next one | That stage's |
+
+A fall never ends a race. The hero gets up again and has only lost time. The bell does not ring in a race, as it is one already.
+A race gives no points, gold or experience, so nothing on the leaderboard depends on it.
 
 ## How it works
 
-1. Social, Race opens one (`/race`). The player's friends see it on their Social page and as a red count, or are sent the link
-   `#race=ABC123`. Only friends of the one who opened it can come in. It leads back to the same race for whoever left by accident.
+1. Social, Race asks what to race on and then opens one (`/race`). The player's friends see it as a red count, and on their Social
+   page, where whoever can be joined stands on top with a green Join button. Or they are sent the link `#race=ABC123`. Only friends of the one who opened it can come in. It leads back to the same race for whoever left by accident.
 2. Each phone keeps a line (a WebSocket) to that race's own small server, a Cloudflare Durable Object (`server/race.js`).
-3. The one who leads begins. All get the same seed and so the same carrots, new for each race. Each phone keeps
-   its own, so a friend who eats one takes it from nobody.
-4. **Only hops are sent:** how long each was held and from which carrot. As a hop always comes out the same, every phone rides
-   the friends' heroes again by itself (`src/sim/rival.js`), a moment later. The clocks of the phones need not agree.
+3. The one who leads begins, and between races can change what the next is on. All get the same seed and so the same course, new for
+   each race. Each phone keeps its own, so a friend who eats a carrot or breaks a platform takes it from nobody.
+4. **Only hops are sent:** how long each was held, from where, and at which ticks of the race the finger went down and up. As a hop
+   always comes out the same, every phone rides the friends' heroes again by itself (`src/sim/rival.js`), 0.2 seconds later, falls,
+   drifting logs and platforms that give way included. The clocks of the phones need not agree.
 5. Each phone counts its own time from the word Go, so a slow line costs nobody their place. The server checks it against its
    own clock and has the last word on who came in when. After the first is in, the others have 45 seconds.
 6. A line that breaks is mended by itself, and all tell their hops again. Whoever stays away for 20 seconds is not waited for.
@@ -21,7 +29,7 @@ nothing on the leaderboard depends on it.
 A race never pauses. While the phone is out of sight the hero stands still.
 
 Numbers are in `src/data/race.js`. Raise `RACE.rules` there when a change makes a course or a hop come out differently: players
-with different games are then told so, instead of seeing different races. The course is `race` in `src/data/dailies.js`.
+with different games are then told so, instead of seeing different races. The track is `race` in `src/data/dailies.js`.
 
 ## How many players it can carry
 
@@ -50,8 +58,13 @@ they cost nothing while nobody does anything.
 | `server/riders.js` | Who is asking, and whose friends they are |
 | `src/platform/race.js` | The line to it, which mends itself |
 | `src/race.js` | The race in the game, run in place of a side quest |
+| `src/sim/rival.js` | A friend's hero, ridden again from their hops |
+| `src/sim/course.js`, `src/sim/stage-run.js` | The track and the Dailies, and a stage of the quest, as a race runs them |
+| `src/sim/countdown.js` | Three, two, one, go, each once |
 | `layTrack` in `src/sim/course.js` | Where the carrots lie: near or far, some the same way, then a turn |
 | `src/render/course-tourney.js` | The track, the carrots, the fences and the stands |
 | `src/render/villagers.js` | The crowd, drawn and moved as one mesh |
+| `src/render/course-field.js`, `src/render/stage-field.js` | The picture of a course, and of a stage, with the friends in it |
+| `src/ui/race-menu.js` | Horses, Dailies or Map |
 | `src/ui/race-panel.js`, `src/ui/styles/race.css` | The panel, the faces on the line at the top, the names and the count |
-| `tests/race.test.js` | Whole races with several players, broken lines, sleep and strangers |
+| `tests/race.test.js` | Whole races with several players, broken lines, sleep and strangers, and every course ridden beside a friend |

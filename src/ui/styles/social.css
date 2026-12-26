@@ -117,10 +117,32 @@
   background: linear-gradient(#6fb64f, #3f8528);
 }
 
-/* The races that friends have open. */
-.races:not(:empty) {
-  display: grid;
-  justify-items: center;
-  gap: calc(6 * var(--k));
-  margin-bottom: calc(12 * var(--k));
+/* A friend with a race open: the card, and on its right the button to join. */
+.board .has-race {
+  display: flex;
+  align-items: center;
+  padding-right: calc(9 * var(--k));
+}
+
+.has-race .row {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Their gold makes room for it. */
+.has-race .won-gold {
+  display: none;
+}
+
+.has-race .join {
+  flex: none;
+}
+
+/* Between those who can be joined and the rest. */
+.scroll .board .parting {
+  height: 2px;
+  margin: calc(11 * var(--k)) 12% calc(12 * var(--k));
+  border: none;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #9a6a34 12% 88%, transparent);
 }

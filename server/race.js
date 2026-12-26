@@ -3,7 +3,7 @@
 // so it takes a player's word for how they hopped, but not for how long it took them.
 import { TICK } from '../src/data/config.js';
 import { DAILY } from '../src/data/dailies.js';
-import { RACE } from '../src/data/race.js';
+import { RACE, isRaceKind, raceKind } from '../src/data/race.js';
 import { isName } from '../src/data/names.js';
 import { friendsOf, idOf, isHero } from './riders.js';
 
@@ -17,7 +17,9 @@ const MAX_SOCKETS = 12;
 // How far a player's own clock may be from this one, in seconds: the way there, and a phone that thinks a while.
 const SLOW = 5;
 
-const isHop = (h) => Array.isArray(h) && h.length === 2 && Number.isFinite(h[0]) && h[0] > -1 && h[0] < 60 && isSpot(h[1]);
+// How long it was held, from where, and then ticks, as in rival.js.
+const isHop = (h) => Array.isArray(h) && (h.length === 4 || h.length === 5) && Number.isFinite(h[0]) && h[0] >= -1 && h[0] < 60 && isSpot(h[1]) && h.slice(2).every(isTick);
+const isTick = (n) => Number.isInteger(n) && n >= 0 && n <= (RACE.longest + 60) / TICK;
 const isSpot = (n) => Number.isInteger(n) && n >= 0 && n <= DAILY.last;
 
 export class Race {
@@ -69,9 +71,9 @@ export class Race {
 
   // Each is told who is there. Ids stay here.
   show() {
-    const { host, phase, players } = this.room;
+    const { host, phase, kind, players } = this.room;
     const here = this.here();
-    this.tell({ t: 'room', phase, host, players: players.map(({ n, name, hero }) => ({ n, name, hero, here: here.has(n) })) });
+    this.tell({ t: 'room', phase, kind, host, players: players.map(({ n, name, hero }) => ({ n, name, hero, here: here.has(n) })) });
   }
 
   async webSocketMessage(ws, words, now = Date.now()) {
@@ -89,10 +91,21 @@ export class Race {
     if (!player) return void ws.close(1008, 'no');
     if (message.t === 'go') await this.go(player, now);
     else if (message.t === 'leave') await this.leave(ws, player, now);
+    else if (message.t === 'kind' && n === this.room.host) {
+      this.choose(message.kind);
+      await this.settle(now);
+    }
     else if (this.room.phase === 'racing') await this.ride(ws, player, message, now);
   }
 
-  async join(ws, code, { key, name, hero, rules }, now) {
+  // What they race on. The places of the last race go with it.
+  choose(kind) {
+    const { room } = this;
+    if (!isRaceKind(kind) || room.phase === 'racing' || kind === room.kind) return;
+    Object.assign(room, { kind, phase: 'waiting' });
+  }
+
+  async join(ws, code, { key, name, hero, rules, kind }, now) {
     const sorry = (why) => {
       ws.send(JSON.stringify({ t: 'sorry', why }));
       ws.close(1000, why);
@@ -100,11 +113,14 @@ export class Race {
     const id = await idOf(key);
     if (rules !== RACE.rules) return sorry('old');
     if (!id || !isName(name) || !isHero(hero)) return sorry('rider');
+    // Gone again while the line above was looked up.
+    if (ws.readyState > 1) return undefined;
     const open = await this.db.prepare('SELECT id FROM races WHERE code = ? AND until > ?').bind(code, now).first();
     if (!open) return sorry('gone');
     if (open.id !== id && !(await friendsOf(this.db, id)).includes(open.id)) return sorry('friend');
     await this.load();
-    this.room ||= { code, phase: 'waiting', host: 0, next: 0, players: [], end: 0 };
+    if (ws.readyState > 1) return undefined;
+    this.room ||= { code, phase: 'waiting', kind: 'race', host: 0, next: 0, players: [], end: 0 };
     const { room } = this;
     let player = room.players.find((p) => p.id === id);
     if (player) {
@@ -120,12 +136,14 @@ export class Race {
       room.next += 1;
       room.players.push(player);
     }
+    // Whoever opens a race has chosen already.
+    if (kind && (player.n === room.host || id === open.id)) this.choose(kind);
     ws.serializeAttachment({ code, n: player.n });
     ws.send(JSON.stringify({ t: 'you', n: player.n }));
     await this.settle(now);
     if (room.phase !== 'racing') return undefined;
     // Whoever comes back is told how it stands, and all tell their hops again.
-    ws.send(JSON.stringify({ t: 'go', seed: room.seed, in: room.start - now, back: true }));
+    ws.send(JSON.stringify({ t: 'go', kind: room.kind, seed: room.seed, in: room.start - now, back: true }));
     this.tellIn(now, ws);
     this.tell({ t: 'again' });
     return undefined;
@@ -145,7 +163,7 @@ export class Race {
     Object.assign(room, { phase: 'racing', seed: crypto.getRandomValues(new Uint32Array(1))[0], start: now + RACE.count * 1000 });
     room.end = room.start + RACE.longest * 1000;
     await this.settle(now);
-    this.tell({ t: 'go', seed: room.seed, in: RACE.count * 1000 });
+    this.tell({ t: 'go', kind: room.kind, seed: room.seed, in: RACE.count * 1000 });
   }
 
   async ride(ws, player, message, now) {
@@ -169,7 +187,7 @@ export class Race {
     if (most <= 0) return;
     const own = Number.isInteger(ticks) ? ticks * TICK : -1;
     player.ticks = own > most - SLOW && own < most + 1 ? ticks : Math.round(most / TICK);
-    player.at = DAILY.last;
+    player.at = raceKind(room.kind).last;
     room.end = Math.min(room.end, now + RACE.after * 1000);
     if (room.players.every((p) => p.ticks !== null)) return void (await this.finish(now));
     await this.settle(now);

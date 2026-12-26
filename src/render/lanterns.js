@@ -146,7 +146,7 @@ export class Lanterns {
     if (lit.on && lit.since < FLICKER && !this.field.still()) light = Math.floor(lit.since / 0.045) % 2 ? 0.25 : 0.9;
     this.glow.opacity = 0.55 * light;
     this.lights.visible = light > 0;
-    const { camera, at } = this.field;
+    const { camera, lead: at } = this.field;
     const u = this.uniforms;
     // There is nothing to see but the hero and, while they burn, what stands about each lantern.
     u.uLight.value = light;

@@ -5,7 +5,11 @@ import { chargeForDistance, hopFromCharge } from '../src/sim/jump.js';
 const AXIS = Math.SQRT1_2;
 
 // How far it is to the middle of what comes next. On the river, to where that will be when the hop comes down.
-function distance(run) {
+export function distance(run) {
+  if (run.sim) {
+    const { x, z } = run.sim.gen.get(run.sim.cur + 1);
+    return Math.hypot(x - run.pos.x, z - run.pos.z);
+  }
   const next = run.list[run.cur + 1];
   if (run.id !== 'logs') return Math.hypot(next.x - run.pos.x, next.z - run.pos.z);
   const a = (run.pos.x + run.pos.z) * AXIS;

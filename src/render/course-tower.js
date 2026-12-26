@@ -101,6 +101,7 @@ export class Tower {
     this.hero = this.point(new THREE.Vector3(), LEAN, RING);
     this.still = this.point(new THREE.Vector3(), 0, RING).setY(1.1);
     this.view = null;
+    this.places = new WeakMap();
     this.clouds = [];
   }
 
@@ -182,6 +183,23 @@ export class Tower {
       this.view = Object.create(run, { run: { value: run }, facing: { value: face }, fall: { get: () => run.fall && { ...run.fall, face, head: face } } });
     }
     return this.view;
+  }
+
+  // A friend, or the hero while a friend is looked at: where they are on the steps, seen from the one the tower turns for.
+  // `i` sets them a little apart.
+  place(run, at, i) {
+    const s = this.along(at);
+    const a = LEAN + (this.turn - s) / RING;
+    const high = this.height(run, s) - this.level;
+    this.point(at, a, RING + [0, 0.42, -0.4, 0.75][i]).setY(at.y + high);
+    let view = this.places.get(run);
+    if (!view) {
+      const face = new THREE.Vector3();
+      view = Object.create(run, { facing: { value: face }, fall: { get: () => run.fall && { ...run.fall, face, head: face } } });
+      this.places.set(run, view);
+    }
+    put(view.facing, -Math.cos(a), 0, -Math.sin(a));
+    return view;
   }
 
   update(run, dt, now) {

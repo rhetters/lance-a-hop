@@ -1,15 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JUMP, TICK } from '../src/data/config.js';
-import { COURSE, DAILY } from '../src/data/dailies.js';
-import { RACE } from '../src/data/race.js';
+import { COURSE } from '../src/data/dailies.js';
+import { RACE, RACE_ON, raceKind } from '../src/data/race.js';
 import { createCourse } from '../src/sim/course.js';
-import { createRival } from '../src/sim/rival.js';
+import { createCountdown } from '../src/sim/countdown.js';
+import { createRival, createRun } from '../src/sim/rival.js';
+import { chargeForDistance } from '../src/sim/jump.js';
 import { mulberry32 } from '../src/sim/rng.js';
 import { handle } from '../server/board.js';
 import { localDatabase } from '../server/local.js';
 import { Race } from '../server/race.js';
-import { ride } from './rider.js';
+import { distance } from './rider.js';
 
 const NOW = Date.UTC(2026, 11, 28, 12);
 const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'].map((c) => c.repeat(32));
@@ -96,10 +98,10 @@ test('hops are passed on, the first in wins, and the rest have a while', async (
   const [a, b, c] = [await r.join(0), await r.join(1), await r.join(2)];
   await a.say({ t: 'go' });
   r.now += RACE.count * 1000 + 30_000;
-  await b.say({ t: 'hop', i: 0, hop: [0.4, 3] });
-  assert.deepEqual(a.last('hop'), { t: 'hop', n: 1, i: 0, hop: [0.4, 3] });
+  await b.say({ t: 'hop', i: 0, hop: [0.4, 3, 90, 66] });
+  assert.deepEqual(a.last('hop'), { t: 'hop', n: 1, i: 0, hop: [0.4, 3, 90, 66] });
   assert.equal(b.last('hop'), undefined, 'not back to the one who hopped');
-  for (const bad of [[1], ['x', 1], [0.4, 99], [0.4, -1], null]) await b.say({ t: 'hop', i: 1, hop: bad });
+  for (const bad of [[1], [0.4, 3], ['x', 1, 9, 9], [0.4, 99, 9, 9], [0.4, -1, 9, 9], [0.4, 3, 9, 1.5], [0.4, 3, 9, 1e9], [-2, 3, 9, 9], null]) await b.say({ t: 'hop', i: 1, hop: bad });
   assert.equal(a.heard.filter((m) => m.t === 'hop').length, 1);
   await b.say({ t: 'in', ticks: 30 / TICK });
   assert.equal(a.last('in').left, RACE.after * 1000);
@@ -127,7 +129,7 @@ test('a phone that loses the way comes back into the same race, also after the s
   assert.equal(again.last('you').n, 1);
   assert.equal(again.last('go').in, RACE.count * 1000 - 17_000);
   assert.ok(a.last('again'), 'everyone tells their hops again');
-  await a.say({ t: 'all', hops: [[0.3, 0], [0.5, 1]] });
+  await a.say({ t: 'all', hops: [[0.3, 0, 40, 22], [0.5, 1, 90, 60, 12]] });
   assert.equal(again.last('all').hops.length, 2);
 });
 
@@ -148,55 +150,113 @@ test('whoever stays away is not waited for, and an empty race leaves nothing beh
   assert.equal((await r.ask('/friends', { key: KEYS[1] })).friends[0].race, null);
 });
 
-test("a friend's hero goes where they went on their own phone, stumbles and all", () => {
-  for (const seed of [1, 2, 3, 4, 5, 6]) {
-    const told = [];
-    let at = 0;
-    let trips = 0;
-    const mine = ride('race', seed, {
-      miss: 0.25,
-      rnd: mulberry32(seed).next,
-      hear(e) {
-        if (e.type === 'release') told.push(at);
-        if (e.type === 'land') at = e.index;
-        if (e.type === 'trip') {
-          trips += 1;
-          at = e.index;
-        }
-        assert.notEqual(e.type, 'fall');
-      },
+// A ride on anything that can be raced on, by a hand that misses some and now and then waits too long, and beside it the same
+// ride as a friend sees it, told `late` ticks after each hop.
+function together(kind, seed, late) {
+  const rnd = mulberry32(seed).next;
+  const run = createRun(kind, seed);
+  const rival = createRival(kind, seed);
+  const seen = { fall: 0, trip: 0, gaveWay: 0 };
+  let [off, rest, sent, t] = [0, 0.1, 0, 0];
+  const onWay = [];
+  for (; t < 60 * 300 && !rival.run.over; t++) {
+    if (run.mode === 'idle' && run.modeTime > rest && (kind !== 'logs' || distance(run) < 4)) {
+      run.press(TICK * 0.3);
+      off = rnd() < 0.12 ? 1.6 : 0;
+      rest = 0.1 + rnd() * 0.5;
+      if (rnd() < 0.05) rest = 1.9;
+    } else if (run.mode === 'charging' && run.holdTime + TICK / 2 >= chargeForDistance(Math.min(JUMP.Dmax, distance(run) + off)) * JUMP.chargeTime / run.quick) run.release(TICK * 0.2);
+    run.step();
+    run.drain((e) => {
+      if (e.type in seen) seen[e.type] += 1;
     });
-    const rival = createRival(seed);
-    assert.ok(trips > 0);
-    assert.ok(mine.finished, 'a stumble does not end it');
-    mine.hops.forEach(([, , hold], i) => rival.hear(i, [hold, told[i]]));
-    for (let t = 0; t < 60 * 300 && !rival.run.finished; t++) rival.step();
-    assert.ok(rival.run.finished);
-    assert.equal(rival.run.reached, DAILY.last);
-    assert.equal(rival.moved, 0, 'and never had to be put right');
+    for (; sent < run.told.length; sent++) onWay.push([t + late, sent, JSON.parse(JSON.stringify(run.told[sent]))]);
+    while (onWay.length && onWay[0][0] <= t) rival.hear(...onWay.shift().slice(1));
+    rival.step(t + 1);
+    rival.run.drain(() => {});
   }
+  return { run, rival, seen };
+}
+
+test("on every course and stage a friend's hero does what they did on their own phone, falls and all", () => {
+  let gave = 0;
+  let fell = 0;
+  for (const { id, last } of [RACE_ON.horses, ...RACE_ON.dailies, ...RACE_ON.stages]) {
+    for (const [seed, late] of [[1, 5], [2, 30]]) {
+      const { run, rival, seen } = together(id, seed, late);
+      assert.ok(run.finished && rival.run.finished, `${id}: a fall does not end it`);
+      fell += seen.fall + seen.trip;
+      gave += seen.gaveWay;
+      assert.equal(run.reached, last, id);
+      assert.equal(rival.run.reached, last, id);
+      assert.equal(rival.moved, 0, `${id}: and never had to be put right`);
+    }
+  }
+  assert.ok(fell > 50);
+  assert.ok(gave > 0, 'platforms that give way are among it');
 });
 
 test('a friend whose hops were lost is put where they are', () => {
-  const rival = createRival(7);
-  rival.hear(0, [0.4, 0]);
-  rival.hear(5, [0.4, 12]);
-  assert.equal(rival.gap, true);
-  rival.hearAll([[0.4, 0], [0.4, 12]]);
-  for (let t = 0; t < 600; t++) rival.step();
-  assert.ok(rival.run.reached >= 12);
+  for (const { id } of [RACE_ON.horses, RACE_ON.dailies[1], RACE_ON.stages[5]]) {
+    const rival = createRival(id, 7);
+    rival.hear(0, [0.4, 0, 30, 6, 0]);
+    rival.hear(5, [0.4, 12, 500, 476, 0]);
+    assert.equal(rival.gap, true);
+    rival.hearAll([[0.4, 0, 30, 6, 0], [0.4, 12, 500, 476, 0]]);
+    for (let t = 0; t < 600; t++) rival.step(t);
+    assert.ok(rival.run.reached >= 12, id);
+  }
 });
 
 test('a friend who closed the game and came back starts over', async () => {
-  const rival = createRival(7);
-  rival.hearAll([[0.4, 0], [0.4, 12]]);
-  for (let t = 0; t < 600; t++) rival.step();
-  rival.hearAll([]);
-  rival.hear(0, [0.01, 0]);
-  for (let t = 0; t < 60; t++) rival.step();
-  assert.equal(rival.run.cur, 0);
+  for (const id of ['race', 'stage3']) {
+    const rival = createRival(id, 7);
+    rival.hearAll([[0.4, 0, 30, 6, 0], [0.4, 12, 200, 176, 0]]);
+    for (let t = 0; t < 600; t++) rival.step(t);
+    rival.hearAll([]);
+    rival.hear(0, [0.01, 0, 601, 600, 0]);
+    for (let t = 600; t < 700; t++) rival.step(t);
+    assert.equal(rival.run.cur, 0, id);
+  }
   const r = await room(1);
   assert.equal((await r.ask('/race', { key: KEYS[0], name: [0, 1, 2], hero: 'lance' })).code, r.code, 'into the same race');
+});
+
+test('the count says each word once, and nothing more for the whole race', () => {
+  const said = (from, to) => {
+    const count = createCountdown(RACE.count);
+    const words = [];
+    for (let t = from; t < to; t += 1 / 60) {
+      const left = count(t);
+      if (left !== null) words.push(left);
+    }
+    return words;
+  };
+  assert.deepEqual(said(-4, 60), [3, 2, 1, 0]);
+  assert.deepEqual(said(-1.5, 60), [2, 1, 0]);
+  assert.deepEqual(said(20, 60), [], 'nor for one who comes back in the middle');
+});
+
+test('the one who opens a race chooses what it is on, and whoever leads can change it', async () => {
+  const r = await room(1);
+  const a = await r.join(0, { kind: 'stage3' });
+  const b = await r.join(1, { kind: 'tower' });
+  assert.equal(b.last('room').kind, 'stage3', 'not the one who joins');
+  await b.say({ t: 'kind', kind: 'tower' });
+  assert.equal(b.last('room').kind, 'stage3');
+  for (const kind of ['stage11', '', null, {}]) await a.say({ t: 'kind', kind });
+  assert.equal(a.last('room').kind, 'stage3');
+  await a.say({ t: 'kind', kind: 'stage10' });
+  await a.say({ t: 'go' });
+  assert.equal(b.last('go').kind, 'stage10');
+  await a.say({ t: 'kind', kind: 'logs' });
+  assert.equal(a.last('room').kind, 'stage10', 'not during a race');
+  r.now += 60_000;
+  await a.say({ t: 'in', ticks: 56 / TICK });
+  await b.say({ t: 'in', ticks: 56 / TICK });
+  assert.equal(a.last('over').order[0].at, raceKind('stage10').last);
+  await a.say({ t: 'kind', kind: 'logs' });
+  assert.deepEqual([b.last('room').kind, b.last('room').phase], ['logs', 'waiting']);
 });
 
 test('the carrots stay on the track, and lie near and far and every way but back', () => {

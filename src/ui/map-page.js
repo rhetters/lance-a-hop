@@ -11,11 +11,18 @@ export function createMap(el, handlers) {
   let coach = null;
 
   // A touch anywhere on the open map puts it away, but not one on a stage or on a button.
-  el.map.addEventListener('click', () => handlers.onMapBack());
+  el.map.addEventListener('click', () => {
+    if (!coach?.pick) return void handlers.onMapBack();
+    open(false);
+    coach.back();
+  });
   go.addEventListener('click', (e) => {
     if (!coach) return;
     e.stopPropagation();
-    if (!go.disabled) handlers.onCoach(coach.stage);
+    if (coach.pick) {
+      open(false);
+      coach.pick(coach.stage);
+    } else if (!go.disabled) handlers.onCoach(coach.stage);
   });
 
   $('map-daily').addEventListener('click', (e) => {
@@ -93,6 +100,12 @@ export function createMap(el, handlers) {
     coach.stage = stage;
     draw({ ...coach, farthest: coach.stops.length - 1 }, choose);
     coach.opened = 0;
+    if (coach.pick) {
+      $('map-title').textContent = `Stage ${stage + 1} \u00b7 ${coach.names[stage]}`;
+      $('map-line').textContent = coach.lines[stage];
+      $('map-deal').textContent = '';
+      return;
+    }
     // No amount of gold opens a stage the player has not come to on their own.
     const stop = coach.stops[stage];
     go.style.visibility = stop ? '' : 'hidden';
@@ -126,6 +139,18 @@ export function createMap(el, handlers) {
       go.disabled = false;
       go.style.visibility = '';
       draw(model);
+    },
+
+    // Every stage is open to a race. `pick` is told which, and `back` that it is to be none.
+    showRaces(model) {
+      coach = { ...model, stage: 0, stops: model.names.map(() => ({ enough: true })) };
+      open(true);
+      $('map-close').hidden = false;
+      $('map-daily').hidden = true;
+      go.textContent = 'Race';
+      go.disabled = false;
+      go.style.visibility = '';
+      choose(0);
     },
 
     showCoach(model) {

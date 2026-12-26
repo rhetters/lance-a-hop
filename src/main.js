@@ -137,15 +137,33 @@ const sides = createSideQuest({
   },
   leave: () => goScreen('menu'),
 });
-const race = createRace({ view, store, audio, ui: () => ui, open: () => goScreen('side'), leave: () => goScreen('menu') });
+const race = createRace({
+  view,
+  store,
+  audio,
+  ui: () => ui,
+  open: () => goScreen('side'),
+  leave() {
+    // A race may have been on the quest's own road.
+    applyGather();
+    applyParty();
+    view.onEvent({ type: 'reset' }, sim);
+    goScreen('menu');
+  },
+});
 // Whichever of the two is on.
 let side = sides;
 
-// Into a friend's race, or a new one of the player's own.
+// Into a friend's race, or a new one of the player's own on whatever they choose.
 function goRace(code) {
+  if (!code) return void ui.chooseRace({ heroId: store.party[0], pick: (kind) => enterRace('', kind) });
+  enterRace(code);
+}
+
+function enterRace(code, kind) {
   if (screen === 'play') newRun();
   side = race;
-  race.enter(code);
+  race.enter(code, kind);
 }
 
 function applyGather() {
@@ -325,6 +343,7 @@ const ui = createUI({
   onSocial: () => openScroll('social'),
   onRace: goRace,
   onRaceGo: () => race.begin(),
+  onRaceChange: () => race.change(),
   onRaceLeave: () => race.quit(),
   async onRaceCall() {
     const how = await shareRace(race.code());
@@ -340,9 +359,10 @@ const ui = createUI({
     ui.showMap(null);
     if (screen === 'play') restartRun();
     side = sides;
-    side.offer('daily', store.dailyTold ? null : DAILY_NEWS);
+    // Seen before the panel is drawn, or its way to the menu would still count it.
     store.dailySeen = turnOf(Date.now());
     save(store);
+    side.offer('daily', store.dailyTold ? null : DAILY_NEWS);
   },
   onDeeds() {
     store.deedsSeen = deedsDone(recordOf(store)).map((d) => d.id);

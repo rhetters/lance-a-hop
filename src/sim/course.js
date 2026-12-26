@@ -82,11 +82,13 @@ function layRiver(rng) {
   });
 }
 
-export function createCourse(id, seed) {
+// Among friends, with `race`, a fall only costs time on every course, and no bell rings.
+export function createCourse(id, seed, race = false) {
   const rng = mulberry32(seed);
   const river = id === 'logs';
   const list = river ? layRiver(rng) : id === 'race' ? layTrack(rng) : layRoad(id, rng);
-  const { quicker, most, again, stumble, wall } = COURSE[id];
+  const { quicker, most, stumble, wall } = COURSE[id];
+  const again = race || COURSE[id].again;
   const run = {
     id,
     seed,
@@ -108,7 +110,7 @@ export function createCourse(id, seed) {
     over: false,
     finished: false,
     // Seconds until the bell, where there is one.
-    left: id === 'bell' ? COURSE.bell.time : null,
+    left: id === 'bell' && !race ? COURSE.bell.time : null,
     // Seconds since the first hop.
     ridden: 0,
     // Whether the lanterns are lit, for how long they have been, and for how much longer.
@@ -119,6 +121,8 @@ export function createCourse(id, seed) {
     quick: 1,
     // Every hop: the ticks on which the finger came down and went up, and how long that was.
     hops: [],
+    // The same for the friends in a race: how long it was held, from which platform, and when the finger went up and came down.
+    told: [],
     get gold() {
       return run.score.total;
     },
@@ -186,6 +190,7 @@ export function createCourse(id, seed) {
 
   function hop() {
     run.hops.push([from, run.ticks, run.holdTime]);
+    run.told.push([run.holdTime, run.cur, run.ticks, from]);
     run.charge = chargeFromHold(run.holdTime * run.quick);
     const { distance, flightTime: T, apex: H } = hopFromCharge(run.charge);
     faceNext();
@@ -237,7 +242,7 @@ export function createCourse(id, seed) {
   };
 
   // A hop that a friend's phone tells of. It comes a little later than it was made, but goes just as far.
-  run.tell = function tell(hold) {
+  run.tell = function tell([hold]) {
     if (run.mode !== 'charging') return;
     run.holdTime = hold;
     hop();
@@ -247,10 +252,26 @@ export function createCourse(id, seed) {
   run.place = function place(i) {
     run.cur = i;
     run.reached = Math.max(run.reached, i);
-    Object.assign(run.pos, { x: list[i].x, y: 0, z: list[i].z });
-    Object.assign(run.prev, run.pos);
+    stand();
     faceNext();
   };
+
+  // The river as it was on an earlier tick, with the hero on the same spot of the same log.
+  run.back = function back(ticks) {
+    const step = river ? list[run.cur].v * (ticks - run.ticks) * TICK * Math.SQRT1_2 : 0;
+    run.ticks = ticks;
+    for (const at of [run.pos, run.prev]) {
+      at.x += step;
+      at.z += step;
+    }
+  };
+
+  // In the middle of the platform, or of the log of that lane that is nearest.
+  function stand() {
+    const { x, z } = river ? onGround(logAt(run.cur, onRiver(run.pos).a), list[run.cur].d) : list[run.cur];
+    Object.assign(run.pos, { x, y: 0, z });
+    Object.assign(run.prev, run.pos);
+  }
 
   function resolve(at) {
     const forgiveness = run.score.rallyLeft > 0 ? JUMP.edgeForgivenessRally : JUMP.edgeForgiveness;
@@ -338,13 +359,11 @@ export function createCourse(id, seed) {
 
   // Back up where the hero fell from.
   function rise() {
-    const { x, z } = list[run.cur];
     run.fall = null;
-    Object.assign(run.pos, { x, y: 0, z });
-    Object.assign(run.prev, run.pos);
+    stand();
     setMode('landing');
     faceNext();
-    emit('rise', { x, z });
+    emit('rise', { x: run.pos.x, z: run.pos.z });
   }
 
   function falling() {

@@ -91,6 +91,14 @@ export class River {
     }
   }
 
+  // How far the log under a hero has gone from the tick that hero is on to another. In the air, from one log to the next.
+  gone(out, run, ticks) {
+    const { list, cur, hop } = run;
+    const v = list[cur].v;
+    const to = run.mode === 'flying' ? list[Math.min(DAILY.last, cur + 1)].v : v;
+    return put(out, (v + (to - v) * Math.min(1, hop.t / hop.T)) * (ticks - run.ticks) * TICK, 0, 0);
+  }
+
   update(run, dt, now, alpha) {
     const { every } = COURSE.logs;
     const first = Math.max(1, run.cur - 3);

@@ -1,5 +1,49 @@
 /* A race among friends. */
 
+/* What is raced on. Whoever leads can change it. */
+.race-on {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 2px auto 0;
+  color: #ffd65a;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.race-on small {
+  padding: 4px 10px 5px;
+  border-radius: 8px;
+  background: rgba(20, 12, 4, 0.45);
+  box-shadow: inset 0 0 0 1.5px #f3cf6d;
+  color: #ffe9b8;
+  font-size: 15px;
+}
+
+.sheet-side .race-on:disabled {
+  filter: none;
+}
+
+/* Five to choose from must fit a small phone. */
+/* Five of them are still to fit under the banner on the shortest phone. */
+@media (max-height: 640px) {
+  #race-pick .opts {
+    gap: 5px;
+  }
+  #race-pick .opts > button {
+    min-height: 0;
+    padding-block: 5px;
+  }
+}
+
+#race-pick-list .pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 /* It has no score. The line at the top tells how far everyone is instead. */
 .on-race .hud-score > :not(.streak, .clock),
 .on-race .riders,

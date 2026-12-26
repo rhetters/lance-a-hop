@@ -14,22 +14,35 @@ export function createSocial({ fill, rider, look, handlers, model, turn, choose,
     handlers.onRace(code);
   }
 
-  // The races that friends have open. They come and go while one waits, so it looks again, less and less often.
-  function racesOf(friends, box, mine, wait = 4000) {
-    box.replaceChildren(...friends.filter((f) => f.race).map((f) => leaf(`Join ${nameOf(f.name).name}`, () => race(f.race), 'leaf beckons')));
-    if (box.childElementCount) box.prepend(word('A race is open'));
+  // Those with a race open come first, each with a button to join it, and a line parts them from the rest. Races come and
+  // go while one waits, so it looks again, less and less often.
+  function rows(friends, fresh, list, mine, wait = 4000) {
+    const row = (f) => {
+      const li = rider({ ...f, friend: true }, () => look(f, show, make('div', 'spans', leaf('Remove friend', () => part(f)))));
+      if (fresh.includes(f.pair)) li.querySelector('.champion b').append(make('em', '', 'New'));
+      if (f.race) {
+        li.classList.add('has-race');
+        const join = leaf('Join', () => race(f.race), 'act adds join');
+        join.setAttribute('aria-label', `Join ${nameOf(f.name).name}`);
+        li.append(join);
+      }
+      return li;
+    };
+    const riding = friends.filter((f) => f.race);
+    const rest = friends.filter((f) => !f.race);
+    const line = riding.length && rest.length ? [make('li', 'parting')] : [];
+    list.replaceChildren(...riding.map(row), ...line, ...rest.map(row));
     setTimeout(async () => {
       if (mine !== turn() || !open()) return;
       const { friends: now } = document.hidden ? {} : await handlers.onFriends();
-      if (mine === turn() && open()) racesOf(now || friends, box, mine, Math.min(30_000, wait * 1.2));
+      if (mine === turn() && open()) rows(now || friends, fresh, list, mine, Math.min(30_000, wait * 1.2));
     }, wait);
   }
 
   async function show() {
     const list = make('ol', 'board');
     const foot = make('div', 'board-foot');
-    const box = make('div', 'races');
-    fill(head('Your friends'), box, list, foot);
+    fill(head('Your friends'), list, foot);
     if (!model().name) {
       foot.append(word('Friends see each other by name, so choose yours first.'), leaf('Choose a name', () => choose(show)), make('br', ''), leaf('I have a code', type));
       return;
@@ -42,12 +55,7 @@ export function createSocial({ fill, rider, look, handlers, model, turn, choose,
     if (!friends.length) list.before(word('No friends here yet. Invite one, and you will see each other here and on the leaderboard.'));
     else {
       foot.prepend(leaf('Race', () => race()), make('br', ''));
-      racesOf(friends, box, mine);
-    }
-    for (const f of friends) {
-      const row = rider({ ...f, friend: true }, () => look(f, show, make('div', 'spans', leaf('Remove friend', () => part(f)))));
-      if (fresh.includes(f.pair)) row.querySelector('.champion b').append(make('em', '', 'New'));
-      list.append(row);
+      rows(friends, fresh, list, mine);
     }
   }
 

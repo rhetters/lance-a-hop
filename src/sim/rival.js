@@ -1,17 +1,23 @@
-// A friend in a race, as their phone tells of them. Only the hops are sent, and as a hop always comes out the same, the
-// hero here does all that it did there, a moment later.
-import { TICK } from '../data/config.js';
+// A friend in a race, as their phone tells of them. Only the hops are sent, each with the ticks on which it was begun
+// and made, and as a hop always comes out the same, the hero here does all that it did there, a moment later.
+import { raceKind } from '../data/race.js';
 import { createCourse } from './course.js';
+import { createStage } from './stage-run.js';
 
-// Ticks that the hero is seen to brace before a hop whose hold is over already.
-const BRACE = 5;
+// Ticks that a friend is shown late, so that most of what they do is known in time.
+const LATE = 12;
+// The most ticks in one go, for whoever has to catch up.
+const HURRY = 16;
 
-export function createRival(seed) {
-  const run = createCourse('race', seed);
-  // What was told, in order: how long a hop was held, and from which platform.
+export const createRun = (kind, seed) => (raceKind(kind).stage === undefined ? createCourse(kind, seed, true) : createStage(kind, seed));
+
+export function createRival(kind, seed) {
+  const run = createRun(kind, seed);
+  run.follow?.();
+  // What was told, in order: how long a hop was held, from which platform, and the ticks of its end and its beginning.
   let hops = [];
   let next = 0;
-  let braced = 0;
+  let seen = 0;
 
   const rival = {
     run,
@@ -36,30 +42,36 @@ export function createRival(seed) {
       rival.gap = false;
     },
 
-    step() {
-      if (run.over) return void run.step();
-      // Whoever has fallen behind what was told hurries after it.
-      const behind = hops.length - next;
-      for (let n = behind > 3 ? 8 : behind > 1 ? 2 : 1; n > 0 && !run.over; n--) one();
-      return undefined;
+    // `now` is how many ticks the race has gone on for.
+    step(now) {
+      const more = Math.min(HURRY, now - seen);
+      seen = now;
+      if (run.over) for (let n = 0; n < more; n++) run.step();
+      for (let n = 0; n < HURRY && !run.over && run.ticks < now - LATE; n++) one();
     },
   };
 
   function one() {
-    if (run.mode === 'idle' && next < hops.length) {
-      const at = hops[next][1];
+    const hop = hops[next];
+    if (hop && run.mode === 'idle') {
+      const [hold, at, , down] = hop;
       if (run.cur !== at) {
         run.place(at);
         rival.moved += 1;
       }
-      run.press();
-      braced = 0;
+      if (run.ticks >= down) {
+        // News that came late: back to when it was, and then a hurry.
+        if (run.ticks > down) run.back(down);
+        if (hold === -1) {
+          run.tell(hop);
+          next += 1;
+        } else run.press();
+      }
     }
     if (run.mode === 'charging') {
-      braced += 1;
-      if (next >= hops.length) run.cancel();
-      else if (braced > Math.min(BRACE, hops[next][0] / TICK)) {
-        run.tell(hops[next][0]);
+      if (!hop) run.cancel();
+      else if (run.ticks >= hop[2]) {
+        run.tell(hop);
         next += 1;
       }
     }

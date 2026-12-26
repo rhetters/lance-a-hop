@@ -1,5 +1,4 @@
 // What a race shows: who is in it, the line at the top with everyone's face on it, their names, and the count.
-import { DAILY } from '../data/dailies.js';
 import { art } from '../assets/art.js';
 
 const $ = (id) => document.getElementById(id);
@@ -34,15 +33,18 @@ export function createRacePanel({ app, show, sheetMode }) {
       show($('count'), false);
     },
 
-    // `go` is what the button of the one who leads says, and `can` whether it is theirs to press.
+    // `on` is what is raced on, and `change` whether the player may choose another. `go` is what the button of the one who leads says, and `can` whether it is theirs to press.
     showRace(panel) {
       if (!panel && $('race').hidden) return;
       show($('race'), !!panel);
       sheetMode(!!panel);
       if (!panel) return;
       show($('pause-panel'), false);
-      const { title, line, rows, go = '', can = false, call = false } = panel;
+      const { title, line, rows, on = '', change = false, go = '', can = false, call = false } = panel;
       $('race-title').textContent = title;
+      $('race-on').replaceChildren(make('span', '', on), ...(change ? [make('small', '', 'Change')] : []));
+      $('race-on').disabled = !change;
+      show($('race-on'), !!on);
       $('race-line').textContent = line;
       show($('race-line'), !!line);
       $('race-list').classList.toggle('has-places', rows.some((r) => r.place));
@@ -65,12 +67,13 @@ export function createRacePanel({ app, show, sheetMode }) {
       }));
     },
 
+    // From 0 to 1 along the way.
     moveTrack(all) {
       for (const [n, at] of all) {
         const it = riders.get(n);
         if (!it || it.at === at) continue;
         it.at = at;
-        it.node.style.setProperty('--at', at / DAILY.last);
+        it.node.style.setProperty('--at', at);
       }
     },
 

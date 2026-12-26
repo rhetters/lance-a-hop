@@ -14,8 +14,8 @@ import { Splash } from './splash.js';
 // Across the screen, up, and up the field.
 const BESIDE = [[-0.5, 0, 0.12], [0.5, 0, 0.12], [0, 0, 0.5]];
 
-// The Daily's five courses, seen by the road's camera. What each is made of is in its own file: the tower, the river,
-// and the three that stand along a road.
+// The Daily's five courses and the one with horses, seen by the road's camera. What each is made of is in its own file:
+// the tower, the river, the track, and the three that stand along a road.
 export class CourseField extends Field {
   constructor(view, course) {
     super(view);
@@ -23,12 +23,18 @@ export class CourseField extends Field {
     this.still = () => view.reduceMotion;
     this.focus = new THREE.Vector3();
     this.at = new THREE.Vector3();
+    // Where whoever the eye follows is.
+    this.lead = new THREE.Vector3();
     this.to = new THREE.Vector3();
     this.splash = new Splash(this.scene, this.facing, this.up);
     this.run = null;
     this.floor = SCENE.hazardY;
-    const parts = { tower: Tower, logs: River, race: Tourney }[course.id];
-    this.part = parts ? new parts(this) : null;
+    // What stays when another course is laid out.
+    this.own = new Set(this.scene.children);
+    this.dressed = [];
+    this.haze = this.scene.fog.far;
+    this.turf = this.grass.material;
+    this.build();
     // The friends in a race: their heroes, and where each run stands.
     this.others = [];
     this.company = [];
@@ -37,14 +43,37 @@ export class CourseField extends Field {
     if (this.id === 'race') this.knight.mount(hobbyHorse(0));
   }
 
+  build() {
+    const Part = { tower: Tower, logs: River, race: Tourney }[this.id];
+    this.part = Part ? new Part(this) : null;
+  }
+
+  // Takes down the course of the last race. The track with the horses changes by itself.
+  clear() {
+    for (const thing of this.dressed) {
+      this.scene.remove(thing);
+      thing.traverse(({ geometry, material }) => {
+        geometry?.dispose();
+        if (material?.map?.isCanvasTexture) material.map.dispose();
+      });
+    }
+    this.standing = [];
+    this.scene.fog.far = this.haze;
+    Object.assign(this.grass, { visible: true, material: this.turf });
+    this.grass.scale.setScalar(1);
+    this.build();
+  }
+
   // Heroes to ride along. They are kept, as a figure takes a while to make.
   bring(heroes) {
     while (this.others.length < heroes.length) {
       const knight = new Knight();
-      knight.mount(hobbyHorse(this.others.length + 1));
+      if (this.id === 'race') knight.mount(hobbyHorse(this.others.length + 1));
       knight.viewDir.copy(this.near);
       this.scene.add(knight.root);
-      this.others.push({ knight, shade: this.shade(), at: new THREE.Vector3(), id: null });
+      const shade = this.shade();
+      this.own.add(knight.root).add(shade);
+      this.others.push({ knight, shade, at: new THREE.Vector3(), id: null });
     }
     this.others.forEach((o, i) => {
       const hero = heroes[i];
@@ -75,20 +104,31 @@ export class CourseField extends Field {
   }
 
   // A little to the side of the middle, so that everybody can be seen on one platform.
-  drawOthers(dt, now) {
+  drawOthers(run, dt, now) {
     this.others.forEach((o, i) => {
       const it = this.company[i];
       o.knight.root.visible = o.shade.visible = !!it && !it.hidden;
       if (!o.shade.visible) return;
-      const { pos, prev, over } = it.run;
-      o.at.copy(pos);
-      if (!over) o.at.lerpVectors(prev, pos, it.alpha);
-      o.at.add(put(this.v, ...BESIDE[i]));
-      o.knight.update(it.run, o.at, dt, now);
-      o.shade.visible = it.run.mode !== 'falling';
-      o.shade.position.set(o.at.x, 0.03, o.at.z);
+      this.between(o.at, it.run, it.alpha);
+      const high = o.at.y;
+      let seen = it.run;
+      if (this.id === 'tower') seen = this.part.place(it.run, o.at, i + 1);
+      else {
+        // They are shown a little late, and meanwhile the logs have gone on.
+        if (this.id === 'logs') o.at.add(this.part.gone(this.v, it.run, (this.watch || run).ticks));
+        o.at.add(put(this.v, ...BESIDE[i]));
+      }
+      o.knight.update(seen, o.at, dt, now);
+      o.shade.visible = it.run.mode !== 'falling' && this.id !== 'lantern';
+      o.shade.position.set(o.at.x, o.at.y - high + 0.03, o.at.z);
       o.shade.material.opacity = 0.5;
     });
+  }
+
+  // Where a hero is between two ticks.
+  between(out, { pos, prev, over, ticks }, alpha) {
+    if (over || !ticks) out.copy(pos);
+    else out.lerpVectors(prev, pos, alpha);
   }
 
   // Where on the screen a friend's name goes, or null if they are out of sight.
@@ -115,10 +155,12 @@ export class CourseField extends Field {
   lay(run) {
     this.run = run;
     if (this.laid !== run.seed) {
+      if (this.laid !== undefined && this.id !== 'race') this.clear();
       this.laid = run.seed;
       const rng = mulberry32(run.seed ^ 0x5eed);
       if (this.part) this.part.lay(run, rng);
       else this.road = dressRoad(this, run, rng, ROAD[this.id]);
+      this.dressed = this.scene.children.filter((c) => !this.own.has(c));
     }
     this.look(run, 1);
   }
@@ -190,6 +232,7 @@ export class CourseField extends Field {
     }
     if (e.type === 'rise') {
       this.effects.stars();
+      this.splash.stop();
       this.knight.onReset();
       this.effects.puff(e.x, 0, e.z, '#FFF3B8', 10, 1.6, 0.1, 1.6, 0.5);
     }
@@ -197,28 +240,37 @@ export class CourseField extends Field {
 
   render(run, dt, now, alpha = 1) {
     if (this.run !== run) this.lay(run);
-    const { pos, prev } = run;
-    this.at.set(prev.x + (pos.x - prev.x) * alpha, prev.y + (pos.y - prev.y) * alpha, prev.z + (pos.z - prev.z) * alpha);
-    if (run.over || !run.ticks) this.at.copy(pos);
+    this.between(this.at, run, alpha);
+    this.lead.copy(this.at);
+    const eyed = this.watch || run;
+    if (this.watch) this.between(this.lead, this.watch, this.company.find((c) => c.run === this.watch)?.alpha ?? 1);
     // The tower turns under a hero who stays in one place.
-    const seen = this.part?.see ? this.part.see(run, this.at) : run;
+    let seen = run;
+    if (this.id === 'tower') {
+      const first = this.part.see(eyed, this.lead);
+      if (this.watch) seen = this.part.place(run, this.at, 0);
+      else {
+        seen = first;
+        this.at.copy(this.lead);
+      }
+    }
     this.knight.update(seen, this.at, dt, now);
     if (this.perfect) {
       this.effects.perfect(this.under(), '#FFFFFF');
       this.perfect = false;
     }
     const lying = run.mode === 'falling' || run.mode === 'results';
-    this.heroShade.visible = !lying && this.id !== 'lantern';
+    this.heroShade.visible = !lying && this.id !== 'lantern' && !(this.watch && this.id === 'tower');
     this.heroShade.position.set(this.at.x, 0.03, this.at.z);
     this.heroShade.scale.set(1.1, 1, 1.1);
     this.heroShade.material.opacity = 0.7 * Math.max(0.3, 1 - this.at.y * 0.3);
-    this.drawOthers(dt, now);
+    this.drawOthers(run, dt, now);
     this.look(run, 1 - Math.exp(-dt / CAMERA.responseTime * 1.6));
     // At full speed the rider shines.
     if (this.id === 'race') this.knight.setRally(run.quick - 1, dt);
-    if (this.id === 'race') this.part.update(this.watch || run, dt, now, !this.watch);
-    else this.part?.update(run, dt, now, alpha);
-    this.road?.update(run, dt, now);
+    if (this.id === 'race') this.part.update(eyed, dt, now, !this.watch);
+    else this.part?.update(eyed, dt, now, alpha);
+    this.road?.update(eyed, dt, now);
     this.splash.update(dt);
     this.shape();
     this.finish(dt, now);
