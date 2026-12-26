@@ -36,6 +36,8 @@ export function createMap(el, handlers) {
   function open(on) {
     el.map.hidden = !on;
     el.app.classList.toggle('on-map', on);
+    // What the coach is paid with stays in sight.
+    el.app.classList.toggle('on-coach', on && !!coach && !coach.pick);
   }
 
   // The stone of every stage the purse is enough for is golden. `opened` is a stage to tell the player they have unlocked.

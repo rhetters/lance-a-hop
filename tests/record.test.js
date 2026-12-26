@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEEDS } from '../src/data/deeds.js';
 import { GROWTH, HEROES } from '../src/data/heroes.js';
-import { addTo, deedsDone, emptyTally, recordOf, recordOfTally, standing } from '../src/sim/record.js';
+import { addTo, deedsDone, emptyTally, levelAt, recordOf, recordOfTally, standing } from '../src/sim/record.js';
 import { load } from '../src/platform/save.js';
 
 function saveFrom(saved) {
@@ -42,6 +42,17 @@ test('the level only ever goes up with deeds and heroes', () => {
     assert.ok(level >= before && u >= 0 && u <= 1);
     before = level;
   }
+});
+
+test('a level begins where the bar of the one before is full', () => {
+  let points = 0;
+  for (let level = 1; level < 30; level++) {
+    const at = levelAt(points);
+    assert.deepEqual([at.level, at.left], [level, 0]);
+    assert.equal(levelAt(points + at.need - 0.01).level, level);
+    points += at.need;
+  }
+  assert.deepEqual([levelAt(points).level, levelAt(points).u], [30, 1]);
 });
 
 test('level 30 is the highest, and takes every achievement', () => {

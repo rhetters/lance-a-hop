@@ -1,3 +1,5 @@
+import { make } from './leaves.js';
+
 // The banner for the Grail: a ribbon that unrolls out of a glow, written on a letter at a time.
 const WON = ['You found the Holy Grail!', 'Congratulations!'];
 const SPARKS = 16;
@@ -41,5 +43,20 @@ export function sparkle(at, count, wait) {
     s.style.setProperty('--wait', `${wait + ((i * 0.41) % 1.7)}s`);
     s.style.setProperty('--up', `${-26 - ((i * 23) % 38)}px`);
     at.append(s);
+  }
+}
+
+// Sparks that fly out of something all at once, to every side.
+export function shower(at, count) {
+  for (let i = 0; i < count; i++) {
+    const s = make('i', 'fleck');
+    const turn = (i / count) * Math.PI * 2;
+    const far = 72 + ((i * 29) % 70);
+    s.style.setProperty('--x', `${Math.round(Math.cos(turn) * far * 1.35)}px`);
+    s.style.setProperty('--y', `${Math.round(Math.sin(turn) * far * 0.85)}px`);
+    s.style.setProperty('--size', `${18 + ((i * 7) % 19)}px`);
+    s.style.setProperty('--long', `${800 + ((i * 97) % 500)}ms`);
+    at.append(s);
+    setTimeout(() => s.remove(), 1400);
   }
 }

@@ -411,6 +411,15 @@ export class Audio {
     if (this.ready) this.sample('coins-spend', this.ctx.currentTime, 0.7);
   }
 
+  // An achievement pays into the player's level: a breath of wind, then a small pluck for each mote, higher as they come in.
+  xpPour() {
+    if (this.ready) this.wind(this.ctx.currentTime, 0.5, 500, 1700, 0.14);
+  }
+
+  xp(u) {
+    if (this.ready) this.pluck(this.scaleNote(Math.round(u * 9)) * 2, this.ctx.currentTime, 0.06, 0.3);
+  }
+
   // Paid, and up it goes: gold over the counter, then two blows of a mallet.
   raise() {
     if (!this.ready) return;

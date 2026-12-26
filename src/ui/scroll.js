@@ -5,31 +5,20 @@ import { DEEDS } from '../data/deeds.js';
 import { WORLDS } from '../data/worlds.js';
 import { deedsDone, standing } from '../sim/record.js';
 import { worldOf } from '../sim/generation.js';
-import { sparkle } from './grail-banner.js';
+import { createStanding, deposit } from './deposit.js';
+import { shower, sparkle } from './grail-banner.js';
 import { leaf, make, marked, pic, ribbon } from './leaves.js';
 import { levelMark, tok } from './parts.js';
 import { createSocial } from './social.js';
 
 const $ = (id) => document.getElementById(id);
 
-// Sparks that fly out of a button all at once, to every side.
-function shower(at, count) {
-  for (let i = 0; i < count; i++) {
-    const s = make('i', 'fleck');
-    const turn = (i / count) * Math.PI * 2;
-    const far = 72 + ((i * 29) % 70);
-    s.style.setProperty('--x', `${Math.round(Math.cos(turn) * far * 1.35)}px`);
-    s.style.setProperty('--y', `${Math.round(Math.sin(turn) * far * 0.85)}px`);
-    s.style.setProperty('--size', `${18 + ((i * 7) % 19)}px`);
-    s.style.setProperty('--long', `${800 + ((i * 97) % 500)}ms`);
-    at.append(s);
-    setTimeout(() => s.remove(), 1400);
-  }
-}
-
-export function createScroll(el, handlers) {
+export function createScroll(el, handlers, isCalm) {
   const body = $('notice-body');
   const tabs = $('notice-tabs');
+  // Above the whole scroll, for what flies across it.
+  const layer = make('div', 'motes');
+  el.notice.append(layer);
   let model = null;
   let span = 'week';
   // Whether the leaderboard shows only the player and their friends.
@@ -39,6 +28,7 @@ export function createScroll(el, handlers) {
 
   function fill(...parts) {
     turn += 1;
+    layer.replaceChildren();
     body.replaceChildren(...parts);
     body.scrollTop = 0;
   }
@@ -47,15 +37,6 @@ export function createScroll(el, handlers) {
     const line = () => make('i', 'line');
     const cards = TIDINGS.map((t, i) => make('li', 'card', ribbon(t.title, i ? 'is-star' : 'is-seal'), make('p', '', t.line)));
     fill(ribbon('Tidings', 'has-leaves'), line(), make('ul', 'tidings', ...cards), line());
-  }
-
-  // A player's level on a shield, and how far it is to the next.
-  function rank(record) {
-    const { level, u, left, need } = standing(record);
-    const bar = make('div', 'rank-bar', make('i', ''), make('b', '', 'XP'));
-    bar.style.setProperty('--u', u);
-    const badge = make('div', 'badge', make('b', '', String(level)), make('span', '', `Level ${level}`));
-    return make('div', 'standing', badge, bar, make('p', 'rank-xp', u === 1 ? 'The highest level' : `${left} / ${need} XP`));
   }
 
   function counts(record, own) {
@@ -76,7 +57,8 @@ export function createScroll(el, handlers) {
   }
 
   // Those done come first, and then how far along the others are.
-  function deedList(record, own) {
+  // `fresh` is given each new one and its row.
+  function deedList(record, own, fresh = []) {
     const done = deedsDone(record);
     const isNew = (d) => own && !model.seen.includes(d.id);
     done.sort((a, b) => isNew(b) - isNew(a));
@@ -84,7 +66,10 @@ export function createScroll(el, handlers) {
     for (const d of own ? [...done, ...DEEDS.filter((o) => !done.includes(o))] : done) {
       const has = done.includes(d);
       const row = make('li', has ? 'is-done' : '', make('i', d.points > 99 ? 'gem is-big' : 'gem', String(d.points)), make('span', '', make('b', '', d.name), make('small', '', d.how)));
-      if (has && isNew(d)) row.append(make('em', '', 'New'));
+      if (has && isNew(d)) {
+        row.append(make('em', '', 'New'));
+        fresh.push({ node: row, deed: d });
+      }
       if (!has && d.goal > 1) row.append(make('small', 'so-far', `${record[d.count]}/${d.goal}`));
       list.append(row);
     }
@@ -92,8 +77,22 @@ export function createScroll(el, handlers) {
   }
 
   function deeds() {
-    fill(rank(model.record), make('p', 'board-word is-small', 'Achievements and hero levels raise your own level.'), counts(model.record, true), deedList(model.record, true));
-    handlers.onDeeds();
+    const rows = [];
+    const list = deedList(model.record, true, rows);
+    const from = standing(model.record).points - rows.reduce((sum, { deed }) => sum + deed.points, 0);
+    const own = createStanding(from);
+    fill(own.node, make('p', 'board-word is-small', 'Achievements and hero levels raise your own level.'), counts(model.record, true), list);
+    if (rows.length) deposit({ standing: own, rows, from, body, layer, isCalm, onTaken, handlers });
+  }
+
+  // One that has paid in is no longer new, and the red count on the tab goes down with it.
+  function onTaken({ id }) {
+    model.seen.push(id);
+    handlers.onDeed(id);
+    const count = [...tabs.children].find((b) => b.firstChild.data === 'Achievements')?.querySelector('small');
+    if (!count) return;
+    if (count.textContent === '1') count.remove();
+    else count.textContent = String(count.textContent - 1);
   }
 
   // Another player, or oneself as others see it.
@@ -102,7 +101,7 @@ export function createScroll(el, handlers) {
     const { name: called, place } = nameOf(name);
     fill(
       make('div', 'spans', leaf('Back', back)), band(party || [hero]), make('p', 'board-name', make('b', '', called), place),
-      rank(record), counts(record, false), deedList(record, false), ...more,
+      createStanding(standing(record).points).node, counts(record, false), deedList(record, false), ...more,
     );
   }
 
@@ -254,7 +253,8 @@ export function createScroll(el, handlers) {
   function turnTo(page) {
     handlers.onGift(false);
     for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.firstChild.data === page[0]));
-    for (const b of tabs.children) if (b.firstChild.data === page[0]) b.querySelector('small')?.remove();
+    // The count on the achievements goes down as each of them is seen.
+    if (page[1] !== deeds) for (const b of tabs.children) if (b.firstChild.data === page[0]) b.querySelector('small')?.remove();
     page[1]();
   }
 

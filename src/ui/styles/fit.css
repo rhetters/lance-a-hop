@@ -47,6 +47,11 @@
     animation: none;
   }
 
+  .deeds .gives,
+  .deeds .gives .gem,
+  .rank-bar i,
+  .badge,
+  .badge b,
   .pay::before {
     animation: none !important;
   }

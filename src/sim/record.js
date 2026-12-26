@@ -50,8 +50,9 @@ export const deedsDone = (record) => DEEDS.filter((d) => record[d.count] >= d.go
 
 // The player's own level, how far it is to the next, from 0 to 1, and the same in points: `left` of `need`.
 // At the highest there is no next, and `u` is 1.
-export function standing(record) {
-  const points = deedsDone(record).reduce((sum, d) => sum + d.points, 0) + record.levels * RANK.hero;
+export const standing = (record) => levelAt(deedsDone(record).reduce((sum, d) => sum + d.points, 0) + record.levels * RANK.hero);
+
+export function levelAt(points) {
   let level = 1;
   let left = points;
   let need = RANK.first;

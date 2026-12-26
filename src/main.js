@@ -25,7 +25,7 @@ import { endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, r
 import { buzz, canBuzz, setBuzz } from './platform/buzz.js';
 import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/share.js';
 import { questPicture } from './ui/quest-picture.js';
-import { deedsDone, recordOf } from './sim/record.js';
+import { recordOf } from './sim/record.js';
 import { shop } from './platform/tips.js';
 import { LEVELS, load, loadRides, save, saveRides, resetProgress } from './platform/save.js';
 
@@ -37,6 +37,16 @@ const debugStart = DEBUG && ['world', 'gate', 'last'].some((k) => params.has(k))
 const debugSeed = DEBUG && params.has('seed') ? parseInt(params.get('seed'), 10) >>> 0 : 0;
 
 const store = load();
+// Fifteen achievements that all wait to pay in, again with every reload. It never writes over a quest really ridden.
+if (DEBUG && params.has('deeds')) {
+  if (!store.runs) {
+    Object.assign(store, {
+      farthest: 290, clean: 90, topStreak: 12, perfects: 140, flags: 110, best: 620, runs: 12, courses: ['tower'], villageBest: 105, brigadeBest: 104,
+      tier: 2, built: ['woodworks', 'tiltyard', 'stoneworks', 'smithy'], recruited: ['lance', 'galahop', 'percivault'], gold: 2400,
+    });
+  }
+  store.deedsSeen = [];
+}
 const canvas = document.getElementById('stage');
 const app = document.getElementById('app');
 const sim = createSimulation(debugSeed || freshSeed(), debugStart);
@@ -379,10 +389,21 @@ const ui = createUI({
     save(store);
     side.offer('daily', store.dailyTold ? null : DAILY_NEWS);
   },
-  onDeeds() {
-    store.deedsSeen = deedsDone(recordOf(store)).map((d) => d.id);
+  // A new achievement has been seen, and pays into the player's own level.
+  onDeed(id) {
+    if (!store.deedsSeen.includes(id)) store.deedsSeen.push(id);
     save(store);
     ui.renderMenu(menuModel(store));
+  },
+  onXpPour() {
+    audio.xpPour();
+  },
+  onXp(u) {
+    audio.xp(u);
+  },
+  onRankUp() {
+    audio.levelUp();
+    buzz('rally');
   },
   async onFriends() {
     const { error, friends } = await readFriends(store.boardKey);

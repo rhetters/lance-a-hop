@@ -15,6 +15,16 @@
   visibility: hidden;
 }
 
+/* Where the coach is hired the gold stays where it was, over the map. */
+.on-coach .purse {
+  z-index: 10;
+  visibility: visible;
+}
+
+.on-coach .coin:not(#purse-gold) {
+  display: none;
+}
+
 .map {
   position: absolute;
   z-index: 9;

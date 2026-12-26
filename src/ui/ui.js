@@ -91,7 +91,7 @@ export function createUI(handlers) {
   const coins = createCoins(el, handlers, () => calm);
   const people = createPeoplePage(el, handlers);
   const town = createTownPage(el, handlers, coins);
-  const scroll = createScroll(el, handlers);
+  const scroll = createScroll(el, handlers, () => calm);
   const map = createMap(el, handlers);
   const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'), [...document.querySelectorAll('.stumps b')]);
   let shownScore = -1;

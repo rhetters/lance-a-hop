@@ -255,7 +255,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   (never farther, however rich: the rest are locked on the map; `FARES` in `src/data/heroes.js`): River 100, Fields 300, and dearer from there to 5,500 for the Heavens. It gives gold
   a use once the town is built. Stages the purse is enough for have a golden stone on the map, the rest a grey one. At the end of a run a red count on the map shows when a new stage can be paid for, until the map is opened. The
   party's levels take 1% off each: the map says so in yellow (Party level · 26% off) under a stage that is paid for, and
-  crosses out the full fare. The
+  crosses out the full fare. The player's gold stays in sight over this map. The
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
 - **Hear ye**, the parchment pinned to the Side Quests plank on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
@@ -271,6 +271,9 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 - Thirty-two achievements, called deeds in the code, each worth 5 to 200 points by how hard it is. A ribbon tells of a new one, and the
   Achievements page lists them all with how far along the others are.
+- **New ones pay in on the Achievements page** (`src/ui/deposit.js`). Each one, once all of it has come into sight, sends violet and blue motes up into
+  the experience bar, and the next one begins when it is a quarter done (`NEXT_AT`). Its New fades with its last mote. The motes all go into the XP gem at the foot of the bar, never along it, and the bar beats and glows as they do. It moves only with the motes that land, and ends with the last of them: a level gained plays its sound and drops the next number onto the shield, but never holds the bar up. The level and bar stay at the top of the page until the last new one has
+  paid in, and then slide out of the way. One the player has not scrolled to stays new, and stays in the red counts.
 - The **player's level** comes from those points and 2 for every level gained by any hero. It is only for show and changes no play.
   Level 30 is the highest (`RANK`), and takes every achievement and all nine people at their own top level.
 - The points come from 6,000 simulated quests by shaky to superb players. A middling one finds the Grail in about 20 minutes of play, wins a
