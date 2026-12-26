@@ -84,6 +84,8 @@ export function createRace({ view, store, audio, ui, open, leave, gain, rose }) 
     // Feet sound as the ground does.
     audio.setWorld(kind.stage ?? 0);
     ui().questOn(!!kind.together);
+    // The arrows of a horse race before this one.
+    ui().setSpeed(null);
     sent = 0;
     came = new Map();
     order = null;
@@ -233,7 +235,8 @@ export function createRace({ view, store, audio, ui, open, leave, gain, rose }) 
 
   function handle(e) {
     field.onEvent(e);
-    hearCourse(e, { audio, field, ui: ui() });
+    // Only The Targets are won by points.
+    hearCourse(e, { audio, field, ui: ui(), pays: kind.id === 'targets' ? 'score' : '' });
     if (kind.stage !== undefined) hearRoad(e);
     if (e.type !== 'over') return;
     cameIn();
@@ -415,7 +418,7 @@ export function createRace({ view, store, audio, ui, open, leave, gain, rose }) 
       field.render(run, dt, now, alpha);
       ui().moveTrack([[me, run.reached / kind.last], ...[...rivals].map(([n, r]) => [n, came.has(n) ? 1 : r.run.reached / kind.last])]);
       ui().setTags([...rivals.values()].map((r) => ({ name: called(r.player), at: phase ? field.over(r.place) : null, up: r.place })));
-      ui().setSpeed(on() && run.speed ? run.speed : null);
+      ui().setSpeed(on() && kind.id === 'race' ? run.speed : null);
       ui().setClock(phase === 'racing' && endAt !== null ? Math.max(0, (endAt - performance.now()) / 1000) : null);
     },
 

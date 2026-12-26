@@ -105,7 +105,7 @@ The **Horse Race** is down a tournament track, on hobby horses, between stands o
 Carrots lie on the sand, 40 of them, new for every race and the same for everyone in it. They go any way but back, near or
 far, some in a row the same way before it turns. Nothing marks where a landing counts, and each player eats their own.
 
-Every perfect landing makes the horse 15% faster and any other landing on a carrot 5%, and there is no top speed. Arrows at the bottom
+Every perfect landing makes the horse 15% faster and any other landing on a carrot 5%, and there is no top speed. Arrows at the bottom, only ever in the Horse Race,
 fill up with it, again and again in new colours, over the number itself, and lines of wind rush by. Nobody falls. Whoever comes down
 beside a carrot stumbles for 0.45 seconds and keeps 70% of the speed they had won; whoever went too far goes for the next one.
 Simulated, a flawless ride takes about 21 seconds and ends at 7 times the speed, a steady one 27, a poor one 42. Riders pass through each other,
@@ -295,7 +295,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - Coins are recordings of real ones, heavy and old. A plain landing is always the same coin; perfect landings in
   a row add coins until they rattle. Buying is a handful of gold set down.
 - Other effects are made in code: lute-like plucks, drum thumps, wood and stone knocks, in the key of the song.
-  Trumpets are kept for arches, setting out and the Grail.
+  Trumpets are kept for arches, setting out, the Grail, and perfect landings where a score is counted (the Daily, and
+  The Targets in a race). Where gold is won, also on a quest among friends, coins sound. Other races win neither, so only the feet sound.
 - Songs are the owner's. They cross over between stages, and the built-in music plays wherever one is missing.
 - No sound on every little thing, and no "turn on sound" message.
 

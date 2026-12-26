@@ -126,7 +126,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
       }
       field.render(run, paused ? 0 : dt, now, paused ? 1 : acc / TICK);
       ui().setClock(on ? run.left ?? null : null);
-      ui().setSpeed(on && run.speed ? run.speed : null);
+      ui().setSpeed(on && run.id === 'race' ? run.speed : null);
     },
 
     resize() {

@@ -321,8 +321,8 @@ export class Audio {
     this.knock(this.ctx.currentTime, 1400 + 600 * charge, 2.5, 0.05, 0.06);
   }
 
-  // With `brass`, a perfect one is told by trumpets and not by coins.
-  land(kind, brass = false) {
+  // `pays` is what a landing wins. Gold sounds as coins, a score as trumpets for a perfect one, and nothing as the feet alone.
+  land(kind, pays = 'gold') {
     this.perfects = kind === 'perfect' ? this.perfects + 1 : 0;
     if (!this.ready) return;
     const t = this.ctx.currentTime;
@@ -342,9 +342,9 @@ export class Audio {
     } else {
       this.knock(t, 500, 0.8, 0.18, 0.1, 'lowpass');
     }
-    if (kind === 'perfect' && brass) this.trumpets(t + 0.02);
-    else if (kind === 'perfect') this.jackpot(t + 0.02);
-    else if (kind === 'landed' && !brass) this.clink(t + 0.03, 0.4);
+    if (kind === 'perfect' && pays === 'score') this.trumpets(t + 0.02);
+    else if (kind === 'perfect' && pays === 'gold') this.jackpot(t + 0.02);
+    else if (kind === 'landed' && pays === 'gold') this.clink(t + 0.03, 0.4);
   }
 
   // One more trumpet for each perfect landing in a row, up to five.
