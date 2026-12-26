@@ -1,11 +1,10 @@
 import * as THREE from 'three';
-import { KNIGHT_SCALE } from '../data/config.js';
 import { VILLAGE } from '../data/side-quests.js';
 import { mulberry32 } from '../sim/rng.js';
 import { worth } from '../sim/save-village.js';
 import { Field, SLOPE, UP, put } from './field.js';
 import { texture } from './painted.js';
-import { weaponFor } from './weapons.js';
+import { Quiver } from './quiver.js';
 
 // The hill of Save the Village: seen by the road's camera, on the road's grass, with the same heroes.
 const LOGS = 12;
@@ -35,8 +34,7 @@ export class VillageField extends Field {
     this.makeHuts();
     this.makeLogs();
     this.makeAim();
-    this.lances = [];
-    this.stuck = [];
+    this.quiver = new Quiver(this, LANCES);
     this.resize();
   }
 
@@ -89,29 +87,14 @@ export class VillageField extends Field {
     });
   }
 
-  // The hero's own weapon, to be thrown.
-  makeLances(id) {
-    for (const l of this.quiver || []) this.scene.remove(l.group);
-    const { shaft, pennon, length } = weaponFor(id);
-    this.quiver = Array.from({ length: LANCES }, () => {
-      const group = new THREE.Group();
-      group.add(shaft.clone());
-      if (pennon) group.add(pennon.clone());
-      group.scale.setScalar(KNIGHT_SCALE * 1.15);
-      group.visible = false;
-      this.scene.add(group);
-      return { group, long: length * KNIGHT_SCALE * 1.15 };
-    });
-  }
-
   fresh(hero) {
     if (this.heroId !== hero.id) {
       this.heroId = hero.id;
       this.knight.setSkin(hero.skin, hero.id);
-      this.makeLances(hero.id);
+      this.quiver.arm(hero.id);
     }
     this.knight.onReset();
-    this.stuck = [];
+    this.quiver.clear();
     this.shake = 0;
     for (const c of this.chips) c.left = 0;
     for (const h of this.huts) h.burning = 0;
@@ -129,7 +112,7 @@ export class VillageField extends Field {
       this.knight.onLand(false);
     }
     if (e.type === 'miss') {
-      this.stuck.push({ x: e.x, d: e.d, left: 1.1 });
+      this.quiver.stick(put(new THREE.Vector3(), e.x, -0.25, e.d), 1.1);
       const p = put(this.v, e.x, 0, e.d);
       this.effects.puff(p.x, 0.05, p.z, '#7E9B5C', 6, 1.2, 0.1, 0.9, 0.45);
     }
@@ -183,41 +166,11 @@ export class VillageField extends Field {
     for (const s of this.logs) s.group.visible = s.shade.visible = s.id >= 0;
   }
 
-  // With the point at `at`, flying the way `dir`.
-  pose(lance, at, dir) {
-    lance.group.visible = true;
-    lance.group.quaternion.setFromUnitVectors(UP, dir);
-    lance.group.position.copy(at).addScaledVector(dir, -lance.long);
-  }
-
   drawLances(run, dt) {
-    for (const l of this.quiver) l.group.visible = false;
-    let n = 0;
-    const from = new THREE.Vector3();
-    const at = new THREE.Vector3();
-    const next = new THREE.Vector3();
-    put(from, 0, 1.5, VILLAGE.stand);
-    for (const l of run.lances) {
-      if (n >= LANCES) break;
-      const end = put(this.v, l.x, 0.25, l.d);
-      const high = 0.7 + 0.07 * (l.d - VILLAGE.stand);
-      const along = (out, u) => {
-        out.lerpVectors(from, end, u);
-        out.y += 4 * high * u * (1 - u);
-        return out;
-      };
-      const u = Math.min(1, 1 - l.left / l.flight);
-      along(at, u);
-      along(next, u + 0.02).sub(at).normalize();
-      this.pose(this.quiver[n++], at, next);
-    }
-    this.stuck = this.stuck.filter((s) => (s.left -= dt) > 0);
-    for (const s of this.stuck) {
-      if (n >= LANCES) break;
-      put(at, s.x, -0.25 - Math.max(0, 0.25 - s.left) * 6, s.d);
-      put(next, 0.45, -1, -0.1).normalize();
-      this.pose(this.quiver[n++], at, next);
-    }
+    const from = put(new THREE.Vector3(), 0, 1.5, VILLAGE.stand);
+    this.quiver.begin();
+    for (const l of run.lances) this.quiver.fly(from, put(this.v, l.x, 0.25, l.d), 1 - l.left / l.flight, 0.7 + 0.07 * (l.d - VILLAGE.stand));
+    this.quiver.rest(dt);
   }
 
   render(run, dt, now) {

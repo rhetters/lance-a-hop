@@ -122,7 +122,7 @@ export function createUI(handlers) {
   on('to-social', () => handlers.onSocial());
   on('race-leave', () => handlers.onRaceLeave());
   on('race-go', () => handlers.onRaceGo());
-  on('race-on', () => handlers.onRaceChange());
+  on('race-next', () => handlers.onRaceChange());
   on('race-call', () => handlers.onRaceCall());
   on('notice-back', () => {
     show(el.notice, false);
@@ -288,7 +288,9 @@ export function createUI(handlers) {
     },
 
     // How far along the road, by platforms. Kept in words, so that it is never taken for the gold.
-    setHops(n) {
+    // `word` is what is counted.
+    setHops(n, word = 'Platform') {
+      if ($('hops-word').textContent !== word) $('hops-word').textContent = word;
       if (n === shownHops) return;
       shownHops = n;
       show(el.hops, n > 0);

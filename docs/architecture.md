@@ -47,13 +47,13 @@ Two things flow the other way: the picture tells the simulation where solid thin
 | How a screen looks | its file in `src/ui/styles/` |
 | The map and the coach | `src/ui/map-page.js`; fares in `src/data/heroes.js`, rules in `src/sim/progress.js` |
 | Side quests | `src/side-quest.js` runs them and `src/side-games.js` lists them; numbers `src/data/side-quests.js`, rules `src/sim/save-village.js`, `joust.js` and `bucket-brigade.js`, pictures `src/render/village-field.js`, `joust-field.js` and `brigade-field.js` on the shared `field.js` |
-| The Daily | `src/daily.js` is run by `src/side-quest.js`; numbers and order `src/data/dailies.js`, rules `src/sim/course.js`, pictures `src/render/course-field.js` with `course-tower.js`, `course-river.js`, `course-road.js` and `lanterns.js`. `?debug&daily=0` to `4` opens any of them |
+| The Daily | `src/daily.js` is run by `src/side-quest.js`; numbers and order `src/data/dailies.js`, rules `src/sim/course.js` and `range.js` (The Targets), pictures `src/render/range-field.js` and `src/render/course-field.js` with `course-tower.js`, `course-river.js`, `course-road.js` and `lanterns.js`. `?debug&daily=0` to `4` opens any of them |
 | A song's volume or key | `src/audio/tunes.js` |
 | A sound effect | `src/audio/audio.js` |
 | What sinks, breaks, crumbles or drifts | `src/sim/twists.js`, drawn by `src/render/twisting.js`; numbers `TWIST` |
 | Deeds and the player's level | `src/data/deeds.js`, `src/sim/record.js` |
 | The picture to share | `src/ui/quest-picture.js` |
-| A race among friends | `docs/races.md`: `src/race.js` in the game, `server/race.js` on the server, what can be raced on and numbers `src/data/race.js` |
+| A race or a quest among friends | `docs/races.md`: `src/race.js` in the game, `server/race.js` on the server, what can be raced on and numbers `src/data/race.js` |
 | Anything saved | `DEFAULTS` and `clean` in `src/platform/save.js`, with a test |
 
 ## Things that are easy to break

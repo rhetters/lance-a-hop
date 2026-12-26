@@ -382,6 +382,12 @@ export function createSimulation(seed, startIndex = 0) {
     relay(0);
   };
 
+  // Whoever rides is not there any more, and the next one takes over as after a fall.
+  sim.passOver = function passOver() {
+    sim.pressCancel();
+    endFall();
+  };
+
   sim.giveUp = function giveUp() {
     if (sim.mode === 'asking') results();
   };

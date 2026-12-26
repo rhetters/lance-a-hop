@@ -151,17 +151,18 @@ export class Field {
     this.m = new THREE.Matrix4();
   }
 
-  // `at` is where a throw would come down, or null, and `stand` how far up the field the hero is.
-  drawAim(at, stand) {
+  // `at` is where a throw would come down, or null, and `stand` how far up the field the hero is, and `side` how far
+  // to the side.
+  drawAim(at, stand, side = 0) {
     this.aim.visible = this.dots.visible = !!at;
     if (!at) return;
     const { x, d } = at;
     put(this.aim.position, x, 0.04, d);
-    const long = Math.hypot(x, d - stand);
+    const long = Math.hypot(x - side, d - stand);
     for (let i = 0; i < DOTS; i++) {
       const u = (i + 1) * 1.15 + 0.2;
       const shown = u < long - 1.1;
-      put(this.v, (x * u) / Math.max(0.1, long), shown ? 0.04 : -5, stand + ((d - stand) * u) / Math.max(0.1, long));
+      put(this.v, side + ((x - side) * u) / Math.max(0.1, long), shown ? 0.04 : -5, stand + ((d - stand) * u) / Math.max(0.1, long));
       this.dots.setMatrixAt(i, this.m.makeTranslation(this.v));
     }
     this.dots.instanceMatrix.needsUpdate = true;

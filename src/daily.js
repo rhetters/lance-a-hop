@@ -1,9 +1,10 @@
 // The Daily Challenge, for side-quest.js to run like any side quest: which course is open, how it sounds and what it says.
-import { DAILY } from './data/dailies.js';
+import { DAILY, RANGE } from './data/dailies.js';
 import { closesAt, courseOf, createCourse, seedOf, turnOf } from './sim/course.js';
 import { growth } from './sim/levels.js';
 import { CourseField } from './render/course-field.js';
-import { buzz } from './platform/buzz.js';
+import { RangeField } from './render/range-field.js';
+import { buzz as feel } from './platform/buzz.js';
 
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
@@ -19,8 +20,10 @@ function timeLeft() {
 // For looking at one of the others, on the dev server: &daily=0 to 4.
 const PICK = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('daily') : null;
 
-// What happens on a course, as it sounds and feels. A race counts no points.
-export function hearCourse(e, { audio, field, ui, counts = false }) {
+// What happens on a course, as it sounds and feels. A race counts no points. `felt` is whether it is
+// the player's own doing, so that the phone buzzes for it.
+export function hearCourse(e, { audio, field, ui, counts = false, felt = true }) {
+  const buzz = (what) => felt && feel(what);
   if (e.type === 'release') audio.release(e.charge);
   if (e.type === 'land') {
     audio.land(e.kind, true);
@@ -28,6 +31,11 @@ export function hearCourse(e, { audio, field, ui, counts = false }) {
       buzz(e.kind === 'perfect' ? 'perfect' : 'land');
       if (counts) ui.earn(field.spot(), e.points, e.kind === 'perfect');
     }
+  }
+  if (e.type === 'throw') audio.release(0.4 + 0.4 * e.charge);
+  if (e.type === 'miss') {
+    audio.breakStreak();
+    audio.bump();
   }
   if (e.type === 'trip') {
     audio.chargeStop();
@@ -70,7 +78,7 @@ export function dailyGame() {
     // A new course may have opened meanwhile.
     stale: () => PICK === null && turnOf(Date.now()) !== turn,
     idle: (run) => run.step(),
-    makeField: (view) => new CourseField(view, course),
+    makeField: (view) => (course.id === 'targets' ? new RangeField(view) : new CourseField(view, course)),
     keep(run, store) {
       const best = store.daily.turn === turn ? store.daily.best : 0;
       store.daily = { turn, best: Math.max(best, run.gold) };
@@ -84,8 +92,13 @@ export function dailyGame() {
       ui.setRiders([hero.id], 0, [growth(store.xp[hero.id])]);
     },
     hear: (e, parts) => hearCourse(e, { ...parts, counts: true }),
-    ending: (e) => (e.finished
-      ? { title: 'Course finished', line: `All ${DAILY.last} platforms.` }
-      : { title: course.name, line: `Platform ${e.hops} of ${DAILY.last}.` }),
+    // At The Targets the score is all there is to count.
+    word: course.id === 'race' ? 'Carrot' : undefined,
+    hops: (run) => (course.id === 'targets' ? 0 : run.reached),
+    ending: (e) => {
+      if (course.id === 'targets') return { title: e.finished ? 'Well thrown' : 'Time is up', line: `${e.hops} of ${RANGE.goal} points.` };
+      if (course.id === 'race') return { title: 'Course finished', line: `All ${DAILY.last} carrots.` };
+      return e.finished ? { title: 'Course finished', line: `All ${DAILY.last} platforms.` } : { title: course.name, line: `Platform ${e.hops} of ${DAILY.last}.` };
+    },
   };
 }

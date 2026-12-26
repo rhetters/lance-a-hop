@@ -1,11 +1,7 @@
 /* A race among friends. */
 
-/* What is raced on. Whoever leads can change it. */
+/* What is raced on. */
 .race-on {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
   margin: 2px auto 0;
   color: #ffd65a;
   font-family: var(--name);
@@ -13,20 +9,88 @@
   font-size: 20px;
 }
 
-.race-on small {
-  padding: 4px 10px 5px;
-  border-radius: 8px;
-  background: rgba(20, 12, 4, 0.45);
-  box-shadow: inset 0 0 0 1.5px #f3cf6d;
-  color: #ffe9b8;
-  font-size: 15px;
+/* On to something else with the same friends. */
+.race-next {
+  display: block;
+  width: min(100%, 260px);
+  height: 46px;
+  margin: 6px auto 4px;
+  padding: 0 0 3px;
+  background: url('../../assets/art/btn-green.webp') center / 100% 100% no-repeat;
+  color: #f4ffe0;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 19px;
+  text-shadow: 0 2px 2px rgba(10, 40, 0, 0.8);
 }
 
-.sheet-side .race-on:disabled {
-  filter: none;
+.race-next:active {
+  scale: 0.96;
 }
 
-/* Five to choose from must fit a small phone. */
+/* How fast the horse is: arrows that fill up, and then again in the next colour. */
+.speed {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(env(safe-area-inset-bottom) + 26px);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.on-sheet .speed {
+  visibility: hidden;
+}
+
+.arrows {
+  display: flex;
+  gap: 1px;
+  filter: drop-shadow(0 0 1px #3d1c0a) drop-shadow(0 2px 2px rgba(40, 20, 5, 0.6));
+}
+
+.arrows i {
+  width: 34px;
+  height: 34px;
+  background: var(--was);
+  clip-path: polygon(0 0, 48% 0, 100% 50%, 48% 100%, 0 100%, 50% 50%);
+}
+
+.arrows .is-lit {
+  background: var(--now);
+}
+
+.speed b {
+  color: var(--now);
+  -webkit-text-stroke: 5px #4a240b;
+  paint-order: stroke fill;
+  font-family: var(--display);
+  font-size: 30px;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.speed.is-up {
+  animation: speed-up 320ms var(--spring);
+}
+
+.speed.is-down {
+  animation: speed-down 380ms ease-out;
+}
+
+@keyframes speed-up {
+  0% { scale: 1.35; }
+  100% { scale: 1; }
+}
+
+@keyframes speed-down {
+  0%, 100% { transform: none; }
+  20%, 60% { transform: translateX(-9px); }
+  40%, 80% { transform: translateX(9px); }
+}
+
 /* Five of them are still to fit under the banner on the shortest phone. */
 @media (max-height: 640px) {
   #race-pick .opts {
@@ -45,26 +109,27 @@
 }
 
 /* It has no score. The line at the top tells how far everyone is instead. */
-.on-race .hud-score > :not(.streak, .clock),
-.on-race .riders,
+.on-race:not(.on-quest) .hud-score > :not(.streak, .clock),
+.on-race:not(.on-quest) .riders,
+.on-quest .track,
 .on-race .purse,
 .on-race #restart {
   display: none;
 }
 
 /* Under the line: the time that is left, and then the streak. */
-.on-race .clock {
+.on-race:not(.on-quest) .clock {
   position: absolute;
   top: 52px;
   left: 50%;
   translate: -50% 0;
 }
 
-.on-race .clock:not([hidden]) ~ .streak {
+.on-race:not(.on-quest) .clock:not([hidden]) ~ .streak {
   top: 88px;
 }
 
-.on-race .streak {
+.on-race:not(.on-quest) .streak {
   position: absolute;
   top: 62px;
   left: 50%;

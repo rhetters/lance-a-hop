@@ -150,11 +150,26 @@ const race = createRace({
     view.onEvent({ type: 'reset' }, sim);
     goScreen('menu');
   },
+  // The player's share of a quest among friends.
+  gain({ gold, prestige }) {
+    store.gold += gold;
+    store.prestige += prestige;
+    store.flags += prestige;
+    store.onRoad = 0;
+    save(store);
+    showPurse();
+  },
+  rose(id, platform) {
+    save(store);
+    audio.levelUp();
+    view.levelUp(platform);
+    ui.toast(`${heroById(id).name} is now level ${growth(store.xp[id]).level}`);
+  },
 });
 // Whichever of the two is on.
 let side = sides;
 
-// Into a friend's race, or a new one of the player's own on whatever they choose.
+// To a friend, or somewhere new that friends can come to, for whatever the player chooses.
 function goRace(code) {
   if (!code) return void ui.chooseRace({ heroId: store.party[0], pick: (kind) => enterRace('', kind) });
   enterRace(code);
@@ -446,6 +461,7 @@ const ui = createUI({
     goScreen('menu');
   },
   onGoOn() {
+    if (screen === 'side') return void side.answer(true);
     if (sim.mode !== 'asking') return;
     ui.askToGoOn(null);
     sim.goOn();
@@ -453,6 +469,7 @@ const ui = createUI({
     drainEvents();
   },
   onGiveUp() {
+    if (screen === 'side') return void side.answer(false);
     ui.askToGoOn(null);
     sim.giveUp();
     drainEvents();
@@ -1036,7 +1053,7 @@ function frame(now) {
   if (screen === 'side') side.frame(dt, now / 1000);
   teach();
   ui.setScore(screen === 'side' ? side.gold() : sim.score.total);
-  ui.setHops(screen === 'side' ? side.hops() : sim.reached);
+  ui.setHops(screen === 'side' ? side.hops() : sim.reached, (screen === 'side' && side.word?.()) || undefined);
   if (screen === 'side') ui.setStreak(side.streak());
   else if (screen === 'play') {
     ui.setStreak(sim.score.streak);

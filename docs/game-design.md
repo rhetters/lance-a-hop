@@ -98,17 +98,23 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 
 ## Races
 
-Two to four friends race at the same time, on what the one who leads has chosen: **Horses**, any of the five **Dailies**, or any
+Two to four friends race at the same time: on **Horses**, on any of the four other **Dailies**, or on any
 of the ten stages on the **Map**, also those a player has not reached. On the courses and stages a fall costs only time.
 
 **Horses** is down a tournament track, on hobby horses, between stands of cheering villagers.
 Carrots lie on the sand, 40 of them, new for every race and the same for everyone in it. They go any way but back, near or
 far, some in a row the same way before it turns. Nothing marks where a landing counts, and each player eats their own.
 
-Nobody falls. Whoever comes down beside a carrot stumbles for 0.8 seconds and has lost their speed; whoever went too far goes
-for the next one. Every perfect landing in a row makes the horse brace 5% faster, up to twice as fast, so a clean ride
-beats a hasty one: a flawless one takes about 37 seconds, a steady one 50. Riders pass through each other,
+Every perfect landing makes the horse 15% faster and any other landing on a carrot 5%, and there is no top speed. Arrows at the bottom
+fill up with it, again and again in new colours, over the number itself, and lines of wind rush by. Nobody falls. Whoever comes down
+beside a carrot stumbles for 0.45 seconds and keeps 70% of the speed they had won; whoever went too far goes for the next one.
+Simulated, a flawless ride takes about 21 seconds and ends at 7 times the speed, a steady one 27, a poor one 42. Riders pass through each other,
 with names over the friends and all faces on a line at the top. Whoever is in looks on. A race pays nothing: it is for the fun of it. How it works is in `docs/races.md`.
+
+Friends can also ride the **Quest** together. They take turns as a party does, and split the gold evenly, so a good rider can help a
+friend who has little. Whoever leads decides on paying to go on.
+
+After a race, a defeat or a victory anyone can pick what comes next with Play something else, and all stay together.
 
 ## The Daily
 
@@ -124,19 +130,20 @@ looked at. The first time, the panel tells how it works.
   - **Lantern Path.** A path through the woods. All the lanterns go out and come on as one, dark for longer the farther one gets.
     All is black but the hero and, while they burn, the ground about each lantern.
     They burn steadily until the first hop. So that nobody waits for the light before every hop, each second under 100 is worth 1 point at the end.
-  - **The Targets.** Archers' targets, each smaller than the last.
-  - **Beat the Bell.** 55 seconds to reach the end. Every perfect landing makes the hero brace 5% faster, up to twice as fast.
-    Any other landing, or a fall, takes them back to the speed of the road. A fall only costs time.
-- 40 platforms, under a minute. One fall ends the try, except before the bell. Try as often as you like: the best one counts,
+  - **The Targets.** Four targets slide from side to side on rails, and the farther one is, the smaller, faster and richer: from 4 points
+    for the gold of the nearest to 12 for that of the farthest. The aim goes straight out and back while the finger is down, and letting go
+    throws the hero's own weapon. The try is over at 100 points or after two minutes, so what counts is how fast one gets there.
+  - **Horse Race.** The track of the races among friends, with the same speed that knows no end. Each second under 60 is worth 3 points.
+- 40 platforms, under a minute. One fall ends the try, but for the last two, which have none. Try as often as you like: the best one counts,
   on a leaderboard page of its own.
 - It pays no gold, which would be won too fast here and make side quests pointless. It counts a score instead, by the road's own numbers,
   but a Rally lasts as long as the streak, so each perfect landing in a row scores more than the last, with
-  50 more for reaching the end, and before the bell 2 for each second left. The time is only ever added, and stays small next to the
-  landings. The panel at the end counts all of it up: the landings, the end, and a bar of the time that was left running out into the score. XP is the road's own. Trumpets tell of a perfect landing in
+  50 more for reaching the end. The time left is only ever added, and stays small next to the landings, but for the last two, which are
+  about being fast. The panel at the end counts all of it up: the landings, the end, and a bar of the time that was left running out into the score. XP is the road's own. Trumpets tell of a perfect landing in
   place of coins: one, then two, up to five for each in a row.
   Nothing is doubled, and nothing is lost by missing a course.
 - Simulated, a steady hand (a hold off by 45 ms) finishes nearly always and scores 130 to 400, a shaky one (60 ms) finishes the
-  Targets and the Log Run in 55 of 100 tries. Without a pause both beat the bell, by 4 seconds. Simulated players, not real ones: watch the testers.
+  Log Run in 55 of 100 tries. At The Targets, throwing only at the farthest takes 20 to 30 seconds, only at the nearest nearly the whole time. Simulated players, not real ones: watch the testers.
 
 ## Side quests
 

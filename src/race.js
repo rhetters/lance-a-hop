@@ -1,5 +1,6 @@
 // A race among friends, run in place of a side quest and with the same parts to it: its loop, the finger, and leaving.
 // Everyone rides the same course on their own phone. Only hops are sent, and each friend's hero is ridden again here.
+// The quest among friends goes the same way, but for what is in together.js.
 import { TICK } from './data/config.js';
 import { heroById } from './data/heroes.js';
 import { RACE, raceKind } from './data/race.js';
@@ -8,9 +9,12 @@ import { hearCourse } from './daily.js';
 import { joinRace } from './platform/race.js';
 import { openRace } from './platform/board.js';
 import { CourseField } from './render/course-field.js';
+import { RangeField } from './render/range-field.js';
 import { StageField } from './render/stage-field.js';
 import { createCountdown } from './sim/countdown.js';
+import { freeContinues } from './sim/progress.js';
 import { createRival, createRun } from './sim/rival.js';
+import { createTogether } from './together.js';
 
 const SORRY = {
   away: 'The herald cannot be reached. Try again soon.',
@@ -25,7 +29,7 @@ const PLACES = ['1st', '2nd', '3rd', '4th'];
 const called = (player) => nameOf(player.name).name;
 const clock = (ticks) => `${(ticks * TICK).toFixed(1)} s`;
 
-export function createRace({ view, store, audio, ui, open, leave }) {
+export function createRace({ view, store, audio, ui, open, leave, gain, rose }) {
   // One for each course, made when it is first wanted. All stages of the quest are on the one road.
   const fields = {};
   const road = new StageField(view);
@@ -53,26 +57,33 @@ export function createRace({ view, store, audio, ui, open, leave }) {
   // Who came in, and in how many ticks.
   let came = new Map();
   let order = null;
+  // Who set out, in their order, and how many continues are free in the quest.
+  let party = [];
+  let free = 0;
+  // While the player is choosing what comes next, the panel waits.
+  let choosing = false;
+  const quest = createTogether({ view, store, audio, ui, gain, rose, hearRoad });
 
   const passed = () => (performance.now() - goAt) / 1000;
   const lead = () => Math.max(0, Math.min(TICK * 3, passed() - run.ticks * TICK));
-  const on = () => phase === 'racing' && !run.over && passed() >= 0 && (endAt === null || performance.now() < endAt);
+  // Alone nobody could hear of a hop in the quest, so it waits for the line.
+  const on = () => phase === 'racing' && !run.over && passed() >= 0 && (!kind.together || line?.open) && (endAt === null || performance.now() < endAt);
 
   const fieldOf = () => {
-    fields[kind.id] ||= kind.stage === undefined ? new CourseField(view, kind) : road;
+    if (kind.together || kind.stage !== undefined) return road;
+    fields[kind.id] ||= kind.id === 'targets' ? new RangeField(view) : new CourseField(view, kind);
     return fields[kind.id];
   };
 
   function setOut(next) {
     seed = next;
     const hero = heroById(store.party[0]);
-    run = createRun(kind.id, seed);
     if (field !== fieldOf()) field?.away?.();
     field = fieldOf();
     field.resize();
     // Feet sound as the ground does.
     audio.setWorld(kind.stage ?? 0);
-    field.fresh(hero);
+    ui().questOn(!!kind.together);
     sent = 0;
     came = new Map();
     order = null;
@@ -80,18 +91,36 @@ export function createRace({ view, store, audio, ui, open, leave }) {
     asked = false;
     seen = 0;
     rivals = new Map();
+    if (kind.together) {
+      const those = party.length ? party : players.length ? players : [{ n: me ?? 0, name: store.boardName, hero: hero.id }];
+      quest.setOut(seed, { field, party: those, me, free }, (i, hop) => line?.say({ t: 'hop', i, hop }));
+      ({ run } = quest);
+      return;
+    }
+    const laneOf = (n) => Math.max(0, (party.length ? party : players).findIndex((p) => p.n === n));
+    run = createRun(kind.id, seed, laneOf(me));
+    field.fresh(hero);
     const others = players.filter((p) => p.n !== me);
     field.bring(others.map((p) => heroById(p.hero)));
-    others.forEach((p, i) => rivals.set(p.n, { ...createRival(kind.id, seed), player: p, place: i }));
+    others.forEach((p, i) => rivals.set(p.n, { ...createRival(kind.id, seed, laneOf(p.n)), player: p, place: i }));
   }
 
   // The panel, as things stand.
   function show() {
+    if (choosing) return undefined;
     const leads = me === host;
     const lead1 = players.find((p) => p.n === host);
     const here = players.filter((p) => p.here).length;
-    if (phase === 'racing' && !run.over) return ui().showRace(null);
+    if (phase === 'racing' && !run.over) return kind.together ? undefined : ui().showRace(null);
     const row = (p, note, place) => ({ hero: p.hero, name: called(p), me: p.n === me, away: !p.here, note, place });
+    const begin = { go: phase === 'over' ? 'Again' : 'Begin', can: leads && here > 1, call: true };
+    const waits = leads ? '' : ` ${lead1 ? called(lead1) : 'Your friend'} begins the ${phase === 'over' ? 'next' : kind.together ? 'quest' : 'race'}.`;
+    if (kind.together && phase) {
+      const { title, line: how, note } = quest.ending();
+      const rows = players.map((p) => row(p, party.some((q) => q.n === p.n) ? note : 'Ready', ''));
+      if (phase === 'racing') return ui().showRace({ title, line: how, rows });
+      return ui().showRace({ title, on: kind.name, change: true, line: `${how}${waits}`, rows, ...begin });
+    }
     if (phase === 'racing') {
       const done = players.filter((p) => came.has(p.n)).sort((a, b) => came.get(a.n) - came.get(b.n));
       const rest = players.filter((p) => !came.has(p.n) && p.n !== me);
@@ -101,8 +130,6 @@ export function createRace({ view, store, audio, ui, open, leave }) {
         rows: [...done.map((p, i) => row(p, clock(came.get(p.n)), PLACES[i])), ...rest.map((p) => row(p, 'Riding', ''))],
       });
     }
-    const begin = { go: phase === 'over' ? 'Again' : 'Begin', can: leads && here > 1, call: true };
-    const waits = leads ? '' : ` ${lead1 ? called(lead1) : 'Your friend'} begins the ${phase === 'over' ? 'next' : 'race'}.`;
     if (phase === 'over') {
       const mine = order.findIndex((o) => o.n === me);
       const rows = order.map((o, i) => [players.find((p) => p.n === o.n), o, i]).filter(([p]) => p);
@@ -111,26 +138,34 @@ export function createRace({ view, store, audio, ui, open, leave }) {
       return ui().showRace({
         title: mine === 0 ? 'You won the race' : `You came ${PLACES[mine] || 'late'}`,
         on: kind.name,
-        change: leads,
+        change: true,
         line: waits.trim(),
         rows: [...rows.map(([p, o, i]) => row(p, o.ticks === null ? `${kind.step} ${o.at}` : clock(o.ticks), PLACES[i])), ...fresh.map((p) => row(p, 'Ready', ''))],
         ...begin,
       });
     }
     return ui().showRace({
-      title: 'Race',
+      title: kind.together ? 'Quest' : 'Race',
       on: kind.name,
-      change: leads,
-      line: here > 1 ? `${kind.line}${waits}` : 'Your friends see your race under Social. You can also send them the link.',
+      change: true,
+      line: here > 1 ? `${kind.line}${waits}` : 'Your friends can join you under Social. You can also send them the link.',
       rows: players.map((p) => row(p, p.here ? 'Ready' : 'Away', '')),
       ...begin,
     });
   }
 
   function sorry(why) {
+    if (kind.together) quest.pay();
+    shutChoice();
     line = null;
     phase = null;
     ui().showRace({ title: 'Race', line: SORRY[why] || SORRY.gone, rows: [] });
+  }
+
+  function shutChoice() {
+    if (!choosing) return;
+    choosing = false;
+    ui().chooseRace(null);
   }
 
   function hear(m) {
@@ -140,6 +175,7 @@ export function createRace({ view, store, audio, ui, open, leave }) {
       if (m.phase === 'waiting') phase = null;
       if (phase !== 'racing' && m.kind !== kind.id) {
         kind = raceKind(m.kind);
+        party = [];
         setOut(1);
       }
       ui().setTrack(track());
@@ -147,13 +183,17 @@ export function createRace({ view, store, audio, ui, open, leave }) {
       if (m.phase !== 'over' || order || phase !== 'racing') show();
     }
     if (m.t === 'go') {
+      shutChoice();
+      ({ party, free } = m);
       if (seed !== m.seed || !phase || kind.id !== m.kind) {
         kind = raceKind(m.kind);
         setOut(m.seed);
       }
       // The horses have the music of the Town Builder. Everything else has its own.
-      audio.setScene(kind.id === 'race' ? 'camelot' : kind.stage === undefined ? 'sidequests' : 'stage');
+      audio.setScene(kind.id === 'race' ? 'camelot' : kind.stage === undefined && !kind.together ? 'sidequests' : 'stage');
       phase = 'racing';
+      ui().showRace(null);
+      if (kind.together) quest.begin();
       goAt = performance.now() + m.in;
       goDate = Date.now() + m.in;
       countdown = createCountdown(RACE.count);
@@ -161,10 +201,12 @@ export function createRace({ view, store, audio, ui, open, leave }) {
       show();
       if (run.finished) line.say({ t: 'in', ticks: run.ticks });
     }
+    if (kind.together && m.t === 'hop') run.hear(m.i, m.hop);
+    if (kind.together && m.t === 'all') run.hearAll(m.hops);
     if (m.t === 'hop') rivals.get(m.n)?.hear(m.i, m.hop);
     if (m.t === 'all') rivals.get(m.n)?.hearAll(m.hops);
     if (m.t === 'again') line.say({ t: 'all', hops: run.told });
-    if (m.t === 'in') {
+    if (m.t === 'in' && !kind.together) {
       for (const { n, ticks } of m.in) {
         if (!came.has(n) && n !== me) audio.chime();
         came.set(n, ticks);
@@ -176,7 +218,10 @@ export function createRace({ view, store, audio, ui, open, leave }) {
       ({ order } = m);
       phase = 'over';
       audio.chargeStop();
-      audio.results(order[0].n === me);
+      if (kind.together) {
+        quest.pay();
+        ui().askToGoOn(null);
+      } else audio.results(order[0].n === me);
       show();
     }
     if (m.t === 'sorry') sorry(m.why);
@@ -191,6 +236,10 @@ export function createRace({ view, store, audio, ui, open, leave }) {
     hearCourse(e, { audio, field, ui: ui() });
     if (kind.stage !== undefined) hearRoad(e);
     if (e.type !== 'over') return;
+    cameIn();
+  }
+
+  function cameIn() {
     came.set(me, run.ticks);
     line?.say({ t: 'in', ticks: run.ticks });
     show();
@@ -241,10 +290,13 @@ export function createRace({ view, store, audio, ui, open, leave }) {
       me = null;
       host = null;
       phase = null;
+      party = [];
+      choosing = false;
       setOut(1);
       open();
       field.resize();
       ui().raceOn(true);
+      ui().questOn(!!kind.together);
       ui().showRace({ title: 'Race', line: 'One moment.', rows: [] });
       const mine = {};
       line = mine;
@@ -254,27 +306,39 @@ export function createRace({ view, store, audio, ui, open, leave }) {
     },
 
     begin() {
-      line?.say({ t: 'go' });
+      line?.say({ t: 'go', free: freeContinues(store) });
     },
 
-    // The one who leads chooses something else for all.
+    // Anyone can choose what they do next, without anybody leaving.
     change() {
       ui().showRace(null);
+      choosing = true;
+      const done = () => {
+        choosing = false;
+        show();
+      };
       ui().chooseRace({
         heroId: store.party[0],
         pick(on) {
-          if (on === kind.id) show();
-          else line?.say({ t: 'kind', kind: on });
+          if (on !== kind.id) line?.say({ t: 'kind', kind: on });
+          done();
         },
-        back: show,
+        back: done,
       });
     },
 
+    // To whether the quest goes on.
+    answer(yes) {
+      quest.answer(yes);
+    },
+
     quit() {
+      if (kind.together) quest.pay();
       line?.leave?.();
       line = null;
       phase = null;
       audio.chargeStop();
+      ui().askToGoOn(null);
       ui().showRace(null);
       ui().raceOn(false);
       field.away?.();
@@ -291,7 +355,7 @@ export function createRace({ view, store, audio, ui, open, leave }) {
     up() {
       if (!on() || !run.release(lead())) return;
       audio.chargeStop();
-      tell();
+      if (!kind.together) tell();
     },
 
     cancel() {
@@ -317,6 +381,14 @@ export function createRace({ view, store, audio, ui, open, leave }) {
         }
         count();
         const until = Math.floor(passed() / TICK);
+        if (kind.together) {
+          if (until > 0 && !run.over) {
+            const leader = (players.find((p) => p.n === host && p.here) || players.find((p) => p.here))?.n;
+            quest.step(until, leader, players);
+            if (run.over) cameIn();
+          }
+          return void quest.render(dt, now, passed());
+        }
         while (run.ticks < until && on()) run.step();
         if (endAt !== null && performance.now() >= endAt && !run.over && !asked) {
           asked = true;
@@ -332,6 +404,7 @@ export function createRace({ view, store, audio, ui, open, leave }) {
           seen = until;
         }
       }
+      if (kind.together) return void quest.render(dt, now, 0);
       for (const rival of rivals.values()) rival.run.drain((e) => field.onRival(rival.place, e));
       const alpha = phase === 'racing' && !run.over ? Math.max(0, Math.min(1, passed() / TICK - run.ticks)) : 1;
       field.company = [...rivals.values()].map((r) => ({ run: r.run, alpha: phase === 'racing' ? Math.max(0, passed() / TICK - seen) : 1, hidden: players.every((p) => p.n !== r.player.n) }));
@@ -342,6 +415,7 @@ export function createRace({ view, store, audio, ui, open, leave }) {
       field.render(run, dt, now, alpha);
       ui().moveTrack([[me, run.reached / kind.last], ...[...rivals].map(([n, r]) => [n, came.has(n) ? 1 : r.run.reached / kind.last])]);
       ui().setTags([...rivals.values()].map((r) => ({ name: called(r.player), at: phase ? field.over(r.place) : null, up: r.place })));
+      ui().setSpeed(on() && run.speed ? run.speed : null);
       ui().setClock(phase === 'racing' && endAt !== null ? Math.max(0, (endAt - performance.now()) / 1000) : null);
     },
 
@@ -350,12 +424,12 @@ export function createRace({ view, store, audio, ui, open, leave }) {
     },
 
     isDaily: () => false,
-    hops: () => 0,
+    hops: () => (kind.together && phase ? run.reached : 0),
     lesson: () => [''],
-    gold: () => 0,
+    gold: () => (kind.together && phase ? run.sim.score.total : 0),
     charge: () => run?.charge || 0,
     streak: () => (phase === 'racing' && !run.over ? run.streak : 0),
-    owed: () => 0,
+    owed: () => (kind.together && phase === 'racing' ? quest.owed() : 0),
     get field() {
       return field;
     },

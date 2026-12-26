@@ -83,6 +83,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
       pay();
       paused = false;
       ui().showSide(null);
+      ui().setSpeed(null);
       leave();
     },
 
@@ -125,6 +126,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
       }
       field.render(run, paused ? 0 : dt, now, paused ? 1 : acc / TICK);
       ui().setClock(on ? run.left ?? null : null);
+      ui().setSpeed(on && run.speed ? run.speed : null);
     },
 
     resize() {
@@ -134,7 +136,8 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
     isDaily: () => game?.kind === 'daily',
 
     // How far along the course, where there is one.
-    hops: () => run.reached || 0,
+    word: () => game.word,
+    hops: () => (game.hops ? game.hops(run) : run.reached || 0),
 
     // What to tell the player to do now, and in what words.
     lesson() {

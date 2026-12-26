@@ -1,15 +1,14 @@
 // One race and those in it, as a Durable Object: Cloudflare keeps one of these for each code, and it sleeps, at no cost,
 // whenever nobody says anything. It passes on what each player does and says who came in when. A race gives no points,
 // so it takes a player's word for how they hopped, but not for how long it took them.
-import { TICK } from '../src/data/config.js';
-import { DAILY } from '../src/data/dailies.js';
-import { RACE, isRaceKind, raceKind } from '../src/data/race.js';
+import { QUEST, TICK } from '../src/data/config.js';
+import { MOST_FREE, RACE, isRaceKind, raceKind } from '../src/data/race.js';
 import { isName } from '../src/data/names.js';
 import { friendsOf, idOf, isHero } from './riders.js';
 
 // Longer than all hops of a long race told at once.
-const MAX_WORDS = 30_000;
-const MAX_HOPS = 600;
+const MAX_WORDS = 90_000;
+const MAX_HOPS = 1500;
 // Nobody says this much in an hour. Whoever does is shown out.
 const MAX_SAID = 6000;
 // Sockets, with room for some that come back before the old one is known to be gone.
@@ -17,10 +16,10 @@ const MAX_SOCKETS = 12;
 // How far a player's own clock may be from this one, in seconds: the way there, and a phone that thinks a while.
 const SLOW = 5;
 
-// How long it was held, from where, and then ticks, as in rival.js.
-const isHop = (h) => Array.isArray(h) && (h.length === 4 || h.length === 5) && Number.isFinite(h[0]) && h[0] >= -1 && h[0] < 60 && isSpot(h[1]) && h.slice(2).every(isTick);
-const isTick = (n) => Number.isInteger(n) && n >= 0 && n <= (RACE.longest + 60) / TICK;
-const isSpot = (n) => Number.isInteger(n) && n >= 0 && n <= DAILY.last;
+// How long it was held, or what else was done as in shared-quest.js, from where, and then ticks, as in rival.js.
+const isHop = (h) => Array.isArray(h) && (h.length === 4 || h.length === 5) && Number.isFinite(h[0]) && h[0] >= -4 && h[0] < 60 && isSpot(h[1]) && h.slice(2).every(isTick);
+const isTick = (n) => Number.isInteger(n) && n >= 0 && n <= (raceKind('quest').longest + 60) / TICK;
+const isSpot = (n) => Number.isInteger(n) && n >= 0 && n <= QUEST.last;
 
 export class Race {
   constructor(ctx, env) {
@@ -89,16 +88,16 @@ export class Race {
     await this.load();
     const player = this.room?.players.find((p) => p.n === n);
     if (!player) return void ws.close(1008, 'no');
-    if (message.t === 'go') await this.go(player, now);
+    if (message.t === 'go') await this.go(player, now, message.free);
     else if (message.t === 'leave') await this.leave(ws, player, now);
-    else if (message.t === 'kind' && n === this.room.host) {
+    else if (message.t === 'kind') {
       this.choose(message.kind);
       await this.settle(now);
     }
     else if (this.room.phase === 'racing') await this.ride(ws, player, message, now);
   }
 
-  // What they race on. The places of the last race go with it.
+  // What they do next. Anyone may say, as they are all friends of whoever opened it. The places of the last race go with it.
   choose(kind) {
     const { room } = this;
     if (!isRaceKind(kind) || room.phase === 'racing' || kind === room.kind) return;
@@ -143,7 +142,7 @@ export class Race {
     await this.settle(now);
     if (room.phase !== 'racing') return undefined;
     // Whoever comes back is told how it stands, and all tell their hops again.
-    ws.send(JSON.stringify({ t: 'go', kind: room.kind, seed: room.seed, in: room.start - now, back: true }));
+    ws.send(JSON.stringify({ t: 'go', kind: room.kind, seed: room.seed, party: room.party, free: room.free, in: room.start - now, back: true }));
     this.tellIn(now, ws);
     this.tell({ t: 'again' });
     return undefined;
@@ -154,16 +153,20 @@ export class Race {
     ws.close(1000, 'elsewhere');
   }
 
-  async go(player, now) {
+  // `free` is how many continues cost nothing in the town of the one who leads.
+  async go(player, now, free) {
     const { room } = this;
     const here = this.here();
     if (room.phase === 'racing' || player.n !== room.host || here.size < 2) return;
     room.players = room.players.filter((p) => here.has(p.n));
     for (const p of room.players) Object.assign(p, { ticks: null, at: 0 });
     Object.assign(room, { phase: 'racing', seed: crypto.getRandomValues(new Uint32Array(1))[0], start: now + RACE.count * 1000 });
-    room.end = room.start + RACE.longest * 1000;
+    room.end = room.start + (raceKind(room.kind).longest || RACE.longest) * 1000;
+    // Who set out, and in which order, whoever may leave on the way.
+    room.party = room.players.map(({ n, name, hero }) => ({ n, name, hero }));
+    room.free = Number.isInteger(free) ? Math.max(0, Math.min(MOST_FREE, free)) : 0;
     await this.settle(now);
-    this.tell({ t: 'go', kind: room.kind, seed: room.seed, in: RACE.count * 1000 });
+    this.tell({ t: 'go', kind: room.kind, seed: room.seed, party: room.party, free: room.free, in: RACE.count * 1000 });
   }
 
   async ride(ws, player, message, now) {

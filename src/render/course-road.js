@@ -1,21 +1,18 @@
 import * as THREE from 'three';
 import { SCENE } from '../data/config.js';
-import { DAILY } from '../data/dailies.js';
 import { put } from './field.js';
 import { Lanterns, layPath } from './lanterns.js';
 import { paintedPlatform, texture } from './painted.js';
 import { art } from '../assets/art.js';
 
-// The courses that stand along a road: the Lantern Path, the Targets and Beat the Bell.
+// The Lantern Path, which stands along a road, and the target that the range has too.
 const SHOWN = 16;
 export const ROAD = {
   lantern: { ground: 'g-forest', sheets: [[4, 'mossStump'], [4, 'fallenTrunk']], sides: [['o-fir', 2.3], ['o-oak', 2.7], ['o-fir', 2], ['o-fern', 1], ['o-toadstools', 0.8]], near: 2.2, tries: 16 },
-  targets: { ground: 'ground', sheets: null, sides: [['d-tree', 1.9], ['f-hay', 1.3], ['d-fence', 1.5], ['d-rock', 1], ['d-daisy', 0.4], ['d-daisy2', 0.4]], near: 2.4, tries: 6 },
-  bell: { ground: 'ground', sheets: [[0, 'hayDrum'], [0, 'barrier'], [0, 'shieldStand']], sides: [['d-hut', 2.3], ['d-tree', 1.8], ['d-fence', 1.5], ['d-daisy', 0.4], ['d-daisy2', 0.4], ['d-tuft', 0.5]], near: 2.3, tries: 9, last: [9, 'bellTop'] },
 };
 
-// An archer's target on a drum of straw. The gold in the middle is where a landing is perfect.
-function targetMaterial() {
+// An archer's target on a drum of straw. Its rings are those of RANGE in dailies.js, and the gold in the middle is a bullseye.
+export function targetMaterial() {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 512;
@@ -25,7 +22,7 @@ function targetMaterial() {
   straw.onload = () => {
     const g = c.getContext('2d');
     g.drawImage(straw, 0, 0);
-    for (const [r, colour] of [[1, '#4a2a12'], [0.96, '#f6ecd6'], [0.78, '#2f2a2a'], [0.6, '#3f8fc4'], [0.41, '#d63a2a'], [0.22, '#5a2a08'], [0.2, '#ffd23f']]) {
+    for (const [r, colour] of [[1, '#4a2a12'], [0.96, '#f6ecd6'], [0.83, '#3f8fc4'], [0.66, '#d63a2a'], [0.36, '#5a2a08'], [0.34, '#ffd23f']]) {
       g.fillStyle = colour;
       g.beginPath();
       g.arc(256, 256, 254 * r, 0, Math.PI * 2);
@@ -49,8 +46,7 @@ export function dressRoad(field, run, rng, look) {
   const ground = texture(look.ground);
   ground.wrapS = ground.wrapT = THREE.RepeatWrapping;
   field.grass.material = new THREE.MeshBasicMaterial({ map: ground });
-  const kinds = look.sheets ? look.sheets.map(([world, type]) => paintedPlatform(world, type)) : [{ geometry: paintedPlatform(0, 'shieldStand').geometry, material: targetMaterial() }];
-  const last = look.last && paintedPlatform(...look.last);
+  const kinds = look.sheets.map(([world, type]) => paintedPlatform(world, type));
   const steps = Array.from({ length: SHOWN }, () => {
     const mesh = new THREE.Mesh(kinds[0].geometry, kinds[0].material);
     const shade = field.shade();
@@ -74,8 +70,8 @@ export function dressRoad(field, run, rng, look) {
       field.stand(name, across, up, w * rng.range(0.9, 1.1)).mesh.position.y = SCENE.hazardY + 0.02;
     }
   }
-  const lanterns = field.id === 'lantern' ? new Lanterns(field, run) : null;
-  if (field.id === 'lantern') layPath(field, run);
+  const lanterns = new Lanterns(field, run);
+  layPath(field, run);
 
   return {
     update(now, dt, time) {
@@ -84,8 +80,7 @@ export function dressRoad(field, run, rng, look) {
         const p = now.list[first + k];
         mesh.visible = shade.visible = !!p;
         if (!p) return;
-        // The last one stands out.
-        const kind = (p.index === DAILY.last && last) || kinds[p.index % kinds.length];
+        const kind = kinds[p.index % kinds.length];
         mesh.geometry = kind.geometry;
         mesh.material = kind.material;
         mesh.position.set(p.x, 0, p.z);
@@ -94,7 +89,7 @@ export function dressRoad(field, run, rng, look) {
         shade.scale.set(p.r * 3, 1, p.r * 3);
         mesh.rotation.y = p.index * 1.7;
       });
-      lanterns?.update(now, dt, time);
+      lanterns.update(now, dt, time);
     },
   };
 }

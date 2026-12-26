@@ -136,6 +136,15 @@ export class StageField {
     const it = run && this.extras.find((x) => x.run === run && x.knight.root.visible);
     // The name of the one who is looked at stands over the hero in the middle.
     const at = it ? it.at : run === this.shown && run ? this.view.knight.root.position : null;
+    return this.above(at);
+  }
+
+  // Over the one in the middle.
+  overHero() {
+    return this.above(this.view.knight.root.position);
+  }
+
+  above(at) {
     if (!at) return null;
     const { camera, canvas, up } = this.view;
     const v = this.v.copy(at).addScaledVector(up, 1.75).project(camera);
@@ -159,6 +168,6 @@ export class StageField {
     this.drawOthers(alpha, dt, now);
     const a = eyed === run ? alpha : this.company.find((c) => c.run === eyed)?.alpha ?? 1;
     // The panel covers the foot of the screen for whoever is in.
-    this.view.render(eyed.sim, eyed.over ? 1 : a, dt, now, run.over);
+    this.view.render(eyed.sim, eyed.over ? 1 : a, dt, now, run.over || eyed.sim.mode === 'asking');
   }
 }

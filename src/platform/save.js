@@ -38,6 +38,8 @@ const DEFAULTS = {
   courses: [],
   // Which Daily was last looked at, and the most gold from one try at it.
   daily: { turn: -1, best: 0 },
+  // The last quest among friends that gave the player their share, and how much of it.
+  shared: { seed: 0, gold: 0, prestige: 0 },
   // Which Daily the player has last looked at.
   dailySeen: -1,
   // Whether the player has been told how the Daily works.
@@ -124,6 +126,7 @@ function clean(data) {
   out.boardSeen = out.boardSeen === true || !!out.boardName;
   out.courses = Array.isArray(out.courses) ? out.courses.slice() : [];
   out.daily = Number.isInteger(out.daily?.turn) && Number.isInteger(out.daily.best) ? { turn: out.daily.turn, best: out.daily.best } : { ...DEFAULTS.daily };
+  out.shared = ['seed', 'gold', 'prestige'].every((k) => Number.isInteger(out.shared?.[k])) ? { ...out.shared } : { ...DEFAULTS.shared };
   if (!Number.isInteger(out.dailySeen)) out.dailySeen = -1;
   out.dailyTold = out.dailyTold === true;
   if (typeof out.heard !== 'string') out.heard = '';

@@ -17,7 +17,13 @@ function face(hero) {
   return img;
 }
 
+// How many arrows light up before they start again in the next colour, and how much speed lights one.
+const ARROWS = 5;
+const STEP = 0.2;
+const HUES = ['#ffe173', '#ffab2e', '#ff5a2a', '#ff4fa8', '#a86bff', '#4fc3ff', '#ffffff'];
+
 export function createRacePanel({ app, show, sheetMode }) {
+  let speed = null;
   let track = '';
   const riders = new Map();
   let tags = [];
@@ -28,12 +34,43 @@ export function createRacePanel({ app, show, sheetMode }) {
       app.classList.toggle('on-race', on);
       show($('track'), on);
       if (on) return;
+      this.questOn(false);
+      this.setSpeed(null);
       this.setTrack([]);
       this.setTags([]);
       show($('count'), false);
     },
 
-    // `on` is what is raced on, and `change` whether the player may choose another. `go` is what the button of the one who leads says, and `can` whether it is theirs to press.
+    // In the quest the gold and the party are shown, as when riding alone, and nobody is ahead of anybody.
+    questOn(on) {
+      app.classList.toggle('on-quest', on);
+      if (!on) $('riders').replaceChildren();
+    },
+
+    // How fast the horse is, as arrows with no end to them, or null.
+    setSpeed(now) {
+      if (now === speed) return;
+      const box = $('speed');
+      const lit = (s) => Math.floor((s - 1) / STEP + 1e-6);
+      show(box, now !== null);
+      const before = speed;
+      speed = now;
+      if (now === null) return;
+      const n = lit(now);
+      const tier = Math.floor(Math.max(0, n - 1) / ARROWS);
+      const full = n - tier * ARROWS;
+      if (!box.firstChild) box.append(make('div', 'arrows', ...Array.from({ length: ARROWS }, () => make('i', ''))), make('b', ''));
+      box.style.setProperty('--now', HUES[Math.min(HUES.length - 1, tier)]);
+      box.style.setProperty('--was', tier ? HUES[Math.min(HUES.length - 1, tier - 1)] : 'rgba(40, 20, 5, 0.35)');
+      [...box.firstChild.children].forEach((i, k) => i.classList.toggle('is-lit', k < full));
+      box.lastChild.textContent = `${now.toFixed(1)}\u00d7`;
+      if (before === null) return;
+      box.classList.remove('is-up', 'is-down');
+      void box.offsetWidth;
+      box.classList.add(now > before ? 'is-up' : 'is-down');
+    },
+
+    // `on` is what is raced on, and `change` whether they may go on to something else. `go` is what the button of the one who leads says, and `can` whether it is theirs to press.
     showRace(panel) {
       if (!panel && $('race').hidden) return;
       show($('race'), !!panel);
@@ -42,8 +79,8 @@ export function createRacePanel({ app, show, sheetMode }) {
       show($('pause-panel'), false);
       const { title, line, rows, on = '', change = false, go = '', can = false, call = false } = panel;
       $('race-title').textContent = title;
-      $('race-on').replaceChildren(make('span', '', on), ...(change ? [make('small', '', 'Change')] : []));
-      $('race-on').disabled = !change;
+      $('race-on').textContent = on;
+      show($('race-next'), change);
       show($('race-on'), !!on);
       $('race-line').textContent = line;
       show($('race-line'), !!line);

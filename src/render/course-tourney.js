@@ -23,6 +23,8 @@ const BEHIND = 3.1;
 const HEAP = [[-0.3, 0.12, 0, 0.5, 1], [0.32, 0.16, 0, 2.7, 1], [0, -0.24, 0, 0.1, 1.05], [0.04, 0.34, 0, 3.4, 1], [-0.12, 0.06, 0.24, 2.4, 1], [0.16, 0.02, 0.27, 0.8, 1]];
 // How thick a carrot is where it touches the ground.
 const THICK = 0.13;
+// Lines of wind that rush by, more of them the faster the horse is.
+const WIND = 26;
 // Seconds that a carrot takes to be eaten.
 const EATEN = 0.26;
 
@@ -121,6 +123,13 @@ export class Tourney {
     this.flags = [];
     this.sides = this.stands(rng);
     this.end = this.lastStand(rng);
+    this.wind = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.07, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fffbe8', transparent: true, opacity: 0.75, depthWrite: false, fog: false }), WIND);
+    this.wind.frustumCulled = false;
+    this.wind.renderOrder = 4;
+    this.blown = 0;
+    this.m = new THREE.Matrix4();
+    this.turned = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.level);
+    field.scene.add(this.wind);
     // The carrots eaten, and when.
     this.eaten = new Map();
     this.time = 0;
@@ -225,9 +234,27 @@ export class Tourney {
     if (!this.eaten.has(i)) this.eaten.set(i, this.time);
   }
 
+  // Down past the rider on both sides, from ahead to behind.
+  blow(run, dt) {
+    const fast = this.field.still() || run.over ? 0 : Math.max(0, run.speed - 1.3);
+    this.blown += dt * (9 + 7 * fast);
+    const n = Math.min(WIND, Math.ceil(fast * 9));
+    const { v } = this.field;
+    const size = new THREE.Vector3(1, 1, 1 + Math.min(4, fast));
+    for (let i = 0; i < WIND; i++) {
+      const x = (i % 2 ? 1 : -1) * (0.7 + ((i * 0.618) % 1) * 2.3);
+      const d = 16 - ((this.blown + i * 7.3) % 26);
+      put(v, x, i < n ? 0.5 : -20, this.far(run.pos) + d);
+      this.wind.setMatrixAt(i, this.m.compose(v, this.turned, size));
+    }
+    this.wind.instanceMatrix.needsUpdate = true;
+    this.wind.visible = n > 0;
+  }
+
   // `own` is whether the run is the player's. A friend's carrots are gone up to where the friend is.
   update(run, dt, now, own) {
     this.time += dt;
+    this.blow(run, dt);
     put(this.sides.position, 0, 0, SPAN * Math.round((this.far(run.pos) + 1) / SPAN));
     this.cheer *= Math.exp(-dt * 1.1);
     const still = this.field.still();

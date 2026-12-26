@@ -4,6 +4,7 @@ import { JUMP, LIFECYCLE, TICK } from '../data/config.js';
 import { COURSE, COURSES, DAILY } from '../data/dailies.js';
 import { AXES } from './generation.js';
 import { arcHeight, chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
+import { createRange } from './range.js';
 import { hash2, mulberry32 } from './rng.js';
 import { applyLanding, breakStreak, createScore } from './scoring.js';
 import { fallAt, planDrop, planFall, speedOf } from './tumble.js';
@@ -30,7 +31,7 @@ function layRoad(id, rng) {
   for (let i = 1; i <= DAILY.last; i++) {
     const before = list[i - 1];
     const u = i / DAILY.last;
-    const wide = i === DAILY.last ? 1.2 : mix(r, u) * (id === 'targets' ? 1 : rng.range(0.92, 1.08));
+    const wide = i === DAILY.last ? 1.2 : mix(r, u) * rng.range(0.92, 1.08);
     const far = Math.min(JUMP.Dmax - 0.4, wide + before.r + rng.range(gap[0], mix(gap, 0.35 + 0.65 * u)));
     // The tower goes one way round. Elsewhere the way turns, but never more than three the same.
     const axis = id === 'tower' || (same < 3 && rng.chance(0.45)) ? before.axis : 1 - before.axis;
@@ -82,13 +83,13 @@ function layRiver(rng) {
   });
 }
 
-// Among friends, with `race`, a fall only costs time on every course, and no bell rings.
-export function createCourse(id, seed, race = false) {
+// Among friends, with `race`, a fall only costs time on every course. `lane` is a friend's place at The Targets.
+export function createCourse(id, seed, race = false, lane = null) {
+  if (id === 'targets') return createRange(seed, race, lane);
   const rng = mulberry32(seed);
   const river = id === 'logs';
   const list = river ? layRiver(rng) : id === 'race' ? layTrack(rng) : layRoad(id, rng);
-  const { quicker, most, stumble, wall } = COURSE[id];
-  const again = race || COURSE[id].again;
+  const { faster, fast, keep, stumble, wall } = COURSE[id];
   const run = {
     id,
     seed,
@@ -109,15 +110,14 @@ export function createCourse(id, seed, race = false) {
     started: false,
     over: false,
     finished: false,
-    // Seconds until the bell, where there is one.
-    left: id === 'bell' && !race ? COURSE.bell.time : null,
     // Seconds since the first hop.
     ridden: 0,
     // Whether the lanterns are lit, for how long they have been, and for how much longer.
     lit: { on: true, since: 9, left: COURSE.lantern.on[0] },
     // Whether the hero has just stumbled.
     tripped: false,
-    // How much faster than on the road the hero braces.
+    // How fast the horse is, and how much faster than on the road the hero braces for it.
+    speed: 1,
     quick: 1,
     // Every hop: the ticks on which the finger came down and went up, and how long that was.
     hops: [],
@@ -188,6 +188,12 @@ export function createCourse(id, seed, race = false) {
     faceNext();
   }
 
+  // The braces shorten more slowly than the hops, or a finger could not keep up.
+  function ride(speed) {
+    run.speed = Math.max(1, speed);
+    run.quick = Math.sqrt(run.speed);
+  }
+
   function hop() {
     run.hops.push([from, run.ticks, run.holdTime]);
     run.told.push([run.holdTime, run.cur, run.ticks, from]);
@@ -201,7 +207,7 @@ export function createCourse(id, seed, race = false) {
       const side = (run.facing.x + run.facing.z) * Math.SQRT1_2;
       if (Math.abs(a + side * D) > wall) D = Math.max(0, (Math.sign(side) * wall - a) / side);
     }
-    Object.assign(run.hop, { sx: run.pos.x, sz: run.pos.z, dx: run.facing.x, dz: run.facing.z, D, T, H, t: 0 });
+    Object.assign(run.hop, { sx: run.pos.x, sz: run.pos.z, dx: run.facing.x, dz: run.facing.z, D, T: T / run.speed, H: H / run.quick, t: 0 });
     chosen = null;
     run.started = true;
     setMode('flying');
@@ -303,14 +309,13 @@ export function createCourse(id, seed, race = false) {
     setMode('landing');
     faceNext();
     emit('land', { kind, points, index: run.cur, ...at, streak: run.score.streak });
-    // Any other landing takes all of it away again.
-    if (quicker) run.quick = kind === 'perfect' ? Math.min(most, run.quick + quicker) : 1;
+    if (faster && kind !== 'same') ride(run.speed + (kind === 'perfect' ? faster : fast));
     if (rallyStarted) emit('rallyStart');
     if (run.cur >= DAILY.last) finish();
     return undefined;
   }
 
-  // Beside the carrot, on the grass. Whoever went too far has left it behind, and goes for the next.
+  // Beside the carrot, on the sand. Whoever went too far has left it behind, and goes for the next.
   function trip() {
     while (run.cur < DAILY.last) {
       if (onRiver(run.pos).d <= onRiver(list[run.cur + 1]).d) break;
@@ -319,7 +324,7 @@ export function createCourse(id, seed, race = false) {
     run.reached = Math.max(run.reached, run.cur);
     breakStreak(run.score);
     run.score.rallyLeft = 0;
-    run.quick = 1;
+    ride(1 + (run.speed - 1) * keep);
     run.tripped = true;
     setMode('landing');
     faceNext();
@@ -344,7 +349,6 @@ export function createCourse(id, seed, race = false) {
     run.fall = { ...plan, wet: river, start: at, t: 0, down: false, rest: river ? LIFECYCLE.sinkRest : LIFECYCLE.fallRest };
     breakStreak(run.score);
     run.score.rallyLeft = 0;
-    run.quick = 1;
     setMode('falling');
     emit('fall', { kind: plan.kind, drop: !!plan.drop, hang: plan.hang });
   }
@@ -376,7 +380,7 @@ export function createCourse(id, seed, race = false) {
     }
     // The way down the tower is long enough to look at.
     if (f.t < f.thud + (f.drop ? 0 : f.rest)) return;
-    if (again) rise();
+    if (race) rise();
     else end('results');
   }
 
@@ -403,16 +407,6 @@ export function createCourse(id, seed, race = false) {
     run.modeTime += TICK;
     if (run.started) run.ridden += TICK;
     burn();
-    if (run.left !== null && run.started) {
-      const before = Math.ceil(run.left);
-      run.left = Math.max(0, run.left - TICK);
-      if (Math.ceil(run.left) < before && before <= 11 && before > 1) emit('toll');
-      if (!run.left) {
-        emit('bell');
-        end('results');
-        return;
-      }
-    }
     if (run.mode === 'charging') {
       run.holdTime += TICK;
       run.charge = chargeFromHold(run.holdTime * run.quick);
@@ -426,7 +420,7 @@ export function createCourse(id, seed, race = false) {
     } else if (run.mode === 'falling') falling();
     else {
       float();
-      if (run.mode === 'landing' && run.modeTime >= (run.tripped ? stumble : JUMP.landingLockout)) {
+      if (run.mode === 'landing' && run.modeTime >= (run.tripped ? stumble : JUMP.landingLockout / run.speed)) {
         run.tripped = false;
         setMode('idle');
       }

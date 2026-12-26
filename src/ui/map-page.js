@@ -143,6 +143,7 @@ export function createMap(el, handlers) {
 
     // Every stage is open to a race. `pick` is told which, and `back` that it is to be none.
     showRaces(model) {
+      if (!model) return void open(false);
       coach = { ...model, stage: 0, stops: model.names.map(() => ({ enough: true })) };
       open(true);
       $('map-close').hidden = false;

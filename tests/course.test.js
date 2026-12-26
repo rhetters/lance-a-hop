@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JUMP } from '../src/data/config.js';
-import { COURSE, COURSES, DAILY } from '../src/data/dailies.js';
+import { COURSE, COURSES, DAILY, RANGE } from '../src/data/dailies.js';
 import { closesAt, courseOf, createCourse, seedOf, turnOf } from '../src/sim/course.js';
 import { replayCourse } from '../src/sim/replay.js';
 import { applyLanding, createScore } from '../src/sim/scoring.js';
@@ -31,29 +31,24 @@ test('every course can be ridden to its end, and comes out the same when it is t
   }
 });
 
-test('no gap is wider than a hop, and the targets only get smaller', () => {
-  for (const { id } of COURSES.filter((c) => c.id !== 'logs')) {
+test('no gap is wider than a hop', () => {
+  for (const { id } of COURSES.filter((c) => !['logs', 'targets'].includes(c.id))) {
     const { list } = createCourse(id, 5);
     assert.equal(list.length, DAILY.last + 1);
     for (let i = 1; i < list.length; i++) {
       assert.ok(Math.hypot(list[i].x - list[i - 1].x, list[i].z - list[i - 1].z) < JUMP.Dmax);
-      if (id === 'targets' && i > 1 && i < DAILY.last) assert.ok(list[i].r < list[i - 1].r);
     }
   }
 });
 
-test('a fall ends the try, but before the bell it only costs time', () => {
-  for (const { id } of COURSES) {
+test('a fall ends the try, but a horse only stumbles', () => {
+  for (const { id } of COURSES.filter((c) => c.id !== 'targets')) {
     const run = createCourse(id, seedOf(1));
     run.press();
     for (let i = 0; i < 9; i++) run.step();
     run.release();
     for (let i = 0; i < 60 * 6; i++) run.step();
-    assert.equal(run.over, id !== 'bell', id);
-    if (id !== 'bell') continue;
-    assert.ok(run.left < COURSE.bell.time - 5);
-    for (let i = 0; i < 60 * COURSE.bell.time; i++) run.step();
-    assert.ok(run.over && !run.finished);
+    assert.equal(run.over, id !== 'race', id);
   }
 });
 
@@ -93,19 +88,49 @@ test('from when the finger is down the hero stays with one log', () => {
   }
 });
 
-test('before the bell every perfect landing makes the hero brace faster, up to a point', () => {
-  const run = ride('bell', seedOf(3));
-  assert.equal(run.quick, COURSE.bell.most);
-  assert.equal(ride('tower', seedOf(3)).quick, 1);
+test('every good landing makes the horse faster without end, and a stumble keeps most of it', () => {
+  const { faster, keep } = COURSE.race;
+  const run = ride('race', seedOf(3));
+  assert.ok(run.speed > 1 + faster * (DAILY.last - 2), `${run.speed}`);
+  assert.equal(ride('tower', seedOf(3)).speed, 1);
+  const slow = createCourse('race', seedOf(3));
+  slow.speed = 4;
+  let tripped = false;
+  slow.press();
+  slow.release();
+  for (let i = 0; i < 90; i++) {
+    slow.step();
+    slow.drain((e) => {
+      tripped ||= e.type === 'trip';
+    });
+  }
+  assert.equal(slow.speed, tripped ? 1 + 3 * keep : 4);
 });
 
-test('before the bell a miss takes the hero back to the speed of the road', () => {
-  const run = createCourse('bell', seedOf(3));
-  run.quick = 1.5;
+test('the farthest target is the smallest and pays the most, and every one of them passes every hero', () => {
+  const { tracks, lanes, wide } = RANGE;
+  tracks.slice(1).forEach((t, i) => {
+    assert.ok(t.d > tracks[i].d && t.r < tracks[i].r && t.worth.every((n, k) => n > tracks[i].worth[k]));
+  });
+  const run = createCourse('targets', 7);
+  const seen = run.tracks.map(() => []);
+  for (let i = 0; i < 60 * 12; i++) {
+    run.step();
+    run.tracks.forEach((t, k) => seen[k].push(run.at(t)));
+  }
+  seen.forEach((xs, k) => {
+    assert.ok(Math.min(...xs) < -(wide - tracks[k].r) + 0.1 && Math.max(...xs) > wide - tracks[k].r - 0.1);
+    for (const x of lanes) assert.ok(xs.some((at) => Math.abs(at - x) < 0.1), `${k} ${x}`);
+  });
+  assert.ok(tracks.at(-1).d < RANGE.stand + RANGE.far);
+});
+
+test('when the time is up at The Targets the points so far are kept', () => {
+  const run = createCourse('targets', 7);
   run.press();
   run.release();
-  for (let i = 0; i < 90; i++) run.step();
-  assert.equal(run.quick, 1);
+  for (let i = 0; i < 60 * (RANGE.time + 1); i++) run.step();
+  assert.ok(run.over && !run.finished && run.left === 0);
 });
 
 test('the time left at the end adds a little, and the score is the sum of what is shown', () => {
@@ -113,13 +138,15 @@ test('the time left at the end adds a little, and the score is the sum of what i
     const scores = [0.1, 1].map((rest) => {
       const run = createCourse(id, seedOf(2));
       let sum = null;
-      const done = ride(id, seedOf(2), { rest: id === 'bell' ? rest / 4 : rest, hear: (e) => e.type === 'over' && ({ sum } = e) });
+      const done = ride(id, seedOf(2), { rest, hear: (e) => e.type === 'over' && ({ sum } = e) });
       assert.equal(sum.landed + sum.prize + sum.bonus, done.gold, id);
-      assert.ok(sum.bonus <= sum.landed / 4, `${id}: ${sum.bonus} for the time, ${sum.landed} for the landings`);
+      // At The Targets it is the time that counts, as all come to the same points.
+      if (id !== 'targets') assert.ok(sum.bonus <= sum.landed / 4, `${id}: ${sum.bonus} for the time, ${sum.landed} for the landings`);
       assert.equal(run.gold, 0);
       return sum.bonus;
     });
-    if (COURSE[id].time) assert.ok(scores[0] > scores[1], id);
+    if (id === 'targets') assert.ok(scores[0] > 0);
+    else if (COURSE[id].time) assert.ok(scores[0] > scores[1], id);
     else assert.deepEqual(scores, [0, 0], id);
   }
 });

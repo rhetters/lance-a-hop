@@ -14,8 +14,8 @@ import { Splash } from './splash.js';
 // Across the screen, up, and up the field.
 const BESIDE = [[-0.5, 0, 0.12], [0.5, 0, 0.12], [0, 0, 0.5]];
 
-// The Daily's five courses and the one with horses, seen by the road's camera. What each is made of is in its own file:
-// the tower, the river, the track, and the three that stand along a road.
+// The Daily's courses but for The Targets, seen by the road's camera. What each is made of is in its own file:
+// the tower, the river, the track, and the path that stands along a road.
 export class CourseField extends Field {
   constructor(view, course) {
     super(view);
@@ -93,7 +93,7 @@ export class CourseField extends Field {
     else if (index === DAILY.last) this.part.hail(1);
     this.effects.puff(x, 0.35, z, '#F58A2A', 7, 1.7, 0.08, 2.2, 0.45);
     if (kind === 'perfect') this.effects.puff(x, 0.5, z, '#FFD65A', 9, 2.4, 0.09, 3, 0.6);
-    if (this.run.quick > 1.3) this.effects.puff(x, 0, z, '#D9B06C', 8, 2.2, 0.1, 1.5, 0.5);
+    if (this.run.speed > 1.6) this.effects.puff(x, 0, z, '#D9B06C', 8, 2.2, 0.1, 1.5, 0.5);
   }
 
   onRival(i, e) {
@@ -265,9 +265,9 @@ export class CourseField extends Field {
     this.heroShade.scale.set(1.1, 1, 1.1);
     this.heroShade.material.opacity = 0.7 * Math.max(0.3, 1 - this.at.y * 0.3);
     this.drawOthers(run, dt, now);
-    this.look(run, 1 - Math.exp(-dt / CAMERA.responseTime * 1.6));
-    // At full speed the rider shines.
-    if (this.id === 'race') this.knight.setRally(run.quick - 1, dt);
+    this.look(run, 1 - Math.exp(-dt / CAMERA.responseTime * 1.6 * Math.sqrt(eyed.speed || 1)));
+    // The faster, the more the rider shines.
+    if (this.id === 'race') this.knight.setRally(Math.min(1, (run.speed - 1) / 2), dt);
     if (this.id === 'race') this.part.update(eyed, dt, now, !this.watch);
     else this.part?.update(eyed, dt, now, alpha);
     this.road?.update(eyed, dt, now);

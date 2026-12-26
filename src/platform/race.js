@@ -92,6 +92,10 @@ export function joinRace(code, { boardKey, boardName, hero, kind }, hear) {
   open();
 
   return {
+    get open() {
+      return ws?.readyState === WebSocket.OPEN;
+    },
+
     // Not kept for later: whoever comes back tells everything again.
     say(message) {
       if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));

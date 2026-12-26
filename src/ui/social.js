@@ -54,7 +54,7 @@ export function createSocial({ fill, rider, look, handlers, model, turn, choose,
     if (error) return void list.before(word(AWAY));
     if (!friends.length) list.before(word('No friends here yet. Invite one, and you will see each other here and on the leaderboard.'));
     else {
-      foot.prepend(leaf('Race', () => race()), make('br', ''));
+      foot.prepend(leaf('Play together', () => race()), make('br', ''));
       rows(friends, fresh, list, mine);
     }
   }

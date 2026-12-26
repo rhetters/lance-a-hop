@@ -1,22 +1,40 @@
-# Races, and how many players the server can carry
+# Playing together, and how many players the server can carry
 
-Two to four friends on the same course at the same time, and the first to the end wins. Whoever leads chooses what it is on:
+Two to four friends, either in a **race**, all on the same course at the same time and the first to the end wins, or on a **quest**,
+where they take turns. Anyone can choose what comes next, also straight from the panel at the end (Play something else), and
+nobody has to leave for it. Whoever leads begins.
 
 | | Course | Song |
 |---|---|---|
 | Horses | Carrots down a tournament track, on hobby horses. Nobody falls: beside a carrot the horse stumbles | The town's |
-| Dailies | Any of the five, whichever is the Daily now | The side quests' |
+| Dailies | The other four, whichever is the Daily now | The side quests' |
 | Map | Any of the ten stages, from its start to the next one | That stage's |
+| The Quest | The whole road, from the first stage | The quest's |
 
-A fall never ends a race. The hero gets up again and has only lost time. The bell does not ring in a race, as it is one already.
+A fall never ends a race. The hero gets up again and has only lost time. At The Targets the first to 100 points wins.
 A race gives no points, gold or experience, so nothing on the leaderboard depends on it.
+
+## The quest among friends
+
+It goes like a party on the road: one rides, and when they fall the next goes on from there, in the order in which they came in. The
+others watch live. When all have fallen, the one who leads is asked whether to go on, and the others see who that is. The price
+comes out of the pot, and the free continues are those of the leader's town.
+
+- **The pot is split evenly** among all who set out, however far each of them rode: of 3,000 gold, three friends get 1,000 each.
+  Flags are split too, rounded up. Whoever leaves early takes their share of what was in the pot by then.
+- Each landing gives experience to the hero of whoever made it. It counts for no board, no deeds and no farthest stage, and no wood or
+  stone is gathered. It always starts at the first stage.
+- A friend who leaves is passed over at once, and one who loses the way after 20 seconds.
+- `src/sim/shared-quest.js` keeps one list of all that was done: each hop, each answer and each turn passed over, with its tick. Only
+  the one whose turn it is can add a hop. Every phone rides the same list, so all see the same quest.
+- `shared` in the save remembers what the last such quest has given, so that closing the game does not pay it twice.
 
 ## How it works
 
-1. Social, Race asks what to race on and then opens one (`/race`). The player's friends see it as a red count, and on their Social
+1. Social, Play together asks what to do, a race or the quest, and then opens it (`/race`). The player's friends see it as a red count, and on their Social
    page, where whoever can be joined stands on top with a green Join button. Or they are sent the link `#race=ABC123`. Only friends of the one who opened it can come in. It leads back to the same race for whoever left by accident.
 2. Each phone keeps a line (a WebSocket) to that race's own small server, a Cloudflare Durable Object (`server/race.js`).
-3. The one who leads begins, and between races can change what the next is on. All get the same seed and so the same course, new for
+3. The one who leads begins. Between races anyone can choose what the next is. All get the same seed and so the same course, new for
    each race. Each phone keeps its own, so a friend who eats a carrot or breaks a platform takes it from nobody.
 4. **Only hops are sent:** how long each was held, from where, and at which ticks of the race the finger went down and up. As a hop
    always comes out the same, every phone rides the friends' heroes again by itself (`src/sim/rival.js`), 0.2 seconds later, falls,
@@ -58,6 +76,8 @@ they cost nothing while nobody does anything.
 | `server/riders.js` | Who is asking, and whose friends they are |
 | `src/platform/race.js` | The line to it, which mends itself |
 | `src/race.js` | The race in the game, run in place of a side quest |
+| `src/together.js` | The quest among friends: turns, questions, sound and pay |
+| `src/sim/shared-quest.js` | Its rules, the same on every phone |
 | `src/sim/rival.js` | A friend's hero, ridden again from their hops |
 | `src/sim/course.js`, `src/sim/stage-run.js` | The track and the Dailies, and a stage of the quest, as a race runs them |
 | `src/sim/countdown.js` | Three, two, one, go, each once |
@@ -65,6 +85,8 @@ they cost nothing while nobody does anything.
 | `src/render/course-tourney.js` | The track, the carrots, the fences and the stands |
 | `src/render/villagers.js` | The crowd, drawn and moved as one mesh |
 | `src/render/course-field.js`, `src/render/stage-field.js` | The picture of a course, and of a stage, with the friends in it |
-| `src/ui/race-menu.js` | Horses, Dailies or Map |
+| `src/sim/range.js`, `src/render/range-field.js` | The Targets, and their picture |
+| `src/ui/race-menu.js` | Race or Quest, then Horses, Dailies or Map |
 | `src/ui/race-panel.js`, `src/ui/styles/race.css` | The panel, the faces on the line at the top, the names and the count |
+| `tests/together.test.js` | Whole quests on several phones, with late news, broken lines and friends who leave |
 | `tests/race.test.js` | Whole races with several players, broken lines, sleep and strangers, and every course ridden beside a friend |

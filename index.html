@@ -57,13 +57,14 @@
       <div class="hud-score" id="hud-score">
         <div class="earned"><i class="tok tok-gold" id="score-coin"></i><em>Score</em><span id="score">0</span></div>
         <div class="clock" id="clock" role="timer" hidden></div>
-        <div class="hops" id="hops" hidden>Platform <b id="hops-value">0</b></div>
+        <div class="hops" id="hops" hidden><span id="hops-word">Platform</span> <b id="hops-value">0</b></div>
         <div class="streak" id="streak" hidden><span>Streak</span><div class="blaze" aria-hidden="true"><i></i></div><b id="streak-value"></b></div>
       </div>
 
       <ul class="riders" id="riders" aria-label="Party" hidden></ul>
       <div class="track" id="track" aria-hidden="true" hidden></div>
       <div id="race-tags" aria-hidden="true"></div>
+      <div class="speed" id="speed" aria-hidden="true" hidden></div>
       <p class="race-count" id="count" role="status" hidden></p>
 
       <div class="purse" id="purse">
@@ -179,9 +180,10 @@
       <section class="sheet sheet-side" id="race" hidden>
         <div class="r-panel">
           <h2 class="r-world" id="race-title"></h2>
-          <button type="button" class="race-on" id="race-on"></button>
+          <p class="race-on" id="race-on"></p>
           <ul class="race-list" id="race-list"></ul>
           <p id="race-line"></p>
+          <button type="button" class="race-next" id="race-next">Play something else</button>
           <div class="foot">
             <button type="button" class="plank to-left" id="race-leave">Leave</button>
             <button type="button" class="r-again" id="race-go"></button>

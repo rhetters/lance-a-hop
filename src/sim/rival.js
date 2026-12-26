@@ -9,10 +9,10 @@ const LATE = 12;
 // The most ticks in one go, for whoever has to catch up.
 const HURRY = 16;
 
-export const createRun = (kind, seed) => (raceKind(kind).stage === undefined ? createCourse(kind, seed, true) : createStage(kind, seed));
+export const createRun = (kind, seed, lane = 0) => (raceKind(kind).stage === undefined ? createCourse(kind, seed, true, lane) : createStage(kind, seed));
 
-export function createRival(kind, seed) {
-  const run = createRun(kind, seed);
+export function createRival(kind, seed, lane = 0) {
+  const run = createRun(kind, seed, lane);
   run.follow?.();
   // What was told, in order: how long a hop was held, from which platform, and the ticks of its end and its beginning.
   let hops = [];

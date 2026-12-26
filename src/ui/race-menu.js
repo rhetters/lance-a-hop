@@ -1,10 +1,11 @@
-// What to race on: the horses, a course of the Daily, or a stage of the map, which opens the painted map itself.
+// What friends do together: the quest, or a race on horses, a course of the Daily, or a stage of the map, which opens the
+// painted map itself.
 import { RACE_ON } from '../data/race.js';
 import { picture } from './parts.js';
 
 const $ = (id) => document.getElementById(id);
 
-const PICTURES = { tower: 'b-tower', logs: 'o-log', lantern: 'm-mooring', targets: 'daily-challenge', bell: 'd-hut' };
+const PICTURES = { tower: 'b-tower', logs: 'o-log', lantern: 'm-mooring', targets: 'daily-challenge' };
 
 export function createRaceMenu({ show, sheetMode, map }) {
   // `pick` is told what was chosen, and `back` that nothing was.
@@ -44,10 +45,9 @@ export function createRaceMenu({ show, sheetMode, map }) {
   }
 
   function first() {
-    fill('Race', [
-      option('side-joust', 'Horses', 'Carrots on a tournament track', () => choose(RACE_ON.horses.id)),
-      option('daily-challenge', 'Dailies', 'Any of the five courses', dailies),
-      option('map', 'Map', 'Any of the ten stages', stages),
+    fill('Play together', [
+      option('side-joust', 'Race', 'All at once, first to the end wins', races),
+      option('grail', 'Quest', 'Take turns and split the gold', () => choose(RACE_ON.quest.id)),
     ], () => {
       const { back } = now;
       shut();
@@ -55,8 +55,16 @@ export function createRaceMenu({ show, sheetMode, map }) {
     });
   }
 
+  function races() {
+    fill('Race', [
+      option('side-joust', 'Horses', 'Carrots on a tournament track', () => choose(RACE_ON.horses.id)),
+      option('daily-challenge', 'Dailies', 'Any of the other courses', dailies),
+      option('map', 'Map', 'Any of the ten stages', stages),
+    ], first);
+  }
+
   function dailies() {
-    fill('Dailies', RACE_ON.dailies.map(({ id, name, how }) => option(PICTURES[id], name, how, () => choose(id))), first);
+    fill('Dailies', RACE_ON.dailies.map(({ id, name, how }) => option(PICTURES[id], name, how, () => choose(id))), races);
   }
 
   function stages() {
@@ -67,12 +75,18 @@ export function createRaceMenu({ show, sheetMode, map }) {
       names: RACE_ON.stages.map((s) => s.short),
       lines: RACE_ON.stages.map((s) => s.line),
       pick: (stage) => choose(RACE_ON.stages[stage].id),
-      back: first,
+      back: races,
     });
   }
 
   return {
+    // Or null, when it is too late to choose.
     chooseRace(how) {
+      if (!how) {
+        shut();
+        map.showRaces(null);
+        return;
+      }
       now = how;
       first();
     },

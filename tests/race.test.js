@@ -6,12 +6,11 @@ import { RACE, RACE_ON, raceKind } from '../src/data/race.js';
 import { createCourse } from '../src/sim/course.js';
 import { createCountdown } from '../src/sim/countdown.js';
 import { createRival, createRun } from '../src/sim/rival.js';
-import { chargeForDistance } from '../src/sim/jump.js';
 import { mulberry32 } from '../src/sim/rng.js';
 import { handle } from '../server/board.js';
 import { localDatabase } from '../server/local.js';
 import { Race } from '../server/race.js';
-import { distance } from './rider.js';
+import { lets, ready } from './rider.js';
 
 const NOW = Date.UTC(2026, 11, 28, 12);
 const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'].map((c) => c.repeat(32));
@@ -101,7 +100,7 @@ test('hops are passed on, the first in wins, and the rest have a while', async (
   await b.say({ t: 'hop', i: 0, hop: [0.4, 3, 90, 66] });
   assert.deepEqual(a.last('hop'), { t: 'hop', n: 1, i: 0, hop: [0.4, 3, 90, 66] });
   assert.equal(b.last('hop'), undefined, 'not back to the one who hopped');
-  for (const bad of [[1], [0.4, 3], ['x', 1, 9, 9], [0.4, 99, 9, 9], [0.4, -1, 9, 9], [0.4, 3, 9, 1.5], [0.4, 3, 9, 1e9], [-2, 3, 9, 9], null]) await b.say({ t: 'hop', i: 1, hop: bad });
+  for (const bad of [[1], [0.4, 3], ['x', 1, 9, 9], [0.4, 999, 9, 9], [0.4, -1, 9, 9], [0.4, 3, 9, 1.5], [0.4, 3, 9, 1e9], [-5, 3, 9, 9], null]) await b.say({ t: 'hop', i: 1, hop: bad });
   assert.equal(a.heard.filter((m) => m.t === 'hop').length, 1);
   await b.say({ t: 'in', ticks: 30 / TICK });
   assert.equal(a.last('in').left, RACE.after * 1000);
@@ -160,12 +159,12 @@ function together(kind, seed, late) {
   let [off, rest, sent, t] = [0, 0.1, 0, 0];
   const onWay = [];
   for (; t < 60 * 300 && !rival.run.over; t++) {
-    if (run.mode === 'idle' && run.modeTime > rest && (kind !== 'logs' || distance(run) < 4)) {
+    if (run.mode === 'idle' && run.modeTime > rest && ready(run)) {
       run.press(TICK * 0.3);
       off = rnd() < 0.12 ? 1.6 : 0;
       rest = 0.1 + rnd() * 0.5;
       if (rnd() < 0.05) rest = 1.9;
-    } else if (run.mode === 'charging' && run.holdTime + TICK / 2 >= chargeForDistance(Math.min(JUMP.Dmax, distance(run) + off)) * JUMP.chargeTime / run.quick) run.release(TICK * 0.2);
+    } else if (run.mode === 'charging' && lets(run, off)) run.release(TICK * 0.2);
     run.step();
     run.drain((e) => {
       if (e.type in seen) seen[e.type] += 1;
@@ -237,13 +236,14 @@ test('the count says each word once, and nothing more for the whole race', () =>
   assert.deepEqual(said(20, 60), [], 'nor for one who comes back in the middle');
 });
 
-test('the one who opens a race chooses what it is on, and whoever leads can change it', async () => {
+test('the one who opens a race chooses what it is on, and anyone can choose what comes next', async () => {
   const r = await room(1);
   const a = await r.join(0, { kind: 'stage3' });
   const b = await r.join(1, { kind: 'tower' });
   assert.equal(b.last('room').kind, 'stage3', 'not the one who joins');
   await b.say({ t: 'kind', kind: 'tower' });
-  assert.equal(b.last('room').kind, 'stage3');
+  assert.equal(a.last('room').kind, 'tower');
+  await a.say({ t: 'kind', kind: 'stage3' });
   for (const kind of ['stage11', '', null, {}]) await a.say({ t: 'kind', kind });
   assert.equal(a.last('room').kind, 'stage3');
   await a.say({ t: 'kind', kind: 'stage10' });
@@ -257,6 +257,14 @@ test('the one who opens a race chooses what it is on, and whoever leads can chan
   assert.equal(a.last('over').order[0].at, raceKind('stage10').last);
   await a.say({ t: 'kind', kind: 'logs' });
   assert.deepEqual([b.last('room').kind, b.last('room').phase], ['logs', 'waiting']);
+  // A quest goes on for longer than any race, and all are told who rides in which order.
+  await a.say({ t: 'kind', kind: 'quest' });
+  await a.say({ t: 'go', free: 99 });
+  assert.deepEqual([b.last('go').free, b.last('go').party.length], [2, 2]);
+  await a.say({ t: 'hop', i: 0, hop: [-2, 399, 200000, 200000, 0] });
+  assert.equal(b.last('hop').hop[1], 399);
+  await a.say({ t: 'hop', i: 1, hop: [-5, 1, 1, 1, 0] });
+  assert.equal(b.last('hop').i, 0);
 });
 
 test('the carrots stay on the track, and lie near and far and every way but back', () => {
