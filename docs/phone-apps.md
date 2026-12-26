@@ -8,7 +8,7 @@ owner's word.
 
 1. **Leaderboard.** Done (`docs/leaderboard.md`).
 2. **A gift to the maker.** The page is there, but Pay only says that it is not ready yet. `?pay` on the dev server shows it with a pretend shop. It is
-   paid through the stores, so `shop` in `src/platform/tips.js` is filled in with the apps.
+   paid through the stores, so `shop` in `src/platform/tips.js` is filled in with the apps. The owner wants it working in the first release.
 3. **The store apps**, by wrapping this same game with Capacitor.
 4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.
 
@@ -28,7 +28,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Tips (`tips.js`) | The page is there, but Pay only says that it is not ready yet | Three small purchases that can be bought again: crust $1, pie $4, feast $8 |
 | Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Capacitor's haptics, for iPhones too |
 | Sharing a picture (`share.js`) | `navigator.share`, or a download | Capacitor's share sheet |
-| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. The website is gone by then, so the address needs a home |
+| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is the leaderboard's server on Cloudflare, which stays when the website closes |
 | Being told of a race | Only seen while the game is open | Later, if wanted: a push message. It needs the player's leave and a service that sends it |
 
 ## Already right
@@ -40,7 +40,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 
 ## To settle on the way
 
-- **Size.** The build is about 59 MB, 49 of it songs. That is allowed, but a lower bit rate would halve it. On the web
+- **Size.** The build is about 60 MB, 49 of it songs at 256 kbit/s. The owner allows a lower bit rate, but no song may be cut: at 128 they come to about 25 MB. On the web
   songs stream; in an app they come along, and so play offline.
 - **Native folders.** Capacitor makes `ios/` and `android/` at the root. Keep them in the repo, without build output.
   An iPhone build needs a Mac or a cloud build service.
@@ -55,8 +55,8 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
     **Kids Category** (1.3): it forbids links out and purchases without a parental gate, and it cannot really be left again.
     An app with accounts must let them be deleted inside it (5.1.1): "Remove my name" does that.
   - Google: the rules for social features speak of freely written content, which there is none of. If children are among the chosen
-    ages, the Families policy applies: no ads or trackers (there are none), honest answers on data, and a way for a parent to
-    turn social features off. A switch for that in the settings would be the safe thing to have.
+    ages, the Families policy applies: no ads or trackers (there are none) and honest answers on data. It asks for a parent's switch only for "social features", which it describes as sharing freely
+    written content or talking to large groups (read on 2026-12-26). Friends by code and races are neither, so there is no such switch.
   - Laws on children's data (COPPA, GDPR) still ask for a privacy text that names what is kept, the secret key too.
 - **More than a website.** Apple turns away apps that are only a wrapped website (4.2). This is a whole game that plays offline, with its files
   inside, so that should be fine.
