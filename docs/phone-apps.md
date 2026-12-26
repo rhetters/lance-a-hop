@@ -11,7 +11,7 @@ game is being built, and closes once the apps are out. The owner said to start o
    Not yet tried with a real store: that needs the developer accounts. In each store make three one-time products that can be bought
    again, called `gift_crust` ($1), `gift_pie` ($4) and `gift_feast` ($8). Until all three are there, the page says that the store cannot be reached.
 3. **The store apps**, by wrapping this same game with Capacitor. The Android app runs on a virtual phone. Still to do for it: the gifts tried for real, the page
-   behind friends' links, a signing key, and a try on a real phone. The iPhone app is not begun.
+   behind friends' links, a signing key, and a try on a real phone. The owner wants the iPhone app out first (2026-12-26); it is not begun.
 4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.
 
 ## The Android app
@@ -42,7 +42,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Tips (`tips.js`) | Pay only says that it is not ready yet | Done in the game. The products have to be made in each store |
 | Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Android the same. iPhones have taps of their own, not tried yet |
 | Sharing a picture (`share.js`) | `navigator.share`, or a download | Done: Capacitor's share sheet |
-| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. The page is built (`server/pages/join.html`), but not online yet. **Still missing:** the signing key's fingerprint in `server/pages/.well-known/assetlinks.json`, and for the iPhone an `apple-app-site-association` beside it and a button to the App Store on the page |
+| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. The page is online (`server/pages/join.html`). **Still missing:** the signing key's fingerprint in `server/pages/.well-known/assetlinks.json`, and for the iPhone an `apple-app-site-association` beside it and a button to the App Store on the page |
 | Being told of a race | Only seen while the game is open | Later, if wanted: a push message. It needs the player's leave and a service that sends it |
 
 ## Already right
@@ -57,13 +57,13 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 - **Size.** The build is about 36 MB, 25 of it songs, at 128 kbit/s and in full length. No song may be cut. The originals at 256 are on the owner's PC in `lance-a-hop-backups` and in the repo's history. On the web
   songs stream; in an app they come along, and so play offline.
 - **Native folders.** Capacitor makes `ios/` and `android/` at the root. Keep them in the repo, without build output.
-  An iPhone build needs a Mac or a cloud build service.
+  An iPhone build needs a Mac. GitHub lends one (`macos-26`), free for a public repo like this. Not tried yet.
 - **Accounts.** Apple charges yearly and Google once. The owner opens both accounts and holds the passwords and
   signing keys. Keys never go in this repo.
 - **What Google asks of a personal account** (read on 2026-12-26). $25 once, proof of who the owner is, and a real Android phone with Android 10 or
   newer to confirm with. Then 12 testers for 14 days in a row before release. Google Play shows the owner's legal name and
   country to all, and **the full address once the app takes money**, gifts too. The owner decides about that before a payments profile is made.
-- **What Apple shows.** Address (a P.O. box will do), phone and email, but only in the European Union and only of those who count as traders there. Income from
+- **What Apple shows.** The owner's legal name as the seller, to all. Address (a P.O. box will do), phone and email, but only in the European Union and only of those who count as traders there. Income from
   the app points to that. The owner declares it; leaving the Union out is the other way.
 - **Tips.** Apple's rules (3.1.1) name in-app purchase as the way to tip a developer, and have turned away links to outside
   tip pages. Links are allowed in the US only. Google's rules point the same way. So tips go through the stores, which
@@ -79,7 +79,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
   - Laws on children's data (COPPA, GDPR) still ask for a privacy text that names what is kept, the secret key too.
 - **More than a website.** Apple turns away apps that are only a wrapped website (4.2). This is a whole game that plays offline, with its files
   inside, so that should be fine.
-- **Privacy text.** Built: `server/pages/privacy.html`, `/privacy` on the leaderboard's server, linked from Settings. It goes online with the server's next deploy, which must come before the game's. Change it, and its date, whenever the server keeps something new. Both stores want one, on the web, even for a game that keeps this little. What to say is under
+- **Privacy text.** Built: `server/pages/privacy.html`, `/privacy` on the leaderboard's server, linked from Settings. Online since 2026-12-26. Change it, and its date, whenever the server keeps something new. Both stores want one, on the web, even for a game that keeps this little. What to say is under
   "What is kept" in `docs/leaderboard.md`.
 - **Rights.** See the end of `docs/art-and-sound.md`: the songs and four sounds are from Pixabay, and each one's page is still to be noted.
 - **Store page.** Name, short text, pictures from a phone, age rating, privacy answers.
