@@ -295,8 +295,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - Coins are recordings of real ones, heavy and old. A plain landing is always the same coin; perfect landings in
   a row add coins until they rattle. Buying is a handful of gold set down.
 - Other effects are made in code: lute-like plucks, drum thumps, wood and stone knocks, in the key of the song.
-  Trumpets are kept for arches, setting out, the Grail, and perfect landings where a score is counted (the Daily, and
-  The Targets in a race). Where gold is won, also on a quest among friends, coins sound. Other races win neither, so only the feet sound.
+  Trumpets are kept for arches, setting out, the Grail, and perfect landings where no gold is won: the Daily and
+  every race among friends. Where gold is won, also on a quest among friends, coins sound.
 - Songs are the owner's. They cross over between stages, and the built-in music plays wherever one is missing.
 - No sound on every little thing, and no "turn on sound" message.
 

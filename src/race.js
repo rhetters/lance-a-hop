@@ -235,8 +235,7 @@ export function createRace({ view, store, audio, ui, open, leave, gain, rose }) 
 
   function handle(e) {
     field.onEvent(e);
-    // Only The Targets are won by points.
-    hearCourse(e, { audio, field, ui: ui(), pays: kind.id === 'targets' ? 'score' : '' });
+    hearCourse(e, { audio, field, ui: ui() });
     if (kind.stage !== undefined) hearRoad(e);
     if (e.type !== 'over') return;
     cameIn();

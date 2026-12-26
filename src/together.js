@@ -63,7 +63,7 @@ export function createTogether({ view, store, audio, ui, gain, rose, hearRoad })
 
   function handle(e) {
     field.onEvent(e);
-    hearCourse(e, { audio, field, ui: ui(), pays: 'gold', felt: run.mine });
+    hearCourse(e, { audio, field, ui: ui(), gold: true, felt: run.mine });
     hearRoad(e);
     if (e.type === 'land' && e.points > 0) {
       ui().earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');

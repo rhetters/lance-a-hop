@@ -20,14 +20,14 @@ function timeLeft() {
 // For looking at one of the others, on the dev server: &daily=0 to 4.
 const PICK = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('daily') : null;
 
-// What happens on a course, as it sounds and feels. `pays` is what a landing wins: a score,
-// gold or nothing. `counts` is whether it flies to the counter here, and `felt` whether it is the player's own doing, so
-// that the phone buzzes for it.
-export function hearCourse(e, { audio, field, ui, pays = '', counts = false, felt = true }) {
+// What happens on a course, as it sounds and feels. `gold` is whether a landing wins gold,
+// `counts` whether its points fly to the counter here, and `felt` whether it is the player's own doing, so that the phone
+// buzzes for it.
+export function hearCourse(e, { audio, field, ui, gold = false, counts = false, felt = true }) {
   const buzz = (what) => felt && feel(what);
   if (e.type === 'release') audio.release(e.charge);
   if (e.type === 'land') {
-    audio.land(e.kind, pays);
+    audio.land(e.kind, gold);
     if (e.points > 0) {
       buzz(e.kind === 'perfect' ? 'perfect' : 'land');
       if (counts) ui.earn(field.spot(), e.points, e.kind === 'perfect');
@@ -92,7 +92,7 @@ export function dailyGame() {
       ui.announce('Daily Challenge', course.name);
       ui.setRiders([hero.id], 0, [growth(store.xp[hero.id])]);
     },
-    hear: (e, parts) => hearCourse(e, { ...parts, pays: 'score', counts: true }),
+    hear: (e, parts) => hearCourse(e, { ...parts, counts: true }),
     // At The Targets the score is all there is to count.
     word: course.id === 'race' ? 'Carrot' : undefined,
     hops: (run) => (course.id === 'targets' ? 0 : run.reached),
