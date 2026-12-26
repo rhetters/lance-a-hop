@@ -75,7 +75,11 @@ jobs:
             sleep 0.5
           done
           xcrun simctl io "$PHONE" screenshot "$OUT/last.png" > /dev/null 2>&1; sips -Z 1000 "$OUT/last.png" > /dev/null
-          grep -q 'TRY END' "$OUT/report.txt" && ! grep -q 'TRY ERROR' "$OUT/report.txt"
+          # Pictures can take so long that the robot is done before they are.
+          grep 'TRY ' console.txt | tr -d '\r' > told.txt
+          echo "All that the robot said:" >> "$OUT/report.txt"
+          cat told.txt >> "$OUT/report.txt"
+          grep -q 'TRY END' told.txt && ! grep -q 'TRY ERROR' told.txt
       - name: Report
         if: always()
         run: |

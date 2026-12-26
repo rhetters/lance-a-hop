@@ -36,7 +36,7 @@ The game fills the screen. On a phone whose web view is older than version 140, 
 3. The report and the pictures come back on the branch `iphone-try`. `gh` and a login are not needed for that.
 
 Often GitHub has no Mac free and gives up after 15 minutes; then push again. The virtual phone has no graphics chip and draws a few frames a
-second: it shows whether things work, not how they feel. `npm run ios` stops on Windows at a link it may not make; the Mac does that part.
+second: it shows whether things work, not how they feel. Its pictures come late, so one may show a later page than its name says. `npm run ios` stops on Windows at a link it may not make; the Mac does that part.
 The app is for iPhones only; an iPad runs it in a frame. `PrivacyInfo.xcprivacy` must agree with `server/pages/privacy.html`.
 
 ## One game, two stores
