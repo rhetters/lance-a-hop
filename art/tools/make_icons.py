@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ART = Path('src/assets/art')
 OUT = Path('public/icons')
 ANDROID = Path('android/app/src/main/res')
+IPHONE = Path('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')
 S = 1024
 
 
@@ -53,6 +54,8 @@ if __name__ == '__main__':
     plain = draw(2.25, 0.365, 0.225)
     for size, name in ((180, 'apple-touch-icon'), (192, 'icon-192'), (512, 'icon-512')):
         plain.resize((size, size), Image.LANCZOS).save(OUT / f'{name}.png', optimize=True)
+    # The iPhone app wants one large one, and rounds the corners.
+    plain.save(IPHONE, optimize=True)
     # Phones cut this one to a circle or a rounded square, so he keeps clear of the edges.
     safe = draw(1.68, 0.405, 0.3)
     safe.resize((512, 512), Image.LANCZOS).save(OUT / 'icon-maskable-512.png', optimize=True)
