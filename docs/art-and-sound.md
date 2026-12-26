@@ -47,6 +47,6 @@ All other effects are made in code in `src/audio/audio.js`. Songs were chosen by
   play on the web; it goes private when the apps are out (`docs/phone-apps.md`).
 - **Fonts:** Grenze, Grenze Gotisch and Alegreya Sans, all SIL Open Font License 1.1. The texts are beside them in
   `src/assets/fonts` and stay there.
-- **three.js:** MIT.
+- **three.js** and Capacitor: MIT. The gift plugin `@capgo/native-purchases`: MPL 2.0, used unchanged.
 - **Songs and the five other sounds:** from Pixabay, found by its search, as the owner said on 2026-12-24 and 26. Their pages and authors
   are not known. Its licence allows use inside a game without naming the author, but not handing a song out by itself.

@@ -6,9 +6,11 @@ game is being built, and closes once the apps are out. The owner said to start o
 ## The order
 
 1. **Leaderboard.** Done (`docs/leaderboard.md`).
-2. **A gift to the maker.** The page is there, but Pay only says that it is not ready yet. `?pay` on the dev server shows it with a pretend shop. It is
-   paid through the stores, so `shop` in `src/platform/tips.js` is filled in with the apps. The owner wants it working in the first release.
-3. **The store apps**, by wrapping this same game with Capacitor. The Android app runs on a virtual phone. Still to do for it: the gifts, the page
+2. **A gift to the maker.** Built, and wanted by the owner in the first release. In the apps it is paid through the stores (`src/platform/shop.js`, with the
+   plugin `@capgo/native-purchases`); on the website Pay says that it is not ready yet, and `?debug&pay` on the dev server shows a pretend shop.
+   Not yet tried with a real store: that needs the developer accounts. In each store make three one-time products that can be bought
+   again, called `gift_crust` ($1), `gift_pie` ($4) and `gift_feast` ($8). Until all three are there, the page says that the store cannot be reached.
+3. **The store apps**, by wrapping this same game with Capacitor. The Android app runs on a virtual phone. Still to do for it: the gifts tried for real, the page
    behind friends' links, a signing key, and a try on a real phone. The iPhone app is not begun.
 4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.
 
@@ -37,7 +39,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Silent switch (`app.js`) | `navigator.audioSession` | Check on an iPhone |
 | Back button (`app.js`, `ui/back.js`) | None | Done: closes a sheet, then the page, pauses a ride, then leaves |
 | Upright only | Asked for in the manifest | Set for Android. The iPhone project still needs it |
-| Tips (`tips.js`) | The page is there, but Pay only says that it is not ready yet | Three small purchases that can be bought again: crust $1, pie $4, feast $8 |
+| Tips (`tips.js`) | Pay only says that it is not ready yet | Done in the game. The products have to be made in each store |
 | Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Android the same. iPhones have taps of their own, not tried yet |
 | Sharing a picture (`share.js`) | `navigator.share`, or a download | Done: Capacitor's share sheet |
 | Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. **Still missing:** the page itself, and beside it `/.well-known/assetlinks.json` with the signing key's fingerprint |
@@ -58,6 +60,9 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
   An iPhone build needs a Mac or a cloud build service.
 - **Accounts.** Apple charges yearly and Google once. The owner opens both accounts and holds the passwords and
   signing keys. Keys never go in this repo.
+- **What Google asks of a personal account** (read on 2026-12-26). $25 once, proof of who the owner is, and a real Android phone with Android 10 or
+  newer to confirm with. Then 12 testers for 14 days in a row before release. Google Play shows the owner's legal name and
+  country to all, and **the full address once the app takes money**, gifts too. The owner decides about that before a payments profile is made.
 - **Tips.** Apple's rules (3.1.1) name in-app purchase as the way to tip a developer, and have turned away links to outside
   tip pages. Links are allowed in the US only. Google's rules point the same way. So tips go through the stores, which
   keep a share. Read both rules again before release.
