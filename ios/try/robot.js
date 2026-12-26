@@ -5,7 +5,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const say = (...words) => console.log(`TRY ${words.join(' ')}`);
 const shot = async (name) => {
   say('SHOT', name);
-  await wait(5000);
+  await wait(8000);
 };
 window.addEventListener('error', (e) => say('ERROR', e.message, e.filename, e.lineno));
 window.addEventListener('unhandledrejection', (e) => say('ERROR', e.reason?.message ?? e.reason));
@@ -68,15 +68,20 @@ await shot('gift');
 $('notice-back').click();
 await wait(1500);
 $('to-quest').click();
-await wait(5000);
+await wait(2500);
+await shot('map');
+$('map-back').click();
+await wait(9000);
 await shot('quest');
 await step('frames a second', () => frames(4000));
+// The virtual phone has no graphics chip and draws only a few frames a second, so this says that a hop works, not how it feels.
 for (let i = 0; i < 4; i += 1) {
   touch('pointerdown');
-  await wait(330);
+  await wait(450);
   touch('pointerup');
-  await wait(1800);
+  await wait(2500);
+  if (i === 0) await shot('hop');
 }
 await step('after four hops', () => ({ hops: $('hops-value').textContent, over: !$('results').hidden }));
-await shot('hops');
+await shot('end');
 say('END');
