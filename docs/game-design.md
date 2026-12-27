@@ -148,7 +148,7 @@ looked at. The first time, the panel tells how it works.
 
 ## Endless Mode
 
-Not built yet. Its button stands on the map beside the light at the end of the way, grey and locked, and says that it is coming soon.
+Not built yet. Its button, a planet behind clouds (the owner may take it to space), stands on the map beside the light at the end of the way, grey and locked, and says that it is coming soon.
 
 ## Side quests
 

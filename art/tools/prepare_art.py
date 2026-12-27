@@ -42,30 +42,11 @@ def daily_challenge():
 
 
 def endless_mode():
-    """The button of Endless Mode on the quest map: a golden road without an end, over clouds, on the Daily's own plank. Its
+    """The button of Endless Mode on the quest map: a planet behind the clouds, on the Daily's own plank. Its
     words are written by the game."""
-    k, wide, tall = 3, 480, 340
+    k, wide, tall = 3, 480, 310
     ink = (62, 32, 12, 255)
     img = Image.new('RGBA', (wide * k, tall * k))
-    t = np.linspace(0, 2 * np.pi, 1441)
-    # The two halves of the loop, so that one can go over the other in the middle.
-    x = wide / 2 + 158 * np.sin(t)
-    y = 112 + 112 * np.sin(t) * np.cos(t)
-
-    def road(a, b):
-        """The loop from `a` to `b`, each from 0 to 1, as wide layers over one another."""
-        layer = Image.new('RGBA', img.size)
-        d = ImageDraw.Draw(layer)
-        line = list(zip(x[int(a * 1440):int(b * 1440) + 1] * k, y[int(a * 1440):int(b * 1440) + 1] * k))
-        for size, color, down in ((62, ink, 3), (52, (176, 108, 24, 255), 3), (52, (240, 178, 52, 255), -1), (45, (255, 226, 128, 255), -2), (38, (150, 88, 28, 255), 0), (34, (238, 208, 150, 255), 1)):
-            for px, py in line:
-                q = size * k / 2
-                d.ellipse((px - q, py - q + down * k, px + q, py + q + down * k), fill=color)
-        # The same dashes as the way across the map.
-        for i in range(int(a * 48), int(b * 48)):
-            u = np.linspace((i + 0.2) / 48, (i + 0.72) / 48, 8) * 1440
-            d.line([(x[int(v)] * k, (y[int(v)] + 1) * k) for v in u], fill=(118, 72, 34, 255), width=round(5.5 * k), joint='curve')
-        return layer
 
     def put(name, at, width, flip=False):
         cloud = Image.open(OUT / f'{name}.webp').convert('RGBA')
@@ -75,16 +56,34 @@ def endless_mode():
         img.alpha_composite(rim, (at[0] * k, at[1] * k))
         img.alpha_composite(ImageOps.mirror(cloud) if flip else cloud, (at[0] * k, at[1] * k))
 
-    put('h-cloud2', (150, 20), 180)
-    img.alpha_composite(road(0, 1))
-    # One way lies over the other, cut off square where the two look the same again.
-    over = np.asarray(road(0.36, 0.64)).copy()
+    # The planet: a round of bands and craters, lit from the upper left like all the rest.
     yy, xx = np.mgrid[0:tall * k, 0:wide * k] / k
-    along = ((xx - wide / 2) * -158 + (yy - 112) * 112) / np.hypot(158, 112)
-    over[np.abs(along) > 50] = 0
-    img.alpha_composite(Image.fromarray(over))
-    put('h-cloud2', (4, 158), 210)
-    put('h-cloud', (222, 160), 246, True)
+    px, py, size = wide / 2, 128, 124
+    u, v = (xx - px) / size, (yy - py) / size
+    far = np.hypot(u, v)
+    tilt = v * 0.94 + u * 0.34 + 0.05 * np.sin(u * 5 + 1)
+    face = np.zeros((*far.shape, 3)) + (104, 92, 190)
+    for low, high, color in ((-0.95, -0.66, (142, 122, 220)), (-0.42, -0.2, (150, 130, 226)), (-0.2, -0.1, (82, 70, 164)), (0.2, 0.46, (140, 120, 218)), (0.66, 0.76, (80, 68, 160))):
+        face[(tilt > low) & (tilt < high)] = color
+    for cx, cy, wide_as in ((-0.42, -0.6, 0.15), (0.34, -0.66, 0.1), (0.05, -0.82, 0.07), (0.62, -0.3, 0.12), (-0.72, -0.18, 0.1)):
+        pit = np.hypot(u - cx, v - cy)
+        face[pit < wide_as] = (184, 168, 244)
+        face[np.hypot(u - cx + 0.02, v - cy + 0.025) < wide_as * 0.8] = (74, 62, 150)
+    # Dark towards the lower right in two soft steps, and a rim of light on the other side.
+    deep = np.hypot(u + 0.3, v + 0.34)
+    face *= (1 - 0.3 * np.clip((deep - 0.92) * 9, 0, 1) - 0.18 * np.clip((deep - 1.14) * 9, 0, 1))[..., None]
+    glow = (np.clip((far - 0.86) * 14, 0, 1) * np.clip((-u - v - 0.55) * 4, 0, 1) * 0.55)[..., None]
+    face = face * (1 - glow) + np.array((226, 218, 255)) * glow
+    face[far > 0.955] = ink[:3]
+    img.alpha_composite(Image.fromarray(np.dstack([face, 255 * (far <= 1)]).round().astype('uint8')))
+    # A few stars about it.
+    d = ImageDraw.Draw(img)
+    for sx, sy, big in ((62, 84, 19), (418, 70, 21), (100, 30, 12), (384, 22, 11)):
+        points = [(sx + (big if i % 2 == 0 else big * 0.34) * np.sin(i * np.pi / 4), sy - (big if i % 2 == 0 else big * 0.34) * np.cos(i * np.pi / 4)) for i in range(8)]
+        d.polygon([(a * k, b * k) for a, b in points], fill=(255, 222, 116, 255), outline=ink, width=round(2.4 * k))
+
+    put('h-cloud2', (4, 116), 234)
+    put('h-cloud', (204, 122), 268, True)
 
     plank = load('daily-challenge.webp')
     plank = plank.crop(plank.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox())
@@ -97,7 +96,7 @@ def endless_mode():
     long.paste(plank.crop((end, 0, size[0] - end, size[1])).resize((full - 2 * end, size[1]), Image.LANCZOS), (end, 0))
     long.paste(plank.crop((0, 0, end, size[1])), (0, 0))
     long.paste(plank.crop((size[0] - end, 0, size[0], size[1])), (full - end, 0))
-    img.alpha_composite(long, (20 * k, 226 * k))
+    img.alpha_composite(long, (20 * k, 196 * k))
     img = img.resize((wide, tall), Image.LANCZOS)
     save(img.crop(img.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox()), 'endless-mode', 90)
 
