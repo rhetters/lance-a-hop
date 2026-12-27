@@ -34,6 +34,7 @@
         <canvas class="banner" id="banner" aria-hidden="true"></canvas>
         <div class="grail grail-menu" id="menu-grail" aria-hidden="true" hidden><i></i></div>
         <button type="button" class="badge own-level" id="to-deeds"><b id="own-level">1</b><span>Your level</span></button>
+        <button type="button" class="to-kingdom" id="to-kingdom" hidden><span>Expand the<br />Kingdom</span></button>
         <div class="stumps" aria-hidden="true"><canvas id="menu-hero"></canvas><canvas id="menu-second" hidden></canvas><canvas id="menu-third" hidden></canvas><b></b><b hidden></b><b hidden></b></div>
         <button type="button" class="notice" id="to-notice" aria-label="Notices"></button>
         <button type="button" class="to-social" id="to-social"><span>Social</span><small id="social-news" hidden></small></button>
@@ -256,6 +257,16 @@
             <div id="notice-body"></div>
           </div>
           <button type="button" class="scroll-close" id="notice-back">Close</button>
+        </div>
+      </section>
+
+      <section class="scroll kingdom" id="kingdom" hidden>
+        <div class="scroll-page">
+          <h2>Expand the Kingdom</h2>
+          <div class="scroll-paper">
+            <div id="kingdom-body"></div>
+          </div>
+          <button type="button" class="scroll-close" id="kingdom-back">Close</button>
         </div>
       </section>
 

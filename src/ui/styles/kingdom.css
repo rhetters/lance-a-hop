@@ -1,0 +1,349 @@
+/* Expand the Kingdom: its button on the menu, and its page, in the frame of the Hear ye scroll. */
+
+/* It stands across from the player's own level, in the place of the banner. */
+.to-kingdom {
+  --wide: calc(var(--u) * 0.3);
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.36);
+  bottom: calc(env(safe-area-inset-bottom) + max(18%, 150px) + min(var(--u) * 0.88, 100dvh - 300px) * 0.68);
+  left: calc(var(--u) * 0.825);
+  width: var(--wide);
+  aspect-ratio: 468 / 390;
+  margin: auto 0;
+  translate: -50% 0;
+  background: url('../../assets/art/to-kingdom.webp') center / 100% 100% no-repeat;
+  --stand: drop-shadow(0 3px 3px rgba(60, 40, 10, 0.45));
+  filter: var(--stand);
+}
+
+.to-kingdom[hidden] {
+  display: none;
+}
+
+.to-kingdom span {
+  position: absolute;
+  inset: 74% 6% 3%;
+  display: grid;
+  place-content: center;
+  color: var(--cream);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: calc(var(--wide) * 0.108);
+  line-height: 0.95;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(50, 20, 5, 0.85);
+}
+
+.to-kingdom:active {
+  transform: translateY(2px) scale(0.96);
+}
+
+.menu:has(.to-kingdom:not([hidden])) .banner,
+.on-map .to-kingdom,
+.on-door .to-kingdom,
+.on-menu.on-sheet .to-kingdom {
+  visibility: hidden;
+}
+
+/* On a short screen the Grail rises out of the castle. */
+@media (min-aspect-ratio: 54/100) {
+  .to-kingdom {
+    --wide: calc(var(--u) * 0.24);
+    top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.27);
+    left: calc(var(--u) * 0.85);
+  }
+
+  .menu:has(.to-kingdom:not([hidden])) .grail-menu {
+    left: 80%;
+    top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.165);
+    width: calc(var(--u) * 0.1);
+  }
+}
+
+.kingdom h2 {
+  width: calc(300 * var(--k));
+  font-size: calc(25.5 * var(--k));
+}
+
+#kingdom-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(8 * var(--k)) calc(9 * var(--k)) calc(14 * var(--k));
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+#kingdom-body > * {
+  flex: none;
+}
+
+/* What is to be won, along a dotted road. */
+.grows {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grows::before {
+  content: '';
+  position: absolute;
+  top: calc(44 * var(--k));
+  right: 16%;
+  left: 16%;
+  border-top: calc(3 * var(--k)) dashed #a4602a;
+}
+
+.grows li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: calc(17 * var(--k));
+  line-height: 1.1;
+}
+
+.grows small {
+  color: #a4602a;
+  font-size: calc(14 * var(--k));
+}
+
+.grows-pic {
+  position: relative;
+  width: calc(78 * var(--k));
+  height: calc(78 * var(--k));
+  margin: calc(5 * var(--k)) 0 calc(4 * var(--k));
+}
+
+.grows-pic img {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 3px 3px rgba(60, 35, 10, 0.5));
+}
+
+.grows .is-ahead img {
+  filter: grayscale(0.9) brightness(0.82) drop-shadow(0 3px 3px rgba(60, 35, 10, 0.5));
+}
+
+.grows-pic b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: #ffe08a;
+  font-family: var(--display);
+  font-size: calc(36 * var(--k));
+  text-shadow: 0 2px 3px #14102c;
+}
+
+.grows .lock {
+  right: calc(-3 * var(--k));
+  bottom: calc(-3 * var(--k));
+  width: calc(24 * var(--k));
+  height: calc(30 * var(--k));
+  filter: drop-shadow(0 2px 2px rgba(40, 20, 0, 0.6));
+}
+
+.grows .is-next .grows-pic,
+.grows .is-open .grows-pic {
+  filter: drop-shadow(0 0 calc(5 * var(--k)) #ffb52e);
+}
+
+.grows .is-won .grows-pic {
+  animation: grows-won 1.1s var(--spring) both;
+}
+
+.grows .is-won .lock {
+  animation: lock-falls 700ms ease-in both;
+}
+
+@keyframes grows-won {
+  0% { scale: 1; filter: brightness(1); }
+  35% { scale: 1.45; filter: brightness(1.7) drop-shadow(0 0 20px #ffb52e); }
+  100% { scale: 1.12; filter: brightness(1.05) drop-shadow(0 0 12px #ffb52e); }
+}
+
+@keyframes lock-falls {
+  25% { translate: 0 -12px; rotate: -18deg; }
+  100% { translate: 14px 70px; rotate: 60deg; opacity: 0; }
+}
+
+.kingdom-word {
+  margin: calc(8 * var(--k)) 0 calc(6 * var(--k));
+  font-weight: 700;
+  font-size: calc(15 * var(--k));
+  line-height: 1.15;
+}
+
+.kingdom-word b {
+  color: #a8321f;
+  font-family: var(--name);
+  font-size: calc(23 * var(--k));
+  line-height: calc(17 * var(--k));
+}
+
+/* On a tall phone the four stand farther apart. */
+#kingdom-body .fill-list {
+  flex: 1 0 auto;
+  display: grid;
+  gap: calc(6 * var(--k));
+  align-content: space-evenly;
+}
+
+.fill-list li {
+  --fill: linear-gradient(#ffe58a, #f3b52c 45%, #d48a12);
+  display: grid;
+  grid-template-columns: calc(32 * var(--k)) 1fr calc(76 * var(--k));
+  align-items: center;
+  gap: calc(7 * var(--k));
+  padding: calc(6 * var(--k)) calc(7 * var(--k));
+  border: 1.5px solid #e2c391;
+  border-radius: 8px;
+  background: linear-gradient(#fbeccb, #f3dcb0);
+  box-shadow: 0 2px 2px rgba(80, 45, 15, 0.4);
+  text-align: left;
+}
+
+.fill-list .is-wood { --fill: linear-gradient(#e2a566, #b36a2c 45%, #854616); }
+.fill-list .is-stone { --fill: linear-gradient(#d3dbe2, #93a2b0 45%, #67778a); }
+.fill-list .is-prestige { --fill: linear-gradient(#ff9a7c, #d9432b 45%, #a3240f); }
+
+.fill-list .tok {
+  width: calc(32 * var(--k));
+  height: calc(32 * var(--k));
+}
+
+.fill-list p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  font-weight: 800;
+  font-size: calc(13.5 * var(--k));
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.fill-list p span {
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: calc(17 * var(--k));
+}
+
+.fill-list small {
+  font-weight: 700;
+  font-size: calc(13 * var(--k));
+  line-height: 1.1;
+}
+
+.fills {
+  position: relative;
+  height: calc(17 * var(--k));
+  margin: calc(2 * var(--k)) 0;
+  overflow: hidden;
+  border: calc(2 * var(--k)) solid #6b3f18;
+  border-radius: calc(9 * var(--k));
+  background: linear-gradient(#4a2c17, #6e4a2a);
+  box-shadow: 0 0 0 1px #e9c274;
+}
+
+.fills i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--all) * 100%);
+  background: var(--fill);
+}
+
+/* The player's own part of it, in the violet of experience. */
+.fills .own {
+  width: calc(var(--own) * 100%);
+  background: linear-gradient(#c9b2ff, #7a4dff 45%, #4f2ac4);
+  box-shadow: 1px 0 0 #fff4cf;
+}
+
+.mid small {
+  color: #5a35c4;
+}
+
+.hand {
+  display: grid;
+  justify-items: center;
+  gap: calc(2 * var(--k));
+}
+
+.hand small {
+  white-space: nowrap;
+  font-size: calc(11.5 * var(--k));
+}
+
+.give {
+  width: 100%;
+  height: calc(37 * var(--k));
+  border-image-source: url('../../assets/art/scroll-pick-on.webp');
+  color: #fff1cc;
+  text-shadow: 0 1px 2px rgba(60, 25, 5, 0.8);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.is-pouring .give {
+  filter: brightness(1.2) drop-shadow(0 0 7px #ff9a10);
+  scale: 0.94;
+}
+
+.is-pouring .fills {
+  filter: brightness(1.15) drop-shadow(0 0 6px #ffab00);
+}
+
+.fills.beats {
+  animation: fills-beat 160ms ease-out;
+}
+
+@keyframes fills-beat {
+  40% { transform: scale(1.02, 1.22); filter: brightness(1.45) drop-shadow(0 0 8px #ffab00); }
+}
+
+.fill-list .is-given {
+  animation: is-given 800ms ease-out;
+}
+
+@keyframes is-given {
+  25% { border-color: #ffb52e; box-shadow: 0 0 16px 5px rgba(255, 181, 46, 0.85); scale: 1.03; }
+}
+
+.fill-list .is-full {
+  border-color: #d99a1c;
+  background: linear-gradient(#fff3c4, #f6d582);
+}
+
+.gift-flies {
+  position: absolute;
+  top: calc(-14 * var(--k));
+  left: calc(-14 * var(--k));
+  width: calc(28 * var(--k));
+  height: calc(28 * var(--k));
+}
+
+.reserved {
+  margin-top: calc(18 * var(--k));
+  padding: calc(18 * var(--k)) calc(20 * var(--k)) calc(26 * var(--k));
+}
+
+.reserved p {
+  margin: calc(10 * var(--k)) 0 0;
+  font-family: var(--name);
+  font-weight: 600;
+  font-size: calc(21 * var(--k));
+  line-height: 1.25;
+}
+
+.calm :is(.fills, .fill-list li, .grows-pic, .grows .lock) {
+  animation: none;
+}
+
+.calm .grows .is-won .lock {
+  display: none;
+}

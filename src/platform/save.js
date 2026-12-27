@@ -167,7 +167,14 @@ function clean(data) {
 let empty = false;
 let broughtBack = false;
 
+let keeps = true;
+// For looking at something on the dev server without touching the save.
+export function keepNothing() {
+  keeps = false;
+}
+
 function put(key, data) {
+  if (!keeps) return;
   // What is in memory is from before, and must not take the place of what came back.
   if (broughtBack) return;
   const text = JSON.stringify(data);

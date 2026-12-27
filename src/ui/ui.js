@@ -14,6 +14,7 @@ import { createRaceMenu } from './race-menu.js';
 import { createRacePanel } from './race-panel.js';
 import { createTownPage } from './town-page.js';
 import { createScroll } from './scroll.js';
+import { createKingdomPage } from './kingdom-page.js';
 import { countSum } from './side-sum.js';
 
 // Told once each, to new players. Two short lines at most, to be read between two hops.
@@ -92,6 +93,7 @@ export function createUI(handlers) {
   const people = createPeoplePage(el, handlers);
   const town = createTownPage(el, handlers, coins);
   const scroll = createScroll(el, handlers, () => calm);
+  const kingdom = createKingdomPage(handlers, () => calm);
   const map = createMap(el, handlers);
   const stage = createMenuStage([$('menu-hero'), $('menu-second'), $('menu-third')], $('banner'), [...document.querySelectorAll('.stumps b')]);
   let shownScore = -1;
@@ -121,6 +123,7 @@ export function createUI(handlers) {
   on('to-notice', () => handlers.onNotice());
   on('to-social', () => handlers.onSocial());
   on('to-deeds', () => handlers.onDeeds());
+  on('to-kingdom', () => handlers.onKingdom());
   on('race-leave', () => handlers.onRaceLeave());
   on('race-go', () => handlers.onRaceGo());
   on('race-next', () => handlers.onRaceChange());
@@ -452,6 +455,9 @@ export function createUI(handlers) {
     showCoach: map.showCoach,
 
     showNotice: scroll.open,
+
+    offerKingdom: (yes) => show($('to-kingdom'), yes),
+    showKingdom: kingdom.open,
 
     // New friends, and an invitation that waits for an answer.
     markSocial: (n) => mark($('social-news'), n),

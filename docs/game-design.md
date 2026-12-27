@@ -146,6 +146,17 @@ looked at. The first time, the panel tells how it works.
 - Simulated, a steady hand (a hold off by 45 ms) finishes nearly always and scores 130 to 400, a shaky one (60 ms) finishes the
   Log Run in 55 of 100 tries. At The Targets, throwing only at the farthest takes a sure hand 20 seconds and a steady one 20 to 40, only at the nearest 80. Simulated players, not real ones: watch the testers.
 
+## Expand the Kingdom
+
+Being tried out: only the dev server shows it, at `?kingdom`, with pretend totals that are not kept.
+
+- For those with the Grail, every building and every person, so that what they gather still has a use.
+- All players fill four bars together: gold, wood, stone and prestige (`KINGDOM` in `src/data/kingdom.js`). The page shows what
+  all have given and, in violet, the player's own part.
+- Give is held down to pour, faster the longer it is held. One tap gives a handful (`HANDFUL`).
+- Three steps, each larger: a new stage, a new person, a new quest. The third takes nothing until the game is in the stores.
+- Still to be made: the server that counts it all, and what the first two steps open.
+
 ## Endless Mode
 
 Not built yet. Its button, a planet with rings behind clouds (the owner may take it to space), stands on the map beside the light at the end of the way, grey and locked, and says that it is coming soon.

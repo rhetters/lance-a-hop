@@ -41,24 +41,46 @@ def daily_challenge():
     save(img.resize((360, round(360 * img.height / img.width)), Image.LANCZOS), 'daily-challenge')
 
 
-def endless_mode():
-    """The button of Endless Mode on the quest map: a planet with rings behind the clouds, on the Daily's own plank. Its
-    words are written by the game."""
-    k, wide, tall = 3, 480, 346
-    ink = (62, 32, 12, 255)
-    img = Image.new('RGBA', (wide * k, tall * k))
+def load_out(name):
+    return Image.open(OUT / f'{name}.webp').convert('RGBA')
 
-    def put(name, at, width, flip=False):
-        cloud = Image.open(OUT / f'{name}.webp').convert('RGBA')
-        cloud = cloud.resize((width * k, round(width * k * cloud.height / cloud.width)), Image.LANCZOS)
-        rim = Image.new('RGBA', cloud.size, (150, 98, 66, 255))
-        rim.putalpha(cloud.getchannel('A').filter(ImageFilter.MaxFilter(7)))
-        img.alpha_composite(rim, (at[0] * k, at[1] * k))
-        img.alpha_composite(ImageOps.mirror(cloud) if flip else cloud, (at[0] * k, at[1] * k))
 
+def trim(img):
+    return img.crop(img.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox())
+
+
+def cloud_on(img, k, name, at, width, flip=False):
+    """Lays a cloud into `img`, which is `k` times as large as what is measured here, with a rim to match the outlines."""
+    cloud = load_out(name)
+    cloud = cloud.resize((width * k, round(width * k * cloud.height / cloud.width)), Image.LANCZOS)
+    rim = Image.new('RGBA', cloud.size, (150, 98, 66, 255))
+    rim.putalpha(cloud.getchannel('A').filter(ImageFilter.MaxFilter(7)))
+    img.alpha_composite(rim, (at[0] * k, at[1] * k))
+    img.alpha_composite(ImageOps.mirror(cloud) if flip else cloud, (at[0] * k, at[1] * k))
+
+
+def long_plank(k):
+    """The Daily's own plank, longer."""
+    plank = load('daily-challenge.webp')
+    plank = trim(plank)
+    plank = plank.crop((0, round(plank.height * 0.8), plank.width, plank.height))
+    # Only the wood between the irons is stretched.
+    size = (round(plank.width * 108 * k / plank.height), 108 * k)
+    plank = plank.resize(size, Image.LANCZOS)
+    end, full = 90 * k, 440 * k
+    long = Image.new('RGBA', (full, size[1]))
+    long.paste(plank.crop((end, 0, size[0] - end, size[1])).resize((full - 2 * end, size[1]), Image.LANCZOS), (end, 0))
+    long.paste(plank.crop((0, 0, end, size[1])), (0, 0))
+    long.paste(plank.crop((size[0] - end, 0, size[0], size[1])), (full - end, 0))
+    return long
+
+
+def ringed_planet(img, k, px, py, size):
+    """Paints a planet with rings into `img`, which is `k` times as large as what is measured here."""
     # The planet: a round of bands and craters, lit from the upper left like all the rest.
-    yy, xx = np.mgrid[0:tall * k, 0:wide * k] / k
-    px, py, size = wide / 2, 104, 94
+    yy, xx = np.mgrid[0:img.height, 0:img.width] / k
+    ink = (62, 32, 12)
+    long, thick = size * 200 / 94, size * 54 / 94
     u, v = (xx - px) / size, (yy - py) / size
     far = np.hypot(u, v)
     tilt = v * 0.94 + u * 0.34 + 0.05 * np.sin(u * 5 + 1)
@@ -74,47 +96,110 @@ def endless_mode():
     face *= (1 - 0.3 * np.clip((deep - 0.92) * 9, 0, 1) - 0.18 * np.clip((deep - 1.14) * 9, 0, 1))[..., None]
     glow = (np.clip((far - 0.86) * 14, 0, 1) * np.clip((-u - v - 0.55) * 4, 0, 1) * 0.55)[..., None]
     face = face * (1 - glow) + np.array((226, 218, 255)) * glow
-    face[far > 0.955] = ink[:3]
+    face[far > 0.955] = ink
     # The rings rise from the lower left to the upper right: the far half goes behind the planet, the near half before it.
     lean = np.radians(21)
     across = (xx - px) * np.cos(lean) - (yy - py) * np.sin(lean)
     down = (xx - px) * np.sin(lean) + (yy - py) * np.cos(lean)
-    out = np.hypot(across / 200, down / 54)
-    rings = np.zeros((*far.shape, 4)) + (*ink[:3], 0)
+    out = np.hypot(across / long, down / thick)
+    rings = np.zeros((*far.shape, 4)) + (*ink, 0)
     rings[(out > 0.62) & (out < 1), 3] = 255
     for low, high, color in ((0.66, 0.74, (214, 142, 48)), (0.74, 0.81, (250, 200, 92)), (0.845, 0.93, (255, 224, 142)), (0.93, 0.975, (226, 158, 60))):
         rings[(out > low) & (out < high), :3] = color
     # Their shadow on the planet.
-    shade = np.hypot(across / 200, (down - 13) / 54)
+    shade = np.hypot(across / long, (down - size * 13 / 94) / thick)
     face[(shade > 0.62) & (shade < 1) & (down > 0) & (far < 0.955)] *= 0.68
     rings = Image.fromarray(rings.round().astype('uint8'))
     near = Image.fromarray(np.where(down > 0, 255, 0).astype('uint8'))
     img.alpha_composite(rings)
     img.alpha_composite(Image.fromarray(np.dstack([face, 255 * (far <= 1)]).round().astype('uint8')))
     img.paste(Image.alpha_composite(img, rings), (0, 0), near)
+
+
+def endless_mode():
+    """The button of Endless Mode on the quest map: a planet with rings behind the clouds, on the Daily's own plank. Its
+    words are written by the game."""
+    k, wide, tall = 3, 480, 346
+    ink = (62, 32, 12, 255)
+    img = Image.new('RGBA', (wide * k, tall * k))
+
+    ringed_planet(img, k, wide / 2, 104, 94)
     # A few stars about it.
     d = ImageDraw.Draw(img)
     for sx, sy, big in ((66, 66, 19), (428, 128, 17), (118, 24, 12)):
         points = [(sx + (big if i % 2 == 0 else big * 0.34) * np.sin(i * np.pi / 4), sy - (big if i % 2 == 0 else big * 0.34) * np.cos(i * np.pi / 4)) for i in range(8)]
         d.polygon([(a * k, b * k) for a, b in points], fill=(255, 222, 116, 255), outline=ink, width=round(2.4 * k))
 
-    put('h-cloud2', (4, 156), 228)
-    put('h-cloud', (204, 160), 268, True)
+    cloud_on(img, k, 'h-cloud2', (4, 156), 228)
+    cloud_on(img, k, 'h-cloud', (204, 160), 268, True)
 
-    plank = load('daily-challenge.webp')
-    plank = plank.crop(plank.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox())
-    plank = plank.crop((0, round(plank.height * 0.8), plank.width, plank.height))
-    # Longer than the Daily's: only the wood between the irons is stretched.
-    size = (round(plank.width * 108 * k / plank.height), 108 * k)
-    plank = plank.resize(size, Image.LANCZOS)
-    end, full = 90 * k, 440 * k
-    long = Image.new('RGBA', (full, size[1]))
-    long.paste(plank.crop((end, 0, size[0] - end, size[1])).resize((full - 2 * end, size[1]), Image.LANCZOS), (end, 0))
-    long.paste(plank.crop((0, 0, end, size[1])), (0, 0))
-    long.paste(plank.crop((size[0] - end, 0, size[0], size[1])), (full - end, 0))
-    img.alpha_composite(long, (20 * k, 232 * k))
+    img.alpha_composite(long_plank(k), (20 * k, 232 * k))
     img = img.resize((wide, tall), Image.LANCZOS)
-    save(img.crop(img.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox()), 'endless-mode', 90)
+    save(trim(img), 'endless-mode', 90)
+
+
+def kingdom():
+    """Expand the Kingdom: its button on the menu, and a round picture for each of the three things that wait to be opened."""
+    k, ink = 3, (62, 32, 12, 255)
+
+    def rays(size, inner, outer, beam, count):
+        yy, xx = np.mgrid[0:size, 0:size] / (size - 1) * 2 - 1
+        far = np.hypot(xx, yy)[..., None]
+        base = np.array(inner) * (1 - np.clip(far, 0, 1)) + np.array(outer) * np.clip(far, 0, 1)
+        lit = (np.sin(np.arctan2(yy, xx) * count) > 0)[..., None] * np.clip(far * 1.6 - 0.2, 0, 1) * 0.55
+        return Image.fromarray((base * (1 - lit) + np.array(beam) * lit).round().astype('uint8')).convert('RGBA')
+
+    def disc(size, inset=0):
+        mask = Image.new('L', (size, size))
+        ImageDraw.Draw(mask).ellipse((inset, inset, size - 1 - inset, size - 1 - inset), fill=255)
+        return mask
+
+    def ringed(face, name):
+        """Sets a square picture in a ring of gold."""
+        size = face.width
+        out = Image.new('RGBA', face.size)
+        for inset, color in ((0, ink), (4, (250, 206, 96, 255)), (13, (196, 128, 36, 255)), (17, ink)):
+            out.paste(Image.new('RGBA', face.size, color), (0, 0), disc(size, inset * size // 200))
+        out.paste(face, (0, 0), disc(size, 21 * size // 200))
+        save(out.resize((200, 200), Image.LANCZOS), name, 90)
+
+    # A new stage: the road goes on into the light.
+    ringed(load_out('map').crop((250, 60, 640, 450)).resize((600, 600), Image.LANCZOS), 'grows-stage')
+
+    # A new person: only their shape is known.
+    face = rays(600, (255, 236, 160), (226, 138, 46), (255, 222, 120), 9)
+    who = ImageOps.mirror(load_out('hero-uther'))
+    who = who.resize((430, round(430 * who.height / who.width)), Image.LANCZOS)
+    for color, wide in (((255, 246, 200, 255), 13), ((38, 34, 66, 255), 1)):
+        shape = Image.new('RGBA', who.size, color)
+        alpha = who.getchannel('A').point(lambda a: 255 * (a > 110))
+        shape.putalpha(alpha.filter(ImageFilter.MaxFilter(wide)).filter(ImageFilter.GaussianBlur(1)))
+        face.alpha_composite(shape, (85, 78))
+    ringed(face, 'grows-person')
+
+    # A new quest, far from here.
+    yy, xx = np.mgrid[0:600, 0:600] / 599
+    night = np.array((26, 26, 74)) * (1 - yy[..., None]) + np.array((92, 58, 140)) * yy[..., None]
+    face = Image.fromarray(night.round().astype('uint8')).convert('RGBA')
+    d = ImageDraw.Draw(face)
+    for x, y, r in ((130, 160, 7), (200, 96, 5), (330, 78, 7), (470, 180, 5), (510, 330, 7), (440, 470, 6), (300, 520, 5), (110, 330, 5), (160, 450, 7), (400, 120, 4)):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 238, 180, 255))
+    ringed_planet(face, 3, 100, 100, 40)
+    ringed(face, 'grows-quest')
+
+    # The button: Camelot before a rising sun, on the plank of the map's own buttons.
+    wide, tall = 480, 400
+    img = Image.new('RGBA', (wide * k, tall * k))
+    size = 340 * k
+    img.paste(Image.new('RGBA', (size, size), ink), (70 * k, 4 * k), disc(size))
+    img.paste(rays(size, (255, 248, 200), (246, 170, 50), (255, 226, 130), 11), (70 * k, 4 * k), disc(size, 5 * k))
+    hall = load_out('hall-4')
+    hall = hall.resize((300 * k, round(300 * k * hall.height / hall.width)), Image.LANCZOS)
+    img.alpha_composite(hall, (90 * k, 12 * k))
+    for name, at, across, flip in (('h-cloud2', (4, 214), 228, False), ('h-cloud', (204, 218), 268, True)):
+        cloud_on(img, k, name, at, across, flip)
+    img.alpha_composite(long_plank(k), (20 * k, 286 * k))
+    save(trim(img.resize((wide, tall), Image.LANCZOS)), 'to-kingdom', 90)
 
 
 def social():
@@ -880,7 +965,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'endless': endless_mode, 'social': social, 'scroll': hear_ye}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'endless': endless_mode, 'kingdom': kingdom, 'social': social, 'scroll': hear_ye}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

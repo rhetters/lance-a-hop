@@ -3,7 +3,7 @@ import { QUEST, LESSON, TICK, WORLD } from './data/config.js';
 import { WORLDS } from './data/worlds.js';
 import { TIDINGS } from './data/notices.js';
 import { SIDE_QUESTS } from './data/side-quests.js';
-import { TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
+import { BUILDINGS, HEROES, TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
 import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { courseOf, turnOf } from './sim/course.js';
@@ -11,6 +11,7 @@ import { RULES, retell } from './sim/replay.js';
 import { worldOf } from './sim/generation.js';
 import { coachOff, coachStops, dailyOpen, farthestStage, freeContinues, newDaily, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, tradePlaces, upgradeTier } from './sim/progress.js';
 import { growth, learn } from './sim/levels.js';
+import { giveTo, mayGive, newKingdom } from './sim/kingdom.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
@@ -27,7 +28,7 @@ import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/sha
 import { questPicture } from './ui/quest-picture.js';
 import { recordOf } from './sim/record.js';
 import { shop } from './platform/tips.js';
-import { LEVELS, load, loadRides, mend, save, saveNow, saveRides, resetProgress } from './platform/save.js';
+import { LEVELS, keepNothing, load, loadRides, mend, save, saveNow, saveRides, resetProgress } from './platform/save.js';
 import { stepBack } from './ui/back.js';
 
 const params = new URLSearchParams(location.search);
@@ -47,6 +48,17 @@ if (DEBUG && params.has('deeds')) {
     });
   }
   store.deedsSeen = [];
+}
+// Expand the Kingdom, to look at: a finished Camelot, a full purse and what others would have given. Nothing of it is
+// kept. Until the server counts what all have given, nobody else is offered it.
+const kingdom = import.meta.env.DEV && params.has('kingdom') ? newKingdom() : null;
+if (kingdom) {
+  keepNothing();
+  Object.assign(store, {
+    grail: true, justWon: false, tier: TIERS.length - 1, built: BUILDINGS.map((b) => b.id), recruited: HEROES.map((h) => h.id), party: ['lance', 'arthur', 'merlin'], hero: 'lance',
+    farthest: 399, best: 4120, runs: 40, gold: 320_000, wood: 32_000, stone: 32_000, prestige: 6_800, boardKey: '', boardName: null,
+  });
+  Object.assign(kingdom, { filled: { gold: 41_200, wood: 4_350, stone: 3_900, prestige: 820 }, own: { gold: 6_300, wood: 700, stone: 640, prestige: 95 } });
 }
 const canvas = document.getElementById('stage');
 const app = document.getElementById('app');
@@ -368,6 +380,32 @@ const ui = createUI({
   onScores: () => openScroll('daily'),
   onSocial: () => openScroll('social'),
   onDeeds: () => openScroll('deeds'),
+  onKingdom: () => ui.showKingdom(kingdom, store),
+  onGive(res, amount) {
+    const got = giveTo(kingdom, store, res, amount);
+    save(store);
+    return got;
+  },
+  onPourBegin(res) {
+    if (res === 'gold') audio.pour();
+    else audio.xpPour();
+  },
+  onLanded(res, u) {
+    if (res === 'gold') audio.banked();
+    else if (res !== 'prestige') audio.pickup(res);
+    audio.xp(u);
+    buzz('land');
+  },
+  onGiven(res, n) {
+    if (res === 'gold') audio.treasure();
+    if (n > 8) audio.levelUp();
+    buzz('rally');
+  },
+  onGrew() {
+    audio.triumph();
+    buzz('grail');
+  },
+  onKingdomClosed: () => showPurse(),
   onRace: goRace,
   onRaceGo: () => race.begin(),
   onRaceChange: () => race.change(),
@@ -1162,6 +1200,7 @@ mend(() => location.reload());
 // Test hook, on the local dev server with ?debug.
 if (DEBUG) window.lah = { sim, view, store, get side() { return side; } };
 
+ui.offerKingdom(!!kingdom && mayGive(store));
 findRoad();
 openDoor();
 sendRides();
