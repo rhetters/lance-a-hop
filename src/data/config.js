@@ -107,6 +107,8 @@ export const LESSON = {
   middle: 5,
   stray: 26,
   told: 5000,
+  // How long there is no ribbon between two lessons, in milliseconds. Without it the words change unseen.
+  gap: 2000,
   // Up to which platform of a stage its own ways are told of.
   twist: 8,
 };

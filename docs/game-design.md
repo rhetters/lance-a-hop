@@ -261,7 +261,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   The streak shows from two in a row, as a banner with the number under it. The number warms from white to flame
   until ten, and from five a fire burns behind it. Once broken, the fire fades first and then the words.
 - **The first lesson** is a ribbon with two short lines: how to hop, for the first three good landings, then the double gold and XP
-  in the center, for five more (`LESSON`). The first time a finger slides, it is told once ever that there is no need.
+  in the center, for five more (`LESSON`). Between two lessons the ribbon is gone for a moment, or nobody sees that the words are new. The first time a finger slides, it is told once ever that there is no need.
   The Joust has the only other lesson, on the same ribbon.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
   Pause and the map stay at the top left. The map is the coach's here, and its red count tells of a new stage. Menu has a red

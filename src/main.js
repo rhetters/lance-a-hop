@@ -839,19 +839,29 @@ function restartRun() {
   newRun();
 }
 
-// The first lesson, in words on a ribbon: how to hop, and then where to land.
+// The first lesson, in words on a ribbon: how to hop, and then where to land. `lesson` is the one being told on the road.
+let lesson = '';
+let quietUntil = 0;
 function teach() {
   if (screen === 'side') return ui.teach(...side.lesson());
   if (screen !== 'play' || paused || !['idle', 'charging', 'landing', 'flying'].includes(sim.mode)) return ui.teach('');
-  if (performance.now() < slideUntil) return ui.teach('slide');
-  if (store.learned < LESSON.hops) return ui.teach('hop');
-  if (store.middleLearned < LESSON.middle) return ui.teach('middle');
+  const now = performance.now();
+  const how = now < slideUntil ? 'slide' : roadLesson();
+  // The finger is told of while it slides, and all else waits a little after the one before it.
+  if (how !== lesson && lesson && how !== 'slide') quietUntil = now + LESSON.gap;
+  lesson = how;
+  ui.teach(now < quietUntil && how !== 'slide' ? '' : how);
+}
+
+function roadLesson() {
+  if (store.learned < LESSON.hops) return 'hop';
+  if (store.middleLearned < LESSON.middle) return 'middle';
   // The first time in a stage where the platforms do something, for its first few hops.
   const { twist } = WORLDS[worldOf(sim.cur)];
   const at = sim.cur % WORLD.platformsPerWorld;
-  if (!twist || store.twistsTold.includes(twist) || at >= LESSON.twist) return ui.teach('');
+  if (!twist || store.twistsTold.includes(twist) || at >= LESSON.twist) return '';
   // Of drifting only beside a cloud that does.
-  return ui.teach(twist !== 'drift' || sim.gen.get(sim.cur + 1).home?.swing ? twist : '');
+  return twist !== 'drift' || sim.gen.get(sim.cur + 1).home?.swing ? twist : '';
 }
 
 // Sim time since the last tick, so a hold is measured between ticks rather than rounded to them.
@@ -989,7 +999,8 @@ function handle(e) {
       if (e.points > 0) {
         ui.earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
         if (store.learned < LESSON.hops) store.learned += 1;
-        else if (store.middleLearned < LESSON.middle) store.middleLearned += 1;
+        // Only those made with the words in sight.
+        else if (store.middleLearned < LESSON.middle && performance.now() >= quietUntil) store.middleLearned += 1;
         grow(e);
       }
       break;
