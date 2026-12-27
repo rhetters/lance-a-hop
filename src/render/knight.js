@@ -127,7 +127,6 @@ export class Knight {
 
   onReset() {
     this.strikeT = 10;
-    this.fade(1);
     this.landT = 10;
     this.releaseT = 10;
     this.root.rotation.set(0, this.facingAngle, 0);
@@ -194,7 +193,10 @@ export class Knight {
     if (this.horse) this.gallop(sim);
     if (sim.mode === 'grail') this.rejoice(sim.modeTime);
     if (fall && fall.drop && fall.t >= fall.hang) this.poseDrop(fall, -pos.y);
-    else if (fall) this.poseFall(fall, dt);
+    else {
+      this.fade(1);
+      if (fall) this.poseFall(fall, dt);
+    }
     this.updateCloth(sim, dt, now);
     this.updateLance(sim, dt, now);
   }
@@ -236,11 +238,11 @@ export class Knight {
     this.fade(u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4);
   }
 
+  // The paint is shared by every scene the hero is in, so another may have left it faded. It is looked at each time and
+  // never remembered, or a hero who fell at the Daily would be unseen on the road.
   fade(a) {
-    if (a === this.faded) return;
-    this.faded = a;
     this.root.traverse((o) => {
-      if (!o.isMesh) return;
+      if (!o.isMesh || o.material.opacity === a) return;
       o.material.transparent = a < 1;
       o.material.opacity = a;
     });
