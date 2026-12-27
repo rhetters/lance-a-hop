@@ -464,11 +464,11 @@ button.spot::after {
 /* For what is to come after the Grail: between its light, the purse, and the towers of Cinder Keep, and clear of all three. */
 .to-endless {
   position: absolute;
-  top: 2.1%;
+  top: 1.5%;
   left: 68%;
   width: 20%;
   container-type: inline-size;
-  aspect-ratio: 468 / 300;
+  aspect-ratio: 468 / 330;
 }
 
 .to-endless .painted {
@@ -477,15 +477,15 @@ button.spot::after {
 }
 
 .to-endless .lock {
-  inset: 34% auto auto 50%;
-  width: 15cqw;
-  height: 19cqw;
+  inset: 45% auto auto 50%;
+  width: 14cqw;
+  height: 18cqw;
   translate: -50% 0;
 }
 
 .to-endless span {
   position: absolute;
-  inset: 65% 6% 2%;
+  inset: 69% 6% 2%;
   display: grid;
   place-content: center;
   font-family: var(--name);

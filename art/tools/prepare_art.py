@@ -42,9 +42,9 @@ def daily_challenge():
 
 
 def endless_mode():
-    """The button of Endless Mode on the quest map: a planet behind the clouds, on the Daily's own plank. Its
+    """The button of Endless Mode on the quest map: a planet with rings behind the clouds, on the Daily's own plank. Its
     words are written by the game."""
-    k, wide, tall = 3, 480, 310
+    k, wide, tall = 3, 480, 346
     ink = (62, 32, 12, 255)
     img = Image.new('RGBA', (wide * k, tall * k))
 
@@ -58,7 +58,7 @@ def endless_mode():
 
     # The planet: a round of bands and craters, lit from the upper left like all the rest.
     yy, xx = np.mgrid[0:tall * k, 0:wide * k] / k
-    px, py, size = wide / 2, 128, 124
+    px, py, size = wide / 2, 104, 94
     u, v = (xx - px) / size, (yy - py) / size
     far = np.hypot(u, v)
     tilt = v * 0.94 + u * 0.34 + 0.05 * np.sin(u * 5 + 1)
@@ -75,15 +75,31 @@ def endless_mode():
     glow = (np.clip((far - 0.86) * 14, 0, 1) * np.clip((-u - v - 0.55) * 4, 0, 1) * 0.55)[..., None]
     face = face * (1 - glow) + np.array((226, 218, 255)) * glow
     face[far > 0.955] = ink[:3]
+    # The rings rise from the lower left to the upper right: the far half goes behind the planet, the near half before it.
+    lean = np.radians(21)
+    across = (xx - px) * np.cos(lean) - (yy - py) * np.sin(lean)
+    down = (xx - px) * np.sin(lean) + (yy - py) * np.cos(lean)
+    out = np.hypot(across / 200, down / 54)
+    rings = np.zeros((*far.shape, 4)) + (*ink[:3], 0)
+    rings[(out > 0.62) & (out < 1), 3] = 255
+    for low, high, color in ((0.66, 0.74, (214, 142, 48)), (0.74, 0.81, (250, 200, 92)), (0.845, 0.93, (255, 224, 142)), (0.93, 0.975, (226, 158, 60))):
+        rings[(out > low) & (out < high), :3] = color
+    # Their shadow on the planet.
+    shade = np.hypot(across / 200, (down - 13) / 54)
+    face[(shade > 0.62) & (shade < 1) & (down > 0) & (far < 0.955)] *= 0.68
+    rings = Image.fromarray(rings.round().astype('uint8'))
+    near = Image.fromarray(np.where(down > 0, 255, 0).astype('uint8'))
+    img.alpha_composite(rings)
     img.alpha_composite(Image.fromarray(np.dstack([face, 255 * (far <= 1)]).round().astype('uint8')))
+    img.paste(Image.alpha_composite(img, rings), (0, 0), near)
     # A few stars about it.
     d = ImageDraw.Draw(img)
-    for sx, sy, big in ((62, 84, 19), (418, 70, 21), (100, 30, 12), (384, 22, 11)):
+    for sx, sy, big in ((66, 66, 19), (428, 128, 17), (118, 24, 12)):
         points = [(sx + (big if i % 2 == 0 else big * 0.34) * np.sin(i * np.pi / 4), sy - (big if i % 2 == 0 else big * 0.34) * np.cos(i * np.pi / 4)) for i in range(8)]
         d.polygon([(a * k, b * k) for a, b in points], fill=(255, 222, 116, 255), outline=ink, width=round(2.4 * k))
 
-    put('h-cloud2', (4, 116), 234)
-    put('h-cloud', (204, 122), 268, True)
+    put('h-cloud2', (4, 156), 228)
+    put('h-cloud', (204, 160), 268, True)
 
     plank = load('daily-challenge.webp')
     plank = plank.crop(plank.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox())
@@ -96,7 +112,7 @@ def endless_mode():
     long.paste(plank.crop((end, 0, size[0] - end, size[1])).resize((full - 2 * end, size[1]), Image.LANCZOS), (end, 0))
     long.paste(plank.crop((0, 0, end, size[1])), (0, 0))
     long.paste(plank.crop((size[0] - end, 0, size[0], size[1])), (full - end, 0))
-    img.alpha_composite(long, (20 * k, 196 * k))
+    img.alpha_composite(long, (20 * k, 232 * k))
     img = img.resize((wide, tall), Image.LANCZOS)
     save(img.crop(img.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox()), 'endless-mode', 90)
 
