@@ -456,8 +456,7 @@ export function createUI(handlers) {
 
     showNotice: scroll.open,
 
-    offerKingdom: (yes) => show($('to-kingdom'), yes),
-    showKingdom: kingdom.open,
+    kingdom,
 
     // New friends, and an invitation that waits for an answer.
     markSocial: (n) => mark($('social-news'), n),
@@ -568,7 +567,8 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, level, levels, daily }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, level, levels, daily, kingdom: gives }) {
+      show($('to-kingdom'), gives);
       show($('quest-news'), daily);
       show(el.menuGrail, grail);
       stage.setParty(party, levels);

@@ -10,3 +10,8 @@ export const KINGDOM = [
 
 // The least that one press gives.
 export const HANDFUL = { gold: 25, wood: 5, stone: 5, prestige: 1 };
+
+// What the server takes from one player at most. It goes by their rides: wood and stone for `each` platform, and all of it
+// `times` over, as it does not see the quests among friends. `spare` is for what was earned before they had a name, and
+// only for those it has seen find the Grail, so that a new name brings nothing.
+export const EARNED = { each: 0.65, times: 2, spare: { gold: 5_000, wood: 1_000, stone: 1_000, prestige: 200 } };

@@ -60,3 +60,26 @@ CREATE TABLE IF NOT EXISTS races (
   until INTEGER NOT NULL
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS by_code ON races (code);
+
+-- Expand the Kingdom: what all have given to each step that has been begun. The last is the one being filled.
+CREATE TABLE IF NOT EXISTS kingdom (
+  step INTEGER PRIMARY KEY,
+  gold INTEGER NOT NULL DEFAULT 0,
+  wood INTEGER NOT NULL DEFAULT 0,
+  stone INTEGER NOT NULL DEFAULT 0,
+  prestige INTEGER NOT NULL DEFAULT 0
+);
+
+-- Every gift, as much of it as was taken. `mark` is made up by the phone, which sends a gift again when it heard no
+-- answer. `counted` once it is in the line of its step.
+CREATE TABLE IF NOT EXISTS gifts (
+  id TEXT NOT NULL,
+  mark TEXT NOT NULL,
+  step INTEGER NOT NULL,
+  gold INTEGER NOT NULL,
+  wood INTEGER NOT NULL,
+  stone INTEGER NOT NULL,
+  prestige INTEGER NOT NULL,
+  counted INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (id, mark)
+) WITHOUT ROWID;

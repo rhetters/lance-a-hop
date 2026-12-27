@@ -41,11 +41,23 @@ What it turns away:
   counts, who their friends are, when the first ride came in and how long was ridden. No email, address or account. A player who loses their save
   starts a new line.
 
+## Expand the Kingdom
+
+The same server counts what all players give (`server/kingdom.js`; what the player sees is in `docs/game-design.md`).
+
+- The phone takes a gift out of the purse at once and keeps it in the save (`gifts`) until the server has answered. Without an answer
+  it sends the same gift again later, and by its mark the server knows it. What was not taken goes back into the purse.
+- The server does not know what a player owns, so it goes by the rides it has told again: `mostEarned` in `src/sim/kingdom.js`.
+  Past that the page asks for another quest first.
+- Giving needs a name, as nothing is sent without one. Anybody can look.
+- What each step takes is told by the server, so changing `needs` in `src/data/kingdom.js` and deploying the server is enough.
+
 ## Files
 
 | File | What |
 |---|---|
 | `server/board.js` | The server, a Cloudflare Worker. Races are in `docs/races.md` |
+| `server/kingdom.js` | The gifts to the kingdom |
 | `server/schema.sql` | Its tables (Cloudflare D1): players, rides already counted, the Daily, friends and their codes |
 | `server/pages/` | The page behind links from friends, and the privacy text. Put online together with the server |
 | `server/local.js` | The database for the tests. `npm run board`, beside `npm run dev`, runs the whole server on this computer with a board of its own (`.wrangler`) |
@@ -62,7 +74,7 @@ the server online just before the game.
 ## Looking after the server
 
 To take a player off at the owner's word: find the line by its name, which is three numbers (`nameOf` in `src/data/names.js`), make sure there is only one, and keep a
-copy. Then delete the `id` from `riders`, `rides`, `dailies`, `friends` (also as `friend`), `invites` and `races`, as `/leave` does.
+copy. Then delete the `id` from `riders`, `rides`, `dailies`, `friends` (also as `friend`), `invites`, `races` and `gifts`, as `/leave` does.
 
 From the root of the repo; `npx wrangler login` first if it asks (the owner clicks Allow):
 

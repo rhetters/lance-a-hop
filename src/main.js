@@ -11,13 +11,14 @@ import { RULES, retell } from './sim/replay.js';
 import { worldOf } from './sim/generation.js';
 import { coachOff, coachStops, dailyOpen, farthestStage, freeContinues, newDaily, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, tradePlaces, upgradeTier } from './sim/progress.js';
 import { growth, learn } from './sim/levels.js';
-import { giveTo, mayGive, newKingdom } from './sim/kingdom.js';
+import { newKingdom } from './sim/kingdom.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
 import { createUI } from './ui/ui.js';
 import { createSideQuest } from './side-quest.js';
 import { createRace } from './race.js';
+import { createKingdom } from './kingdom.js';
 import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, scrollNews, sideMarks, sidesModel, signs, villageModel } from './ui/models.js';
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
@@ -50,15 +51,15 @@ if (DEBUG && params.has('deeds')) {
   store.deedsSeen = [];
 }
 // Expand the Kingdom, to look at: a finished Camelot, a full purse and what others would have given. Nothing of it is
-// kept. Until the server counts what all have given, nobody else is offered it.
-const kingdom = import.meta.env.DEV && params.has('kingdom') ? newKingdom() : null;
-if (kingdom) {
+// kept, nor sent to a server.
+const pretendKingdom = import.meta.env.DEV && params.has('kingdom') ? newKingdom() : null;
+if (pretendKingdom) {
   keepNothing();
   Object.assign(store, {
     grail: true, justWon: false, tier: TIERS.length - 1, built: BUILDINGS.map((b) => b.id), recruited: HEROES.map((h) => h.id), party: ['lance', 'arthur', 'merlin'], hero: 'lance',
-    farthest: 399, best: 4120, runs: 40, gold: 320_000, wood: 32_000, stone: 32_000, prestige: 6_800, boardKey: '', boardName: null,
+    farthest: 399, best: 4120, runs: 40, gold: 320_000, wood: 32_000, stone: 32_000, prestige: 6_800, boardKey: '', boardName: [0, 1, 2], gifts: [],
   });
-  Object.assign(kingdom, { filled: { gold: 41_200, wood: 4_350, stone: 3_900, prestige: 820 }, own: { gold: 6_300, wood: 700, stone: 640, prestige: 95 } });
+  Object.assign(pretendKingdom, { filled: { gold: 41_200, wood: 4_350, stone: 3_900, prestige: 820 }, own: { gold: 6_300, wood: 700, stone: 640, prestige: 95 } });
 }
 const canvas = document.getElementById('stage');
 const app = document.getElementById('app');
@@ -380,12 +381,10 @@ const ui = createUI({
   onScores: () => openScroll('daily'),
   onSocial: () => openScroll('social'),
   onDeeds: () => openScroll('deeds'),
-  onKingdom: () => ui.showKingdom(kingdom, store),
-  onGive(res, amount) {
-    const got = giveTo(kingdom, store, res, amount);
-    save(store);
-    return got;
-  },
+  onKingdom: () => kingdom.open(),
+  onKingdomName: () => openScroll('daily'),
+  onGive: (res, amount) => kingdom.give(res, amount),
+  onPourEnd: () => kingdom.send(),
   onPourBegin(res) {
     if (res === 'gold') audio.pour();
     else audio.xpPour();
@@ -405,7 +404,10 @@ const ui = createUI({
     audio.triumph();
     buzz('grail');
   },
-  onKingdomClosed: () => showPurse(),
+  onKingdomClosed() {
+    kingdom.closed();
+    showPurse();
+  },
   onRace: goRace,
   onRaceGo: () => race.begin(),
   onRaceChange: () => race.change(),
@@ -474,6 +476,7 @@ const ui = createUI({
     await sendRides();
   },
   async onDropName() {
+    await kingdom.send();
     const { error } = await leaveBoard(store.boardKey);
     if (error) return false;
     store.boardKey = '';
@@ -767,6 +770,8 @@ function partyChanged() {
   audio.coin();
   ui.renderPeople(peopleModel(store));
 }
+
+const kingdom = createKingdom({ store, page: ui.kingdom, sendRides, pretend: pretendKingdom });
 
 applyParty();
 applyGather();
@@ -1200,10 +1205,9 @@ mend(() => location.reload());
 // Test hook, on the local dev server with ?debug.
 if (DEBUG) window.lah = { sim, view, store, get side() { return side; } };
 
-ui.offerKingdom(!!kingdom && mayGive(store));
 findRoad();
 openDoor();
-sendRides();
+sendRides().then(() => kingdom.send()).then(() => showPurse());
 shop.settle();
 drainEvents();
 requestAnimationFrame((t) => {

@@ -1,6 +1,7 @@
 import { LESSON } from '../data/config.js';
 import { farthestStage, openSides, settleParty } from '../sim/progress.js';
 import { BUILDINGS, HEROES, TIERS } from '../data/heroes.js';
+import { RES } from '../sim/kingdom.js';
 import { isName } from '../data/names.js';
 import { RULES } from '../sim/replay.js';
 import { bringBack, keep, keepNow } from './keep.js';
@@ -101,11 +102,15 @@ const DEFAULTS = {
   boardName: null,
   // The friends the player has seen on their list.
   friendsSeen: [],
+  // What was given to the kingdom and has not been counted by the server yet. It has left the purse already.
+  gifts: [],
 };
 
 // One from other rules might come out differently, so it only pays its gold.
 const isRoad = (r) => !!r && r.rules === RULES && [r.seed, r.start, r.party, r.free].every(Number.isInteger) && Array.isArray(r.holds) && r.holds.length > 0
   && Array.isArray(r.waits) && r.waits.length === r.holds.length && Array.isArray(r.crew);
+
+const isGift = (g) => !!g && typeof g.mark === 'string' && ['step', ...RES].every((k) => Number.isInteger(g[k]) && g[k] >= 0);
 
 function clean(data) {
   const out = { ...DEFAULTS, ...data };
@@ -122,6 +127,7 @@ function clean(data) {
   out.buzz = out.buzz !== false;
   out.deedsSeen = Array.isArray(out.deedsSeen) ? out.deedsSeen.slice() : [];
   out.friendsSeen = Array.isArray(out.friendsSeen) ? out.friendsSeen.slice() : [];
+  out.gifts = Array.isArray(out.gifts) ? out.gifts.filter(isGift).map((g) => ({ ...g })) : [];
   out.justWon = out.justWon === true;
   if (!isName(out.boardName) || !out.boardKey) Object.assign(out, { boardKey: '', boardName: null });
   out.boardSeen = out.boardSeen === true || !!out.boardName;

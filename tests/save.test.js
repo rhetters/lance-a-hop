@@ -114,3 +114,9 @@ test('a save from before there were friends has none seen, and a broken list is 
   assert.deepEqual(loadFrom({ friendsSeen: 'x' }).friendsSeen, []);
   assert.deepEqual(loadFrom({ friendsSeen: ['a'] }).friendsSeen, ['a']);
 });
+
+test('gifts the server has not counted yet wait in the save, and broken ones are let go', () => {
+  assert.deepEqual(loadFrom({ gold: 5 }).gifts, []);
+  const gift = { mark: 'a'.repeat(32), step: 0, sent: true, gold: 5, wood: 0, stone: 0, prestige: 0 };
+  assert.deepEqual(loadFrom({ gifts: [gift, null, { ...gift, gold: -1 }] }).gifts, [gift]);
+});

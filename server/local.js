@@ -7,6 +7,11 @@ export function localDatabase() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
   return {
+    async batch(queries) {
+      db.exec('BEGIN');
+      for (const query of queries) await query.run();
+      db.exec('COMMIT');
+    },
     prepare: (sql) => ({
       bind: (...values) => {
         const query = db.prepare(sql);

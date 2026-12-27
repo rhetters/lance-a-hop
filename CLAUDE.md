@@ -31,6 +31,7 @@ index.html            every screen's markup
 src/main.js           joins everything: the loop, what each button does, what each event sets off
 src/side-quest.js     the same for the side quests; side-games.js lists them
 src/race.js           the same for a race among friends (docs/races.md)
+src/kingdom.js        gifts to Expand the Kingdom, between the page and the server
 src/data/             numbers, prices, heroes, buildings, stages, notices. Most changes start here
 src/sim/              the rules. No screen, no sound; runs in tests
 src/render/           the 3D picture
@@ -53,7 +54,7 @@ docs/                 the guides listed in README.md
 - On the dev server, `?debug` shows frame time and opens `window.lah`; with it, `&world=7` starts in stage 7,
   `&gate` at its first platform (alone, a quest from the very start), `&world=10&last` three hops from the Grail, `&seed=42` fixes the road, and
   `&deeds` gives a new profile fifteen achievements that wait to pay in (use a private window). `?kingdom` shows a finished Camelot
-  with Expand the Kingdom and saves nothing.
+  with Expand the Kingdom and pretend totals, and saves nothing.
 - Pictures in `src/assets/art` are mostly made by scripts. Change the script or the painting, not the output.
 
 ## Keeping it tidy

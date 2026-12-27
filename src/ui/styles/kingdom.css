@@ -202,6 +202,19 @@
   line-height: 1.15;
 }
 
+.kingdom-word p {
+  margin: 0;
+}
+
+.take-name {
+  height: calc(40 * var(--k));
+  margin-top: calc(5 * var(--k));
+  padding: 0 calc(14 * var(--k));
+  border-image-source: url('../../assets/art/scroll-pick-on.webp');
+  color: #fff1cc;
+  text-shadow: 0 1px 2px rgba(60, 25, 5, 0.8);
+}
+
 .kingdom-word b {
   color: #a8321f;
   font-family: var(--name);

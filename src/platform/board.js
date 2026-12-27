@@ -26,4 +26,6 @@ export const readInvite = (code, key) => ask('/invited', { code, key });
 export const takeInvite = ({ boardKey, boardName, hero }, code) => ask('/accept', { key: boardKey, name: boardName, hero, code });
 export const endFriendship = (key, pair) => ask('/unfriend', { key, pair });
 export const leaveBoard = (key) => ask('/leave', { key });
+export const readKingdom = (key) => ask('/kingdom', { key });
+export const sendGift = ({ boardKey, boardName, hero }, { mark, step, gold, wood, stone, prestige }) => ask('/gift', { key: boardKey, name: boardName, hero, mark, step, gift: { gold, wood, stone, prestige } });
 export const sendRide = ({ boardKey, boardName }, { rules, kind, ride }) => ask('/ride', { key: boardKey, name: boardName, rules, kind, ride });

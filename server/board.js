@@ -6,6 +6,7 @@ import { isName } from '../src/data/names.js';
 import { courseOf, seedOf, turnOf } from '../src/sim/course.js';
 import { addTo, emptyTally, recordOfTally } from '../src/sim/record.js';
 import { RULES, replayCourse, replayQuest, replaySide } from '../src/sim/replay.js';
+import { isGift, isMark, kingdomFor, takeGift } from './kingdom.js';
 import { friendsOf, idOf, isCode, isHero, newCode } from './riders.js';
 
 export { Race } from './race.js';
@@ -218,10 +219,23 @@ const ROUTES = {
     return reply({ gone: true });
   },
 
-  // Takes the player off for good.
+  // How far the kingdom has come, and the player's own part in it.
+  async '/kingdom'(_, db, id) {
+    return reply(await kingdomFor(db, id));
+  },
+
+  async '/gift'({ name, hero, mark, step, gift }, db, id, now) {
+    if (!id || !isName(name) || !isHero(hero)) return refuse('rider');
+    if (!isMark(mark) || !Number.isInteger(step) || !isGift(gift)) return refuse('gift');
+    const { tally } = await lineOf(db, id, name, hero, now);
+    const took = await takeGift(db, id, JSON.parse(tally), { mark, step, gift });
+    return took ? reply({ took, kingdom: await kingdomFor(db, id) }) : refuse('step');
+  },
+
+  // Takes the player off for good. What they gave stays in the kingdom, but not whose it was.
   async '/leave'(_, db, id) {
     if (!id) return refuse('rider');
-    for (const table of ['riders', 'rides', 'dailies', 'friends', 'invites', 'races']) await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
+    for (const table of ['riders', 'rides', 'dailies', 'friends', 'invites', 'races', 'gifts']) await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
     await db.prepare('DELETE FROM friends WHERE friend = ?').bind(id).run();
     return reply({ gone: true });
   },
