@@ -177,6 +177,10 @@ export class GameRenderer {
     this.camera.updateProjectionMatrix();
   }
 
+  isLost() {
+    return this.renderer.getContext().isContextLost();
+  }
+
   setHero(hero) {
     this.hero = hero;
     this.knight.setSkin(hero.skin, hero.id);

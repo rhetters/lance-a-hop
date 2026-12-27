@@ -1109,7 +1109,18 @@ function drainEvents() {
   sim.drain(handle);
 }
 
+// The next frame is asked for first, so an error in this one never stops the picture for good. A phone may take the
+// graphics away in the middle of a drawing and give them back a moment later. What fails in between is no fault.
 function frame(now) {
+  requestAnimationFrame(frame);
+  try {
+    draw(now);
+  } catch (e) {
+    if (!view.isLost()) throw e;
+  }
+}
+
+function draw(now) {
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
   frameMs += (now - last - frameMs) * 0.1;
   last = now;
@@ -1153,7 +1164,6 @@ function frame(now) {
   }
   audio.update(screen === 'side' ? side.charge() : sim.charge);
   if (DEBUG) ui.debug(`${frameMs.toFixed(1)} ms  seed ${sim.seed}  n ${sim.cur}`);
-  requestAnimationFrame(frame);
 }
 
 function resize() {
