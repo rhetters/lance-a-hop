@@ -656,6 +656,7 @@ const ui = createUI({
     audio.bloop();
   },
   onUpgrade() {
+    const before = openSides(store);
     const r = upgradeTier(store);
     if (!r.ok) return;
     save(store);
@@ -664,6 +665,7 @@ const ui = createUI({
     showPurse();
     ui.toast(`Camelot is now a ${TIERS[store.tier].name}`);
     ui.renderVillage(villageModel(store), 'townHall');
+    tellSides(before);
   },
 });
 

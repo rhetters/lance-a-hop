@@ -6,9 +6,20 @@ import { closesAt, courseOf, createCourse, seedOf, turnOf } from '../src/sim/cou
 import { replayCourse } from '../src/sim/replay.js';
 import { applyLanding, createScore } from '../src/sim/scoring.js';
 import { ride } from './rider.js';
-import { newDaily } from '../src/sim/progress.js';
+import { dailyOpen, newDaily } from '../src/sim/progress.js';
+import { load } from '../src/platform/save.js';
+import { recordOf, standing } from '../src/sim/record.js';
 
 const DAY = 24 * 3600 * 1000;
+
+function loadFrom(saved) {
+  globalThis.window = { localStorage: { getItem: () => JSON.stringify(saved), setItem() {} } };
+  try {
+    return load();
+  } finally {
+    delete globalThis.window;
+  }
+}
 
 test('a new course opens every 3 days, and all of them have their turn', () => {
   assert.equal(turnOf(DAILY.first), 0);
@@ -154,20 +165,26 @@ test('the time left at the end adds a little, and the score is the sum of what i
   }
 });
 
-test('the Daily waits for the first quest, and tells of a new course until it is looked at', () => {
-  assert.equal(newDaily({ runs: 0, dailySeen: -1 }, DAILY.first), false);
-  assert.equal(newDaily({ runs: 1, dailySeen: -1 }, DAILY.first), true);
-  assert.equal(newDaily({ runs: 1, dailySeen: 0 }, DAILY.first), false);
-  assert.equal(newDaily({ runs: 1, dailySeen: 0 }, DAILY.first + 3 * DAY), true);
+test('the Daily waits for the level of the player, and tells of a new course until it is looked at', () => {
+  const deeds = { farthest: 360, clean: 360, grails: 1, perfects: 1000, runs: 100 };
+  const levelOf = (save) => standing(recordOf(save)).level;
+  const [young, old] = [loadFrom({ runs: 9, farthest: 90 }), loadFrom(deeds)];
+  assert.ok(levelOf(young) < DAILY.level && levelOf(old) >= DAILY.level, `${levelOf(young)} and ${levelOf(old)}`);
+  assert.equal(dailyOpen(young), false);
+  assert.equal(newDaily(young, DAILY.first), false);
+  assert.equal(newDaily(old, DAILY.first), true);
+  assert.equal(newDaily({ ...old, dailySeen: 0 }, DAILY.first), false);
+  assert.equal(newDaily({ ...old, dailySeen: 0 }, DAILY.first + 3 * DAY), true);
+  assert.equal(dailyOpen({ ...young, daily: { turn: 0, best: 12 } }), true, 'whoever has ridden one keeps it');
 });
 
 test('a perfect landing never scores less than the one before it in a streak', () => {
   const score = createScore();
   let last = 0;
   for (let i = 0; i < DAILY.last; i++) {
-    const { points } = applyLanding(score, 'perfect', true);
+    const { points } = applyLanding(score, 'perfect');
     assert.ok(points > last, `landing ${i + 1} gave ${points} after ${last}`);
     last = points;
   }
-  assert.ok(applyLanding(score, 'landed', true).points < last);
+  assert.ok(applyLanding(score, 'landed').points < last);
 });

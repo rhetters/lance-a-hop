@@ -61,6 +61,9 @@ the server online just before the game.
 
 ## Looking after the server
 
+To take a player off at the owner's word: find the line by its name, which is three numbers (`nameOf` in `src/data/names.js`), make sure there is only one, and keep a
+copy. Then delete the `id` from `riders`, `rides`, `dailies`, `friends` (also as `friend`), `invites` and `races`, as `/leave` does.
+
 From the root of the repo; `npx wrangler login` first if it asks (the owner clicks Allow):
 
 - `npx wrangler deploy --config server/wrangler.toml` puts a changed server online.

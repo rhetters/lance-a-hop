@@ -7,6 +7,14 @@ export function tok(res) {
   return i;
 }
 
+// The player's own level, in the gem that experience goes into. A shield would be a hero's.
+export function gem(level) {
+  const i = document.createElement('i');
+  i.className = 'level-gem';
+  i.textContent = String(level);
+  return i;
+}
+
 // What something costs, one kind to a line, standing next to its button.
 export function price(cost, have) {
   const wrap = document.createElement('div');

@@ -47,9 +47,9 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 `SCORE`, `RALLY`; `src/sim/scoring.js`.
 
 - A landing pays 1. Perfect landings in a row pay 2, 4, 6, 8 and so on.
-- Five perfect in a row start a Rally: eight landings pay double, and the rim forgives more. A ribbon
-  follows the lance. When it ends the pay starts over from 2, but
-  the streak on screen counts on until a landing is not perfect.
+- Five perfect in a row start a Rally: landings pay double, and the rim forgives more. A ribbon
+  follows the lance. It lasts as long as the streak, and eight landings beyond the last perfect one. So the pay
+  never falls back while the streak goes on: the owner wants every perfect landing in a row to pay more than the last.
 - Reaching the Grail pays 1,000. If nobody fell on the way, alone or in a party, all the gold of the quest is then multiplied
   by 1.5 (`QUEST`). Both are counted up at the top of the screen, one after the other, before the purse is filled.
 - The score is counted as gold on screen and paid into the purse when the run ends, however it ends.
@@ -124,6 +124,8 @@ A short course for one hero, the leader of the party, to train for the road. Its
 on the quest map and is locked until a quest has been ridden. A red 1 on it, and on Quest on the menu, tells of a new course until it is
 looked at. The first time, the panel tells how it works.
 
+- **It opens at the player's own level 10** (`DAILY.level`), so that a new player is not told of everything at once. Until then it stands grey on the
+  map, with a ribbon that shows the level in the XP gem. Whoever has ridden one before keeps it.
 - **A new course every 3 days**, at midnight UTC, the same for everyone. Five take turns, and each is laid out anew when its turn comes:
   - **The Tower.** The hero stays in one place, facing left, while the tower turns and sinks to bring the next step round. The land far below looks smaller and smaller.
   - **Log Run.** Over a wide river on logs that drift past. The hero looks to where the next log will be, and from when the finger is down stays with that one log.
@@ -137,25 +139,28 @@ looked at. The first time, the panel tells how it works.
 - 40 platforms, under a minute. One fall ends the try, but for the last two, which have none. Try as often as you like: the best one counts,
   on a leaderboard page of its own.
 - It pays no gold, which would be won too fast here and make side quests pointless. It counts a score instead, by the road's own numbers,
-  but a Rally lasts as long as the streak, so each perfect landing in a row scores more than the last, with
-  50 more for reaching the end. The time left is only ever added, and stays small next to the landings, but for the last two, which are
+  with 50 more for reaching the end. The time left is only ever added, and stays small next to the landings, but for the last two, which are
   about being fast. The panel at the end counts all of it up: the landings, the end, and a bar of the time that was left running out into the score. XP is the road's own. Trumpets tell of a perfect landing in
   place of coins: one, then two, up to five for each in a row.
   Nothing is doubled, and nothing is lost by missing a course.
 - Simulated, a steady hand (a hold off by 45 ms) finishes nearly always and scores 130 to 400, a shaky one (60 ms) finishes the
   Log Run in 55 of 100 tries. At The Targets, throwing only at the farthest takes a sure hand 20 seconds and a steady one 20 to 40, only at the nearest 80. Simulated players, not real ones: watch the testers.
 
+## Endless Mode
+
+Not built yet. Its button stands on the map where the way ends beyond the Heavens, grey and locked, and says that it comes in a future update.
+
 ## Side quests
 
 Small games of about a minute, for gold without the road. They use the same one press and release, and pay less a
 minute than a good quest, so the road stays the best living. The button is on the menu from the start.
 
-They open one at a time, each by something the player is working towards anyway: Save the Village after the first quest,
-The Joust with the Tiltyard, Bucket Brigade on setting foot by the River (`SIDE_QUESTS`). A locked one shows in the list
+They open one at a time, each by something the player is working towards anyway: The Joust with the Tiltyard,
+Bucket Brigade on setting foot by the River, and Save the Town with the rank of Town (`SIDE_QUESTS`). A locked one shows in the list
 with what it asks for. When one opens a ribbon says so, over the road or over the town, and a red count sits on the
 button until the list is looked at. One that has been played stays open, for players from before the locks.
 
-- **Save the Village.** Burning logs roll down the hill upon three huts, seen by the road's own camera and with the
+- **Save the Town** (`village` in the code). Burning logs roll down the hill upon three huts, seen by the road's own camera and with the
   hero who leads the party. Holding sends the aim up the hill towards the log that will be down first (straight ahead while there is none), and back again
   if held on, so waiting at full stretch is no use. Letting go throws the weapon, which takes a moment to get there:
   aim a little short. The logs come faster and closer together.
@@ -274,7 +279,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - **New ones pay in on the Achievements page** (`src/ui/deposit.js`). Each one, once all of it has come into sight, sends violet and blue motes up into
   the experience bar, and the next one begins when it is a quarter done (`NEXT_AT`). Its New fades with its last mote. The motes all go into the XP gem at the foot of the bar, never along it, and the bar beats and glows as they do. It moves only with the motes that land, and ends with the last of them: a level gained plays its sound and drops the next number onto the shield, but never holds the bar up. The level and bar stay at the top of the page until the last new one has
   paid in, and then slide out of the way. One the player has not scrolled to stays new, and stays in the red counts.
-- The **player's level** comes from those points and 2 for every level gained by any hero. It is only for show and changes no play.
+- The **player's level** comes from those points and 2 for every level gained by any hero. It changes no play, but the Daily waits for it.
   Level 30 is the highest (`RANK`), and takes every achievement and all nine people at their own top level.
 - The points come from 6,000 simulated quests by shaky to superb players. A middling one finds the Grail in about 20 minutes of play, wins a
   streak of 10 in 3 hours and gets there without a fall in 40. Only a superb one ever has a streak of 50. Not real players: watch the testers.

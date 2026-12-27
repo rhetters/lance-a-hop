@@ -34,7 +34,7 @@ export const DEEDS = [
   // The Daily and the side quests.
   { id: 'course', name: 'Fit for the Road', how: 'Finish a Daily', points: 20, count: 'courses', goal: 1 },
   { id: 'courses', name: 'Fully Trained', how: 'Finish all 5 Dailies', points: 105, count: 'courses', goal: 5 },
-  { id: 'village', name: 'Village Watch', how: '100 gold at Save the Village', points: 55, count: 'village', goal: 100 },
+  { id: 'village', name: 'Town Watch', how: '100 gold at Save the Town', points: 55, count: 'village', goal: 100 },
   { id: 'joust', name: 'Champion of the Lists', how: '90 gold at The Joust', points: 70, count: 'joust', goal: 90 },
   { id: 'brigade', name: 'Fire Watch', how: '100 gold at Bucket Brigade', points: 55, count: 'brigade', goal: 100 },
   // Camelot and its people.

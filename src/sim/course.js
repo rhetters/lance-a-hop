@@ -303,7 +303,7 @@ export function createCourse(id, seed, race = false, lane = null) {
     run.charge = 0;
     const { kind, platform } = resolve(at);
     if (kind === 'fall') return stumble ? trip() : tumble(at, platform);
-    const { points, rallyStarted } = applyLanding(run.score, kind, true);
+    const { points, rallyStarted } = applyLanding(run.score, kind);
     run.cur = platform.index;
     run.reached = Math.max(run.reached, run.cur);
     setMode('landing');

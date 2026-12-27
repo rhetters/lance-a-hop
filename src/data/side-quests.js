@@ -1,14 +1,15 @@
 // Side quests: small games of about a minute, with the same press and release as the road.
 
-// In the order they open: after `runs` quests, with a building, or on reaching a stage. `best` is where the save
+// In the order they open: with a building, on reaching a stage, or with a rank of the town. `best` is where the save
 // keeps the most gold from one go.
 export const SIDE_QUESTS = {
-  village: { name: 'Save the Village', best: 'villageBest', runs: 1 },
   joust: { name: 'The Joust', best: 'joustBest', building: 'tiltyard' },
   brigade: { name: 'Bucket Brigade', best: 'brigadeBest', stage: 1 },
+  // Its id is from when it was the first, and called Save the Village. Saves and the leaderboard know it by that.
+  village: { name: 'Save the Town', best: 'villageBest', tier: 2 },
 };
 
-// Save the Village: burning logs roll down the hill upon three huts, and the hero stops them with thrown
+// Save the Town: burning logs roll down the hill upon three huts, and the hero stops them with thrown
 // lances. Measured like the road, in platforms' own units: across the screen, and up the hill from the huts.
 export const VILLAGE = {
   huts: [-3.2, 0, 3.2],

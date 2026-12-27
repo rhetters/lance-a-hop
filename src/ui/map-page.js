@@ -2,7 +2,8 @@
 // is hired, to begin a quest at a stage reached before.
 import { art } from '../assets/art.js';
 import { SPOTS } from './map-spots.js';
-import { tok } from './parts.js';
+import { DAILY } from '../data/dailies.js';
+import { gem, tok } from './parts.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -28,10 +29,23 @@ export function createMap(el, handlers) {
   $('map-daily').addEventListener('click', (e) => {
     e.stopPropagation();
     if (coach.dailyOpen) return void handlers.onDaily();
-    $('map-title').textContent = 'Daily Challenge';
-    $('map-line').textContent = 'Ride a quest first';
-    $('map-deal').textContent = '';
+    tell('Daily Challenge', 'Unlocks at level', gem(DAILY.level));
+    $('map-deal').textContent = 'Achievements give XP';
   });
+  $('daily-wants').append(gem(DAILY.level));
+
+  $('map-endless').addEventListener('click', (e) => {
+    e.stopPropagation();
+    tell('Endless Mode', 'Coming in a future update');
+  });
+
+  // What is still locked says why on the board below, and there is nothing to set out on.
+  function tell(title, ...line) {
+    $('map-title').textContent = title;
+    $('map-line').replaceChildren(...line);
+    $('map-deal').textContent = '';
+    go.style.visibility = 'hidden';
+  }
 
   function open(on) {
     el.map.hidden = !on;
@@ -137,6 +151,7 @@ export function createMap(el, handlers) {
       $('map-deal').textContent = '';
       $('map-close').hidden = true;
       $('map-daily').hidden = true;
+      $('map-endless').hidden = true;
       go.textContent = 'Resume';
       go.disabled = false;
       go.style.visibility = '';
@@ -150,6 +165,7 @@ export function createMap(el, handlers) {
       open(true);
       $('map-close').hidden = false;
       $('map-daily').hidden = true;
+      $('map-endless').hidden = true;
       go.textContent = 'Race';
       go.disabled = false;
       go.style.visibility = '';
@@ -161,6 +177,7 @@ export function createMap(el, handlers) {
       open(true);
       $('map-close').hidden = false;
       $('map-daily').hidden = false;
+      $('map-endless').hidden = false;
       $('map-daily').classList.toggle('is-locked', !model.dailyOpen);
       $('map-daily').querySelector('small').hidden = !model.newDaily;
       choose(model.stage);

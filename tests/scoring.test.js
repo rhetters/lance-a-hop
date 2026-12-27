@@ -33,23 +33,30 @@ test('Rally triggers on the fifth perfect, never on the fourth', () => {
   assert.equal(s.rallyLeft, 8);
 });
 
-test('Rally doubles points, lasts 8 landings, survives misses, and starts the pay over at the end', () => {
+test('Rally doubles points, survives a miss, and lasts 8 landings more from the last perfect one', () => {
   const s = createScore();
   for (let i = 0; i < 5; i++) applyLanding(s, 'perfect');
   assert.equal(applyLanding(s, 'landed').points, 2);
   assert.equal(s.streak, 0);
   assert.equal(s.rallyLeft, 7);
   assert.equal(applyLanding(s, 'perfect').points, 4);
-  for (let i = 0; i < 4; i++) applyLanding(s, 'perfect');
-  assert.equal(s.streak, 5);
-  assert.ok(s.rallyLeft > 0, 'still active and did not retrigger');
-  applyLanding(s, 'perfect');
-  const last = applyLanding(s, 'perfect');
-  assert.equal(last.rallyEnded, true);
-  assert.equal(s.rallyLeft, 0);
-  assert.equal(s.streak, 7, 'the streak itself goes on');
-  assert.equal(s.topStreak, 7);
-  assert.equal(applyLanding(s, 'perfect').points, 2);
+  assert.equal(s.rallyLeft, 8);
+  for (let i = 0; i < 7; i++) assert.equal(applyLanding(s, 'landed').rallyEnded, false);
+  assert.equal(applyLanding(s, 'landed').rallyEnded, true);
+  assert.equal(applyLanding(s, 'landed').points, 1);
+});
+
+test('the pay of a streak never starts over before the streak ends', () => {
+  const s = createScore();
+  let last = 0;
+  for (let i = 1; i <= 60; i++) {
+    const { points } = applyLanding(s, 'perfect');
+    assert.ok(points > last, `landing ${i} paid ${points} after ${last}`);
+    assert.equal(points, i > 5 ? 4 * i : 2 * i);
+    last = points;
+  }
+  applyLanding(s, 'landed');
+  assert.equal(applyLanding(s, 'perfect').points, 4);
 });
 
 test('the streak counts every perfect landing in a row, however many Rallies it holds', () => {

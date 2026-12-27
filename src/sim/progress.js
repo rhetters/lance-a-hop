@@ -1,6 +1,8 @@
 // Pure economy rules over the saved state: building, trading, upgrading, recruiting.
+import { DAILY } from '../data/dailies.js';
 import { turnOf } from './course.js';
 import { partyLevel } from './levels.js';
+import { recordOf, standing } from './record.js';
 import { HEROES, BUILDINGS, FARES, TIERS, STEPS, TRADE, heroById, buildingById } from '../data/heroes.js';
 import { SIDE_QUESTS } from '../data/side-quests.js';
 import { worldOf } from './generation.js';
@@ -225,8 +227,8 @@ export function farthestStage(save) {
 // them all before there were locks.
 export function openSides(save) {
   return Object.keys(SIDE_QUESTS).filter((id) => {
-    const { best, runs = 0, building, stage = 0 } = SIDE_QUESTS[id];
-    return save[best] > 0 || (save.runs >= runs && (!building || save.built.includes(building)) && farthestStage(save) >= stage);
+    const { best, building, stage = 0, tier = 0 } = SIDE_QUESTS[id];
+    return save[best] > 0 || ((!building || save.built.includes(building)) && farthestStage(save) >= stage && save.tier >= tier);
   });
 }
 
@@ -257,6 +259,7 @@ export function returnFare(save) {
   save.fare = 0;
 }
 
-// The Daily opens once a quest has been ridden. Then each new course is told of until it is looked at.
-export const dailyOpen = (store) => store.runs > 0;
+// The Daily opens at a level of the player's own. Whoever has ridden one keeps it, for those from before that. Once it is
+// open, each new course is told of until it is looked at.
+export const dailyOpen = (store) => store.daily.turn >= 0 || standing(recordOf(store)).level >= DAILY.level;
 export const newDaily = (store, now) => dailyOpen(store) && store.dailySeen !== turnOf(now);

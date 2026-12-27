@@ -63,13 +63,13 @@ const freshSides = (store) => openSides(store).filter((id) => !store.sideSeen.in
 export function sidesModel(store) {
   const open = openSides(store);
   const fresh = freshSides(store);
-  return Object.entries(SIDE_QUESTS).map(([id, { name, best, building, stage }]) => ({
+  return Object.entries(SIDE_QUESTS).map(([id, { name, best, building, stage, tier }]) => ({
     id,
     name,
     best: store[best],
     open: open.includes(id),
     fresh: fresh.includes(id),
-    wants: building ? toBuild(building) : stage ? `Reach the ${WORLDS[stage].name}` : 'Ride your first quest',
+    wants: building ? toBuild(building) : stage ? `Reach the ${WORLDS[stage].name}` : `Upgrade to a ${TIERS[tier].name}`,
   }));
 }
 

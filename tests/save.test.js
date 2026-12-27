@@ -69,20 +69,22 @@ test('only a stage opened from now on is news on the map', () => {
 });
 
 test('side quests open one by one, and one already played is never locked', () => {
-  const save = { ...loadFrom({}), runs: 0 };
+  const save = { ...loadFrom({}), runs: 1 };
   assert.deepEqual(openSides(save), []);
-  save.runs = 1;
-  assert.deepEqual(openSides(save), ['village']);
   save.built = ['tiltyard'];
-  assert.deepEqual(openSides(save), ['village', 'joust']);
+  assert.deepEqual(openSides(save), ['joust']);
   save.farthest = WORLD.platformsPerWorld;
-  assert.deepEqual(openSides(save), ['village', 'joust', 'brigade']);
+  assert.deepEqual(openSides(save), ['joust', 'brigade']);
+  save.tier = 1;
+  assert.deepEqual(openSides(save), ['joust', 'brigade']);
+  save.tier = 2;
+  assert.deepEqual(openSides(save), ['joust', 'brigade', 'village']);
   assert.deepEqual(openSides({ ...loadFrom({}), joustBest: 12 }), ['joust']);
 });
 
 test('an older save is not told of side quests it already had', () => {
-  assert.deepEqual(loadFrom({ runs: 4, farthest: 60 }).sideSeen, ['village', 'brigade']);
-  assert.deepEqual(loadFrom({ runs: 4, farthest: 60, sideSeen: ['village'] }).sideSeen, ['village']);
+  assert.deepEqual(loadFrom({ runs: 4, farthest: 60, villageBest: 40 }).sideSeen, ['brigade', 'village']);
+  assert.deepEqual(loadFrom({ runs: 4, farthest: 60, sideSeen: ['joust'] }).sideSeen, ['joust']);
 });
 
 test('what heroes have learned is kept, and older saves start from nothing', () => {

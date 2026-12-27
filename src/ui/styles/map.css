@@ -47,8 +47,8 @@
 }
 
 @keyframes map-open {
-  from { opacity: 0; clip-path: inset(0 46%); }
-  to { opacity: 1; clip-path: inset(0 -5%); }
+  from { opacity: 0; clip-path: inset(-5% 46%); }
+  to { opacity: 1; clip-path: inset(-5%); }
 }
 
 /* The title lies over the corner, clear of the castle and of every stage. */
@@ -356,9 +356,14 @@ button.spot::after {
   width: min(29%, 150px);
   container-type: inline-size;
   aspect-ratio: 360 / 423;
+}
+
+.to-daily .painted,
+.to-endless .painted {
+  position: absolute;
+  inset: 0;
   background: url('../../assets/art/daily-challenge.webp') center / 100% 100% no-repeat;
-  --stand: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.5));
-  filter: var(--stand);
+  filter: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.5));
 }
 
 /* On a computer it stands level with the other buttons, clear of a taskbar that slides over the edge. */
@@ -394,19 +399,120 @@ button.spot::after {
   display: none;
 }
 
-.to-daily.is-locked {
-  filter: grayscale(0.85) brightness(0.8);
+/* The painting goes grey, and what is to be read on it does not. */
+.to-daily.is-locked .painted {
+  filter: grayscale(0.9) brightness(0.8) drop-shadow(0 3px 3px rgba(40, 20, 0, 0.5));
+}
+
+.to-daily.is-locked span,
+.to-endless span {
+  color: #e9e4da;
+}
+
+/* The little ribbon that says when something opens. */
+.to-daily em,
+.to-endless small {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  background: url('../../assets/art/scroll-ribbon-long.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(40, 20, 0, 0.45));
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.to-daily em {
+  display: none;
+  inset: 54% -3% auto;
+  height: 25cqw;
+  padding: 0 0 2.5cqw;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 2cqw;
+  font-size: 12.5cqw;
+}
+
+.to-daily.is-locked em {
+  display: grid;
+}
+
+.level-gem {
+  display: inline-grid;
+  place-content: center;
+  width: 2em;
+  height: 2em;
+  background: url('../../assets/art/scroll-gem.webp') center / contain no-repeat;
+  color: #fff1cc;
+  font-family: var(--name);
+  font-weight: 700;
+  font-style: normal;
+  font-size: 0.95em;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  text-shadow: 0 1px 2px #14204a;
+}
+
+/* On the board it may stand over the line, which must not grow with it. */
+.map footer .level-gem {
+  margin: -0.45em 0;
+}
+
+/* Where the way across the map ends, for what is to come after the Grail. */
+.to-endless {
+  position: absolute;
+  top: -1.2%;
+  left: 48.5%;
+  width: 31.5%;
+  container-type: inline-size;
+  aspect-ratio: 464 / 314;
+}
+
+.to-endless .painted {
+  background-image: url('../../assets/art/endless-mode.webp');
+  filter: grayscale(0.95) brightness(0.86) drop-shadow(0 3px 3px rgba(40, 20, 0, 0.5));
+}
+
+.to-endless .lock {
+  inset: 17% auto auto 50%;
+  width: 21cqw;
+  height: 27cqw;
+  translate: -50% 0;
+}
+
+.to-endless span {
+  position: absolute;
+  inset: 67% 6% 3%;
+  display: grid;
+  place-content: center;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 13.4cqw;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px #2a1a10, 0 0 2px #2a1a10;
+}
+
+.to-endless small {
+  inset: 97% 3% auto;
+  height: 33cqw;
+  padding-bottom: 6cqw;
+  font-size: 10.6cqw;
 }
 
 .to-daily.is-locked .lock {
   display: block;
-  inset: 27% auto auto 50%;
+  inset: 17% auto auto 50%;
   width: 34px;
   height: 45px;
   translate: -50% 0;
 }
 
-.to-daily:active {
+.to-daily:active,
+.to-endless:active {
   transform: translateY(2px) scale(0.98);
 }
 

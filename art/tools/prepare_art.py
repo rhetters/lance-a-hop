@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter, ImageOps
 
 SRC = Path('art/paintings')
 OUT = Path('src/assets/art')
@@ -39,6 +39,67 @@ def daily_challenge():
     img = load('daily-challenge.webp')
     img = img.crop(img.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox())
     save(img.resize((360, round(360 * img.height / img.width)), Image.LANCZOS), 'daily-challenge')
+
+
+def endless_mode():
+    """The button of Endless Mode on the quest map: a golden road without an end, over clouds, on the Daily's own plank. Its
+    words are written by the game."""
+    k, wide, tall = 3, 480, 340
+    ink = (62, 32, 12, 255)
+    img = Image.new('RGBA', (wide * k, tall * k))
+    t = np.linspace(0, 2 * np.pi, 1441)
+    # The two halves of the loop, so that one can go over the other in the middle.
+    x = wide / 2 + 158 * np.sin(t)
+    y = 112 + 112 * np.sin(t) * np.cos(t)
+
+    def road(a, b):
+        """The loop from `a` to `b`, each from 0 to 1, as wide layers over one another."""
+        layer = Image.new('RGBA', img.size)
+        d = ImageDraw.Draw(layer)
+        line = list(zip(x[int(a * 1440):int(b * 1440) + 1] * k, y[int(a * 1440):int(b * 1440) + 1] * k))
+        for size, color, down in ((62, ink, 3), (52, (176, 108, 24, 255), 3), (52, (240, 178, 52, 255), -1), (45, (255, 226, 128, 255), -2), (38, (150, 88, 28, 255), 0), (34, (238, 208, 150, 255), 1)):
+            for px, py in line:
+                q = size * k / 2
+                d.ellipse((px - q, py - q + down * k, px + q, py + q + down * k), fill=color)
+        # The same dashes as the way across the map.
+        for i in range(int(a * 48), int(b * 48)):
+            u = np.linspace((i + 0.2) / 48, (i + 0.72) / 48, 8) * 1440
+            d.line([(x[int(v)] * k, (y[int(v)] + 1) * k) for v in u], fill=(118, 72, 34, 255), width=round(5.5 * k), joint='curve')
+        return layer
+
+    def put(name, at, width, flip=False):
+        cloud = Image.open(OUT / f'{name}.webp').convert('RGBA')
+        cloud = cloud.resize((width * k, round(width * k * cloud.height / cloud.width)), Image.LANCZOS)
+        rim = Image.new('RGBA', cloud.size, (150, 98, 66, 255))
+        rim.putalpha(cloud.getchannel('A').filter(ImageFilter.MaxFilter(7)))
+        img.alpha_composite(rim, (at[0] * k, at[1] * k))
+        img.alpha_composite(ImageOps.mirror(cloud) if flip else cloud, (at[0] * k, at[1] * k))
+
+    put('h-cloud2', (150, 20), 180)
+    img.alpha_composite(road(0, 1))
+    # One way lies over the other, cut off square where the two look the same again.
+    over = np.asarray(road(0.36, 0.64)).copy()
+    yy, xx = np.mgrid[0:tall * k, 0:wide * k] / k
+    along = ((xx - wide / 2) * -158 + (yy - 112) * 112) / np.hypot(158, 112)
+    over[np.abs(along) > 50] = 0
+    img.alpha_composite(Image.fromarray(over))
+    put('h-cloud2', (4, 158), 210)
+    put('h-cloud', (222, 160), 246, True)
+
+    plank = load('daily-challenge.webp')
+    plank = plank.crop(plank.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox())
+    plank = plank.crop((0, round(plank.height * 0.8), plank.width, plank.height))
+    # Longer than the Daily's: only the wood between the irons is stretched.
+    size = (round(plank.width * 108 * k / plank.height), 108 * k)
+    plank = plank.resize(size, Image.LANCZOS)
+    end, full = 90 * k, 440 * k
+    long = Image.new('RGBA', (full, size[1]))
+    long.paste(plank.crop((end, 0, size[0] - end, size[1])).resize((full - 2 * end, size[1]), Image.LANCZOS), (end, 0))
+    long.paste(plank.crop((0, 0, end, size[1])), (0, 0))
+    long.paste(plank.crop((size[0] - end, 0, size[0], size[1])), (full - end, 0))
+    img.alpha_composite(long, (20 * k, 226 * k))
+    img = img.resize((wide, tall), Image.LANCZOS)
+    save(img.crop(img.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox()), 'endless-mode', 90)
 
 
 def social():
@@ -804,7 +865,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'social': social, 'scroll': hear_ye}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'endless': endless_mode, 'social': social, 'scroll': hear_ye}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}
