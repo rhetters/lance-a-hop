@@ -120,6 +120,7 @@ export function createUI(handlers) {
   on('to-map', () => handlers.onMap());
   on('to-notice', () => handlers.onNotice());
   on('to-social', () => handlers.onSocial());
+  on('to-deeds', () => handlers.onDeeds());
   on('race-leave', () => handlers.onRaceLeave());
   on('race-go', () => handlers.onRaceGo());
   on('race-next', () => handlers.onRaceChange());
@@ -561,13 +562,15 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, levels, daily }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, level, levels, daily }) {
       show($('quest-news'), daily);
       show(el.menuGrail, grail);
       stage.setParty(party, levels);
       dressSigns(signs);
       $('to-notice').classList.toggle('has-news', news > 0);
       $('to-notice').dataset.n = news;
+      $('own-level').textContent = String(level);
+      $('to-deeds').setAttribute('aria-label', `Your level: ${level}. Achievements`);
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good evening' : 'Good morrow'}, ${heroName}`;
       el.questNote.replaceChildren(...(best > 0 ? [`Best ${best}`, tok('gold')] : []));
       if (calls && !el.villageSparks.childElementCount) sparkle(el.villageSparks, 18, 0);

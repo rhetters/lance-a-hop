@@ -10,6 +10,7 @@
 .on-map .menu-row,
 .on-map .notice,
 .on-map .to-social,
+.on-map .own-level,
 .on-map .greet,
 .on-map .stage-sign {
   visibility: hidden;

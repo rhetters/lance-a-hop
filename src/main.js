@@ -367,6 +367,7 @@ const ui = createUI({
   },
   onScores: () => openScroll('daily'),
   onSocial: () => openScroll('social'),
+  onDeeds: () => openScroll('deeds'),
   onRace: goRace,
   onRaceGo: () => race.begin(),
   onRaceChange: () => race.change(),

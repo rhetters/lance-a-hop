@@ -4,7 +4,7 @@ import { WORLDS } from '../data/worlds.js';
 import { HEROES, TIERS, heroById, buildingById } from '../data/heroes.js';
 import { SIDE_QUESTS } from '../data/side-quests.js';
 import { growth } from '../sim/levels.js';
-import { deedsDone, recordOf } from '../sim/record.js';
+import { deedsDone, recordOf, standing } from '../sim/record.js';
 import { hasMap } from './map-spots.js';
 import { coachStops, wanting, buildingState, heroState, nextTier, rankNeeds, canAfford, buildable, readyPeople, worksList, openSides, newDaily } from '../sim/progress.js';
 
@@ -102,6 +102,7 @@ export function menuModel(store) {
     best: store.best,
     grail: store.grail,
     justWon: store.justWon,
+    level: standing(recordOf(store)).level,
     levels: store.party.map((id) => growth(store.xp[id]).level),
     news: menuNews(store),
     // The glow is kept for the Beacon.

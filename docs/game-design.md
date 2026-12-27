@@ -281,6 +281,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   paid in, and then slide out of the way. One the player has not scrolled to stays new, and stays in the red counts.
 - The **player's level** comes from those points and 2 for every level gained by any hero. It changes no play, but the Daily waits for it.
   Level 30 is the highest (`RANK`), and takes every achievement and all nine people at their own top level.
+- It stands on the menu too, on the shield of the Achievements page over the words Your level, between the Grail and the rider on the left. A touch opens the achievements. A screen
+  too short for one below the other has the Grail on the right instead (`menu.css`).
 - The points come from 6,000 simulated quests by shaky to superb players. A middling one finds the Grail in about 20 minutes of play, wins a
   streak of 10 in 3 hours and gets there without a fall in 40. Only a superb one ever has a streak of 50. Not real players: watch the testers.
 - On the leaderboard it is worked out by the server from what was really ridden (`leaderboard.md`), so nobody can make one up. It

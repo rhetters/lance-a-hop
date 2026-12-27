@@ -1,6 +1,7 @@
 /* The main menu, its signs, and the Grail once it is won. */
 
-/* Settings lie over the menu. Only the signs under the panel are put away. */
+/* Settings lie over the menu. Only what the panel would cover is put away. */
+.on-menu.on-sheet .own-level,
 .on-menu.on-sheet .menu-row {
   visibility: hidden;
 }
@@ -58,6 +59,39 @@
   left: 11%;
   top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.22);
   width: calc(var(--u) * 0.16);
+}
+
+/* The player's own level: the shield of the Achievements page, between the Grail and the second of the party. */
+.badge.own-level {
+  --k: calc(var(--u) * 0.0021);
+  /* The room it stands in the middle of: down from the foot of the Grail, and up from the head of the second rider. */
+  --from: calc(max(11%, 102px) + var(--u) * 0.425);
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--from));
+  bottom: calc(env(safe-area-inset-bottom) + max(18%, 150px) + min(var(--u) * 0.88, 100dvh - 300px) * 0.68);
+  left: calc(var(--u) * 0.19);
+  margin: auto 0;
+  padding: 0;
+  translate: -50% 0;
+  color: var(--umber);
+  filter: drop-shadow(0 3px 3px rgba(60, 40, 10, 0.4));
+}
+
+.own-level:active {
+  transform: translateY(2px) scale(0.95);
+}
+
+/* Too short for one below the other: the shield stays by the party, and the Grail goes over to the other side. */
+@media (min-aspect-ratio: 54/100) {
+  .badge.own-level {
+    --from: calc(max(11%, 102px) + var(--u) * 0.18);
+  }
+
+  .grail-menu {
+    left: 77%;
+    top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.19);
+    width: calc(var(--u) * 0.13);
+  }
 }
 
 .grail-town {
@@ -269,6 +303,8 @@
 
 .stumps {
   position: absolute;
+  /* The riders reach over what stands behind them. */
+  pointer-events: none;
   left: 49%;
   /* High enough to clear the signs below. The picture ends in grass. */
   bottom: calc(env(safe-area-inset-bottom) + max(18%, 150px));

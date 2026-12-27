@@ -265,7 +265,7 @@ export function createScroll(el, handlers, isCalm) {
   }
 
   return {
-    // On the leaderboard of the Daily, or among friends, if `at` says so.
+    // On the achievements, on the leaderboard of the Daily, or among friends, if `at` says so.
     open(next, at = '') {
       model = next;
       const amongFriends = at === 'social';
@@ -273,14 +273,15 @@ export function createScroll(el, handlers, isCalm) {
       $('notice-title').textContent = amongFriends ? 'Social' : 'Hear ye';
       el.notice.hidden = false;
       if (amongFriends) return void (model.invited ? social.answer(model.invited) : social.show());
-      if (at) span = at;
+      const first = at === 'deeds' ? deeds : at ? board : tidings;
+      if (first === board) span = at;
       tabs.replaceChildren(...PAGES.map((p) => {
         const tab = leaf(p[0], () => turnTo(p), 'tab');
         if (p[1] === board && model.newBoard) return marked(tab);
         const fresh = p[1] === deeds ? deedsDone(model.record).filter((d) => !model.seen.includes(d.id)).length : 0;
         return fresh ? marked(tab, fresh) : tab;
       }));
-      turnTo(at ? PAGES.find((p) => p[1] === board) : PAGES[0]);
+      turnTo(PAGES.find((p) => p[1] === first));
     },
   };
 }
