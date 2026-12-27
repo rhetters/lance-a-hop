@@ -168,7 +168,7 @@ test('the time left at the end adds a little, and the score is the sum of what i
 test('the Daily waits for the level of the player, and tells of a new course until it is looked at', () => {
   const deeds = { farthest: 360, clean: 360, grails: 1, perfects: 1000, runs: 100 };
   const levelOf = (save) => standing(recordOf(save)).level;
-  const [young, old] = [loadFrom({ runs: 9, farthest: 90 }), loadFrom(deeds)];
+  const [young, old] = [loadFrom({ runs: 1, farthest: 30 }), loadFrom(deeds)];
   assert.ok(levelOf(young) < DAILY.level && levelOf(old) >= DAILY.level, `${levelOf(young)} and ${levelOf(old)}`);
   assert.equal(dailyOpen(young), false);
   assert.equal(newDaily(young, DAILY.first), false);

@@ -1,7 +1,7 @@
 // The Daily: a short course for one hero, the same for everyone, that gives way to the next after `days` days.
 export const DAILY = {
   // The player's own level at which it opens.
-  level: 10,
+  level: 3,
   // Midnight UTC at the start of this day the first course opened.
   first: Date.UTC(2026, 11, 25),
   days: 3,

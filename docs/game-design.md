@@ -124,7 +124,7 @@ A short course for one hero, the leader of the party, to train for the road. Its
 on the quest map and is locked until a quest has been ridden. A red 1 on it, and on Quest on the menu, tells of a new course until it is
 looked at. The first time, the panel tells how it works.
 
-- **It opens at the player's own level 10** (`DAILY.level`), so that a new player is not told of everything at once. Until then it stands grey on the
+- **It opens at the player's own level 3** (`DAILY.level`), so that a new player is not told of everything at once. Until then it stands grey on the
   map, with a ribbon that shows the level in the XP gem. Whoever has ridden one before keeps it.
 - **A new course every 3 days**, at midnight UTC, the same for everyone. Five take turns, and each is laid out anew when its turn comes:
   - **The Tower.** The hero stays in one place, facing left, while the tower turns and sinks to bring the next step round. The land far below looks smaller and smaller.
