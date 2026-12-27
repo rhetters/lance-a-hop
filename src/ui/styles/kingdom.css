@@ -120,14 +120,38 @@
   border-top: calc(3 * var(--k)) dashed #a4602a;
 }
 
-.grows li {
+.grows button {
   position: relative;
   display: grid;
   justify-items: center;
+  width: 100%;
+  padding: 0;
+  color: inherit;
   font-family: var(--name);
   font-weight: 700;
   font-size: calc(17 * var(--k));
   line-height: 1.1;
+}
+
+.grows button::after {
+  content: '';
+  width: 0;
+  margin-top: calc(3 * var(--k));
+  border: calc(6 * var(--k)) solid transparent;
+  border-top: 0;
+}
+
+/* The one whose bars are below. */
+.grows [aria-pressed='true'] span {
+  color: #a8321f;
+}
+
+.grows [aria-pressed='true']::after {
+  border-bottom-color: #a8321f;
+}
+
+.grows [aria-pressed='true'] .grows-pic {
+  scale: 1.08;
 }
 
 .grows small {
@@ -196,7 +220,7 @@
 }
 
 .kingdom-word {
-  margin: calc(8 * var(--k)) 0 calc(6 * var(--k));
+  margin: calc(4 * var(--k)) 0 calc(6 * var(--k));
   font-weight: 700;
   font-size: calc(15 * var(--k));
   line-height: 1.15;
@@ -204,6 +228,15 @@
 
 .kingdom-word p {
   margin: 0;
+}
+
+.kingdom-clock {
+  display: block;
+  padding-bottom: calc(6 * var(--k));
+}
+
+.kingdom-clock:empty {
+  display: none;
 }
 
 .take-name {
@@ -268,6 +301,10 @@
   font-family: var(--name);
   font-weight: 700;
   font-size: calc(17 * var(--k));
+}
+
+.mid small {
+  min-height: 1.1em;
 }
 
 .fill-list small {

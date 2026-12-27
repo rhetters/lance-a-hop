@@ -153,9 +153,13 @@ looked at. The first time, the panel tells how it works.
   all have given and, in violet, the player's own part.
 - Give is held down to pour, faster the longer it is held. One tap gives a handful (`HANDFUL`).
 - Three steps, each larger: a new stage, a new person, a new quest. The third takes nothing until the game is in the stores.
+  A tap on a step shows its bars, so all can see what is still to come.
 - When a step is full, all who have the page open see it grow, whoever gave the last of it.
 - Gifts are counted by the leaderboard's server (`docs/leaderboard.md`), so giving needs a name. What does not fit comes back.
-- Still to be made: what the first two steps open. Until then they say Coming soon.
+- A step can have a countdown (`until`), so that there is time to make what it opens. When it is full early, its picture says in how
+  many days it comes. When the time is up and it is not full, the countdown goes and giving goes on. The server tells the date, so it can be moved
+  by deploying the server alone.
+- Still to be made: what the first two steps open. Without a countdown they say Coming soon.
 
 ## Endless Mode
 

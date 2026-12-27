@@ -3,6 +3,7 @@ import { KINGDOM } from '../src/data/kingdom.js';
 import { RES, isFull, mostEarned, nothing, openStep } from '../src/sim/kingdom.js';
 
 const needs = KINGDOM.map((s) => s.needs);
+const until = KINGDOM.map((s) => s.until ?? null);
 const only = (row) => Object.fromEntries(RES.map((res) => [res, row?.[res] || 0]));
 const SUMS = RES.map((res) => `COALESCE(SUM(${res}), 0) AS ${res}`).join(', ');
 
@@ -18,7 +19,7 @@ async function stepNow(db) {
 // How it stands, for the one asking.
 export async function kingdomFor(db, id) {
   const row = await stepNow(db);
-  const told = { step: row.step, needs, filled: only(row), own: nothing(), may: nothing() };
+  const told = { step: row.step, needs, until, filled: only(row), own: nothing(), may: nothing() };
   const line = id && (await db.prepare('SELECT tally FROM riders WHERE id = ?').bind(id).first());
   if (!line) return told;
   told.own = only(await db.prepare(`SELECT ${SUMS} FROM gifts WHERE id = ? AND step = ?`).bind(id, row.step).first());

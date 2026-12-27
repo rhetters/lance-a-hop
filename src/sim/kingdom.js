@@ -6,9 +6,9 @@ export const RES = ['gold', 'wood', 'stone', 'prestige'];
 export const nothing = () => ({ gold: 0, wood: 0, stone: 0, prestige: 0 });
 const each = (what) => Object.fromEntries(RES.map((res) => [res, what(res)]));
 
-// `step` is the one being filled, `needs` what each step takes, `filled` what all have given to this one, `own` how much
+// `step` is the one being filled, `needs` what each step takes, `until` when each countdown runs out, or null, `filled` what all have given to this one, `own` how much
 // of that is the player's, and `may` how much more the server would take from them.
-export const newKingdom = () => ({ step: 0, needs: KINGDOM.map((s) => s.needs), filled: nothing(), own: nothing(), may: each(() => Infinity) });
+export const newKingdom = () => ({ step: 0, needs: KINGDOM.map((s) => s.needs), until: KINGDOM.map((s) => s.until ?? null), filled: nothing(), own: nothing(), may: each(() => Infinity) });
 
 // Only for those whose own town has nothing left to spend on.
 export function mayGive(save) {
@@ -18,6 +18,17 @@ export function mayGive(save) {
 // The step being filled, or null if there is none to give to.
 export function openStep({ step, needs }) {
   return KINGDOM[step] && !KINGDOM[step].reserved ? { ...KINGDOM[step], needs: needs[step] } : null;
+}
+
+const counted = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+// How long a countdown still has, in words: `long` with the hours too. Empty once it has run out, or if there is none.
+export function timeLeft(until, now, long = true) {
+  const minutes = until ? Math.ceil((until - now) / 60_000) : 0;
+  if (minutes <= 0) return '';
+  const [days, hours] = [Math.floor(minutes / 1440), Math.floor(minutes / 60) % 24];
+  if (days) return counted(days, 'day') + (long && hours ? ` ${counted(hours, 'hour')}` : '');
+  return hours ? counted(hours, 'hour') : counted(minutes, 'minute');
 }
 
 export const isFull = (filled, needs) => RES.every((res) => filled[res] >= needs[res]);

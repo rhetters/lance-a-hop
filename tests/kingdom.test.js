@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EARNED, KINGDOM } from '../src/data/kingdom.js';
 import { BUILDINGS, HEROES } from '../src/data/heroes.js';
-import { RES, giveTo, mayGive, mostEarned, newKingdom, nothing, openStep, withGifts } from '../src/sim/kingdom.js';
+import { RES, giveTo, mayGive, mostEarned, newKingdom, nothing, openStep, timeLeft, withGifts } from '../src/sim/kingdom.js';
 import { emptyTally } from '../src/sim/record.js';
 import { handle } from '../server/board.js';
 import { localDatabase } from '../server/local.js';
@@ -123,4 +123,10 @@ test('nonsense is refused, and leaving keeps the total but not whose it was', as
   await ask('/leave', { key: KEYS[0] });
   const { filled, own } = await ask('/kingdom', { key: KEYS[0] });
   assert.deepEqual([filled.gold, own.gold], [70, 0]);
+});
+
+test('a countdown is told in words, until it has run out', () => {
+  const at = (days, hours, minutes) => timeLeft(((days * 24 + hours) * 60 + minutes) * 60_000, 0);
+  assert.deepEqual([at(12, 3, 5), at(1, 1, 0), at(2, 0, 9), at(0, 5, 59), at(0, 0, 1), at(0, 0, 0), timeLeft(null, 0)], ['12 days 3 hours', '1 day 1 hour', '2 days', '5 hours', '1 minute', '', '']);
+  assert.equal(timeLeft(90_000_000, 0, false), '1 day');
 });

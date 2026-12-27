@@ -1,8 +1,8 @@
 // Expand the Kingdom: four bars that all players fill together. Holding Give pours, faster the longer it is held.
 import { HANDFUL, KINGDOM } from '../data/kingdom.js';
-import { openStep, roomFor } from '../sim/kingdom.js';
+import { openStep, roomFor, timeLeft } from '../sim/kingdom.js';
 import { shower } from './grail-banner.js';
-import { make, pic, ribbon } from './leaves.js';
+import { make, pic } from './leaves.js';
 import { restart, tok } from './parts.js';
 
 const NAMES = { gold: 'Gold', wood: 'Wood', stone: 'Stone', prestige: 'Prestige' };
@@ -33,6 +33,8 @@ export function createKingdomPage(handlers, isCalm) {
   // What the page was last laid out as: 'open', 'asking' or 'away', and for which step.
   let mode = 'open';
   let laid = 0;
+  // The step whose bars are looked at. Only the one being filled can be given to.
+  let shown = 0;
 
   function middle(node, u = 0.5) {
     const host = layer.getBoundingClientRect();
@@ -40,12 +42,25 @@ export function createKingdomPage(handlers, isCalm) {
     return { x: at.left - host.left + at.width * u, y: at.top - host.top + at.height / 2 };
   }
 
+  const left = (step, long) => timeLeft(kingdom.until[step], Date.now(), long);
+  // What has been filled comes when its countdown has run out, and not before.
+  const comes = (step) => (left(step) ? `In ${left(step, false)}` : 'Coming soon');
+
   // The three things that wait: those that are open, the one being filled for, and those still ahead.
   function rewards() {
     return make('ol', 'grows', ...KINGDOM.map((step, i) => {
       const open = i < kingdom.step;
       const box = make('div', 'grows-pic', pic(step.art), ...(step.unknown && !open ? [make('b', '', '?')] : []), ...(open ? [] : [make('i', 'lock')]));
-      return make('li', open ? 'is-open' : i === kingdom.step ? 'is-next' : 'is-ahead', box, make('span', '', step.opens), make('small', '', open ? 'Coming soon' : `Step ${i + 1}`));
+      const pick = make('button', '', box, make('span', '', step.opens), make('small', '', open ? comes(i) : `Step ${i + 1}`));
+      pick.type = 'button';
+      pick.setAttribute('aria-pressed', String(i === shown));
+      pick.addEventListener('click', () => {
+        if (pouring || growing || i === shown) return;
+        handlers.onStepPicked();
+        shown = i;
+        lay();
+      });
+      return make('li', open ? 'is-open' : i === kingdom.step ? 'is-next' : 'is-ahead', pick);
     }));
   }
 
@@ -55,11 +70,17 @@ export function createKingdomPage(handlers, isCalm) {
     bar.style.setProperty('--all', filled / need);
     bar.style.setProperty('--own', own / need);
     row.total.textContent = `${count(filled)} / ${count(need)}`;
-    row.mine.textContent = `You gave ${count(own)}`;
+    row.mine.textContent = shown === kingdom.step || growing ? `You gave ${count(own)}` : '';
     row.node.classList.toggle('is-full', filled >= need);
   }
 
   function purse(row) {
+    if (shown !== kingdom.step || !openStep(kingdom)) {
+      row.hold.textContent = `You have ${count(save[row.res])}`;
+      row.give.disabled = true;
+      row.give.textContent = shown < kingdom.step ? 'Full' : 'Locked';
+      return;
+    }
     const full = kingdom.filled[row.res] >= row.need;
     // The server takes no more than the rides it has seen can have brought.
     const waits = !full && !!save.boardName && save[row.res] > 0 && kingdom.may[row.res] <= 0;
@@ -70,7 +91,7 @@ export function createKingdomPage(handlers, isCalm) {
 
   function line(res, need) {
     const row = {
-      res, need, filled: kingdom.filled[res], own: kingdom.own[res],
+      res, need, filled: shown < kingdom.step ? need : shown > kingdom.step ? 0 : kingdom.filled[res], own: shown === kingdom.step ? kingdom.own[res] : 0,
       bar: make('div', 'fills', make('i', 'all'), make('i', 'own')),
       total: make('b'), mine: make('small'), hold: make('small'), give: make('button', 'plate give', 'Give'),
     };
@@ -193,7 +214,7 @@ export function createKingdomPage(handlers, isCalm) {
     handlers.onGrew();
     const won = body.querySelectorAll('.grows li')[laid];
     won.className = 'is-won';
-    won.querySelector('small').textContent = 'Coming soon';
+    won.querySelector('small').textContent = comes(laid);
     body.querySelector('.kingdom-word').replaceChildren(make('b', '', 'The kingdom has grown'));
     if (!isCalm()) {
       for (const [i, wait] of [0, 260, 620, 1100].entries()) {
@@ -209,6 +230,7 @@ export function createKingdomPage(handlers, isCalm) {
     }
     setTimeout(() => {
       growing = false;
+      shown = kingdom.step;
       if (!page.hidden) lay();
     }, GROWN);
   }
@@ -216,6 +238,7 @@ export function createKingdomPage(handlers, isCalm) {
   // After word from the server: what others gave, and what of a gift was not taken. It waits until the bars are at rest.
   function sync() {
     if (page.hidden || mode !== 'open' || pouring || growing || air.n) return;
+    if (laid !== kingdom.step && shown !== laid) return lay();
     if (laid !== kingdom.step) {
       // Someone else has filled the rest, and all who look on see it grow.
       for (const row of Object.values(rows)) {
@@ -226,6 +249,9 @@ export function createKingdomPage(handlers, isCalm) {
       }
       return grow();
     }
+    if (shown !== laid) return void Object.values(rows).forEach(purse);
+    const clock = body.querySelector('.kingdom-clock');
+    if (clock) clock.textContent = clockNow();
     for (const row of Object.values(rows)) {
       row.need = kingdom.needs[kingdom.step][row.res];
       row.filled = kingdom.filled[row.res];
@@ -238,16 +264,22 @@ export function createKingdomPage(handlers, isCalm) {
   // Before the server has answered, and when it cannot be reached.
   const told = () => make('div', 'card reserved', make('p', '', mode === 'asking' ? 'Word is sent to all the kingdom.' : 'The kingdom cannot be reached. Try again when you are online.'));
 
-  function word(step) {
-    if (!step) return make('p', 'kingdom-word', 'You have all built this together.');
-    if (save.boardName) return make('p', 'kingdom-word', 'All players fill these together. Hold Give to pour.');
+  const clockNow = () => (left(kingdom.step) ? `${left(kingdom.step)} left` : '');
+
+  function word() {
+    const { reserved } = KINGDOM[shown];
+    if (reserved) return make('p', 'kingdom-word', reserved);
+    if (shown < kingdom.step) return make('p', 'kingdom-word', 'You have all built this together.');
+    if (shown > kingdom.step) return make('p', 'kingdom-word', `This opens when step ${shown} is full.`);
+    const clock = clockNow() ? [make('b', 'kingdom-clock', clockNow())] : [];
+    if (save.boardName) return make('div', 'kingdom-word', ...clock, make('p', '', 'All players fill these together. Hold Give to pour.'));
     const take = make('button', 'plate take-name', 'Take a name to give');
     take.type = 'button';
     take.addEventListener('click', () => {
       close();
       handlers.onKingdomName();
     });
-    return make('div', 'kingdom-word', make('p', '', 'All players fill these together.'), take);
+    return make('div', 'kingdom-word', ...(clock.length ? clock : [make('p', '', 'All players fill these together.')]), take);
   }
 
   function lay() {
@@ -255,13 +287,11 @@ export function createKingdomPage(handlers, isCalm) {
     air = { n: 0 };
     laid = kingdom.step;
     if (mode !== 'open') return void body.replaceChildren(told());
-    const step = openStep(kingdom);
-    const at = KINGDOM[Math.min(kingdom.step, KINGDOM.length - 1)];
-    rows = step ? Object.fromEntries(Object.entries(step.needs).map(([res, need]) => [res, line(res, need)])) : {};
+    rows = Object.fromEntries(Object.entries(kingdom.needs[shown]).map(([res, need]) => [res, line(res, need)]));
     body.replaceChildren(
       rewards(),
-      word(step),
-      step ? make('ul', 'fill-list', ...Object.values(rows).map((r) => r.node)) : make('div', 'card reserved', ribbon(at.opens, 'has-leaves'), make('p', '', at.reserved)),
+      word(),
+      make('ul', 'fill-list', ...Object.values(rows).map((r) => r.node)),
     );
   }
 
@@ -280,6 +310,7 @@ export function createKingdomPage(handlers, isCalm) {
       kingdom = all;
       save = own;
       mode = how;
+      shown = Math.min(kingdom.step, KINGDOM.length - 1);
       growing = false;
       page.hidden = false;
       lay();

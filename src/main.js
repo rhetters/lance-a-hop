@@ -385,6 +385,7 @@ const ui = createUI({
   onKingdomName: () => openScroll('daily'),
   onGive: (res, amount) => kingdom.give(res, amount),
   onPourEnd: () => kingdom.send(),
+  onStepPicked: () => audio.click(),
   onPourBegin(res) {
     if (res === 'gold') audio.pour();
     else audio.xpPour();
