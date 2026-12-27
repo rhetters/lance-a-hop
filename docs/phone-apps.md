@@ -24,6 +24,8 @@ phone `hop` in `android-avd`).
 1. `npm run android` builds the game and puts it into the project.
 2. In `android/`, with `JAVA_HOME` and `ANDROID_HOME` set to those folders, `gradlew assembleDebug` makes `app/build/outputs/apk/debug/app-debug.apk`.
 3. `adb install -r` puts that on a phone. It talks to the real leaderboard, so do not take a name there when testing.
+4. The virtual phone starts with `emulator -avd hop -gpu host -no-snapshot -no-audio -memory 3072 -no-window`, with `ANDROID_AVD_HOME` set to `android-avd`.
+   Without `-gpu host` and the memory it opens the game, and then closes itself.
 
 The game fills the screen. On a phone whose web view is older than version 140, a plain strip stays beside the camera hole.
 
