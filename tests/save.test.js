@@ -75,9 +75,9 @@ test('side quests open one by one, and one already played is never locked', () =
   assert.deepEqual(openSides(save), ['joust']);
   save.farthest = WORLD.platformsPerWorld;
   assert.deepEqual(openSides(save), ['joust', 'brigade']);
-  save.tier = 1;
-  assert.deepEqual(openSides(save), ['joust', 'brigade']);
   save.tier = 2;
+  assert.deepEqual(openSides(save), ['joust', 'brigade']);
+  save.tier = 3;
   assert.deepEqual(openSides(save), ['joust', 'brigade', 'village']);
   assert.deepEqual(openSides({ ...loadFrom({}), joustBest: 12 }), ['joust']);
 });

@@ -6,10 +6,10 @@ export const SIDE_QUESTS = {
   joust: { name: 'The Joust', best: 'joustBest', building: 'tiltyard' },
   brigade: { name: 'Bucket Brigade', best: 'brigadeBest', stage: 1 },
   // Its id is from when it was the first, and called Save the Village. Saves and the leaderboard know it by that.
-  village: { name: 'Save the Town', best: 'villageBest', tier: 2 },
+  village: { name: 'Save the City', best: 'villageBest', tier: 3 },
 };
 
-// Save the Town: burning logs roll down the hill upon three huts, and the hero stops them with thrown
+// Save the City: burning logs roll down the hill upon three huts, and the hero stops them with thrown
 // lances. Measured like the road, in platforms' own units: across the screen, and up the hill from the huts.
 export const VILLAGE = {
   huts: [-3.2, 0, 3.2],

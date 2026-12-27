@@ -36,7 +36,7 @@ export function createMap(el, handlers) {
 
   $('map-endless').addEventListener('click', (e) => {
     e.stopPropagation();
-    tell('Endless Mode', 'Coming in a future update');
+    tell('Endless Mode', 'Coming soon');
   });
 
   // What is still locked says why on the board below, and there is nothing to set out on.

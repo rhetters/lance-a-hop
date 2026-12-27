@@ -18,7 +18,7 @@ const OLD_MUSIC = 0.6;
 const DEFAULTS = {
   best: 0,
   topStreak: 0,
-  // The most gold from one go at Save the Town.
+  // The most gold from one go at Save the City.
   villageBest: 0,
   // And from The Joust.
   joustBest: 0,

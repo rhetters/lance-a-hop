@@ -148,7 +148,7 @@ looked at. The first time, the panel tells how it works.
 
 ## Endless Mode
 
-Not built yet. Its button stands on the map where the way ends beyond the Heavens, grey and locked, and says that it comes in a future update.
+Not built yet. Its button stands on the map beside the light at the end of the way, grey and locked, and says that it is coming soon.
 
 ## Side quests
 
@@ -156,11 +156,11 @@ Small games of about a minute, for gold without the road. They use the same one 
 minute than a good quest, so the road stays the best living. The button is on the menu from the start.
 
 They open one at a time, each by something the player is working towards anyway: The Joust with the Tiltyard,
-Bucket Brigade on setting foot by the River, and Save the Town with the rank of Town (`SIDE_QUESTS`). A locked one shows in the list
+Bucket Brigade on setting foot by the River, and Save the City with the rank of City (`SIDE_QUESTS`). A locked one shows in the list
 with what it asks for. When one opens a ribbon says so, over the road or over the town, and a red count sits on the
 button until the list is looked at. One that has been played stays open, for players from before the locks.
 
-- **Save the Town** (`village` in the code). Burning logs roll down the hill upon three huts, seen by the road's own camera and with the
+- **Save the City** (`village` in the code). Burning logs roll down the hill upon three huts, seen by the road's own camera and with the
   hero who leads the party. Holding sends the aim up the hill towards the log that will be down first (straight ahead while there is none), and back again
   if held on, so waiting at full stretch is no use. Letting go throws the weapon, which takes a moment to get there:
   aim a little short. The logs come faster and closer together.

@@ -33,7 +33,7 @@ const GAMES = {
     ending(e) {
       const all = VILLAGE.huts.length;
       return {
-        title: e.saved === all ? 'The town is safe' : e.saved ? 'The fire is out' : 'The town is lost',
+        title: e.saved === all ? 'The city is safe' : e.saved ? 'The fire is out' : 'The city is lost',
         line: `${e.stopped} of ${VILLAGE.logs} logs stopped, ${e.saved} of ${all} huts saved.`,
       };
     },

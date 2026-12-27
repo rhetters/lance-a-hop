@@ -461,12 +461,12 @@ button.spot::after {
   margin: -0.45em 0;
 }
 
-/* Where the way across the map ends, for what is to come after the Grail. */
+/* For what is to come after the Grail: between its light, the purse, and the towers of Cinder Keep, and clear of all three. */
 .to-endless {
   position: absolute;
-  top: -1.2%;
-  left: 48.5%;
-  width: 31.5%;
+  top: 2.7%;
+  left: 71.5%;
+  width: 20%;
   container-type: inline-size;
   aspect-ratio: 464 / 314;
 }
@@ -497,10 +497,10 @@ button.spot::after {
 }
 
 .to-endless small {
-  inset: 97% 3% auto;
-  height: 33cqw;
-  padding-bottom: 6cqw;
-  font-size: 10.6cqw;
+  inset: 95% -5% auto;
+  height: 25cqw;
+  padding-bottom: 3cqw;
+  font-size: 14.5cqw;
 }
 
 .to-daily.is-locked .lock {

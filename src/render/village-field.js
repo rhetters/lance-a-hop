@@ -6,7 +6,7 @@ import { Field, SLOPE, UP, put } from './field.js';
 import { texture } from './painted.js';
 import { Quiver } from './quiver.js';
 
-// The hill of Save the Town: seen by the road's camera, on the road's grass, with the same heroes.
+// The hill of Save the City: seen by the road's camera, on the road's grass, with the same heroes.
 const LOGS = 12;
 const LANCES = 5;
 const CHIPS = 8;
