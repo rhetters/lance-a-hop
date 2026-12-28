@@ -31,3 +31,4 @@ Every push to `main` is tested, built and put live by `.github/workflows/deploy.
 | [`docs/art-and-sound.md`](docs/art-and-sound.md) | Where every picture, model and sound comes from, how to remake it, licences |
 | [`docs/leaderboard.md`](docs/leaderboard.md) | How the leaderboard and its server work, and how to put it online |
 | [`docs/phone-apps.md`](docs/phone-apps.md) | The way to Google Play and the App Store |
+| [`docs/store-page.md`](docs/store-page.md) | The words and answers for the App Store page |

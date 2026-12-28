@@ -37,9 +37,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -version | tee -a "$OUT/report.txt"
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
-            -derivedDataPath build/real CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build-real.txt | grep -E 'error:|warning: .*(App/|deprecat)|BUILD' | tail -40 | tee -a "$OUT/report.txt"
-          du -sh build/real/Build/Products/Release-iphoneos/App.app | awk '{print "App size " $1}' | tee -a "$OUT/report.txt"
+          bash ios/pack.sh 1 2>&1 | tee build-real.txt | grep -E 'error:|warning: .*(App/|deprecat)|ARCHIVE|associated|applinks' | tail -40 | tee -a "$OUT/report.txt"
+          du -sh build/App.xcarchive/Products/Applications/App.app | awk '{print "App size " $1}' | tee -a "$OUT/report.txt"
       - name: Build it for the virtual one, with the robot in it
         run: |
           set -o pipefail

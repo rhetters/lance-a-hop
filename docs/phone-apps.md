@@ -11,8 +11,8 @@ game is being built, and closes once the apps are out. The owner said to start o
    Not yet tried with a real store: that needs the developer accounts. In each store make three one-time products that can be bought
    again, called `gift_crust` ($1), `gift_pie` ($4) and `gift_feast` ($8). Until all three are there, the page says that the store cannot be reached.
 3. **The store apps**, by wrapping this same game with Capacitor. The Android app runs on a virtual phone. Still to do for it: the gifts tried for real, the page
-   behind friends' links, a signing key, and a try on a real phone. The owner wants the iPhone app out first (2026-12-26); it runs on a virtual iPhone. Still to do for it: his Apple account, signing,
-   TestFlight, the gifts and the links tried for real.
+   behind friends' links, a signing key, and a try on a real phone. The owner wants the iPhone app out first (2026-12-26); it runs on a virtual iPhone. His Apple account was paid for on 2026-12-28 and
+   waits for Apple. Still to do: signing, TestFlight, the gifts and the links tried for real.
 4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.
 
 ## The Android app
@@ -39,6 +39,22 @@ The game fills the screen. On a phone whose web view is older than version 140, 
 
 Often GitHub has no Mac free and gives up after 15 minutes; then push again. The virtual phone has no graphics chip and draws a few frames a
 second: it shows whether things work, not how they feel. Its pictures come late, so one may show a later page than its name says. `npm run ios` stops on Windows at a link it may not make; the Mac does that part.
+
+### Sending it to TestFlight
+
+Prepared on 2026-12-28 and never run: it waits for the Apple account. `.github/workflows/testflight.yml` packs the app in one job, and signs and sends it in another.
+The repo is public, so:
+
+- It starts only when somebody who may write to the repo pushes to the branch `testflight`. A copy or a pull request of an outsider cannot start it.
+- The key is kept in GitHub's environment `testflight`, never in the repo, a log or a chat. The environment must allow only the branch `testflight` and ask for an
+  approval. **Make it, with both rules, before the first push there**: GitHub otherwise makes one without rules.
+- What comes from npm runs in the first job, which has no key.
+- It needs `TEAM` in the workflow (not a secret), and in the environment the secrets `APPLE_KEY` (all the text of the `.p8` file), `APPLE_KEY_ID` and
+  `APPLE_ISSUER_ID`. The key is a team key with the role Admin, as others report that Apple signs for the store with no less.
+- On GitHub's free plan a private repo has no such environments. Settle that before the repo goes private.
+
+In Apple's account `com.lanceahop.game` must have Associated Domains switched on, for the links.
+
 The app is for iPhones only; an iPad runs it in a frame. `PrivacyInfo.xcprivacy` must agree with `server/pages/privacy.html`.
 
 ## One game, two stores
@@ -57,7 +73,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Tips (`tips.js`) | Pay only says that it is not ready yet | Done in the game. The products have to be made in each store |
 | Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Android the same. iPhones have taps of their own, which answer; to be felt on a real one |
 | Sharing a picture (`share.js`) | `navigator.share`, or a download | Done: Capacitor's share sheet |
-| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. The page is online (`server/pages/join.html`). **Still missing:** the signing key's fingerprint in `server/pages/.well-known/assetlinks.json`, and for the iPhone an `apple-app-site-association` beside it and a button to the App Store on the page |
+| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. The page is online (`server/pages/join.html`). **Still missing:** the signing key's fingerprint in `server/pages/.well-known/assetlinks.json`, and for the iPhone (whose app asks for the links in `App.entitlements`) an `apple-app-site-association` beside it, which needs Apple's team number, and a button to the App Store on the page |
 | Being told of a race | Only seen while the game is open | Later, if wanted: a push message. It needs the player's leave and a service that sends it |
 
 ## Already right
@@ -68,6 +84,9 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 - Icons are remade at any size from the paintings by `art/tools/make_icons.py`.
 
 ## To settle on the way
+
+- **Old versions.** People update an app late. Until version 1.0 is out there is no older one, so nothing is needed. From then on, whoever raises `RULES`
+  must first keep a copy of the old `src/sim` and `src/data` for the server, so that it can still tell rides of the version before.
 
 - **Size.** The build is about 36 MB, 25 of it songs, at 128 kbit/s and in full length. No song may be cut. The originals at 256 are on the owner's PC in `lance-a-hop-backups` and in the repo's history. On the web
   songs stream; in an app they come along, and so play offline.
@@ -97,7 +116,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 - **Privacy text.** Built: `server/pages/privacy.html`, `/privacy` on the leaderboard's server, linked from Settings. Online since 2026-12-26. Change it, and its date, whenever the server keeps something new. Both stores want one, on the web, even for a game that keeps this little. What to say is under
   "What is kept" in `docs/leaderboard.md`.
 - **Rights.** See the end of `docs/art-and-sound.md`: the songs and four sounds are from Pixabay, and each one's page is still to be noted.
-- **Store page.** Name, short text, pictures from a phone, age rating, privacy answers.
+- **Store page.** The draft is in `docs/store-page.md`.
 
 ## To check on real phones
 
