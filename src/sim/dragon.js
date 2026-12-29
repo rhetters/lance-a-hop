@@ -13,12 +13,17 @@ const HANDFUL = 3;
 // Falls are worked out in the world of the road, which lies across this field at half a right angle. There and back
 // again are the same.
 const turned = ({ x, z }) => ({ x: (x + z) * Math.SQRT1_2, z: (x - z) * Math.SQRT1_2 });
-// The towers, the wall to either side of the gate, and what is past the sides of the screen are not to be fallen into.
+// The towers and what is past the sides of the screen are not to be fallen into, nor the wall to either side of the gate for
+// as long as it is seen.
 const SIDE = 5.45;
+// How far up the field the wall begins to fade.
+export const GATE = 5.9;
 const ASIDE = [-1, 1].flatMap((s) => Array.from({ length: 13 }, (_, z) => [s * 7.9, z, 2]));
-const SOLID = [[-4, 9.6, 1.95], [4, 9.6, 1.95], [-1.65, 9, 0.6], [1.65, 9, 0.6], [-1.65, 10.2, 0.6], [1.65, 10.2, 0.6], ...ASIDE].map(([x, z, r]) => ({ ...turned({ x, z }), r }));
+const solid = (list) => list.map(([x, z, r]) => ({ ...turned({ x, z }), r }));
+const SOLID = solid([[-4, 9.6, 1.95], [4, 9.6, 1.95], ...ASIDE]);
+const WALL = solid([[-1.65, 9, 0.6], [1.65, 9, 0.6], [-1.65, 10.2, 0.6], [1.65, 10.2, 0.6]]);
 
-// The ground that the taller platforms hide from the eye: nobody should lie there. The road's own height is seen to by planFall.
+// The ground that the taller platforms hide from the eye: nobody should lie there.
 const HIDES = 1 / Math.tan((CAMERA.pitchDeg * Math.PI) / 180);
 function hidden(list) {
   const out = [];
@@ -251,7 +256,10 @@ export function createDragon(seed) {
   function tumble(at, platform) {
     const near = list().map((p) => ({ ...turned(p), r: p.r }));
     const start = turned(at);
-    const plan = planFall(start, turned({ x: run.hop.dx, z: run.hop.dz }), platform && near[platform.index], near, SOLID.concat(hidden(list())), null, 1.2);
+    // The wall has faded by the hop into the gate.
+    const through = run.part === THIRDS - 1 && at.z > GATE;
+    const solids = SOLID.concat(through ? [] : WALL, hidden(list()));
+    const plan = planFall(start, turned({ x: run.hop.dx, z: run.hop.dz }), platform && near[platform.index], near, solids, null, { spin: 1.2, behind: 0 });
     const { kind } = plan;
     // With no room ahead it is over on the back, and not round in the air.
     if (kind === 'face' && turned(plan.head).x * run.hop.dx + turned(plan.head).z * run.hop.dz < 0) {

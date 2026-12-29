@@ -95,8 +95,8 @@ function inward(at, hole, room) {
 }
 
 // `keepOut` says how far a spot is from ground of another kind: a hole, or the edge of the water.
-// `spin` is how much a turn in the air counts against a spot.
-export function planFall(lp, dir, platform, columns, solids = [], keepOut = null, spin = 0.35) {
+// `spin` is how much a turn in the air counts against a spot, and `behind` how much ground a platform hides from the eye.
+export function planFall(lp, dir, platform, columns, solids = [], keepOut = null, { spin = 0.35, behind = HIDDEN } = {}) {
   const all = columns.concat(solids);
   const free = (x, z) => Math.min(gap(x, z, all), keepOut ? keepOut(x, z) : Infinity);
   const { kind, from } = meet(lp, dir, platform);
@@ -127,7 +127,7 @@ export function planFall(lp, dir, platform, columns, solids = [], keepOut = null
           const px = x + hx * s;
           const pz = z + hz * s;
           c += 14 * Math.max(0, FALL.girth - free(px, pz));
-          for (const f of [0.35, 0.7]) if (gap(px + TO_EYE.x * HIDDEN * f, pz + TO_EYE.z * HIDDEN * f, all) < 0.1) c += 0.35;
+          for (const f of [0.35, 0.7]) if (gap(px + TO_EYE.x * behind * f, pz + TO_EYE.z * behind * f, all) < 0.1) c += 0.35;
         }
         if (!best || c < best.cost) best = { cost: c, x, z, hx, hz };
       }

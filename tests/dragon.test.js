@@ -220,6 +220,28 @@ test('whoever hops too far at the outer side falls to the ground beside it, in s
   }
 });
 
+test('past the gate a missed hop ends close to where it came down', () => {
+  for (const seed of SEEDS.slice(0, 12)) {
+    for (const cur of [3, 4]) {
+      const run = createDragon(seed);
+      const far = putOn(run, 2, cur);
+      const { x: px, z: pz } = run.pos;
+      const { r } = run.ways[2][cur];
+      const { r: r2 } = run.ways[2][cur + 1];
+      for (const long of [r + 0.5, far - r2 - 0.35, far + r2 + 0.4]) {
+        const now = createDragon(seed);
+        putOn(now, 2, cur);
+        const down = hop(now, long, 80).find((e) => e.type === 'splash');
+        if (!down) continue;
+        const { dx, dz, D } = now.hop;
+        const x = (down.x + down.z) * Math.SQRT1_2 - px - dx * D;
+        const z = (down.x - down.z) * Math.SQRT1_2 - pz - dz * D;
+        assert.ok(Math.hypot(x, z) < 1.5, `${seed} ${cur} ${long}: ${x} ${z}`);
+      }
+    }
+  }
+});
+
 test('every hop of every way can be made, whatever the fight', () => {
   for (const seed of SEEDS) {
     for (const way of createDragon(seed).ways) {

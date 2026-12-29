@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { DRAGON } from '../data/side-quests.js';
+import { GATE } from '../sim/dragon.js';
 import { mulberry32 } from '../sim/rng.js';
 import { Castle } from './castle.js';
 import { Dragon, bolt } from './dragon.js';
@@ -445,7 +446,7 @@ export class DragonField extends Field {
     this.zoom += (want - this.zoom) * (1 - Math.exp(-dt * 3));
     this.frame();
     // From the hop into the gate on, so that the way beyond it is there when the hero lands.
-    const through = out && run.pos.z > 5.9;
+    const through = out && run.pos.z > GATE;
     this.veil += ((through ? 0 : 1) - this.veil) * (1 - Math.exp(-dt * 9));
     this.castle.fade(this.veil > 0.985 ? 1 : this.veil);
     this.castle.update(dt, run.part, through);
