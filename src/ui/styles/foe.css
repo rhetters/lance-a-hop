@@ -103,79 +103,44 @@
   to { transform: translateX(calc(237.13 * var(--p))); }
 }
 
-/* The tongues that lick ahead of it, and a white-hot front. */
-.foe-flame em,
-.foe-flame em::before,
-.foe-flame em::after {
+/* Sparks that fly on ahead of it, each on a way of its own. */
+.foe-flame em {
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(300 * var(--p));
+  width: 0;
   height: 100%;
+  transform: translateX(calc(var(--at) - 2px));
 }
 
-.foe-flame em {
-  transform: translateX(calc(var(--at) - 3 * var(--p)));
-}
-
-.foe-flame em::before,
-.foe-flame em::after {
-  content: '';
-  background: url('../../assets/art/dragon-lick.webp') 0 0 / 100% 100% no-repeat;
-  transform-origin: 0 50%;
-  animation: foe-lick 0.46s ease-in-out infinite alternate;
-}
-
-.foe-flame em::after {
-  scale: 1 -1;
-  animation-duration: 0.31s;
-  animation-delay: -0.2s;
-}
-
-@keyframes foe-lick {
-  0% { transform: scale(0.45, 0.8); opacity: 0.55; }
-  45% { transform: scale(0.95, 1.15) skewY(3deg); opacity: 1; }
-  100% { transform: scale(0.7, 1) skewY(-3deg); opacity: 0.8; }
-}
-
-/* Sparks that fly on ahead. */
 .foe-flame s {
   position: absolute;
-  top: 0;
+  top: var(--y);
   left: 0;
-  width: calc(70 * var(--p));
-  height: 100%;
-  transform: translateX(calc(var(--at) - 20 * var(--p)));
-}
-
-.foe-flame s::before,
-.foe-flame s::after {
-  content: '';
-  position: absolute;
-  top: 45%;
-  left: 0;
-  width: 2px;
-  height: 2px;
+  width: var(--w);
+  height: var(--w);
   border-radius: 50%;
-  background: #ffd84a;
-  box-shadow: 0 0 3px 1px #ff7a1c, 9px -3px 0 -0.3px #ffb43a, 17px 2px 0 -0.2px #ff8a2a;
-  animation: foe-spark 0.8s linear infinite;
+  background: #ffe27a;
+  box-shadow: 0 0 3px 1px rgba(255, 110, 20, 0.85);
+  opacity: 0;
+  animation: foe-spark var(--t) linear var(--late) infinite;
 }
 
-.foe-flame s::after {
-  top: 62%;
-  animation-duration: 1.13s;
-  animation-delay: -0.5s;
-}
+.foe-flame s:nth-child(1) { --y: 20%; --w: 2px; --t: 0.9s; --late: 0s; --far: 44px; --sway: 4px; }
+.foe-flame s:nth-child(2) { --y: 62%; --w: 1.5px; --t: 0.7s; --late: -0.25s; --far: 30px; --sway: -4px; }
+.foe-flame s:nth-child(3) { --y: 42%; --w: 2px; --t: 1.15s; --late: -0.6s; --far: 60px; --sway: -3px; }
+.foe-flame s:nth-child(4) { --y: 74%; --w: 1.5px; --t: 1s; --late: -0.45s; --far: 50px; --sway: -5px; }
+.foe-flame s:nth-child(5) { --y: 30%; --w: 1.5px; --t: 0.62s; --late: -0.1s; --far: 24px; --sway: 3px; }
+.foe-flame s:nth-child(6) { --y: 52%; --w: 1.5px; --t: 1.3s; --late: -0.9s; --far: 72px; --sway: 3px; }
 
 @keyframes foe-spark {
-  0% { transform: translate(0, 0); opacity: 0; }
-  15% { opacity: 1; }
-  50% { transform: translate(22px, -3px); }
-  100% { transform: translate(48px, 1px) scale(0.5); opacity: 0; }
+  0% { transform: none; opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate(calc(var(--far) * 0.6), var(--sway)); opacity: 0.9; }
+  100% { transform: translate(var(--far), 0) scale(0.4); opacity: 0; }
 }
 
-.foe:not(.is-drawing) .foe-flame :is(i, em, s) {
+.foe:not(.is-drawing) .foe-flame :is(i, em) {
   visibility: hidden;
 }
 
@@ -239,8 +204,9 @@
   height: 1px;
 }
 
-.calm .foe-flame :is(i, em, s)::before,
-.calm .foe-flame :is(i, em, s)::after {
+.calm .foe-flame s,
+.calm .foe-flame i::before,
+.calm .foe-flame i::after {
   animation: none;
 }
 

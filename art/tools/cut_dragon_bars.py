@@ -60,11 +60,6 @@ def dragon_bars(save):
     save(seamless(Image.fromarray(red.round().astype('uint8')), 60), 'dragon-red', 86)
     save(seamless(img.crop((775, 306, 1180, 354)), 60), 'dragon-wood', 80)
     save(seamless(img.crop((640, 426, 892, 472)), 50), 'dragon-fire', 88)
-    # The flames that lick ahead of it, light alone, so that they can be laid over the wood.
-    lick = np.asarray(img.crop((899, 425, 1165, 473))).astype(float)
-    far = np.linspace(0, 1, lick.shape[1])[None, :]
-    glow = np.clip((lick[..., 0] - 88) / 110, 0, 1) * np.clip(far * 40, 0, 1)
-    save(Image.fromarray(np.dstack([np.clip(lick * 1.08, 0, 255), 255 * glow]).round().astype('uint8')), 'dragon-lick', 86)
 
     # The three fires, as large as their sockets.
     yy, xx = np.mgrid[0:84, 0:84] - 41.5
