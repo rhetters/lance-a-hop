@@ -188,8 +188,8 @@ export const SCENE = {
   hazardY: -1.35,
 };
 
-// Royal Arches: a straight-through arch on an ordinary platform. Landing under it pays Prestige.
-// Arches are chosen from their own random stream so layout never shifts.
+// Trumpeters: one stands by an ordinary platform where the road runs straight. Landing there pays Prestige.
+// They are chosen from their own random stream so layout never shifts.
 export const ROYAL = {
   every: [9, 14],
   minIndex: 5,

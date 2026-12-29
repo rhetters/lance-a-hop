@@ -5,7 +5,7 @@ import { HEROES, gatherFrom, pickupKind } from '../data/heroes.js';
 import { worldOf } from '../sim/generation.js';
 import { Knight } from './knight.js';
 import { Effects } from './effects.js';
-import { RoyalArch, buildPickup } from './props.js';
+import { buildPickup } from './props.js';
 import { overHole } from '../sim/hole.js';
 import { isDown } from '../sim/simulation.js';
 import { Painted, paintedGate, paintedPlatform } from './painted.js';
@@ -19,7 +19,6 @@ import { Twisting } from './twisting.js';
 
 const POOL = GEN.ahead + GEN.behind + 3;
 const PICKUP_POOL = 5;
-const ARCH_POOL = 3;
 // The one stage without daylight.
 const DARK = STAGES.findIndex((s) => s.dark);
 const SHADOW_DIR = new THREE.Vector3(0.7, 0, 1.3).normalize();
@@ -124,12 +123,11 @@ export class GameRenderer {
       this.scene.add(mesh);
       this.pickups.push({ mesh, index: -1 });
     }
-    this.arches = Array.from({ length: ARCH_POOL }, () => new RoyalArch(this.scene));
     this.collected = new Set();
-    this.celebrated = new Set();
 
     this.twisting = new Twisting();
-    this.painted = new Painted(this.scene, this.camOffset, this.renderer);
+    this.painted = new Painted(this.scene, this.camOffset, this.renderer, blobTex);
+    this.trumpeters = this.painted.trumpeters;
     this.gather = gatherFrom([]);
     this.chasm = new Chasm(this.scene, this.camOffset.clone().normalize());
     this.gloom = new Gloom(this.scene);
@@ -264,8 +262,7 @@ export class GameRenderer {
     this.painted.sync(sim, lo, Math.min(QUEST.last, hi + 3));
     this.chasm.sync(sim, lo, hi, now);
     this.syncPickups(sim, lo, hi, now);
-    this.syncArches(sim, lo, hi);
-    this.painted.wash(sim, lo, hi, this.posts(), now);
+    this.painted.wash(sim, lo, hi, now);
   }
 
   syncPickups(sim, lo, hi, now) {
@@ -295,24 +292,6 @@ export class GameRenderer {
       s.mesh.rotation.set(0, (this.reduceMotion ? 0 : now * 0.8) + i, 0);
       const u = slot ? slot.reveal : 1;
       s.mesh.scale.setScalar(PICKUP.scale * (u >= 1 ? 1 : Math.max(0.01, easeOutBack(u))));
-    }
-  }
-
-  syncArches(sim, lo, hi) {
-    for (const a of this.arches) {
-      if (a.index >= 0 && (a.index < lo || a.index > hi || a.seed !== sim.seed)) a.hide();
-    }
-    for (let i = lo; i <= hi; i++) {
-      const p = sim.gen.get(i);
-      if (!p.royal) continue;
-      let a = this.arches.find((q) => q.index === i);
-      if (!a) {
-        a = this.arches.find((q) => q.index < 0);
-        if (!a) break;
-        a.reset(i, this.celebrated.has(i));
-        a.seed = sim.seed;
-      }
-      a.place(p, sim.gen.get(i + 1).axis, this.topY(i), isOpen(p) || !!this.byIndex.get(i)?.deep);
     }
   }
 
@@ -376,8 +355,7 @@ export class GameRenderer {
         this.holdCamera = false;
         this.snap = true;
         this.collected.clear();
-        this.celebrated.clear();
-        for (const a of this.arches) a.hide();
+        this.trumpeters.reset();
         this.knight.onReset();
         this.snapCamera(sim);
         break;
@@ -434,12 +412,9 @@ export class GameRenderer {
       case 'pickup':
         this.collected.add(e.index);
         break;
-      case 'arch': {
-        this.celebrated.add(e.index);
-        const a = this.arches.find((q) => q.index === e.index);
-        if (a) a.celebrate();
+      case 'arch':
+        this.trumpeters.blow(e.index);
         break;
-      }
       case 'fall':
         this.holdCamera = true;
         break;
@@ -462,19 +437,7 @@ export class GameRenderer {
   }
 
   solids() {
-    return this.painted.solids().concat(this.posts());
-  }
-
-  posts() {
-    const list = [];
-    for (const arch of this.arches) {
-      if (arch.index < 0) continue;
-      for (const post of arch.posts) {
-        const at = post.getWorldPosition(this._v);
-        list.push({ x: at.x, z: at.z, r: 0.26 });
-      }
-    }
-    return list;
+    return this.painted.solids();
   }
 
   // What the hero came down on: water, or whatever the ground is made of at that spot.
@@ -522,11 +485,10 @@ export class GameRenderer {
     return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h };
   }
 
-  archTopScreen(index) {
-    const a = this.arches.find((q) => q.index === index);
-    if (!a) return null;
-    const p = a.topWorld(this._p.set(0, 0, 0));
-    return this.project(p.x, p.y, p.z);
+  // Where the trumpet by a platform ends.
+  hornScreen(index) {
+    const at = this.trumpeters.bellAt(index, this._p);
+    return at && this.project(at.x, at.y, at.z);
   }
 
   // The score's ink. Where there is no daylight it depends on what lies behind the score itself.
@@ -572,7 +534,7 @@ export class GameRenderer {
     // A dark shape fades below a hero on the way to the river bed.
     const under = sim.fall?.wet ? sim.fall.t - sim.fall.thud : -1;
     this.knight.setRally(sim.score.rallyLeft > 0 ? 1 : 0, dt);
-    for (const a of this.arches) a.update(dt, now);
+    this.trumpeters.update(sim.cur, dt, now, this.reduceMotion);
 
     let groundY = SCENE.hazardY;
     for (let i = Math.max(sim.gen.base, sim.cur - 1); i <= Math.min(QUEST.last, sim.cur + 3); i++) {

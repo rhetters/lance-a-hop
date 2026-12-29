@@ -37,9 +37,11 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
   slowly until platform 160, then hold.
 - The first three are wide and close. Now and then comes a breather (wide, near) or a long span (far, wide).
 - Every gap can be reached. A test walks 10,000 platforms to prove it.
-- Bundles, arches and looks draw from their own random streams, so adding one never moves a platform.
-- **Royal Arches** stand every 9 to 14 platforms where the way in and out is straight. Landing under one
-  unrolls two banners and pays prestige, more for a perfect landing.
+- Bundles, trumpeters and looks draw from their own random streams, so adding one never moves a platform.
+- **Trumpeters** stand beside a platform every 9 to 14 platforms, where the way in and out is straight. Landing there makes them play
+  and pays prestige, more for a perfect landing. Each stage has its own (`src/render/trumpeters.js`): a peasant, a man in a boat, a gnome and so on. They stand on
+  the ground of their stage, never over a hole and never in front of a platform. The one in the Marsh starts waist deep and sinks: slowly while the
+  hero comes, and out of sight once he has played. With calm motion they stand still.
 - **Bundles** of wood or stone lie on about a third of platforms, once the works that gather them stand.
 
 ## Score
@@ -62,7 +64,7 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 - Any other miss: flat on the face. Both are a hard whack with stars about the head and a small shake.
 - In the River and the Ramparts' moat: a splash, under, and a few last bubbles.
 - Over the hole in the Cinder Keep and in the Heavens: down out of sight without a pause, and a far thud.
-- Nobody comes to rest inside a platform, an arch or scenery.
+- Nobody comes to rest inside a platform, a trumpeter or scenery.
 
 ## Levels
 
@@ -261,8 +263,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - The **Market** has no page. Once it stands, a work the player could pay for with gold in place of the missing
   wood and stone shows Buy materials (Trade puzzled a tester). That buys just what is missing, and the same button then builds. Prestige is
   never sold.
-- Nine **heroes** differ in looks only. Each needs a building, then costs prestige, the flags of the
-  Royal Arches. Gold recruits nobody. The first arch is mostly by platform 8, so the first friend comes soon.
+- Nine **heroes** differ in looks only. Each needs a building, then costs prestige, the flags won
+  from the trumpeters. Gold recruits nobody. The first trumpeter is mostly by platform 8, so the first friend comes soon.
   Those not yet recruited are black silhouettes.
 - The Round Table Hall waits until everyone but King Arthur is recruited, and with them their homes, so he always comes last.
 - The Holy Grail Beacon costs nothing and waits for the Grail. It lights the Grail over the great hall.
@@ -291,7 +293,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   in the center for double score and XP (a red ring marks it), then three centers in a row for a streak (`TUTORIAL`). Whoever falls, or misses the center once that is asked for,
   is back at once where the step began, and told whether it was too short or too far. Trumpets sound for
   everything done right. Three cards then say what it is all for: gold and the kingdom, a bigger party and free
-  continues, the Grail and the arches. The last one's Begin starts the first quest. Skip is there all the way.
+  continues, the Grail and the trumpeters. The last one's Begin starts the first quest. Skip is there all the way.
   It counts a score, not gold, and nothing of it is kept or sent. Players from before it never meet it; Settings has it for anyone.
   The coach is left to the map, which explains him where he is of use.
 - A quest itself teaches only what is new on it: what its platforms do, and the first time a finger slides, once ever, that there is no need.
@@ -351,7 +353,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - Coins are recordings of real ones, heavy and old. A plain landing is always the same coin; perfect landings in
   a row add coins until they rattle. Buying is a handful of gold set down.
 - Other effects are made in code: lute-like plucks, drum thumps, wood and stone knocks, in the key of the song.
-  Trumpets are kept for arches, setting out, the Grail, and perfect landings where no gold is won: How to Play, the Daily and
+  Trumpets are kept for the trumpeters, setting out, the Grail, and perfect landings where no gold is won: How to Play, the Daily and
   every race among friends. Where gold is won, also on a quest among friends, coins sound.
 - Songs are the owner's. They cross over between stages, and the built-in music plays wherever one is missing.
 - No sound on every little thing, and no "turn on sound" message.

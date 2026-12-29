@@ -9,7 +9,7 @@ import { freshSeed } from './sim/rng.js';
 import { createRoads } from './roads.js';
 import { courseOf, turnOf } from './sim/course.js';
 import { RULES, retell } from './sim/replay.js';
-import { worldOf } from './sim/generation.js';
+import { createGenerator, worldOf } from './sim/generation.js';
 import { coachOff, coachStops, dailyOpen, farthestStage, freeContinues, newDaily, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, tradePlaces, upgradeTier } from './sim/progress.js';
 import { growth, learn } from './sim/levels.js';
 import { newKingdom } from './sim/kingdom.js';
@@ -39,6 +39,14 @@ const params = new URLSearchParams(location.search);
 const DEBUG = import.meta.env.DEV && params.has('debug');
 // A stage is begun a little way in, unless none was asked for.
 const debugStart = DEBUG && ['world', 'gate', 'last'].some((k) => params.has(k)) ? Math.max(0, Math.min(9, parseInt(params.get('world') || '1', 10) - 1)) * 40 + (params.has('gate') ? 0 : params.has('last') ? 36 : 6) : 0;
+// With `trumpet`, a hop before the first trumpeter of the stage.
+function debugFrom(seed) {
+  if (!DEBUG || !params.has('trumpet')) return debugStart;
+  const gen = createGenerator(seed);
+  let n = Math.floor(debugStart / 40) * 40;
+  while (!gen.get(n).royal) n += 1;
+  return n - 1;
+}
 const debugSeed = DEBUG && params.has('seed') ? parseInt(params.get('seed'), 10) >>> 0 : 0;
 
 const store = load();
@@ -71,7 +79,8 @@ if (pretendKingdom) {
 }
 const canvas = document.getElementById('stage');
 const app = document.getElementById('app');
-const sim = createSimulation(debugSeed || freshSeed(), debugStart);
+const firstSeed = debugSeed || freshSeed();
+const sim = createSimulation(firstSeed, debugFrom(firstSeed));
 const view = new GameRenderer(canvas);
 const audio = new Audio();
 audio.setLevels(store);
@@ -547,18 +556,21 @@ const ui = createUI({
     await sendRides();
     return readBoard(span, store.boardKey || undefined, friends);
   },
-  onNames: askNames,
-  // Gives what went wrong, if anything. The key stays the same until it is done, as an answer may have been lost.
+  onNames: () => askNames(store.boardKey || undefined),
+  // Takes the first name, or another one: whoever has a key keeps it, and with it all they have on the board. Gives the name
+  // they have now, if the server said, and what went wrong, if anything. A new key stays the same until it is done, as an answer may
+  // have been lost.
   async onTakeName(name) {
     claiming ||= newKey();
-    const { error, why } = await claimName(claiming, name, store.party[0]);
-    if (error) return why === 'taken' ? 'taken' : 'away';
-    store.boardKey = claiming;
-    claiming = '';
-    store.boardName = name;
-    save(store);
-    await sendRides();
-    return '';
+    const { error, why, wait, name: has } = await claimName(store.boardKey || claiming, name, store.party[0]);
+    if (has) {
+      store.boardKey ||= claiming;
+      claiming = '';
+      store.boardName = has;
+      save(store);
+      await sendRides();
+    }
+    return { name: has, wait, wrong: error && (['taken', 'wait'].includes(why) ? why : 'away') };
   },
   async onDropName() {
     await kingdom.send();
@@ -879,7 +891,7 @@ function newRun(start = 0) {
   // A road that nobody has set foot on yet is still good.
   const road = ticket ? { ticket, seed: ticket.seed } : roads.next();
   ticket = road.ticket;
-  sim.reset(road.seed, start || (DEBUG ? debugStart : 0));
+  sim.reset(road.seed, start || (DEBUG ? debugFrom(road.seed) : 0));
   paid = false;
   learnedBefore = { ...store.xp };
   drainEvents();
@@ -1125,7 +1137,7 @@ function handle(e) {
       save(store);
       audio.fanfare();
       const p = sim.gen.get(e.index);
-      ui.fly('prestige', view.archTopScreen(e.index) || view.project(p.x, 2.4, p.z), e.amount);
+      ui.fly('prestige', view.hornScreen(e.index) || view.project(p.x, 1.4, p.z), e.amount);
       break;
     }
     case 'reset':

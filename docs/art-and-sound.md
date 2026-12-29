@@ -9,7 +9,7 @@ The tools need Python 3 with Pillow and numpy. Run them from the root of the rep
 
 | Made by | What |
 |---|---|
-| `python art/tools/prepare_art.py` | Everything cut or painted for `src/assets/art`. Add names to do only part: `menu signs heroes frame buildings woodworks market village results world map signs post dragon river stages` |
+| `python art/tools/prepare_art.py` | Everything cut or painted for `src/assets/art`. Add names to do only part: `menu signs heroes frame buildings woodworks market village results world map signs post dragon trumpeters river stages` |
 | `python art/tools/make_coins.py` | The gold coin and the bag |
 | `python art/tools/make_dragon.py` | The dragon of Slay a Dragon, sculpted and painted in code, and its face for the list |
 | `python art/tools/make_icons.py` | App icons in `public/icons` |
@@ -23,6 +23,9 @@ The tools need Python 3 with Pillow and numpy. Run them from the root of the rep
   letter for its stage, listed in `src/render/stages.js` (`d-` Village, `w-` River, `f-` Fields and so on).
 - Running a script on another computer can change a few files by a hair, because Pillow versions differ. Commit
   only the pictures you meant to change.
+
+- `horn-` are the trumpeters beside the road, cut from the owner's sheet `art/paintings/trumpeters.jpg` (made with Gemini) by `cut_trumpeters.py`.
+  The sheet has none for the Ramparts: the one of the Village stands in, in blue on a piece of wall. The notes are drawn by the game.
 
 ## Heroes
 

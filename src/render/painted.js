@@ -7,6 +7,7 @@ import { isHoled } from '../sim/hole.js';
 import { WORLDS } from '../data/worlds.js';
 import { art } from '../assets/art.js';
 import { Ground, across, onward } from './ground.js';
+import { TRUMPETERS, Trumpeters } from './trumpeters.js';
 import { AFLOAT, BOTTOM, GATE, STAGES, kindOf, placeOf } from './stages.js';
 
 // Every stage as it is painted: ground, platforms, gateways and standing scenery.
@@ -143,7 +144,7 @@ export function paintedGate(world) {
 }
 
 export class Painted {
-  constructor(scene, camOffset, renderer) {
+  constructor(scene, camOffset, renderer, shade) {
     upload = (tex) => renderer.initTexture(tex);
     this.ground = new Ground(scene, texture);
     this.looks = new Map();
@@ -172,6 +173,7 @@ export class Painted {
     this.banks = new Map();
     this.done = new Set();
     this.seed = -1;
+    this.trumpeters = new Trumpeters(scene, this, shade);
     this.prepare(0);
     this.prepare(1);
   }
@@ -184,7 +186,7 @@ export class Painted {
     this.ground.texture(stage.ground);
     for (const type of WORLDS[world].types) paintedPlatform(world, type);
     paintedGate(world);
-    for (const name of [...stage.main.map((m) => m.name), ...stage.small, ...(stage.banks || [])]) this.look(name);
+    for (const name of [...stage.main.map((m) => m.name), ...stage.small, ...(stage.banks || []), TRUMPETERS[world].name]) this.look(name);
   }
 
   look(name) {
@@ -232,8 +234,8 @@ export class Painted {
     return kind === 'water' || kind === 'moat' ? 'grass' : kind;
   }
 
-  // Foam round the platforms, and round anything else given as circles on the ground.
-  wash(sim, lo, hi, posts, now) {
+  // Foam round the platforms, and round whoever sits in a boat.
+  wash(sim, lo, hi, now) {
     let n = 0;
     const put = (x, z, r, i) => {
       if (n >= RINGS || this.ground.water(x, z) < r) return;
@@ -249,7 +251,7 @@ export class Painted {
       const p = sim.gen.get(i);
       put(p.x, p.z, p.r * p.sizeJitter, i);
     }
-    posts.forEach((p, i) => put(p.x, p.z, p.r, i + 0.5));
+    for (const t of this.trumpeters.out) if (t.foam) put(t.x, t.z, t.foam, t.index + 0.5);
     this.rings.count = n;
     this.rings.instanceMatrix.needsUpdate = true;
   }
@@ -276,7 +278,7 @@ export class Painted {
       const s = this.ground.borders[k] + this.ground.bank(at) + side * out;
       const x = (at + s) * Math.SQRT1_2;
       const z = (at - s) * Math.SQRT1_2;
-      if (near.some((p) => this.hides(p, x, z, w, w * 1.4))) continue;
+      if (near.some((p) => this.hides(p, x, z, w, w * 1.4)) || this.trumpeters.crowds(x, z, w, w * 1.2)) continue;
       const it = this.standee();
       it.name = name;
       it.w = w;
@@ -301,7 +303,8 @@ export class Painted {
 
   // The big pieces of scenery as circles on the ground. Flowers and pebbles do not count.
   solids() {
-    return this.standing().filter((s) => s.w > 0.5 && s.name !== 'd-tuft').map((s) => ({ x: s.mesh.position.x, z: s.mesh.position.z, r: s.w * 0.45 }));
+    return this.standing().filter((s) => s.w > 0.5 && s.name !== 'd-tuft').map((s) => ({ x: s.mesh.position.x, z: s.mesh.position.z, r: s.w * 0.45 }))
+      .concat(this.trumpeters.out.map(({ x, z }) => ({ x, z, r: 0.5 })));
   }
 
   sync(sim, lo, hi) {
@@ -317,6 +320,8 @@ export class Painted {
     this.prepare(world);
     this.prepare(world + 1);
     this.ground.show(sim.cur);
+    // They have their places first.
+    this.trumpeters.sync(sim, lo, Math.min(QUEST.last, hi + 6));
     if (!this.banks.has(this.ground.shown)) {
       // The last border is far behind by now.
       for (const s of [...this.banks.values()].flat()) this.scene.remove(s.mesh);
@@ -369,6 +374,7 @@ export class Painted {
         const room = isHoled(q) ? FALL.chasm + 0.5 + w * 0.5 : q.r + 0.5 + w * 0.7;
         if (Math.hypot(q.x - x, q.z - z) < room || this.hides(q, x, z, w, h)) clear = false;
       }
+      clear &&= !this.trumpeters.crowds(x, z, w, h);
       // Nor on top of what is there already, nor beside another the same.
       if (clear && w > 0.5) {
         clear = !this.pool.some((s) => {

@@ -15,7 +15,7 @@ export function worldOf(index) {
 
 export function createGenerator(seed) {
   const rng = mulberry32(seed);
-  // Arches and pickups draw from their own streams so the layout matches v1 for any seed.
+  // Trumpeters and pickups draw from their own streams so the layout matches v1 for any seed.
   const royalRng = mulberry32(hash2(seed, 0x6a09e667));
   const list = [];
   let base = 0;
@@ -48,7 +48,7 @@ export function createGenerator(seed) {
     return t;
   }
 
-  // A platform can hold an arch only once the next axis is known: the hop in and the hop
+  // A platform can have a trumpeter only once the next axis is known: the hop in and the hop
   // out must run the same way so the hero passes between the posts both times.
   function settleRoyal(p, nextAxis) {
     const local = p.index % WORLD.platformsPerWorld;
@@ -134,7 +134,7 @@ export function createGenerator(seed) {
   return {
     seed,
     get(n) {
-      // One extra platform is always made so an arch decision is final before anyone reads it.
+      // One extra platform is always made so the choice of a trumpeter is final before anyone reads it.
       while (base + list.length <= n + 1) list.push(make(base + list.length));
       if (n < base) throw new Error('platform ' + n + ' was released');
       return list[n - base];

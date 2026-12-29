@@ -23,7 +23,7 @@ const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
 const GIFT = { wait: 0.15, long: 3.2 };
 
 // All but those sounds is synthesised: plucked lute-like tones, hand-drum thumps, wood and stone knocks,
-// and trumpets for Royal Arches and setting out.
+// and trumpets for the trumpeters and setting out.
 
 // With the slider all the way up. The volume covers everything, the music included.
 const LOUDEST = { all: 0.9, music: 0.5 };
@@ -499,7 +499,7 @@ export class Audio {
     for (const step of [2, 4, 7]) this.pluck(this.scaleNote(step) * 2, t + 0.27, 0.1, 1);
   }
 
-  // Tucket for a Royal Arch: two trumpets in thirds, then a held fifth over a drum roll.
+  // Tucket of a trumpeter: two trumpets in thirds, then a held fifth over a drum roll.
   fanfare() {
     if (!this.ready) return;
     const t = this.ctx.currentTime + 0.04;
