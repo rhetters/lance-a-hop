@@ -67,8 +67,16 @@ await step('gift page', () => $('notice-body').innerText.replace(/\s+/g, ' '));
 await shot('gift');
 $('notice-back').click();
 await wait(1500);
+await step('roads from the server', () => JSON.parse(localStorage.getItem('lance-a-hop.v2')).roads.length);
 $('to-quest').click();
 await wait(2500);
+// A new player gets the lesson first.
+if ($('skip').checkVisibility()) {
+  $('skip').click();
+  await wait(4000);
+  $('to-quest').click();
+  await wait(2500);
+}
 await shot('map');
 $('map-back').click();
 await wait(9000);
