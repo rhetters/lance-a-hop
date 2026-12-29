@@ -355,6 +355,48 @@ test('only quests on roads of the server go on the board, and the others still c
   assert.equal((await ask('/ride', ride(KEYS[1], { run: { ...run.run, ticket: roads[0] } }), NOW + DAY)).score, run.score);
 });
 
+// A quest whose hops are off by what `off` gives, in seconds.
+function rideWith(seed, off, hops = 60) {
+  const sim = createSimulation(seed, 0);
+  sim.setParty(1);
+  sim.setFree(0);
+  for (let i = 0; i < hops && !['results', 'grail'].includes(sim.mode); i++) {
+    while (!['idle', 'results', 'grail'].includes(sim.mode)) {
+      sim.step();
+      sim.goOn();
+    }
+    if (sim.mode !== 'idle') break;
+    const next = sim.gen.get(sim.cur + 1);
+    sim.pressStart(-Math.max(0, chargeForDistance(Math.hypot(next.x - sim.pos.x, next.z - sim.pos.z)) * JUMP.chargeTime + off(i)));
+    sim.pressEnd();
+  }
+  while (!['idle', 'results', 'grail'].includes(sim.mode)) sim.step();
+  return { seed, start: 0, free: 0, holds: sim.holds, waits: sim.waits, crew: [[0, ['lance']]] };
+}
+
+test('play steadier than any hand stays off the board, and the steadiest hand does not', async () => {
+  const ask = server();
+  const sent = async (run) => {
+    await ask('/leave', { key: KEYS[0] });
+    return ask('/ride', ride(KEYS[0], { run }));
+  };
+  const { next } = mulberry32(5);
+  // As a hand is off: mostly by little, and now and then by more.
+  const hand = (spread) => () => spread * Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next());
+  const programs = { exact: () => 0, 'always a little long': () => 0.02, 'nearly exact': () => (next() - 0.5) * 0.008, 'with a wild one now and then': (i) => (i % 5 ? 0 : 0.06) };
+  for (const [what, off] of Object.entries(programs)) assert.equal((await sent(rideWith(3, off))).kept, true, what);
+  assert.equal((await ask.db.prepare('SELECT best FROM riders WHERE hero = ?').bind('lance').first()).best, 0);
+  let least = Infinity;
+  for (let seed = 1; seed <= 300; seed++) {
+    const { steady } = replayQuest(rideWith(seed, hand(0.02), 41));
+    if (steady !== null) least = Math.min(least, steady);
+  }
+  assert.ok(least > 6 && least < 14, `a hand twice as steady as the best came down to ${least}`);
+  assert.ok((await sent(rideWith(3, hand(0.02)))).score > 0);
+  assert.ok((await ask.db.prepare('SELECT steady FROM riders WHERE hero = ?').bind('lance').first()).steady > 6);
+  assert.ok((await sent(rideWith(3, () => 0, 30))).score > 0, 'too short to say');
+});
+
 test('a line forgets its oldest rides, and never grows', async () => {
   const ask = server();
   for (let seed = 1; seed <= 45; seed++) assert.equal((await ask('/ride', ride(KEYS[0], play(seed, 1, 0, 3)))).status, 200);

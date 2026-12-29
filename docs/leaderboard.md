@@ -27,8 +27,12 @@ was handed out and the server's signature (`server/roads.js`), and nothing of it
 for it since and the road is no older than 30 days (`ROADS`). So nobody can pick an easy road, make one up, or send in a second what takes minutes. A quest on a
 road of the phone's own, when it has run out of others, counts for levels and achievements only.
 
-**What this does not stop:** a program that plays the game very well by itself and takes its time. Its rides are real ones. Next would be to ask Apple and Google whether
-a ride comes from the real app, and to hold back top scores with landings no hand can make. Endless needs both most of all.
+**Play that no hand could do stays off the board.** From a quest of 40 landings on, the server works out how evenly the hops were held (`steady` in `src/sim/replay.js`):
+half of them were within so many thousandths of a second. The very best hands may get to about 13, and below 5 (`HAND` in `server/board.js`) it is a program. The quest then counts for
+levels only, and nothing is said. The number of each player's best quest is kept in `riders.steady`, to look at when a score seems too good, and to set the limit by.
+
+**What this does not stop:** a program made to be as unsteady as a hand. It then lands no better than a very good player, but it never tires. Next would be to ask Apple and
+Google whether a ride comes from the real app, which needs the store accounts. Endless needs that most of all. The Daily is not looked at for steadiness.
 
 **Where a player stands** (`server/ranks.js`): the first 200 have a number, and all others are told their share, as in the top 12%. Counting everyone ahead would read the
 whole board for every ride. Twice a day a timer reads the boards through once and notes which score is how far down (`spreads`), and clears old Dailies, codes and races.

@@ -31,6 +31,9 @@ const MOST_FRIENDS = 100;
 const RACE_OPEN = 3 * HOUR;
 // A line remembers this many of its last rides. The phone never holds more that wait to be sent.
 const RECENT = 40;
+// A quest steadier than this was not ridden by a hand (`steady` in replay.js), so it stays off the board. The best player there was when this
+// was set lands a perfect hop, which allows 44 each way, about half of the time.
+const HAND = 5;
 // How many names a player gets to choose from at a time.
 const OFFERED = 12;
 
@@ -106,10 +109,10 @@ async function lineOf(db, id, name, hero, now) {
 const shown = ({ id, name, tally, party, ...row }) => ({ ...row, party: JSON.parse(party), name: JSON.parse(name), record: recordOfTally(JSON.parse(tally)) });
 
 // A quest from the first platform goes on the boards of the week and of all time.
-async function rankQuest(db, id, { score, hops, riders }, before, now) {
+async function rankQuest(db, id, { score, hops, riders, steady }, before, now) {
   const week = weekOf(now);
   const beats = { all: score > before.best, week: score > 0 && (before.week !== week || score > before.week_best) };
-  if (beats.all) await db.prepare('UPDATE riders SET best = ?, hops = ?, party = ?, hero = ? WHERE id = ?').bind(score, hops, JSON.stringify(riders), riders[0], id).run();
+  if (beats.all) await db.prepare('UPDATE riders SET best = ?, hops = ?, party = ?, hero = ?, steady = ? WHERE id = ?').bind(score, hops, JSON.stringify(riders), riders[0], steady, id).run();
   if (beats.week) await db.prepare('UPDATE riders SET week = ?, week_best = ?, week_hops = ?, week_party = ? WHERE id = ?').bind(week, score, hops, JSON.stringify(riders), id).run();
   return { beats, place: beats.week ? await placeOf(db, id, 'week', now) : null };
 }
@@ -171,7 +174,7 @@ const ROUTES = {
     const told = rules === RULES && !!ride && Object.hasOwn(KINDS, kind) && KINDS[kind](ride, now);
     if (!told) return refuse('run');
     // On a road of the phone's own a quest counts for levels and achievements, but not on the board.
-    const ranked = kind === 'daily' || (kind === 'quest' && !told.start && (await isOurRoad(db, ride, told.seconds, now)));
+    const ranked = kind === 'daily' || (kind === 'quest' && !told.start && (told.steady === null || told.steady >= HAND) && (await isOurRoad(db, ride, told.seconds, now)));
     const before = await lineOf(db, id, name, told.riders[0], now);
     if (!before) return refuse('taken');
     const ridden = before.ridden + told.seconds;

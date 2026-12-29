@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS riders (
   week_hops INTEGER NOT NULL DEFAULT 0,
   -- Who rode in the best quest and in the week's best, as a list.
   party TEXT,
+  -- How steady the hand was in the best quest (`steady` in src/sim/replay.js), to look at when a score seems too good.
+  steady REAL,
   week_party TEXT,
   -- What the server has counted out of every ride it told again (`emptyTally` in src/sim/record.js).
   tally TEXT NOT NULL,

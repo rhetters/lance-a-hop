@@ -1,9 +1,10 @@
-import { TICK } from '../data/config.js';
+import { JUMP, TICK } from '../data/config.js';
 import { GROWTH } from '../data/heroes.js';
 import { createBrigade } from './bucket-brigade.js';
 import { createCourse } from './course.js';
 import { createDragon } from './dragon.js';
 import { createJoust } from './joust.js';
+import { chargeForDistance } from './jump.js';
 import { createVillageRun } from './save-village.js';
 import { createSimulation } from './simulation.js';
 
@@ -41,6 +42,16 @@ export function retell(sim, { party, free, holds, waits }, each = null) {
 
 const lesson = (kind) => (kind === 'perfect' ? GROWTH.perfect : GROWTH.landing);
 
+const middle = (list) => list.slice().sort((a, b) => a - b)[list.length >> 1];
+// How far a hand was from holding every hop the same share too long or too short, in thousandths of a second: half of the
+// hops were closer than this. A few wild ones do not change it. Null for too few hops to say.
+const STEADY_HOPS = 40;
+function steadiness(offs) {
+  if (offs.length < STEADY_HOPS) return null;
+  const usual = middle(offs);
+  return Math.round(middle(offs.map((off) => Math.abs(off - usual))) * 10_000) / 10;
+}
+
 // Each of these tells one kind of ride again from what the player did, so that nothing is ever taken on trust. They give
 // null for one that cannot have been, or what came of it, in the words of `addTo` in record.js. `seconds` is the least
 // time it can have taken.
@@ -51,11 +62,15 @@ export function replayQuest({ seed, start, free, holds, waits, crew }) {
   const got = { runs: 1, clean: 0, perfects: 0, flags: 0, grails: 0, cleanGrails: 0, loneGrails: 0, xp: {} };
   let now = 0;
   const party = crew[0][1].length;
+  const offs = [];
   const told = retell(sim, { party, free, holds, waits }, (i) => {
     while (now + 1 < crew.length && crew[now + 1][0] <= i) now += 1;
     if (!start && !sim.rider && !sim.continued) got.clean = sim.reached;
     sim.drain((e) => {
       if (e.type === 'land' && e.points > 0) {
+        const { sx, sz } = sim.hop;
+        const { x, z } = sim.gen.get(sim.cur);
+        offs.push(holds[i] - chargeForDistance(Math.hypot(x - sx, z - sz)) * JUMP.chargeTime);
         const id = crew[now][1][sim.rider];
         got.xp[id] = (got.xp[id] || 0) + lesson(e.kind);
         if (e.kind === 'perfect') got.perfects += 1;
@@ -72,7 +87,7 @@ export function replayQuest({ seed, start, free, holds, waits, crew }) {
   // Two ride from the Village on, three from the Town, and only a Kingdom gives a free continue.
   const tier = free ? 4 : party - 1;
   const seconds = holds.reduce((sum, h, i) => sum + Math.max(0, h) + 0.4 + waits[i] * TICK, 0);
-  return { ...got, tier, score: sim.score.total, hops: sim.reached, farthest: sim.reached, streak: sim.score.topStreak, gold: sim.score.total, seconds };
+  return { ...got, tier, score: sim.score.total, hops: sim.reached, farthest: sim.reached, streak: sim.score.topStreak, gold: sim.score.total, seconds, steady: steadiness(offs) };
 }
 
 // A Daily: every hop as the ticks on which it was begun and made, and how long it was held.
