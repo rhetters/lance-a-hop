@@ -14,7 +14,7 @@ concurrency:
 
 env:
   # Apple's number for the owner's account. Not a secret: every app shows it.
-  TEAM: ''
+  TEAM: H23FM98YH6
 
 jobs:
   # Runs what comes from npm, and has no key.

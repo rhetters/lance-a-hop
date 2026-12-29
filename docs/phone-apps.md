@@ -11,8 +11,8 @@ game is being built, and closes once the apps are out. The owner said to start o
    Not yet tried with a real store: that needs the developer accounts. In each store make three one-time products that can be bought
    again, called `gift_crust` ($1), `gift_pie` ($4) and `gift_feast` ($8). Until all three are there, the page says that the store cannot be reached.
 3. **The store apps**, by wrapping this same game with Capacitor. The Android app runs on a virtual phone. Still to do for it: the gifts tried for real, the page
-   behind friends' links, a signing key, and a try on a real phone. The owner wants the iPhone app out first (2026-12-26); it runs on a virtual iPhone. His Apple account was paid for on 2026-12-28 and
-   waits for Apple. Still to do: signing, TestFlight, the gifts and the links tried for real.
+   behind friends' links, a signing key, and a try on a real phone. The owner wants the iPhone app out first (2026-12-26); it runs on a virtual iPhone. He has been in Apple's
+   Developer Program, as an individual, since 2026-12-29. Still to do: signing, TestFlight, the gifts and the links tried for real.
 4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.
 
 ## The Android app
@@ -42,18 +42,18 @@ second: it shows whether things work, not how they feel. Its pictures come late,
 
 ### Sending it to TestFlight
 
-Prepared on 2026-12-28 and never run: it waits for the Apple account. `.github/workflows/testflight.yml` packs the app in one job, and signs and sends it in another.
+Never run yet: it waits for the key. `.github/workflows/testflight.yml` packs the app in one job, and signs and sends it in another.
 The repo is public, so:
 
 - It starts only when somebody who may write to the repo pushes to the branch `testflight`. A copy or a pull request of an outsider cannot start it.
 - The key is kept in GitHub's environment `testflight`, never in the repo, a log or a chat. It was made on 2026-12-28. It allows only the branch
   `testflight` and waits for an approval by `rhetters`, the owner's account. The secrets are still to be put in, by the owner.
 - What comes from npm runs in the first job, which has no key.
-- It needs `TEAM` in the workflow (not a secret), and in the environment the secrets `APPLE_KEY` (all the text of the `.p8` file), `APPLE_KEY_ID` and
+- It needs in the environment the secrets `APPLE_KEY` (all the text of the `.p8` file), `APPLE_KEY_ID` and
   `APPLE_ISSUER_ID`. The key is a team key with the role Admin, as others report that Apple signs for the store with no less.
 - On GitHub's free plan a private repo has no such environments. Settle that before the repo goes private.
 
-In Apple's account `com.lanceahop.game` must have Associated Domains switched on, for the links.
+In Apple's account `com.lanceahop.game` is registered, with Associated Domains switched on for the links.
 
 The app is for iPhones only; an iPad runs it in a frame. `PrivacyInfo.xcprivacy` must agree with `server/pages/privacy.html`.
 
@@ -74,7 +74,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Review (`review.js`) | Says that reviews open later | Opens the store's page for a review. For the iPhone, fill in `APPLE` there with the number App Store Connect gives the app |
 | Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Android the same. iPhones have taps of their own, which answer; to be felt on a real one |
 | Sharing a picture (`share.js`) | `navigator.share`, or a download | Done: Capacitor's share sheet |
-| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. The page is online (`server/pages/join.html`). **Still missing:** the signing key's fingerprint in `server/pages/.well-known/assetlinks.json`, and for the iPhone (whose app asks for the links in `App.entitlements`) an `apple-app-site-association` beside it, which needs Apple's team number, and a button to the App Store on the page |
+| Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. The page is online (`server/pages/join.html`). **Still missing:** the signing key's fingerprint in `server/pages/.well-known/assetlinks.json`, and for the iPhone (whose app asks for the links in `App.entitlements`) the `apple-app-site-association` beside it put online with the server, and a button to the App Store on the page |
 | Being told of a race | Only seen while the game is open | Later, if wanted: a push message. It needs the player's leave and a service that sends it |
 
 ## Already right
