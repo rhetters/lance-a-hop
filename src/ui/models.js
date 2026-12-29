@@ -63,7 +63,7 @@ export function sidesModel(store) {
   const wantsOf = (id, tier) => {
     const { town, first } = sideNeeds(store, id);
     if (town) return first ? `Play ${SIDE_QUESTS[first].name} first` : '';
-    return `Upgrade to a ${TIERS[tier].name}`;
+    return `Build a ${TIERS[tier].name} to unlock`;
   };
   const open = openSides(store);
   const fresh = freshSides(store);

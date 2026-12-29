@@ -177,7 +177,7 @@ played, be it for a moment, so two never open at once (`openSides`). They go by 
 by everybody. Simulated, the Village comes in the first to third quest for most, the Town around the third for a good player and the
 sixth to tenth for a middling one, and the City around the ninth and the twenty-seventh.
 
-A locked one shows in the list with what it asks for: first what the town lacks, then which one to play. When one opens a ribbon says so, over the
+A locked one shows in the list with what it asks for: first "Build a Town to unlock", then "Play Bucket Brigade first". When one opens a ribbon says so, over the
 town or on the way back to the menu, and a red count sits on the button until the list is looked at. One that has been played stays
 open, and so does any that was open in a save from before this order (`sidesPlayed`).
 
