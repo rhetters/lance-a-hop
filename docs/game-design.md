@@ -41,7 +41,7 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 - **Trumpeters** stand beside a platform every 9 to 14 platforms, where the way in and out is straight. Landing there makes them play
   and pays prestige, more for a perfect landing. Each stage has its own (`src/render/trumpeters.js`): a peasant, a man in a boat, a gnome and so on. They stand on
   the ground of their stage, never over a hole and never in front of a platform. The one in the Marsh starts waist deep and sinks: slowly while the
-  hero comes, and out of sight once he has played. They are as tall as the hero. Only the person moves: feet stay planted, and so do the boat, the wall, the rock, the
+  hero comes, and out of sight once he has played. They are a little taller than the hero. Only the person moves: feet stay planted, and so do the boat, the wall, the rock, the
   cart and the hay; only the one in the Heavens floats, cloud and all. Notes come out only when the hero lands, outward and up, and the flags drift
   out of the trumpet the way it points, then fly ever faster up to their counter. All but the gnome and the cherub are plainly grown men. With calm motion they stand still.
 - **Bundles** of wood or stone lie on about a third of platforms, once the works that gather them stand.
@@ -279,7 +279,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 - The game opens on the menu, laid out after the owner's picture (`art/paintings/menu-mock-2.jpg`): the painted valley with the
   party on the stumps, and the player's level under them. The notice board behind them on the left opens the
-  leaderboard. On the right hangs the gift for the maker, and under it Expand the Kingdom once that is open. The Grail, once found, shines above the rider in
+  leaderboard. On the right hangs Give a Gift, with Leave review and Leave feedback on its page, and under it Expand the Kingdom once that is open. The Grail, once found, shines above the rider in
   the middle. At the foot are People, Quest with Side Quests hanging under it from two chains, and the town, with the Hear ye signpost in the grass
   over it (`art/paintings/menu-mock-3.png`). All of it, words and red counts too,
   goes with the width of the screen (`--px`), so that it looks the same on every phone; a taller one has more sky and grass. Music

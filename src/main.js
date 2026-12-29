@@ -25,11 +25,12 @@ import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown,
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack, onBackButton, showPrivacy } from './platform/app.js';
-import { askNames, claimName, endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendRide, takeInvite } from './platform/board.js';
+import { askNames, claimName, endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendNote, sendRide, takeInvite } from './platform/board.js';
 import { buzz, canBuzz, setBuzz } from './platform/buzz.js';
 import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/share.js';
 import { questPicture } from './ui/quest-picture.js';
 import { deedsDone, recordOf } from './sim/record.js';
+import { openReview } from './platform/review.js';
 import { shop } from './platform/tips.js';
 import { LEVELS, keepNothing, load, loadRides, mend, newSave, save, saveNow, saveRides, resetProgress } from './platform/save.js';
 import { stepBack } from './ui/back.js';
@@ -790,6 +791,8 @@ const ui = createUI({
     for (const res of Object.keys(bought.goods)) ui.fly(res, from, bought.goods[res]);
     ui.renderVillage({ ...villageModel(store), beckon: id });
   },
+  onReview: openReview,
+  onNote: async (words) => !(await sendNote(words)).error,
   onGift(on) {
     audio.gift(on);
   },

@@ -2,6 +2,7 @@
 // It keeps no names, addresses or accounts: only a made-up name, the best scores and what it has counted itself.
 import { SIDE_QUESTS } from '../src/data/side-quests.js';
 import { QUEST, ROADS, WORLD } from '../src/data/config.js';
+import { NOTE_MOST } from '../src/data/notices.js';
 import { isName, pickName } from '../src/data/names.js';
 import { courseOf, seedOf, turnOf } from '../src/sim/course.js';
 import { addTo, emptyTally, recordOfTally } from '../src/sim/record.js';
@@ -36,6 +37,9 @@ const RECENT = 40;
 // A quest steadier than this was not ridden by a hand (`steady` in replay.js), so it stays off the board. The best player there was when this
 // was set lands a perfect hop, which allows 44 each way, about half of the time.
 const HAND = 5;
+// No more notes to the maker than this are taken in a day, so that nobody can fill the database.
+const NOTES = 200;
+const DAY = 24 * HOUR;
 // How many names a player gets to choose from at a time.
 const OFFERED = 12;
 
@@ -273,6 +277,18 @@ const ROUTES = {
     if (!line) return refuse('taken');
     const took = await takeGift(db, id, JSON.parse(line.tally), { mark, step, gift });
     return took ? reply({ took, kingdom: await kingdomFor(db, id) }) : refuse('step');
+  },
+
+  // A note to the maker. Who wrote it is not asked and not kept. One sent again, because no answer came, is kept once.
+  async '/note'({ words, home }, db, id, now) {
+    const said = typeof words === 'string' ? words.trim() : '';
+    if (!said || said.length > NOTE_MOST) return refuse('note');
+    const { results } = await db.prepare('SELECT at, words FROM notes ORDER BY one DESC LIMIT ?').bind(NOTES).all();
+    const today = results.filter(({ at }) => at > now - DAY);
+    if (today.some((note) => note.words === said)) return reply({ kept: true });
+    if (today.length === NOTES) return refuse('full');
+    await db.prepare('INSERT INTO notes (at, home, words) VALUES (?, ?, ?)').bind(now, ['ios', 'android'].includes(home) ? home : 'web', said).run();
+    return reply({ kept: true });
   },
 
   // Takes the player off for good. What they gave stays in the kingdom, but not whose it was.

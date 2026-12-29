@@ -5,6 +5,7 @@ import { RULES, replayQuest } from '../src/sim/replay.js';
 import { chargeForDistance } from '../src/sim/jump.js';
 import { mulberry32 } from '../src/sim/rng.js';
 import { JUMP, TICK } from '../src/data/config.js';
+import { NOTE_MOST } from '../src/data/notices.js';
 import { isName, nameOf, pickName, wordsFor } from '../src/data/names.js';
 import { handle, tidy } from '../server/board.js';
 import { RANKED, weekOf } from '../server/ranks.js';
@@ -477,4 +478,17 @@ test('no question reads through a whole board', async () => {
   await ask('/friends', { key: KEYS[0] });
   await ask('/leave', { key: KEYS[0] });
   assert.deepEqual(seen, []);
+});
+
+test('a note to the maker is kept once, without who wrote it, and only so many a day', async () => {
+  const ask = server();
+  for (const words of [undefined, 5, '', '  ', 'x'.repeat(NOTE_MOST + 1)]) assert.equal((await ask('/note', { words })).status, 400);
+  assert.equal((await ask('/note', { key: KEYS[0], words: ' More dragons, please ', home: 'ios' })).kept, true);
+  await ask('/note', { words: 'More dragons, please', home: 'ios' });
+  await ask('/note', { words: "'); DROP TABLE notes; --", home: 'elsewhere' });
+  const { results } = await ask.db.prepare('SELECT * FROM notes ORDER BY one').bind().all();
+  assert.deepEqual(results.map((r) => ({ ...r })), [{ one: 1, at: NOW, home: 'ios', words: 'More dragons, please' }, { one: 2, at: NOW, home: 'web', words: "'); DROP TABLE notes; --" }]);
+  for (let i = 2; i < 200; i++) await ask('/note', { words: `${i}` });
+  assert.equal((await ask('/note', { words: 'one more' })).status, 400);
+  assert.equal((await ask('/note', { words: 'one more' }, NOW + DAY + 1)).kept, true);
 });

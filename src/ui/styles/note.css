@@ -1,0 +1,69 @@
+/* The slip to write the maker a note on. It lies high up, clear of the keyboard. */
+.note {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding-top: calc(env(safe-area-inset-top) + 24 * var(--k));
+  background: rgba(30, 18, 6, 0.6);
+}
+
+.note-page {
+  width: calc(330 * var(--k));
+  padding: calc(16 * var(--k)) calc(20 * var(--k)) calc(12 * var(--k));
+  color: var(--umber);
+  text-align: center;
+  animation: unroll 260ms var(--settle);
+}
+
+.note h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: calc(27 * var(--k));
+}
+
+.note p {
+  margin: calc(6 * var(--k)) 0;
+  font-weight: 700;
+  font-size: calc(15.5 * var(--k));
+  line-height: 1.2;
+}
+
+/* Never under 16px, or an iPhone zooms in on it. */
+.note textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(140 * var(--k));
+  padding: 8px 10px;
+  border: 2px solid #b98a4a;
+  border-radius: 8px;
+  outline: none;
+  background: #fff6de;
+  color: var(--umber);
+  font-family: var(--text);
+  font-size: max(16px, calc(16 * var(--k)));
+  line-height: 1.3;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.note textarea:focus {
+  border-color: #a4602a;
+}
+
+.note small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 700;
+  font-size: calc(13 * var(--k));
+  text-align: right;
+}
+
+.note [hidden] {
+  display: none;
+}

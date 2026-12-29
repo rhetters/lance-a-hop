@@ -527,6 +527,22 @@
   padding: calc(6 * var(--k)) 0;
 }
 
+/* The player's own name and what to do with it stay in sight, and the list runs under them. */
+.board-foot.is-held {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(-12 * var(--k));
+  margin-inline: calc(-9 * var(--k));
+  margin-bottom: calc(-12 * var(--k));
+  padding: calc(4 * var(--k)) calc(9 * var(--k)) calc(8 * var(--k));
+  background: #f5e1b9;
+  box-shadow: 0 -5px 5px -3px rgba(80, 45, 15, 0.45);
+}
+
+.board-foot.is-held .spans {
+  margin-block: 0;
+}
+
 /* The name on one line and the place on the next, clear of both edges. */
 .scroll .ribbon.is-name {
   align-content: center;
@@ -555,7 +571,7 @@
 .board-foot .spans .leaf {
   flex: 0 1 auto;
   min-width: 0;
-  padding-inline: calc(15 * var(--k));
+  padding-inline: calc(22 * var(--k));
   font-size: calc(16 * var(--k));
   white-space: nowrap;
 }

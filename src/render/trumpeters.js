@@ -5,32 +5,32 @@ import { across, onward } from './ground.js';
 
 // Somebody with a trumpet stands by each platform that pays prestige, another in every stage. When the hero lands there they play a tucket.
 //
-// `w` and `h` are the size of the picture, which makes a grown man as tall as the hero. The rest is measured along the picture from its
+// `w` and `h` are the size of the picture, which makes a grown man a little taller than the hero. The rest is measured along the picture from its
 // upper left: `foot` is how far along the feet are, `bell` where the trumpet ends, and `base` how far down the ground is, if not at the foot of it.
 // Whatever is below `root`, or in one of the `still` boxes, never moves. `wide` and `tall` are the room they need, if more than the picture.
 // `shade` is the width of the shadow. `layers` are pictures behind or before the figure, each in a box of its own.
 // The one in the Mine is `lit` by his candle, or he could not be seen in the dark (gloom.js) before the hero is there.
 const MUD = [['horn-mud-back', false], ['horn-mud', true]].map(([name, front]) => ({ name, front, mud: true }));
 export const TRUMPETERS = [
-  { name: 'horn-village', w: 1.09, h: 1.09, foot: 0.3, root: 0.9, bell: [0.93, 0.15], note: '#E8963A', shade: 0.62 },
+  { name: 'horn-village', w: 1.29, h: 1.29, foot: 0.3, root: 0.9, bell: [0.93, 0.15], note: '#E8963A', shade: 0.73 },
   {
-    name: 'horn-river', w: 1.4, h: 1.12, foot: 0.5, base: 0.95, root: 0.62, bell: [0.87, 0.18], note: '#3F7FD0',
+    name: 'horn-river', w: 1.65, h: 1.32, foot: 0.5, base: 0.95, root: 0.62, bell: [0.87, 0.18], note: '#3F7FD0',
     layers: [
       { name: 'horn-ripples', front: true, laps: true, box: [-30 / 345, 215 / 277, 375 / 345, 305 / 277] },
       { name: 'horn-oar', front: true, box: [0, 226 / 277, 90 / 345, 1] },
     ],
   },
-  { name: 'horn-fields', w: 1.21, h: 1.16, foot: 0.5, root: 0.9, still: [[0, 0.4, 0.15, 1], [0, 0.75, 0.21, 1], [0.54, 0.64, 1, 1]], bell: [0.92, 0.2], note: '#F0B23C', shade: 1.1 },
+  { name: 'horn-fields', w: 1.43, h: 1.37, foot: 0.5, root: 0.9, still: [[0, 0.4, 0.15, 1], [0, 0.75, 0.21, 1], [0.54, 0.64, 1, 1]], bell: [0.92, 0.2], note: '#F0B23C', shade: 1.3 },
   {
-    name: 'horn-ramparts', w: 1.09, h: 0.96, foot: 0.3, base: 1.5, root: 0.8, bell: [0.93, 0.17], note: '#3F6FD8', wide: 1.67, tall: 1.5,
+    name: 'horn-ramparts', w: 1.29, h: 1.13, foot: 0.3, base: 1.5, root: 0.8, bell: [0.93, 0.17], note: '#3F6FD8', wide: 1.97, tall: 1.77,
     layers: [{ name: 'w-wall', front: true, box: [-0.162, 0.634, 1.395, 1.53] }],
   },
-  { name: 'horn-forest', w: 1.12, h: 1.52, foot: 0.36, root: 0.97, bell: [0.93, 0.22], note: '#8CC63F', shade: 0.6 },
-  { name: 'horn-marsh', w: 1.02, h: 0.76, foot: 0.3, root: 0.95, bell: [0.92, 0.18], note: '#C3C24A', sinks: true, layers: MUD },
-  { name: 'horn-mine', w: 1.13, h: 1.19, foot: 0.5, root: 0.92, still: [[0.54, 0.55, 1, 1]], bell: [0.88, 0.32], note: '#F0644A', shade: 1.05, lit: true },
-  { name: 'horn-mountain', w: 1.19, h: 1.29, foot: 0.45, root: 0.76, bell: [0.915, 0.165], note: '#D9703F' },
-  { name: 'horn-cinder', w: 1.1, h: 1.14, foot: 0.32, root: 0.9, bell: [0.92, 0.18], note: '#FF8A3C', shade: 0.62 },
-  { name: 'horn-heavens', w: 1.22, h: 1.17, foot: 0.52, bell: [0.93, 0.27], note: '#FFC83A', lift: 0.6, bob: 0.06 },
+  { name: 'horn-forest', w: 1.32, h: 1.79, foot: 0.36, root: 0.97, bell: [0.93, 0.22], note: '#8CC63F', shade: 0.71 },
+  { name: 'horn-marsh', w: 1.2, h: 0.9, foot: 0.3, root: 0.95, bell: [0.92, 0.18], note: '#C3C24A', sinks: true, layers: MUD },
+  { name: 'horn-mine', w: 1.33, h: 1.4, foot: 0.5, root: 0.92, still: [[0.54, 0.55, 1, 1]], bell: [0.88, 0.32], note: '#F0644A', shade: 1.24, lit: true },
+  { name: 'horn-mountain', w: 1.4, h: 1.52, foot: 0.45, root: 0.76, bell: [0.915, 0.165], note: '#D9703F' },
+  { name: 'horn-cinder', w: 1.3, h: 1.35, foot: 0.32, root: 0.9, bell: [0.92, 0.18], note: '#FF8A3C', shade: 0.73 },
+  { name: 'horn-heavens', w: 1.44, h: 1.38, foot: 0.52, bell: [0.93, 0.27], note: '#FFC83A', lift: 0.6, bob: 0.06 },
 ];
 
 const SLOPE = Math.sin((CAMERA.pitchDeg * Math.PI) / 180);
@@ -42,7 +42,7 @@ const TUCKET = [0.04, 0.17, 0.3, 0.5, 0.9];
 const BLOWS = 1.3;
 // The one in the Marsh: how much of him is gone while the hero comes, how fast, and how soon after the tucket begins the mud has him.
 // `girth` is how wide he is in the mud as he goes down, against the hollow painted for him.
-const SINK = { most: 0.34, pace: 0.05, gone: 3.1, girth: [[0, 0.62], [0.2, 0.62], [0.36, 0.44], [0.6, 0.62], [0.85, 0.5], [1, 0.3]] };
+const SINK = { most: 0.34, pace: 0.05, gone: 3.1, girth: [[0, 0.73], [0.2, 0.73], [0.36, 0.52], [0.6, 0.73], [0.85, 0.59], [1, 0.35]] };
 // The picture is bent at so many lines across and down.
 const [COLS, ROWS] = [20, 16];
 // Towards the eye, which moves nothing on the screen but sets one thing before another.

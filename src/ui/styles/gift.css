@@ -1,4 +1,4 @@
-/* The page of the Hear ye scroll for gifts to the maker. */
+/* The page of the Hear ye scroll for gifts. */
 .gift {
   padding: calc(16 * var(--k)) calc(18 * var(--k)) calc(12 * var(--k));
 }
@@ -179,4 +179,35 @@
     width: calc(50 * var(--k));
     margin-top: calc(4 * var(--k));
   }
+}
+
+/* A review and feedback, side by side under Pay. */
+.tell {
+  margin-top: calc(9 * var(--k));
+}
+
+.tell .leaf {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0;
+  font-size: calc(16 * var(--k));
+  white-space: nowrap;
+}
+
+/* Five stars on the lower edge of the button. */
+.stars {
+  position: absolute;
+  bottom: calc(-3 * var(--k));
+  left: 50%;
+  display: flex;
+  gap: calc(1 * var(--k));
+  translate: -50% 0;
+  filter: drop-shadow(0 0 1px #5a2c08) drop-shadow(0 1px 1px #5a2c08);
+}
+
+.stars i {
+  width: calc(15 * var(--k));
+  height: calc(15 * var(--k));
+  background: linear-gradient(#ffe98a, #f0a51e);
+  clip-path: polygon(50% 0, 63% 34%, 100% 36%, 71% 59%, 81% 95%, 50% 74%, 19% 95%, 29% 59%, 0 36%, 37% 34%);
 }

@@ -99,3 +99,11 @@ CREATE TABLE IF NOT EXISTS gifts (
   counted INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (id, mark)
 ) WITHOUT ROWID;
+
+-- What players wrote to the maker with Leave feedback, when, in milliseconds, and on which kind of device. Not who.
+CREATE TABLE IF NOT EXISTS notes (
+  one INTEGER PRIMARY KEY,
+  at INTEGER NOT NULL,
+  home TEXT NOT NULL,
+  words TEXT NOT NULL
+);

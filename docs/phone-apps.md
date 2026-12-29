@@ -71,6 +71,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Back button (`app.js`, `ui/back.js`) | None | Done: closes a sheet, then the page, pauses a ride, then leaves |
 | Upright only | Asked for in the manifest | Done in both projects |
 | Tips (`tips.js`) | Pay only says that it is not ready yet | Done in the game. The products have to be made in each store |
+| Review (`review.js`) | Says that reviews open later | Opens the store's page for a review. For the iPhone, fill in `APPLE` there with the number App Store Connect gives the app |
 | Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Android the same. iPhones have taps of their own, which answer; to be felt on a real one |
 | Sharing a picture (`share.js`) | `navigator.share`, or a download | Done: Capacitor's share sheet |
 | Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. The page is online (`server/pages/join.html`). **Still missing:** the signing key's fingerprint in `server/pages/.well-known/assetlinks.json`, and for the iPhone (whose app asks for the links in `App.entitlements`) an `apple-app-site-association` beside it, which needs Apple's team number, and a button to the App Store on the page |
@@ -104,10 +105,11 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
   keep a share. Read both rules again before release.
 - **Children and friends.** Read in December 2026, to be read again before release. Friends and races were made to stay clear of the strict rules:
   names come from our lists, there is no chat, no search and no strangers, and nothing about a person is asked or kept.
+  What is typed into Leave feedback goes to the owner alone, and no player sees it. Declare it on both stores' data forms as other content by the user, not linked to them.
   - Apple: such names are not "user-generated content" (1.2), and there is no messaging to declare for the age rating. Do not choose the
     **Kids Category** (1.3): it forbids links out and purchases without a parental gate, and it cannot really be left again.
-    An app with accounts must let them be deleted inside it (5.1.1): "Remove my name" does that.
-  - Google: the rules for social features speak of freely written content, which there is none of. If children are among the chosen
+    An app with accounts must let them be deleted inside it (5.1.1): "Remove name" does that.
+  - Google: the rules for social features speak of freely written content shared among players, which there is none of. If children are among the chosen
     ages, the Families policy applies: no ads or trackers (there are none) and honest answers on data. It asks for a parent's switch only for "social features", which it describes as sharing freely
     written content or talking to large groups (read on 2026-12-26). Friends by code and races are neither, so there is no such switch.
   - Laws on children's data (COPPA, GDPR) still ask for a privacy text that names what is kept, the secret key too.

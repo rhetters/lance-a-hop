@@ -1,5 +1,5 @@
-// The Hear ye scroll on the menu: tidings, achievements, the leaderboard, and gifts for the maker.
-import { GIFT, GIFT_AWAY, GIFT_LATER, GIFT_SLOW, TIDINGS, TIPS } from '../data/notices.js';
+// The Hear ye scroll on the menu: tidings, achievements, the leaderboard, and gifts, with a place to tell the maker something.
+import { GIFT, GIFT_AWAY, GIFT_LATER, GIFT_SLOW, REVIEW_LATER, TIDINGS, TIPS } from '../data/notices.js';
 import { nameOf } from '../data/names.js';
 import { placed } from '../sim/news.js';
 import { timeLeft } from '../sim/kingdom.js';
@@ -11,6 +11,7 @@ import { createStanding, deposit } from './deposit.js';
 import { shower, sparkle } from './grail-banner.js';
 import { leaf, make, marked, pic, ribbon } from './leaves.js';
 import { levelMark, tok } from './parts.js';
+import { createNote } from './note.js';
 import { createSocial } from './social.js';
 
 const $ = (id) => document.getElementById(id);
@@ -148,13 +149,13 @@ export function createScroll(el, handlers, isCalm) {
       return b;
     }));
     const list = make('ol', 'board');
-    const foot = make('div', 'board-foot');
+    const foot = make('div', 'board-foot is-held');
     fill(ribbon('Leaderboard', 'has-cups'), spans, list, foot);
     if (model.name) {
       const { name, place } = nameOf(model.name);
       const banner = ribbon(`You are ${name}`, 'is-long is-name');
       banner.append(make('small', '', place));
-      foot.append(banner, make('div', 'spans', leaf('Change my name', () => chooseName()), leaf('Remove my name', leave)));
+      foot.append(banner, make('div', 'spans', leaf('Change name', () => chooseName()), leaf('Remove name', leave)));
     } else foot.append(make('p', 'not-here', 'Your name is not here yet'), marked(leaf('Choose a name', () => chooseName())));
     if (model.name) {
       const only = leaf('Friends only', () => {
@@ -274,7 +275,12 @@ export function createScroll(el, handlers, isCalm) {
     const sparks = make('span', 'pay-sparks');
     sparkle(sparks, 22, 0);
     pay.append(sparks);
-    fill(ribbon('A Gift for the Maker', 'has-leaves is-wide'), make('i', 'line has-heart'), make('div', 'card gift', word, pic('scroll-gift-hands')), row, pay);
+    const review = leaf('Leave review', () => {
+      if (!handlers.onReview()) word.textContent = REVIEW_LATER;
+    });
+    review.append(make('span', 'stars', ...[1, 2, 3, 4, 5].map(() => make('i'))));
+    const tell = make('div', 'spans tell', review, leaf('Leave feedback', note.open));
+    fill(ribbon('Give a Gift', 'has-leaves is-wide'), make('i', 'line has-heart'), make('div', 'card gift', word, pic('scroll-gift-hands')), row, pay, tell);
     const mine = turn;
     const prices = await model.shop.prices();
     if (mine !== turn) return;
@@ -298,6 +304,7 @@ export function createScroll(el, handlers, isCalm) {
     pay.disabled = false;
   }
 
+  const note = createNote(handlers.onNote);
   const social = createSocial({ fill, rider, look, handlers, shut: () => (el.notice.hidden = true), open: () => !el.notice.hidden, model: () => model, turn: () => turn, choose: chooseName });
 
   // What each tab says, what it opens, and which news it tells of (`scrollNews`).
@@ -315,6 +322,7 @@ export function createScroll(el, handlers, isCalm) {
     // On the achievements, on the gift, among friends, or on the leaderboard with the span that `at` names.
     open(next, at = '') {
       model = next;
+      note.close();
       const amongFriends = at === 'social';
       el.notice.classList.toggle('is-social', amongFriends);
       $('notice-title').textContent = amongFriends ? 'Social' : 'Hear ye';

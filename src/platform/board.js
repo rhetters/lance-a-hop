@@ -1,4 +1,5 @@
 // Talks to the leaderboard's server. Without a connection every call simply fails and the game goes on.
+import { Capacitor } from '@capacitor/core';
 
 // Where the server lives. On the dev server it is the one that `npm run board` starts, so trying things
 // out never touches the real board.
@@ -34,6 +35,8 @@ export const readInvite = (code, key) => ask('/invited', { code, key });
 export const takeInvite = ({ boardKey, boardName, hero }, code) => ask('/accept', { key: boardKey, name: boardName, hero, code });
 export const endFriendship = (key, pair) => ask('/unfriend', { key, pair });
 export const leaveBoard = (key) => ask('/leave', { key });
+// A note to the maker. Nothing goes along that tells who wrote it, only which kind of device.
+export const sendNote = (words) => ask('/note', { words, home: Capacitor.getPlatform() });
 export const readKingdom = (key) => ask('/kingdom', { key });
 export const sendGift = ({ boardKey, boardName, hero }, { mark, step, gold, wood, stone, prestige }) => ask('/gift', { key: boardKey, name: boardName, hero, mark, step, gift: { gold, wood, stone, prestige } });
 export const sendRide = ({ boardKey, boardName }, { rules, kind, ride }) => ask('/ride', { key: boardKey, name: boardName, rules, kind, ride });

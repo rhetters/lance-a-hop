@@ -7,8 +7,8 @@ export const TIDINGS = [
   { title: 'Fair Play', line: 'No ads, and nothing for sale that helps you win. Just you, your thumb and a brave knight.' },
 ];
 
-// What the page for tips says, the owner's words too.
-export const GIFT = 'This game is free, and awesome! If you enjoy it, you can leave a gift.';
+// What the page for gifts says, the owner's words too.
+export const GIFT = 'This game is free, and awesome! If you enjoy it, you can give a gift.';
 
 // What Pay says until there is a way to pay.
 export const GIFT_LATER = "Yeah.. this isn't implemented yet, but you have a good heart. Thank you!";
@@ -17,6 +17,12 @@ export const GIFT_LATER = "Yeah.. this isn't implemented yet, but you have a goo
 export const GIFT_SLOW = 'Your gift is on its way. Thank you!';
 export const GIFT_AWAY = 'The store cannot be reached. Try again soon.';
 
-// What a tip to the maker is called, from the least to the most. The `id` is its name in both stores, and never changes. The owner's prices are $1, $4 and
+// What Leave review says where there is no store to go to.
+export const REVIEW_LATER = 'Reviews open once the game is in the app stores. Thank you for asking.';
+
+// The most letters that fit in a note to the maker. The server holds to it too.
+export const NOTE_MOST = 500;
+
+// What a gift is called, from the least to the most. The `id` is its name in both stores, and never changes. The owner's prices are $1, $4 and
 // $8; they are entered in the stores, which turn them into each country's money.
 export const TIPS = [{ id: 'gift_crust', name: 'A crust', art: 'crust' }, { id: 'gift_pie', name: 'A pie', art: 'pie' }, { id: 'gift_feast', name: 'A feast', art: 'feast' }];
