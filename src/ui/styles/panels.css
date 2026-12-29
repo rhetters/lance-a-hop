@@ -500,19 +500,9 @@
   line-height: 45px;
 }
 
-.links {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 18px;
-}
-
-.links button {
-  padding: 8px 18px;
-  background: none;
-  color: var(--cream);
-  font-family: var(--name);
-  font-size: 17px;
-  text-decoration: underline;
+/* Reset progress stands well apart, so that nobody touches it by mistake. */
+.sheet-settings .opts {
+  margin-bottom: 32px;
 }
 
 .opt[aria-pressed='false'] .state,
