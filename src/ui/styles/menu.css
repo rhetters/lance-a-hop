@@ -74,14 +74,16 @@
   translate: -50% 0;
 }
 
-/* The leaderboard. It stands in the grass behind the second rider. */
+/* The leaderboard. It stands behind the second rider, before the little rock on the near hill of the painting, 57.5%
+   down it, wherever `cover` puts that on this screen. Any higher and it floats over the edge of the hill. */
 .to-board {
-  --wide: min(var(--u) * 0.33, var(--room) / 1.135);
+  --wide: calc(var(--u) * 0.33);
+  --painting: max(100dvh, var(--u) * 16 / 9);
   position: absolute;
-  bottom: calc(var(--foot) + var(--stumps) * 0.62);
+  bottom: calc(40dvh + var(--painting) * 0.025);
   left: calc(var(--u) * 0.012);
   width: var(--wide);
-  aspect-ratio: 349 / 386;
+  aspect-ratio: 349 / 425;
 }
 
 .to-board i {
@@ -99,7 +101,7 @@
 .to-board::after {
   content: '';
   position: absolute;
-  top: 77%;
+  top: 79.1%;
   left: -14%;
   width: 128%;
   aspect-ratio: 447 / 120;
@@ -113,7 +115,7 @@
 /* On the paper, which hangs a little askew. */
 .to-board span {
   position: absolute;
-  top: 39.6%;
+  top: 35.9%;
   left: 27.5%;
   width: 53%;
   rotate: -3.4deg;
@@ -127,7 +129,7 @@
 
 .to-board .count {
   position: absolute;
-  top: 6%;
+  top: 5.4%;
   right: 4%;
 }
 

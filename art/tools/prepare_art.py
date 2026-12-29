@@ -271,6 +271,14 @@ def menu_signs():
         (172, 1016), (141, 1008), (139, 942), (166, 932), (162, 525), (119, 441), (114, 453), (49, 448), (42, 425), (87, 355), (84, 345), (129, 285), (117, 268),
     ])
     board = wipe(board, (130, 170, 268, 199), lambda p: lum(p) < 150, 2)
+    # Longer posts: its feet stand low on the hill while its paper is seen over the second rider. From where to where
+    # there is nothing but wood on each, and where it is to end.
+    tall = Image.new('RGBA', (board.width, board.height + 60))
+    tall.paste(board)
+    for left, right, top, end, foot in ((54, 100, 342, 374, 445), (292, 334, 318, 346, 413)):
+        tall.paste((0, 0, 0, 0), (left, top, right, tall.height))
+        tall.paste(board.crop((left, top, right, end)).resize((right - left, foot - top), Image.LANCZOS), (left, top))
+    board = tall
     save(trim(board), 'menu-board', 90)
     save(tufts(), 'menu-tufts', 90)
 
