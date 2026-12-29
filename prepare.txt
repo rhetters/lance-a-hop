@@ -1,0 +1,40 @@
+[2mdist/[22m[2massets/[22m[32mmap-CFgdgmf5.webp                               [39m[1m[2m  391.58 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mdragon-B-utAUFh.bin                             [39m[1m[2m  588.32 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-results-BC6vF_qT.mp3                      [39m[1m[2m  802.94 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-people-dIWI-pV5.mp3                       [39m[1m[2m1,141.07 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-camelot-BF0etFtr.mp3                      [39m[1m[2m1,548.16 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-sidequests.mp3                            [39m[1m[2m1,650.56 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-menu-BQvK0gYC.mp3                         [39m[1m[2m1,763.83 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-stage-01-03-Dw1ACj-i.mp3                  [39m[1m[2m2,488.99 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-grail-CNkfQYXK.mp3                        [39m[1m[2m2,944.17 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-stage-09-10-CxdfArem.mp3                  [39m[1m[2m3,040.70 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-stage-07-DTnsb9oT.mp3                     [39m[1m[2m3,201.19 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-stage-08-CMo2A1dr.mp3                     [39m[1m[2m3,484.57 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[32mmusic-stage-04-06-D7evKP1u.mp3                  [39m[1m[2m3,507.98 kB[22m[1m[22m
+[2mdist/[22m[2massets/[22m[35mindex-JudzZIZv.css                              [39m[1m[2m  101.52 kB[22m[1m[22m[2m │ gzip:  23.21 kB[22m
+[2mdist/[22m[2massets/[22m[36mweb-iB5HagN9.js                                 [39m[1m[2m    0.36 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+[2mdist/[22m[2massets/[22m[36mweb-CyPvkNQa.js                                 [39m[1m[2m    0.93 kB[22m[1m[22m[2m │ gzip:   0.41 kB[22m
+[2mdist/[22m[2massets/[22m[36mweb-BGphFb02.js                                 [39m[1m[2m    1.25 kB[22m[1m[22m[2m │ gzip:   0.59 kB[22m
+[2mdist/[22m[2massets/[22m[36mweb-DRdh8LNt.js                                 [39m[1m[2m    1.99 kB[22m[1m[22m[2m │ gzip:   0.63 kB[22m
+[2mdist/[22m[2massets/[22m[36mweb-B_qnFSnH.js                                 [39m[1m[2m    8.69 kB[22m[1m[22m[2m │ gzip:   2.96 kB[22m
+[2mdist/[22m[2massets/[22m[36mindex-u3ZzLn2R.js                               [39m[1m[33m  955.42 kB[39m[22m[2m │ gzip: 292.89 kB[22m
+[33m
+(!) Some chunks are larger than 800 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 2.65s[39m
+✔ Copying web assets from dist to ios/App/App/public in 143.75ms
+✔ Creating capacitor.config.json in ios/App/App in 1.10ms
+✔ copy ios in 167.05ms
+✔ Updating iOS plugins in 1.72ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 5 Capacitor plugins for ios:
+       @capacitor/app@9.0.3
+       @capacitor/filesystem@9.0.0
+       @capacitor/preferences@9.0.3
+       @capacitor/share@9.0.3
+       @capgo/native-purchases@9.0.1
+✔ update ios in 48.43ms
+[info] Sync finished in 0.253s

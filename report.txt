@@ -1,0 +1,28 @@
+Xcode 26.6
+Build version 17F113
+** ARCHIVE SUCCEEDED **
+	<key>com.apple.developer.associated-domains</key>
+		<string>applinks:lance-a-hop-board.lance-a-hop.workers.dev</string>
+App size 40M
+** BUILD SUCCEEDED **
+    iPhone 17
+⚡️  [log] - TRY screen {"width":402,"height":874,"paddingTop":"62px","paddingBottom":"34px","silentSwitch":"ambient"}
+⚡️  [log] - TRY SHOT menu
+All that the robot said:
+⚡️  [log] - TRY screen {"width":402,"height":874,"paddingTop":"62px","paddingBottom":"34px","silentSwitch":"ambient"}
+⚡️  [log] - TRY SHOT menu
+⚡️  [log] - TRY song {"url":"assets/music-menu-BQvK0gYC.mp3","seconds":110,"at":1.9645565723333653}
+⚡️  [log] - TRY buzz ["addListener","removeListener","removeAllListeners","checkPermissions","requestPermissions","ready","tap"]
+⚡️  [log] - TRY second save {"keys":["lance-a-hop.v2"]}
+⚡️  [log] - TRY SHOT settings
+⚡️  [log] - TRY gift page "Give a Gift The store cannot be reached. Try again soon. Leave review Leave feedback "
+⚡️  [log] - TRY SHOT gift
+⚡️  [log] - TRY roads from the server 12
+⚡️  [log] - TRY SHOT map
+⚡️  [log] - TRY SHOT quest
+⚡️  [log] - TRY frames a second 27
+⚡️  [log] - TRY SHOT hop
+⚡️  [log] - TRY after four hops {"hops":"2","over":false}
+⚡️  [log] - TRY SHOT end
+⚡️  [log] - TRY END
+From 4567afa9f4d706a58772f87003346d3dbc5ada21: success

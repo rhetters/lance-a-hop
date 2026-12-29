@@ -1,0 +1,60 @@
+⚡️  To Native ->  App addListener 66034140
+⚡️  To Native ->  Preferences get 66034141
+⚡️  To Native ->  App addListener 66034142
+⚡️  To Native ->  NativePurchases getPurchases 66034143
+⚡️  TO JS {"value":null}
+[NativePurchases] getPurchases
+⚡️  To Native ->  Preferences get 66034144
+⚡️  TO JS {"value":null}
+⚡️  TO JS {"purchases":[]}
+⚡️  WebView loaded
+⚡️  To Native ->  Preferences set 66034145
+⚡️  TO JS undefined
+⚡️  [log] - TRY screen {"width":402,"height":874,"paddingTop":"62px","paddingBottom":"34px","silentSwitch":"ambient"}
+⚡️  [log] - TRY SHOT menu
+⚡️  [log] - TRY song {"url":"assets/music-menu-BQvK0gYC.mp3","seconds":110,"at":1.9645565723333653}
+⚡️  To Native ->  Preferences keys 66034146
+⚡️  [log] - TRY buzz ["addListener","removeListener","removeAllListeners","checkPermissions","requestPermissions","ready","tap"]
+⚡️  TO JS {"keys":["lance-a-hop.v2"]}
+⚡️  [log] - TRY second save {"keys":["lance-a-hop.v2"]}
+⚡️  [log] - TRY SHOT settings
+⚡️  To Native ->  Preferences set 66034147
+⚡️  TO JS undefined
+⚡️  To Native ->  NativePurchases getProducts 66034148
+[NativePurchases] productIdentifiers ["gift_crust", "gift_pie", "gift_feast"]
+[NativePurchases] productType inapp
+[NativePurchases] getProducts returned 0 product(s)
+⚡️  TO JS {"products":[]}
+⚡️  [log] - TRY gift page "Give a Gift The store cannot be reached. Try again soon. Leave review Leave feedback "
+⚡️  [log] - TRY SHOT gift
+⚡️  [log] - TRY roads from the server 12
+⚡️  To Native ->  Preferences set 66034149
+⚡️  TO JS undefined
+⚡️  To Native ->  Preferences set 66034150
+⚡️  TO JS undefined
+⚡️  [log] - TRY SHOT map
+⚡️  To Native ->  Preferences set 66034151
+⚡️  TO JS undefined
+⚡️  [log] - TRY SHOT quest
+⚡️  [log] - TRY frames a second 27
+⚡️  To Native ->  Taps ready -1
+⚡️  To Native ->  Taps ready -1
+⚡️  To Native ->  Preferences set 66034152
+⚡️  TO JS undefined
+⚡️  [log] - TRY SHOT hop
+⚡️  To Native ->  Taps ready -1
+⚡️  To Native ->  Taps ready -1
+⚡️  To Native ->  Taps tap -1
+⚡️  To Native ->  Taps ready -1
+⚡️  To Native ->  Taps ready -1
+⚡️  To Native ->  Taps tap -1
+⚡️  To Native ->  Taps ready -1
+⚡️  To Native ->  Taps ready -1
+⚡️  To Native ->  Taps tap -1
+⚡️  [log] - TRY after four hops {"hops":"2","over":false}
+⚡️  [log] - TRY SHOT end
+⚡️  To Native ->  Preferences set 66034153
+⚡️  To Native ->  Preferences set 66034154
+⚡️  TO JS undefined
+⚡️  TO JS undefined
+⚡️  [log] - TRY END
