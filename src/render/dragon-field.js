@@ -12,7 +12,7 @@ const STONES = 26;
 const BURSTS = 5;
 // How much of the world is in sight from top to bottom, and how far up the screen its foot is: from the towers, and at the
 // dragon's feet. On a wide screen there is no need for more.
-const FAR = { tall: 27.5, foot: -5.1 };
+const FAR = { tall: 25.5, foot: -3 };
 const NEAR = { tall: 18.5, foot: 2.6 };
 // The least across the screen, so that both towers stay in sight.
 const ACROSS = 11.8;
@@ -168,6 +168,7 @@ export class DragonField extends Field {
     for (const b of this.bursts) b.t = 1;
     for (const s of this.stones.flat()) s.mesh.visible = s.flies = false;
     this.starred = 0;
+    this.sooty = 0;
   }
 
   // The hero's paint is shared with every other scene, and must not stay sooty.
@@ -237,19 +238,27 @@ export class DragonField extends Field {
     const { effects } = this;
     if (e.type === 'release') this.knight.onRelease();
     if (e.type === 'landed') {
-      this.knight.onLand(e.perfect);
+      const perfect = e.kind === 'perfect';
+      this.knight.onLand(perfect);
       const p = put(this.v, e.x, e.y, e.z);
       effects.puff(p.x, p.y, p.z, '#CFC8BC', 6, 1.3, 0.07, 0.5, 0.35);
-      if (e.perfect) {
+      if (perfect) {
         effects.perfect({ x: p.x, z: p.z, r: e.r }, '#FFFFFF');
         effects.rings.at((effects.nextRing + effects.rings.length - 1) % effects.rings.length).mesh.position.y = p.y + 0.04;
         effects.puff(p.x, p.y + 0.3, p.z, '#FFA63A', 9, 2.2, 0.11, 2.6, 0.6);
       }
     }
-    if (e.type === 'thud') {
-      const p = put(this.v, e.x, 0, e.z);
-      effects.puff(p.x, 0.05, p.z, '#C9B183', 9, 1.6, 0.13, 1.1, 0.6);
-      this.rumble(0.7);
+    if (e.type === 'back') this.knight.onRelease();
+    if (e.type === 'step') {
+      this.knight.onLand(false);
+      const p = put(this.v, e.x, e.y, e.z);
+      effects.puff(p.x, p.y, p.z, '#CFC8BC', 4, 1.1, 0.06, 0.5, 0.3);
+    }
+    if (e.type === 'splash') {
+      // Dust goes up from the middle of the body, and the stars come out round the head.
+      effects.puff(e.x + e.hx * 0.7, 0.05, e.z + e.hz * 0.7, '#C9B183', 9, 1.6, 0.13, 1.1, 0.6);
+      effects.stars(e.x + e.hx * 1.05, e.kind === 'edge' ? 0.62 : 0.72, e.z + e.hz * 1.05);
+      this.rumble(1);
     }
     if (e.type === 'rise' || e.type === 'up') {
       effects.stars();
@@ -308,10 +317,8 @@ export class DragonField extends Field {
     stub.fall = null;
     stub.mode = run.move;
     const back = stub.facing.clone().negate();
-    if (run.move === 'falling') {
-      const face = put(new THREE.Vector3(), run.fall.face.x, 0, run.fall.face.z);
-      stub.fall = { t: run.moveTime, hang: 0, thud: DRAGON.down, kind: 'face', face, head: face };
-    }
+    if (run.move === 'falling') stub.fall = run.fall;
+    if (run.move === 'leaving') stub.mode = 'flying';
     if (run.move === 'thrown' || run.move === 'burnt') {
       stub.mode = 'falling';
       stub.fall = { t: run.moveTime, hang: 0, thud: run.move === 'thrown' ? DRAGON.thrown : 0.5, kind: 'edge', face: put(new THREE.Vector3(), 0, 0, 1), head: back };
@@ -320,14 +327,17 @@ export class DragonField extends Field {
     this.knight.update(stub, at, dt, now);
     // Head over heels on the way.
     if (run.move === 'thrown') this.knight.root.rotation.z += Math.PI * 2 * Math.min(1, run.moveTime / DRAGON.thrown);
-    this.knight.setRally(Math.min(1, run.burning / 4 + run.combo / 30), dt);
-    this.soot(run.move === 'burnt' ? Math.min(1, run.moveTime * 8) : 0);
+    this.knight.setRally(Math.min(1, (run.score.rallyLeft ? 1 : 0) + run.burning / 4 + run.combo / 30), dt);
+    // Whoever is hit is black with soot, and it comes off once they are up again.
+    const burnt = ['burnt', 'thrown'].includes(run.move);
+    this.sooty = burnt ? Math.min(1, run.moveTime * 8) : Math.max(0, this.sooty - dt * 2);
+    this.soot(this.sooty);
     if (run.move === 'burnt' && run.moveTime > 0.5 && !this.starred) {
       this.starred = 1;
       this.effects.stars(at.x, at.y + 0.7, at.z);
     }
-    if (run.move === 'burnt' && Math.floor(now * 9) !== this.smoked) {
-      this.smoked = Math.floor(now * 9);
+    if (burnt && Math.floor(now * 14) !== this.smoked) {
+      this.smoked = Math.floor(now * 14);
       this.effects.puff(at.x, at.y + 0.5, at.z, '#5A4E4A', 1, 0.3, 0.16, 2.4, 0.9);
     }
     // On whatever is under the feet.
@@ -335,7 +345,9 @@ export class DragonField extends Field {
     const under = list.find((p) => Math.hypot(p.x - x, p.z - z) < p.r);
     const floor = under ? under.h : 0;
     put(this.heroShade.position, x, floor + 0.03, z);
-    this.heroShade.scale.setScalar(1.25);
+    // Under the body of one who lies there.
+    if (run.fall?.down) this.heroShade.position.set(at.x + run.fall.head.x * 0.65, 0.03, at.z + run.fall.head.z * 0.65);
+    this.heroShade.scale.setScalar(run.fall?.down ? 1.9 : 1.25);
     this.heroShade.material.opacity = 0.7 * Math.max(0.25, 1 - Math.max(0, y - floor) * 0.3);
     this.heroShade.renderOrder = 3;
   }
@@ -360,9 +372,9 @@ export class DragonField extends Field {
   }
 
   drawFire(run, dt, now) {
-    const flame = run.ball === null ? run.flame() : 0;
+    const flame = this.drawn;
     const mouth = this.dragon.mouth(this.v).addScaledVector(this.near, 1.2);
-    const glows = flame > 0.02 && run.health > 0 && run.mode !== 'over';
+    const glows = flame > 0.02;
     this.glow.visible = glows;
     this.glow.position.copy(mouth);
     this.glow.scale.setScalar((0.6 + 3.4 * flame ** 1.6) * (1 + 0.08 * Math.sin(now * 21)));
@@ -445,7 +457,8 @@ export class DragonField extends Field {
     this.castle.update(dt, run.part, this.veil < 0.6);
 
     this.drawHero(run, dt, now, alpha);
-    const flame = run.mode === 'playing' && run.ball === null ? run.flame() : 0;
+    const flame = run.mode === 'playing' && run.ball === null && !['leaving', 'thrown'].includes(run.move) ? run.flame() : 0;
+    this.drawn = flame;
     this.dragon.update(dt, now, { flame, side: THREE.MathUtils.clamp(run.pos.x / 4, -1, 1) * (run.pos.z > 4 ? 1 : 0.5), still: this.still() });
     if (this.dragon.slain > 1.25 && !this.fell) {
       this.fell = true;

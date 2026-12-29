@@ -207,16 +207,18 @@ open, and so does any that was open in a save from before this order (`sidesPlay
   About 40 seconds. Simulated, a beginner makes about 30, a middling player 80, a flawless one 145. Numbers:
   `BRIGADE` in the same file.
 - **Slay a Dragon.** The dragon sits before the castle and draws breath the whole time, for three balls of fire. The hero hops
-  up from the courtyard to the ballista on the left tower, and every tap is a shot. The first ball of fire brings that tower down and
-  throws the hero back to the courtyard. The same again on the right tower. Then out through the gate, which fades from sight, to the
-  dragon's feet, where every tap is a blow with the hero's own weapon. It must be dead before the third ball.
-- A bar shows its strength in thirds, one for each place. When a third is gone the dragon blows at once, so quick hands save time
-  and earn gold; what is left of a third when its ball comes is still to be done later. A missed hop costs a moment on the ground and
-  no more. A landing in the center gives burning shots that do double harm. Only the steps of the way the hero is on stand out of the ground.
-- Its gold: 1 for every five harm, 1 for a center landing, 5 and the seconds to spare for a third done in time, and 72 and the
-  seconds to spare for the dragon. A slain dragon always pays 100 or more and one that lives never does, which is how the achievement
-  knows. About 45 seconds. Simulated, a sharp player makes about 155, a middling one 130, a weak one wins two times in three, and a small child
-  gets about 25. Numbers: `DRAGON` in the same file.
+  up from the courtyard to the ballista on the left tower, and every tap is a shot. The first ball of fire brings that tower down. The same
+  again on the right tower. Then out through the gate, which fades from sight, to the dragon's feet, where every tap is a blow with
+  the hero's own weapon. It must be dead before the third ball. The panel before it says all there is to say, and no ribbon does.
+- A bar shows its strength in thirds, one for each place. When a third is gone the dragon blows at once, but the hero turns round and
+  hops back down to the courtyard, and the fire finds only the tower. Whoever is too slow is hit: thrown through the air, black with
+  soot, and stunned for a moment. What is left of that third is then still to be done later. A missed hop is a fall as on the road,
+  over the edge or flat on the face, after which the hero is back where the hop began.
+- Its gold: landings pay as on the road, with the same streak and Rally (`applyLanding`); being hit ends the streak. The flame has a bar full of
+  gold, 50 of it, and eats it as it grows. When a third is done, what is left pours into the count. Besides that 1 for every five
+  harm, and 60 for the dragon. A center landing also gives burning shots that do double harm. Only the steps of the way the hero is on stand
+  out of the ground. About 45 seconds. Simulated, a middling player makes about 150 and a good one 190; a weak one wins three times in five
+  and a small child never. Hardly ever missing the center pays far more, as it does on the road. Numbers: `DRAGON` in the same file.
 
 ## The stages
 

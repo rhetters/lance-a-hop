@@ -1,10 +1,37 @@
 // The rules of Slay a Dragon. No screen and no sound. The leaderboard tells it again, so deploy the server after a change.
-import { JUMP, TICK } from '../data/config.js';
+import { CAMERA, FALL, JUMP, LIFECYCLE, SCENE, TICK } from '../data/config.js';
 import { DRAGON } from '../data/side-quests.js';
 import { arcHeight, chargeFromHold, hopFromCharge, resolveLanding } from './jump.js';
 import { mulberry32 } from './rng.js';
+import { applyLanding, breakStreak, createScore } from './scoring.js';
+import { fallAt, planFall } from './tumble.js';
 
 const THIRDS = DRAGON.ways.length;
+// Ticks from one handful of the flame's gold to the next.
+const HANDFUL = 3;
+
+// Falls are worked out in the world of the road, which lies across this field at half a right angle. There and back
+// again are the same.
+const turned = ({ x, z }) => ({ x: (x + z) * Math.SQRT1_2, z: (x - z) * Math.SQRT1_2 });
+// The towers, the wall to either side of the gate, and what is past the sides of the screen are not to be fallen into.
+const SIDE = 5.6;
+const ASIDE = [-1, 1].flatMap((s) => Array.from({ length: 13 }, (_, z) => [s * 7.6, z, 2.3]));
+const SOLID = [[-4, 9.6, 1.95], [4, 9.6, 1.95], [-1.65, 9, 0.6], [1.65, 9, 0.6], [-1.65, 10.2, 0.6], [1.65, 10.2, 0.6], ...ASIDE].map(([x, z, r]) => ({ ...turned({ x, z }), r }));
+
+// The ground that the taller platforms hide from the eye: nobody should lie there. The road's own height is seen to by planFall.
+const HIDES = 1 / Math.tan((CAMERA.pitchDeg * Math.PI) / 180);
+function hidden(list) {
+  const out = [];
+  for (const { x, z, h, r } of list) for (let far = 0.5; far < h * HIDES; far += 0.5) out.push({ ...turned({ x, z: z + far }), r: r * 0.85 });
+  return out;
+}
+
+// How high the hero is in a fall from a platform of height `h`, where the road has all of one height.
+function heightOf(y, h) {
+  const hung = -FALL.dangle - 0.1;
+  const low = h + hung * Math.min(1, h / -SCENE.hazardY);
+  return y >= hung ? h + (y / hung) * (low - h) : low * (1 - (y - hung) / (SCENE.hazardY - hung));
+}
 
 // The first and the last platform of a way stay where the castle has them.
 function layWay(way, rng) {
@@ -22,14 +49,17 @@ export function createDragon(seed) {
   const run = {
     mode: 'playing',
     gold: 0,
-    // Blows, or landings in the center, one right after another.
+    // Landings and their streak, paid as on the road.
+    score: createScore(),
+    // Blows one right after another.
     combo: 0,
     health: DRAGON.health,
+    slain: false,
     // Which of the three places it is, and the platforms on the way there.
     part: 0,
     ways,
     cur: 0,
-    // What the hero does: idle, charging, flying, landing, falling, thrown, won or burnt.
+    // What the hero does: idle, charging, flying, landing, falling, leaving the tower in good time, thrown, won or burnt.
     move: 'idle',
     moveTime: 0,
     pos: { x: 0, y: ways[0][0].h, z: 0 },
@@ -46,7 +76,8 @@ export function createDragon(seed) {
     // Shots on their way, and burning ones left.
     shots: [],
     burning: 0,
-    fired: 0,
+    // Gold on its way out of the flame's bar.
+    pours: 0,
     fall: null,
   };
   let events = [];
@@ -54,6 +85,8 @@ export function createDragon(seed) {
   let since = 9;
   let harm = 0;
   let end = 0;
+  let handful = 0;
+  let wait = 0;
   const emit = (type, data) => events.push({ type, ...data });
 
   run.drain = (fn) => {
@@ -65,12 +98,20 @@ export function createDragon(seed) {
   const list = () => run.ways[run.part];
   const last = () => list().length - 1;
   // Whether the hero is where they fight from.
-  run.posted = () => run.cur === last() && run.mode === 'playing' && !['falling', 'thrown', 'flying'].includes(run.move);
+  run.posted = () => run.cur === last() && run.mode === 'playing' && ['idle', 'charging', 'landing'].includes(run.move);
   // How far the breath is drawn, from 0 to 1.
-  run.flame = () => (run.mode !== 'playing' ? 0 : Math.min(1, run.drawn / DRAGON.breath[run.part]));
+  run.flame = () => Math.min(1, run.drawn / DRAGON.breath[run.part]);
+  const drawing = () => run.mode === 'playing' && run.ball === null && !['leaving', 'thrown'].includes(run.move);
+  const spare = () => Math.round(DRAGON.pay.flame * (1 - run.flame()));
+  // What its bar shows: the flame, and the gold that it has not eaten yet.
+  run.bar = () => {
+    if (run.pours) return { flame: run.flame(), gold: run.pours };
+    return drawing() ? { flame: run.flame(), gold: spare() } : { flame: 0, gold: 0 };
+  };
+  Object.defineProperty(run, 'streak', { get: () => run.score.streak });
 
   // Lies on the ground, so that the finger is to be let go.
-  Object.defineProperty(run, 'down', { get: () => ['falling', 'thrown', 'burnt', 'won'].includes(run.move) });
+  Object.defineProperty(run, 'down', { get: () => ['falling', 'leaving', 'thrown', 'burnt', 'won'].includes(run.move) });
 
   function setMove(move) {
     run.move = move;
@@ -97,18 +138,10 @@ export function createDragon(seed) {
     lookOn();
   }
 
-  // What to tell the player, until it has been done.
-  run.how = function how() {
-    if (run.mode !== 'playing' || run.down || run.ball !== null) return '';
-    if (run.posted()) return run.fired < 5 ? ['shoot', 'shoot', 'strike'][run.part] : '';
-    return run.cur ? '' : ['left', 'right', 'gate'][run.part];
-  };
-
   function shoot() {
     if (since < DRAGON.again || run.ball !== null) return false;
     run.combo = since <= DRAGON.steady ? run.combo + 1 : 1;
     since = 0;
-    run.fired += 1;
     const burns = run.burning > 0;
     if (burns) run.burning -= 1;
     run.shots.push({ left: DRAGON.flight[run.part], whole: DRAGON.flight[run.part], burns });
@@ -136,8 +169,10 @@ export function createDragon(seed) {
     const { distance, flightTime: T, apex: H } = hopFromCharge(run.charge);
     const next = list()[run.cur + 1];
     lookOn();
-    // Nobody hops over the battlements, nor into the dragon.
-    const most = next.index === last() ? Math.hypot(next.x - run.pos.x, next.z - run.pos.z) + next.r * 0.6 : Infinity;
+    // Nobody hops over the battlements, nor into the dragon, nor past the side of the screen.
+    const most = next.index === last()
+      ? Math.hypot(next.x - run.pos.x, next.z - run.pos.z) + next.r * 0.6
+      : (SIDE - run.pos.x * Math.sign(run.facing.x)) / Math.max(1e-6, Math.abs(run.facing.x));
     Object.assign(run.hop, { sx: run.pos.x, sy: run.pos.y, sz: run.pos.z, dx: run.facing.x, dz: run.facing.z, D: Math.min(distance, most), T, H, ey: next.h, t: 0 });
     setMove('flying');
     emit('release', { charge: run.charge });
@@ -155,60 +190,70 @@ export function createDragon(seed) {
     const at = { x: sx + dx * D, z: sz + dz * D };
     run.charge = 0;
     const { kind, platform } = resolveLanding(at.x, at.z, list().slice(run.cur, run.cur + 3), run.cur, JUMP.edgeForgiveness);
-    if (kind === 'fall') return tumble(at);
+    if (kind === 'fall') return tumble(at, platform);
+    const { points, rallyStarted } = applyLanding(run.score, kind);
+    run.gold += points;
     run.cur = platform.index;
     Object.assign(run.pos, at, { y: platform.h });
-    const perfect = kind === 'perfect';
-    if (perfect) {
-      run.combo += 1;
-      run.burning += DRAGON.burning.each;
-      run.gold += DRAGON.pay.center;
-    } else run.combo = 0;
+    if (kind === 'perfect') run.burning += DRAGON.burning.each;
     setMove('landing');
     lookOn();
     const posted = run.cur === last();
     if (posted) {
-      run.fired = 0;
       run.combo = 0;
       since = 9;
     }
-    emit('landed', { ...run.pos, r: platform.r, perfect, pay: perfect ? DRAGON.pay.center : 0, posted, combo: run.combo });
+    emit('landed', { ...run.pos, r: platform.r, kind, points, posted });
+    if (rallyStarted) emit('rallyStart');
     return undefined;
   }
 
-  // Down beside the platforms, and then back up to where the hop began.
-  function tumble(at) {
-    const { dx, dz } = run.hop;
-    const from = { ...run.pos };
-    const to = { x: at.x, z: at.z };
-    for (let i = 0; i < 8; i++) {
-      for (const p of list()) {
-        const long = Math.hypot(to.x - p.x, to.z - p.z) || 1;
-        const short = p.r + 0.7 - long;
-        if (short <= 0) continue;
-        to.x += ((to.x - p.x) / long) * short;
-        to.z += ((to.z - p.z) / long) * short;
-      }
-    }
-    run.fall = { from, to, face: { x: dx, z: dz } };
-    run.combo = 0;
+  // A step further along the hop. Answers whether it is over.
+  function along() {
+    const h = run.hop;
+    h.t += TICK;
+    const s = Math.min(1, h.t / h.T);
+    Object.assign(run.pos, { x: h.sx + h.dx * h.D * s, y: h.sy + (h.ey - h.sy) * s + arcHeight(s, h.H), z: h.sz + h.dz * h.D * s });
+    return s >= 1;
+  }
+
+  // Down to the ground as on the road, and then back up to where the hop began.
+  function tumble(at, platform) {
+    const near = list().map((p) => ({ ...turned(p), r: p.r }));
+    const start = turned(at);
+    const plan = planFall(start, turned({ x: run.hop.dx, z: run.hop.dz }), platform && near[platform.index], near, SOLID.concat(hidden(list())));
+    // In the directions of the world, for the picture.
+    run.fall = { ...plan, start, t: 0, down: false, h: run.pos.y };
+    breakStreak(run.score);
+    run.score.rallyLeft = 0;
     setMove('falling');
-    emit('fall', {});
+    falling();
+    emit('fall', { kind: plan.kind });
   }
 
   function falling() {
-    const { from, to } = run.fall;
-    const u = Math.min(1, run.moveTime / DRAGON.down);
-    Object.assign(run.pos, { x: from.x + (to.x - from.x) * u, y: from.y * (1 - u * u), z: from.z + (to.z - from.z) * u });
-    if (u === 1 && !run.fall.lies) {
-      run.fall.lies = true;
-      emit('thud', { x: to.x, z: to.z });
+    const f = run.fall;
+    f.t += TICK;
+    const at = fallAt(f, f.t, {});
+    Object.assign(run.pos, turned(at), { y: heightOf(at.y, f.h) });
+    if (!f.down && f.t >= f.thud) {
+      f.down = true;
+      emit('splash', { x: f.to.x, z: f.to.z, hx: f.head.x, hz: f.head.z, kind: f.kind });
     }
-    if (run.moveTime < DRAGON.down + DRAGON.lies) return;
+    if (f.t < f.thud + LIFECYCLE.fallRest) return;
     run.fall = null;
     stand(run.cur);
     setMove('landing');
     emit('rise', { ...run.pos });
+  }
+
+  // The gold that was left in the bar, a handful at a time.
+  function pour() {
+    if (!run.pours || (wait += 1) % HANDFUL) return;
+    const n = Math.min(handful, run.pours);
+    run.pours -= n;
+    run.gold += n;
+    emit('pour', { left: run.pours });
   }
 
   function hurt({ burns }) {
@@ -223,17 +268,17 @@ export function createDragon(seed) {
     run.gold += pay;
     emit('hit', { part: run.part, burns, took, pay, combo: run.combo, health: run.health });
     if (run.health > least) return;
-    const spare = Math.max(0, Math.floor(DRAGON.breath[run.part] - run.drawn));
-    if (!run.health) return void slay(spare);
-    const more = DRAGON.pay.third + spare * DRAGON.pay.spare;
-    run.gold += more;
-    emit('third', { part: run.part, pay: more });
+    run.pours = spare();
+    handful = Math.ceil((run.pours * HANDFUL * TICK) / DRAGON.pay.pours);
+    if (!run.health) return void slay();
     blow();
+    leave();
   }
 
-  function slay(spare) {
-    const pay = DRAGON.pay.slain + spare * DRAGON.pay.swift;
+  function slay() {
+    const pay = DRAGON.pay.slain;
     run.gold += pay;
+    run.slain = true;
     run.mode = 'ending';
     end = DRAGON.end.won;
     setMove('won');
@@ -248,12 +293,50 @@ export function createDragon(seed) {
     emit('blow', { part: run.part });
   }
 
+  // Down from the tower by the way the hero came, before the fire gets there.
+  function leave() {
+    setMove('leaving');
+    run.charge = 0;
+    hopBack();
+  }
+
+  function hopBack() {
+    const to = list()[run.cur - 1];
+    const { x, y, z } = run.pos;
+    face(to.x, to.z);
+    Object.assign(run.hop, { sx: x, sy: y, sz: z, dx: run.facing.x, dz: run.facing.z, D: Math.hypot(to.x - x, to.z - z), T: DRAGON.back.time, H: DRAGON.back.high, ey: to.h, t: 0 });
+    emit('back', {});
+  }
+
+  function leaving() {
+    if (run.cur && along()) {
+      run.cur -= 1;
+      emit('step', { ...run.pos });
+      if (run.cur) hopBack();
+    }
+    // Not on to the next before the fire has struck.
+    if (run.cur || run.ball !== null) return;
+    onward();
+    stand(0);
+    setMove('landing');
+  }
+
+  function onward() {
+    run.part += 1;
+    run.cur = 0;
+    run.drawn = 0;
+  }
+
   function struck() {
     run.ball = null;
+    const safe = run.move === 'leaving';
+    emit('blast', { part: run.part, safe, ...run.pos });
+    if (safe) return;
     run.charge = 0;
     run.combo = 0;
     run.fall = null;
-    emit('blast', { part: run.part, ...run.pos });
+    breakStreak(run.score);
+    run.score.rallyLeft = 0;
     if (run.part === THIRDS - 1) {
       run.mode = 'ending';
       end = DRAGON.end.lost;
@@ -261,10 +344,7 @@ export function createDragon(seed) {
       return;
     }
     Object.assign(run.hop, { sx: run.pos.x, sy: run.pos.y, sz: run.pos.z });
-    run.part += 1;
-    run.cur = 0;
-    run.fired = 0;
-    run.drawn = 0;
+    onward();
     setMove('thrown');
   }
 
@@ -287,7 +367,7 @@ export function createDragon(seed) {
 
   function finish() {
     run.mode = 'over';
-    emit('over', { slain: !run.health, left: run.health / DRAGON.health, gold: run.gold });
+    emit('over', { slain: run.slain, gold: run.gold });
   }
 
   run.step = function step() {
@@ -295,6 +375,7 @@ export function createDragon(seed) {
     Object.assign(run.prev, run.pos);
     run.moveTime += TICK;
     since += TICK;
+    pour();
     if (run.mode === 'ending') {
       end -= TICK;
       if (end <= 0) finish();
@@ -304,14 +385,11 @@ export function createDragon(seed) {
       held += TICK;
       run.charge = chargeFromHold(held);
     } else if (run.move === 'flying') {
-      const h = run.hop;
-      h.t += TICK;
-      const s = Math.min(1, h.t / h.T);
-      Object.assign(run.pos, { x: h.sx + h.dx * h.D * s, y: h.sy + (h.ey - h.sy) * s + arcHeight(s, h.H), z: h.sz + h.dz * h.D * s });
-      if (s >= 1) land();
+      if (along()) land();
     } else if (run.move === 'landing') {
       if (run.moveTime >= JUMP.landingLockout) setMove('idle');
     } else if (run.move === 'falling') falling();
+    else if (run.move === 'leaving') leaving();
     else if (run.move === 'thrown') return void flyBack();
 
     for (const shot of [...run.shots]) {
@@ -326,6 +404,7 @@ export function createDragon(seed) {
       if (run.ball >= DRAGON.ball) struck();
       return;
     }
+    if (!drawing()) return;
     run.drawn += TICK;
     if (run.posted() && since > DRAGON.steady) run.combo = 0;
     if (run.drawn >= DRAGON.breath[run.part]) blow();

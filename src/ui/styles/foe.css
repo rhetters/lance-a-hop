@@ -1,6 +1,7 @@
-/* Whoever is fought in a side quest: its strength on a bar, its flame as it is drawn, and the balls of fire it has left. */
+/* Whoever is fought in a side quest: its strength on a bar, the balls of fire it has left, and its flame, which eats the
+   gold in its bar as it is drawn. */
 .foe {
-  width: min(calc(100vw - 150px), 300px);
+  width: min(calc(100vw - 56px), 340px);
   margin: 5px auto 0;
 }
 
@@ -61,24 +62,61 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  margin: 7px 4px 0;
+  margin-top: 7px;
 }
 
 .foe-flame {
+  position: relative;
   flex: 1;
-  height: 11px;
+  height: 18px;
   overflow: hidden;
   border: 2px solid #3d1c0a;
-  border-radius: 7px;
+  border-radius: 10px;
   background: #2a1a10;
 }
 
+.foe-flame i,
+.foe-flame em {
+  position: absolute;
+  inset: 0;
+}
+
 .foe-flame i {
-  display: block;
-  height: 100%;
   background: linear-gradient(90deg, #ffe98a, #ff9a2a 55%, #ff3d12);
   transform: scaleX(var(--flame));
   transform-origin: 0 50%;
+}
+
+/* What the flame has not eaten yet. It pours out at the side of the coin. */
+.foe-flame em {
+  background: linear-gradient(#fff0a0, #f0b429 50%, #c17f14);
+  clip-path: inset(0 0 0 calc(100% - 100% * var(--gold)));
+}
+
+/* What there is to win just now, on the end of the bar. */
+.foe-gold {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1px;
+  width: 58px;
+  margin-left: -4px;
+}
+
+.foe-gold b {
+  color: #ffe173;
+  -webkit-text-stroke: 5px #4a240b;
+  paint-order: stroke fill;
+  font-family: var(--name);
+  font-size: 24px;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.foe-gold .tok {
+  flex: none;
+  width: 25px;
+  height: 25px;
 }
 
 .foe.is-near .foe-flame {
@@ -108,4 +146,12 @@
 /* The bar needs the room of what cannot be won here. */
 .hud-score:has(.foe:not([hidden])) ~ .purse .coin:not(#purse-gold) {
   visibility: hidden;
+}
+
+/* The streak stands at the side, clear of the dragon. */
+.foe:not([hidden]) ~ .streak {
+  position: absolute;
+  top: 162px;
+  left: calc(50% - min(50vw, 210px));
+  zoom: 0.8;
 }

@@ -684,6 +684,14 @@ export class Audio {
     this.thump(t + 0.24, 150, 0.4, 0.12);
   }
 
+  // A hop from stone to stone that wins nothing.
+  step() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    this.knock(t, 1800, 5, 0.22, 0.05);
+    this.thump(t, 85, 0.3, 0.09);
+  }
+
   // The cord of a ballista lets go, or `near`, a weapon is swung. Quick ones in a row climb a little.
   shoot(near, combo) {
     if (!this.ready) return;

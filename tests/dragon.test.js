@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JUMP, TICK } from '../src/data/config.js';
-import { DEEDS } from '../src/data/deeds.js';
 import { DRAGON } from '../src/data/side-quests.js';
 import { createDragon } from '../src/sim/dragon.js';
 import { chargeForDistance } from '../src/sim/jump.js';
 import { replaySide } from '../src/sim/replay.js';
+import { addTo, emptyTally, recordOfTally } from '../src/sim/record.js';
 import { mulberry32 } from '../src/sim/rng.js';
+import { applyLanding, createScore } from '../src/sim/scoring.js';
 
 // Plays a whole fight: `off` is how far a hop may miss by, `slow` the seconds before each one, `taps` how many a second.
 export function fight(seed, { off, slow, taps }) {
@@ -52,24 +53,47 @@ export const HANDS = {
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
 
-test('a slain dragon always pays for the achievement, and a living one never', () => {
-  const { goal } = DEEDS.find((d) => d.id === 'dragon');
-  let won = 0;
-  let lost = 0;
-  for (const hands of Object.values(HANDS)) {
-    for (const seed of SEEDS) {
-      const { gold, slain } = fight(seed, hands).seen.at(-1);
-      assert.equal(gold >= goal, slain, `${gold} gold`);
-      if (slain) won += 1;
-      else lost += 1;
+test('a slain dragon counts for the achievement, whatever gold was made', () => {
+  for (const hands of [HANDS.good, HANDS.child]) {
+    const { run, seen } = fight(4, hands);
+    const { slain, gold } = seen.at(-1);
+    assert.equal(slain, run.health === 0);
+    assert.equal(slain, hands === HANDS.good);
+    assert.equal(gold, run.gold);
+  }
+  assert.equal(recordOfTally(addTo(emptyTally(), { dragon: 200, slain: 1 })).slain, 1);
+});
+
+test('landings pay as on the road, more for each in the center in a row, and a blow by the fire ends the row', () => {
+  const { seen } = fight(1, HANDS.master);
+  const road = createScore();
+  const lands = seen.filter((e) => e.type === 'landed');
+  assert.ok(lands.length >= 16);
+  for (const e of lands) assert.equal(e.points, applyLanding(road, e.kind).points);
+  const run = createDragon(4);
+  run.score.streak = 3;
+  for (let i = 0; i < 30 / TICK && run.part === 0; i++) run.step();
+  assert.equal(run.streak, 0);
+});
+
+test('what the flame has not eaten is paid out, all of it, and counts down until then', () => {
+  const run = createDragon(9);
+  assert.deepEqual(run.bar(), { flame: 0, gold: DRAGON.pay.flame });
+  run.cur = DRAGON.ways[0].length - 1;
+  let left = null;
+  let from = 0;
+  for (let i = 0; i < 60 / TICK && run.part === 0; i++) {
+    const { gold } = run.bar();
+    if (left === null) run.press();
+    run.step();
+    if (run.pours && left === null) {
+      left = run.pours;
+      from = run.gold;
+      assert.ok(Math.abs(left - gold) <= 1);
     }
   }
-  assert.ok(won && lost);
-  // The most that can be made without the last blow, and the least with it.
-  const { harm, center, third, spare, slain } = DRAGON.pay;
-  const hops = DRAGON.ways.reduce((n, way) => n + way.length - 1, 0);
-  assert.ok(Math.floor(DRAGON.health / harm) + slain >= goal);
-  assert.ok(Math.floor((DRAGON.health - 1) / harm) + hops * center + 2 * third + (DRAGON.breath[0] + DRAGON.breath[1] - 10) * spare < goal);
+  assert.ok(left > 0);
+  assert.equal(run.gold, from + left);
 });
 
 test('steady hands win and small ones do not, in about a minute', () => {
@@ -80,10 +104,11 @@ test('steady hands win and small ones do not, in about a minute', () => {
   for (const seed of SEEDS) assert.ok(fight(seed, HANDS.child).time < 75);
 });
 
-test('each ball of fire takes one tower, and throws the hero back to the courtyard', () => {
+test('each ball of fire takes one tower, and the hero is off it if the third was done in time', () => {
   const { seen, run } = fight(3, HANDS.good);
-  assert.deepEqual(seen.filter((e) => e.type === 'blast').map((e) => e.part), [0, 1]);
-  assert.deepEqual(seen.filter((e) => e.type === 'up').map((e) => e.part), [1, 2]);
+  assert.deepEqual(seen.filter((e) => e.type === 'blast').map((e) => [e.part, e.safe]), [[0, true], [1, true]]);
+  assert.ok(!seen.some((e) => e.type === 'crash'), 'whoever was quick hops down unhurt');
+  assert.equal(seen.filter((e) => e.type === 'step').length, 2 * (DRAGON.ways[0].length - 1));
   assert.equal(run.balls, 1);
   assert.equal(run.health, 0);
 });
@@ -95,8 +120,9 @@ test('whoever does nothing is burnt by the third ball, for no gold', () => {
     run.step();
     run.drain((e) => seen.push(e));
   }
-  assert.equal(seen.filter((e) => e.type === 'blast').length, 3);
-  assert.deepEqual(seen.at(-1), { type: 'over', slain: false, left: 1, gold: 0 });
+  assert.deepEqual(seen.filter((e) => e.type === 'blast').map((e) => e.safe), [false, false, false]);
+  assert.equal(seen.filter((e) => e.type === 'crash').length, 2);
+  assert.deepEqual(seen.at(-1), { type: 'over', slain: false, gold: 0 });
 });
 
 test('a third is the most that can be won at each ballista', () => {
@@ -111,19 +137,24 @@ test('a third is the most that can be won at each ballista', () => {
   assert.equal(run.health, least);
 });
 
-test('a missed hop costs a moment, and begins again where it was', () => {
-  const run = createDragon(2);
-  run.press();
-  // Between the first platform and the second.
-  for (let held = 0; held < chargeForDistance(3.75) * JUMP.chargeTime; held += TICK) run.step();
-  run.release();
-  const seen = [];
-  for (let i = 0; i < 120; i++) {
-    run.step();
-    run.drain((e) => seen.push(e.type));
+test('a hop too short meets the edge and one too long is flat on the face, and both begin again where they were', () => {
+  for (const [far, kind] of [[1.6, 'edge'], [3.95, 'face']]) {
+    const run = createDragon(2);
+    // On the way to the gate there is the most room to fall in.
+    run.part = 2;
+    run.press();
+    for (let held = 0; held < chargeForDistance(far) * JUMP.chargeTime; held += TICK) run.step();
+    run.release();
+    const seen = [];
+    for (let i = 0; i < 150; i++) {
+      run.step();
+      run.drain((e) => seen.push(e));
+      if (run.fall?.down) assert.equal(run.pos.y, 0);
+    }
+    assert.deepEqual(seen.map((e) => e.type), ['release', 'fall', 'splash', 'rise']);
+    assert.equal(seen[1].kind, kind);
+    assert.deepEqual([run.cur, run.move, run.pos.x, run.pos.z], [0, 'idle', 0, 0]);
   }
-  assert.deepEqual(seen, ['release', 'fall', 'thud', 'rise']);
-  assert.deepEqual([run.cur, run.move, run.pos.x, run.pos.z], [0, 'idle', 0, 0]);
 });
 
 test('every hop of every way can be made, whatever the fight', () => {

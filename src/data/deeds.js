@@ -37,8 +37,7 @@ export const DEEDS = [
   { id: 'village', name: 'City Watch', how: '100 gold at Save the City', points: 55, count: 'village', goal: 100 },
   { id: 'joust', name: 'Champion of the Lists', how: '90 gold at The Joust', points: 70, count: 'joust', goal: 90 },
   { id: 'brigade', name: 'Fire Watch', how: '100 gold at Bucket Brigade', points: 55, count: 'brigade', goal: 100 },
-  // Only a slain dragon pays this much.
-  { id: 'dragon', name: 'Dragon Slayer', how: 'Slay the dragon', points: 40, count: 'dragon', goal: 100 },
+  { id: 'dragon', name: 'Dragon Slayer', how: 'Slay the dragon', points: 40, count: 'slain', goal: 1 },
   // Camelot and its people.
   { id: 'town', name: 'Market Day', how: 'Build a Town', points: 15, count: 'tier', goal: 2 },
   { id: 'kingdom', name: 'Long Live Camelot', how: 'Build a Kingdom', points: 70, count: 'tier', goal: 4 },

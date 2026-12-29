@@ -26,6 +26,8 @@ const DEFAULTS = {
   brigadeBest: 0,
   // And from Slay a Dragon.
   dragonBest: 0,
+  // 1 once the dragon has been slain.
+  dragonSlain: 0,
   // The farthest platform ever reached.
   farthest: 0,
   runs: 0,
@@ -148,7 +150,7 @@ function clean(data) {
   delete out.villageCalls;
   delete out.seen;
   delete out.unsent;
-  for (const k of ['farthest', 'clean', 'grails', 'cleanGrails', 'loneGrails', 'perfects', 'flags', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'dragonBest', 'wood', 'stone', 'prestige', 'tier', 'places']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  for (const k of ['farthest', 'clean', 'grails', 'cleanGrails', 'loneGrails', 'perfects', 'flags', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'dragonBest', 'dragonSlain', 'wood', 'stone', 'prestige', 'tier', 'places']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   // Won before they were counted.
   if (out.grail) out.grails = Math.max(1, out.grails);
   // Whoever played before the map told of it knows already.

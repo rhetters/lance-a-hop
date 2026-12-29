@@ -62,9 +62,9 @@ test('level 30 is the highest, and takes nearly every achievement', () => {
   assert.deepEqual([top.level, top.u], [30, 1]);
   assert.equal(standing({ ...all, levels: 1e6 }).level, 30);
   // The dragon came later, and took nobody's level away.
-  assert.equal(standing({ ...all, levels, dragon: 0 }).level, 30);
+  assert.equal(standing({ ...all, levels, slain: 0 }).level, 30);
   for (const d of DEEDS.filter((d) => d.id !== 'dragon')) {
-    assert.equal(standing({ ...all, levels, dragon: 0, [d.count]: d.goal - 1 }).level < 30, true, d.id);
+    assert.equal(standing({ ...all, levels, slain: 0, [d.count]: d.goal - 1 }).level < 30, true, d.id);
   }
 });
 

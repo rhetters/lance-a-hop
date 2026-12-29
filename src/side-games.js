@@ -116,42 +116,47 @@ const GAMES = {
   },
 
   dragon: {
-    line: 'It has three balls of fire. Hop up to the ballista and tap as fast as you can, before each one comes.',
+    line: 'Hop up to the ballista and tap as fast as you can.',
     rules: createDragon,
     makeField: (view) => new DragonField(view),
     charge: (run) => run.charge,
-    lesson: {
-      left: 'Hop up to the ballista\non the left tower.',
-      right: 'Now the other ballista,\non the right tower.',
-      gate: 'Out through the gate.\nFace the dragon.',
-      shoot: 'Tap, tap, tap\nto shoot.',
-      strike: 'Tap, tap, tap\nto strike.',
-    },
-    foe: (run) => ({ health: run.health / DRAGON.health, flame: run.flame(), balls: run.balls }),
+    foe: (run) => ({ health: run.health / DRAGON.health, balls: run.balls, whole: DRAGON.pay.flame, ...run.bar() }),
     hear(e, { audio, field, ui }) {
       if (e.type === 'release') audio.release(e.charge);
       if (e.type === 'landed') {
-        audio.land(e.perfect ? 'perfect' : 'landed', e.perfect);
-        buzz(e.perfect ? 'perfect' : 'land');
-        if (e.perfect) ui.earn(field.project(e.x, e.y + 1.2, e.z), e.pay, true);
+        audio.land(e.kind);
+        if (e.points) {
+          buzz(e.kind === 'perfect' ? 'perfect' : 'land');
+          ui.earn(field.project(e.x, e.y + 1.1, e.z), e.points, e.kind === 'perfect');
+        }
         if (e.posted) audio.crank();
       }
-      if (e.type === 'fall') audio.breakStreak();
-      if (e.type === 'thud' || e.type === 'crash') {
-        audio.bump();
+      if (e.type === 'rallyStart') buzz('rally');
+      if (e.type === 'fall') {
+        audio.breakStreak();
         buzz('fall');
+        if (e.kind === 'edge') audio.bump();
       }
+      if (e.type === 'splash' || e.type === 'crash') {
+        audio.whack();
+        audio.splash('grass');
+      }
+      if (e.type === 'back') audio.release(0.3);
+      if (e.type === 'step') audio.step();
       if (e.type === 'shot') audio.shoot(e.part === 2, e.combo);
       if (e.type === 'hit') {
         audio.scales(e.burns, e.combo);
         buzz('land');
-        if (e.pay) ui.earn(field.spot(), e.pay, e.burns);
+        if (e.pay) ui.earn(field.spot(), e.pay, false);
       }
-      if (e.type === 'third') ui.earn(field.spot(), e.pay, true);
+      if (e.type === 'pour') ui.pourFlame();
       if (e.type === 'blow') audio.roar(1);
       if (e.type === 'blast') {
         audio.blast();
-        buzz('fall');
+        if (!e.safe) {
+          audio.breakStreak();
+          buzz('fall');
+        }
       }
       if (e.type === 'slain') {
         audio.roar(0.7, 1.5);
@@ -161,12 +166,7 @@ const GAMES = {
         ui.earn(field.spot(), e.pay, true);
       }
     },
-    ending(e) {
-      const left = Math.ceil(e.left * 100);
-      return e.slain
-        ? { title: 'The dragon is slain', line: 'The kingdom can sleep in peace.' }
-        : { title: left <= 15 ? 'So close' : 'The dragon wins', line: `It had ${left}% of its strength left.` };
-    },
+    ending: (e) => (e.slain ? { title: 'The dragon is slain', line: 'The kingdom can sleep in peace.' } : { title: 'The dragon wins', line: 'Try again.', lost: true }),
   },
 };
 
@@ -207,12 +207,13 @@ export function gameOf(id) {
     make(store) {
       const seed = freshSeed();
       // Only The Joust has a lesson. It is given until it has been learned once.
-      const taught = id === 'joust' && !store.joustLearned;
+      const taught = !!game.lesson && !store.joustLearned;
       return recorded(game.rules(seed, taught), seed, taught);
     },
     keep(run, store) {
       const best = store[game.best];
       store[game.best] = Math.max(best, run.gold);
+      if (run.slain) store.dragonSlain = 1;
       return best;
     },
     told: (run) => (run.told.ticks ? { id, ...run.told } : null),

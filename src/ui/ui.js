@@ -329,16 +329,19 @@ export function createUI(handlers) {
     },
 
     // Seconds until the bell, or null where there is none.
-    // Whoever is fought, with how much strength is left, how far its flame is drawn (0 to 1) and how many balls of fire it has.
+    // Whoever is fought, with how much strength is left, how many balls of fire it has,
+    // how far its flame is drawn (0 to 1), and the gold that is left in the flame's bar, out of the `whole`.
     setFoe(foe) {
       const box = $('foe');
       if (!foe && !shownFoe) return;
       if (!foe !== !shownFoe) show(box, !!foe);
       if (foe) {
-        const { health, flame, balls } = foe;
+        const { health, flame, balls, gold, whole } = foe;
         box.style.setProperty('--health', health);
         box.style.setProperty('--flame', flame);
+        box.style.setProperty('--gold', gold / whole);
         box.classList.toggle('is-near', flame > 0.75);
+        if (gold !== shownFoe?.gold) $('foe-gold').firstElementChild.textContent = gold;
         if (balls !== shownFoe?.balls) box.querySelectorAll('u').forEach((u, i) => u.classList.toggle('is-spent', i >= balls));
         if (shownFoe && health < shownFoe.health) restart(box, 'is-hit');
       }
@@ -618,6 +621,7 @@ export function createUI(handlers) {
     },
 
     earn: coins.earn,
+    pourFlame: () => coins.trickle($('foe-gold').lastElementChild),
     setPurse: coins.setPurse,
     fly: coins.fly,
 

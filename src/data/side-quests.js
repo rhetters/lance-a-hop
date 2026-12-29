@@ -127,19 +127,18 @@ export const DRAGON = {
   // Seconds a shot takes to get there, and a blow. As much must pass before the next.
   flight: [0.24, 0.24, 0.07],
   again: 0.075,
-  // Each landing in the center gives so many burning shots, which do as much more harm.
+  // Each landing in the center also gives so many burning shots, which do as much more harm.
   burning: { each: 4, harm: 2 },
   // Blows this close together count as a streak.
   steady: 0.5,
-  // Seconds: a missed hop down to the ground and lying there, a ball of fire on its way, the flight back to the courtyard,
-  // lying there, and what is watched at the end.
-  down: 0.45,
-  lies: 0.4,
+  // Seconds: a ball of fire on its way, a hop back down from the tower in good time, the flight back to the courtyard for
+  // whoever is hit, lying there, and what is watched at the end.
   ball: 0.95,
+  back: { time: 0.3, high: 0.8 },
   thrown: 1.05,
-  dazed: 0.7,
+  dazed: 0.9,
   end: { won: 3, lost: 1.9 },
-  // Gold: one for so much harm, for a landing in the center, for each third done in time with one more for every
-  // second left, and for the dragon with so much a second.
-  pay: { harm: 5, center: 1, third: 5, spare: 1, slain: 72, swift: 1 },
+  // Gold, besides what each landing pays as on the road: one for so much harm, all that the flame has not yet eaten of
+  // `flame` when a third is done, in the seconds of `pours`, and for the dragon itself.
+  pay: { harm: 5, flame: 50, pours: 0.9, slain: 60 },
 };

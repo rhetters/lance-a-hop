@@ -53,10 +53,11 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, played
     if (e.type !== 'over') return;
     const best = pay();
     if (game.practice) return void taught();
-    audio.results(e.gold > best);
+    const { title, line, lost } = game.ending(e);
+    audio.results(e.gold > best && !lost);
     if (e.gold && !game.scores) audio.treasure();
-    const { title, line } = game.ending(e);
-    ui().showSide({ title, line: `${line} ${e.gold > best ? 'Your best yet.' : `Your best is ${best}.`}`, pay: e.gold, points: game.scores, sum: e.sum, go: 'Again', board: game.board, marks: marks() });
+    const tops = e.gold > best && !lost ? 'Your best yet.' : `Your best is ${Math.max(best, e.gold)}.`;
+    ui().showSide({ title, line: `${line} ${tops}`, pay: e.gold, points: game.scores, sum: e.sum, go: 'Again', board: game.board, marks: marks() });
   }
 
   // Gets one ready, and shows it.

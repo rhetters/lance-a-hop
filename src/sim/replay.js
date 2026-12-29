@@ -111,5 +111,5 @@ export function replaySide({ id, seed, taught, touches, ticks }) {
       over ||= e.type === 'over';
     });
   }
-  return { [id]: run.gold, seconds: ticks * TICK };
+  return { [id]: run.gold, slain: run.slain ? 1 : 0, seconds: ticks * TICK };
 }
