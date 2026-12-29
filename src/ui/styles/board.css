@@ -551,6 +551,15 @@
   margin-top: calc(6 * var(--k));
 }
 
+/* Two side by side, also on the narrowest phone. */
+.board-foot .spans .leaf {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: calc(15 * var(--k));
+  font-size: calc(16 * var(--k));
+  white-space: nowrap;
+}
+
 .scroll .not-here {
   display: flex;
   align-items: center;

@@ -42,6 +42,9 @@ A test in `tests/board.test.js` fails if any other question reads through a whol
   A name has a word in front, a title, a name and a place: 4.8 million in all. No two players can have the same one: `/names` offers only free ones, and `/name` takes one for whoever asks first,
   so picking one needs a connection. Long titles are only offered with short words, so that a name fits on two lines of the smallest phone. In races the word is left out.
   Those from before December 2026 have no word, and may be shared. Lists only grow at the end, because a name is saved as places in them.
+- **Another name** can be taken once in 24 hours, with "Change my name" on the board (`RENAME` in `server/board.js`). The key stays, and with it scores, level and friends.
+  The first name does not count as a change, asking again for the name one has always works, and `/names` tells a player beforehand how long it still is.
+  Players with a name of the old kind can change it too, and get one of the new kind.
 - **Joining is a choice.** Until a player takes a name, nothing leaves the phone. "Remove my name" wipes all there is of them.
 - **Quests begun by coach** are counted for levels and deeds but never put on a board. They take nobody's farthest platform beyond
   where the player has come on foot.
@@ -100,6 +103,7 @@ From the root of the repo; `npx wrangler login` first if it asks (the owner clic
 - `npx wrangler deploy --config server/wrangler.toml` puts a changed server online.
 - `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --file server/schema.sql` adds tables that are new. It
   leaves those that are there alone. Run it before the server that needs them goes online. For the change of December 30, 2026, run `server/move-recent.sql` first, once.
+  For the button Change my name, run `server/move-named.sql` the same way, once, before the server goes online.
 - `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --command "SELECT COUNT(*) FROM riders"`
   asks the real database something. Players' lines live there: never drop or clear the table unasked.
 

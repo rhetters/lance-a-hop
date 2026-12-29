@@ -7,19 +7,23 @@ export const HOME = import.meta.env.DEV ? `http://${window.location.hostname}:87
 
 export const newKey = () => [...window.crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-// Gives the answer, or an `error`: `refused` when asking again is no use, `away` when it may be later. A refusal says `why`.
+// Gives the answer, or an `error`: `refused` when asking again is no use, `away` when it may be later. A refusal says `why`, and
+// whatever else the server had to say.
 async function ask(path, body) {
   try {
     const res = await fetch(HOME + path, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(8000) });
     if (res.ok) return await res.json();
-    return res.status === 400 ? { error: 'refused', why: (await res.json()).error } : { error: 'away' };
+    if (res.status !== 400) return { error: 'away' };
+    const { error: why, ...more } = await res.json();
+    return { ...more, error: 'refused', why };
   } catch {
     return { error: 'away' };
   }
 }
 
-// Names that nobody has, one of them for the player, and roads for quests that can go on the board. Only `claimName` says who is asking.
-export const askNames = () => ask('/names', {});
+// Names that nobody has, one of them for the player, and roads for quests that can go on the board. Who is asking for names is only said by
+// one who has a name already.
+export const askNames = (key) => ask('/names', { key });
 export const claimName = (key, name, hero) => ask('/name', { key, name, hero });
 export const askRoads = (count) => ask('/roads', { count });
 export const readBoard = (span, key, friends) => ask('/board', { span, key, friends });

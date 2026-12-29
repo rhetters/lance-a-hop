@@ -304,6 +304,25 @@ test('no two players have the same name with a word before it', async () => {
   for (const bad of [[0, 1, 2], [0, 1, 2, 999], [0, 1, 2, 3, 4], 'Rude', null]) assert.equal((await ask('/name', claim(2, bad))).status, 400);
 });
 
+test('a name can be changed once a day, and all else stays', async () => {
+  const ask = server();
+  const run = play(3, 1, 0, 8);
+  // One from before names had a word in front.
+  await ask('/ride', ride(KEYS[0], run));
+  assert.equal((await ask('/names', { key: KEYS[0] })).names.length, 12);
+  assert.equal((await ask('/name', claim(0, [0, 1, 2, 3]))).status, 200, 'the first name does not count as a change');
+  const [row, ...others] = (await ask('/board', { span: 'all', key: KEYS[0] })).top;
+  assert.deepEqual([row.name, row.score, row.me, others.length], [[0, 1, 2, 3], run.score, true, 0]);
+  assert.deepEqual(await ask('/name', claim(0, [0, 1, 2, 3]), NOW + 5), { status: 200, name: [0, 1, 2, 3] }, 'asked again, as the answer was lost');
+  const hour = DAY / 24;
+  assert.deepEqual(await ask('/name', claim(0, [0, 1, 2, 4]), NOW + hour), { status: 400, error: 'wait', wait: 23 * hour, name: [0, 1, 2, 3] });
+  assert.deepEqual(await ask('/names', { key: KEYS[0] }, NOW + hour), { status: 200, names: [], wait: 23 * hour });
+  assert.equal((await ask('/name', claim(1, [0, 1, 2, 5]))).status, 200);
+  assert.equal((await ask('/name', claim(0, [0, 1, 2, 5]), NOW + DAY)).error, 'taken', 'which does not use up the change');
+  assert.equal((await ask('/name', claim(0, [0, 1, 2, 4]), NOW + DAY)).status, 200);
+  assert.ok(!JSON.stringify((await ask('/board', { span: 'all' }, NOW + DAY)).top).includes('named'));
+});
+
 test('only names that nobody has are offered', async (t) => {
   const ask = server();
   let n = 0;
@@ -447,10 +466,11 @@ test('no question reads through a whole board', async () => {
   };
   const ask = async (path, body) => (await handle(new Request(`http://x${path}`, { method: 'POST', body: JSON.stringify(body) }), watched, NOW)).json();
   for (const span of ['all', 'week', 'daily']) for (const friends of [false, true]) await ask('/board', { span, key: KEYS[0], friends });
-  await ask('/names', {});
+  await ask('/names', { key: KEYS[0] });
   await ask('/name', claim(0, [0, 1, 2, 3]));
+  await ask('/name', claim(0, [0, 1, 2, 4]));
   const ticket = await roadOf(watched, 3, NOW - DAY);
-  await ask('/ride', { ...ride(KEYS[0], { run: { ...play(3, 1, 0, 8).run, ticket } }), name: [0, 1, 2, 3] });
+  await ask('/ride', { ...ride(KEYS[0], { run: { ...play(3, 1, 0, 8).run, ticket } }), name: [0, 1, 2, 4] });
   const { code } = await ask('/invite', asKnown(0));
   await ask('/invited', { code, key: KEYS[1] });
   await ask('/accept', asKnown(1, { code }));

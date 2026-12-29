@@ -19,7 +19,9 @@ CREATE TABLE IF NOT EXISTS riders (
   since INTEGER NOT NULL,
   ridden REAL NOT NULL DEFAULT 0,
   -- Marks of the last rides, as a list, so that none counts twice.
-  recent TEXT NOT NULL DEFAULT '[]'
+  recent TEXT NOT NULL DEFAULT '[]',
+  -- When the name was last changed, in milliseconds. 0 while it is still the first.
+  named INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS by_best ON riders (best DESC);
 CREATE INDEX IF NOT EXISTS by_week ON riders (week, week_best DESC);

@@ -21,6 +21,8 @@ const HOUR = 3600 * 1000;
 const WEEK = 7 * 24 * HOUR;
 // A Daily ridden just before the next one opened may still come in.
 const LATE = HOUR;
+// How long a player keeps a name before it can be changed again.
+const RENAME = 24 * HOUR;
 // Nobody can ride for longer than there is time. This much may have been ridden before the first ride was sent.
 const BEFORE = 8 * 3600;
 // An invitation to be friends works this long, and once. Nobody has more of them open, or more friends, than this.
@@ -146,20 +148,27 @@ const ROUTES = {
     return reply({ top, me: id && (await placeOf(db, id, span, now)) });
   },
 
-  // Names to choose from, that nobody has. Whoever asks does not have to say who they are.
-  async '/names'(_, db) {
+  // Names to choose from, that nobody has. Whoever asks does not have to say who they are. A player who does is told how long
+  // theirs cannot be changed yet, if so.
+  async '/names'(_, db, id, now) {
+    const line = id && (await lineAt(db, id));
+    if (line && line.named + RENAME > now) return reply({ names: [], wait: line.named + RENAME - now });
     const names = Array.from({ length: OFFERED }, () => pickName(Math.random));
     const { results } = await db.prepare('SELECT name FROM riders WHERE name IN (SELECT value FROM json_each(?))').bind(JSON.stringify(names.map((n) => JSON.stringify(n)))).all();
     const taken = new Set(results.map((r) => r.name));
     return reply({ names: names.filter((n) => !taken.has(JSON.stringify(n))) });
   },
 
-  // Takes a name for the player, if it is still to be had. Asked again with the same key, it may be another one.
+  // Takes a name for the player, if it is still to be had. Asked again with the same key it may be another one, but only once in
+  // `RENAME`. The first name does not count as a change. A refusal for that says which name they have, as the phone may not know.
   async '/name'({ name, hero }, db, id, now) {
     if (!id || !isName(name) || name.length < 4 || !isHero(hero)) return refuse('rider');
     const words = JSON.stringify(name);
     const line = await lineOf(db, id, name, hero, now);
-    if (line && line.name !== words) await db.prepare('UPDATE riders SET name = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM riders WHERE name = ?)').bind(words, id, words).run();
+    if (line && line.name !== words) {
+      if (line.named + RENAME > now) return reply({ error: 'wait', wait: line.named + RENAME - now, name: JSON.parse(line.name) }, 400);
+      await db.prepare('UPDATE riders SET name = ?, named = ? WHERE id = ? AND named = ? AND NOT EXISTS (SELECT 1 FROM riders WHERE name = ?)').bind(words, now, id, line.named, words).run();
+    }
     return (await lineAt(db, id))?.name === words ? reply({ name }) : refuse('taken');
   },
 

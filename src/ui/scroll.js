@@ -2,6 +2,7 @@
 import { GIFT, GIFT_AWAY, GIFT_LATER, GIFT_SLOW, TIDINGS, TIPS } from '../data/notices.js';
 import { nameOf } from '../data/names.js';
 import { placed } from '../sim/news.js';
+import { timeLeft } from '../sim/kingdom.js';
 import { DEEDS } from '../data/deeds.js';
 import { WORLDS } from '../data/worlds.js';
 import { deedsDone, standing } from '../sim/record.js';
@@ -153,7 +154,7 @@ export function createScroll(el, handlers, isCalm) {
       const { name, place } = nameOf(model.name);
       const banner = ribbon(`You are ${name}`, 'is-long is-name');
       banner.append(make('small', '', place));
-      foot.append(banner, leaf('Remove my name', leave));
+      foot.append(banner, make('div', 'spans', leaf('Change my name', () => chooseName()), leaf('Remove my name', leave)));
     } else foot.append(make('p', 'not-here', 'Your name is not here yet'), marked(leaf('Choose a name', () => chooseName())));
     if (model.name) {
       const only = leaf('Friends only', () => {
@@ -194,7 +195,15 @@ export function createScroll(el, handlers, isCalm) {
     choose(then);
   }
 
-  async function choose(then, said = 'Everyone can see this name, your best quests, your level and your achievements. Nothing else about you is kept.') {
+  // A name can only be changed once a day.
+  function tooSoon(wait) {
+    fill(ribbon('Change your name', 'has-leaves is-wide'), make('p', 'board-word', `You can change your name once a day. You can do it again in ${timeLeft(wait, 0)}.`), make('div', 'spans', leaf('Back', board)));
+  }
+
+  const FIRST = 'Everyone can see this name, your best quests, your level and your achievements. Nothing else about you is kept.';
+  const OTHER = 'You keep your scores, level and friends. You can change your name once a day.';
+
+  async function choose(then, said = model.name ? OTHER : FIRST) {
     let name = offered.shift();
     const shown = make('p', 'board-name');
     const word = make('p', 'board-word', said);
@@ -202,9 +211,10 @@ export function createScroll(el, handlers, isCalm) {
     const take = leaf('Take it', async () => {
       take.disabled = true;
       const mine = turn;
-      const wrong = await handlers.onTakeName(name);
-      if (!wrong) model.name = name;
+      const { name: has, wrong, wait } = await handlers.onTakeName(name);
+      if (has) model.name = has;
       if (mine !== turn) return;
+      if (wrong === 'wait') return void tooSoon(wait);
       // Only when somebody took it since it was offered.
       if (wrong === 'taken') return void choose(then, 'Another player took that name just now. How about this one?');
       take.disabled = false;
@@ -218,11 +228,13 @@ export function createScroll(el, handlers, isCalm) {
     if (name) show();
     else shown.append(make('b', '', '\u00a0'), '\u00a0');
     another.disabled = take.disabled = !name;
-    fill(ribbon('Choose your name', 'has-leaves is-wide'), shown, make('div', 'spans', another, take), word);
+    const keep = model.name ? [make('div', 'spans', leaf('Keep my name', board))] : [];
+    fill(ribbon(model.name ? 'Change your name' : 'Choose your name', 'has-leaves is-wide'), shown, make('div', 'spans', another, take), word, ...keep);
     if (name) return;
     const mine = turn;
-    const { names } = await handlers.onNames();
+    const { names, wait } = await handlers.onNames();
     if (mine !== turn) return;
+    if (wait) return void tooSoon(wait);
     another.disabled = false;
     if (!names?.length) return void (word.textContent = AWAY);
     [name, ...offered] = names;
