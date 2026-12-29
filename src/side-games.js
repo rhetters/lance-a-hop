@@ -205,8 +205,7 @@ export function gameOf(id) {
     ...game,
     key: id,
     kind: 'side',
-    make(store) {
-      const seed = freshSeed();
+    make(store, seed = freshSeed()) {
       // Only The Joust has a lesson. It is given until it has been learned once.
       const taught = !!game.lesson && !store.joustLearned;
       return recorded(game.rules(seed, taught), seed, taught);

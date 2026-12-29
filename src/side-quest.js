@@ -16,10 +16,12 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, played
   let paused = false;
   let acc = 0;
   let last = 0;
+  // The seed of what is seen behind the panel. The first go is played on the very same ground.
+  let seen;
 
-  function setOut() {
+  function setOut(seed) {
     hero = heroById(heroId());
-    run = game.make(store);
+    run = game.make(store, seed);
     field.fresh(hero, game.rivals?.(hero));
   }
 
@@ -65,6 +67,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, played
     game = gameOf(id);
     field = fields[game.key] ||= game.makeField(view);
     setOut();
+    seen = run.told?.seed;
     open();
     field.resize();
     ui().countPoints(!!game.scores);
@@ -86,7 +89,8 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, played
     begin() {
       pay();
       if (game.stale?.()) return void this.offer('daily');
-      setOut();
+      setOut(seen);
+      seen = undefined;
       on = true;
       paused = false;
       acc = 0;
