@@ -195,9 +195,9 @@
 
 /* The player's own level: the shield of the Achievements page, before the stumps, over the plank of the side quests. */
 .badge.own-level {
-  --k: calc(var(--u) * 0.0019);
+  --k: calc(var(--u) * 0.00225);
   position: absolute;
-  bottom: calc(env(safe-area-inset-bottom) + 157 * var(--px));
+  bottom: calc(env(safe-area-inset-bottom) + 159 * var(--px));
   left: 50%;
   margin: 0;
   padding: 0;
@@ -209,8 +209,8 @@
 
 .own-level .count {
   position: absolute;
-  top: calc(-7 * var(--px));
-  right: -3%;
+  top: calc(1 * var(--k));
+  right: 9%;
 }
 
 .to-board:active,
