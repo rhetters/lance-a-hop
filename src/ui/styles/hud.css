@@ -4,10 +4,10 @@
 .crest {
   position: absolute;
   z-index: 4;
-  top: calc(env(safe-area-inset-top) + 10px);
-  left: calc(env(safe-area-inset-left) + 10px);
-  width: 52px;
-  height: 58px;
+  top: calc(env(safe-area-inset-top) + 10 * var(--px));
+  left: calc(env(safe-area-inset-left) + 10 * var(--px));
+  width: calc(52 * var(--px));
+  height: calc(58 * var(--px));
   background: url('../../assets/art/crest.webp') center / contain no-repeat;
   filter: drop-shadow(0 2px 2px rgba(60, 40, 10, 0.35));
   transition: transform 90ms ease-out;
@@ -571,12 +571,12 @@
 .purse {
   position: absolute;
   z-index: 3;
-  top: calc(env(safe-area-inset-top) + 12px);
-  right: calc(env(safe-area-inset-right) + 10px);
+  top: calc(env(safe-area-inset-top) + 12 * var(--px));
+  right: calc(env(safe-area-inset-right) + 10 * var(--px));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 5px;
+  gap: calc(5 * var(--px));
   color: #17273a;
   pointer-events: none;
 }
@@ -585,11 +585,11 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
-  min-width: 58px;
-  height: 24px;
-  padding-left: 9px;
-  border-radius: 8px;
+  gap: calc(4 * var(--px));
+  min-width: calc(58 * var(--px));
+  height: calc(24 * var(--px));
+  padding-left: calc(9 * var(--px));
+  border-radius: calc(8 * var(--px));
   background: linear-gradient(90deg, rgba(255, 252, 240, 0.82) 72%, rgba(255, 252, 240, 0.25));
   transform-origin: 100% 50%;
 }
@@ -597,7 +597,7 @@
 .coin b {
   font-family: var(--name);
   font-weight: 700;
-  font-size: 21px;
+  font-size: calc(21 * var(--px));
   line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -640,8 +640,8 @@
 .tok {
   display: inline-block;
   flex: none;
-  width: 27px;
-  height: 27px;
+  width: calc(27 * var(--px));
+  height: calc(27 * var(--px));
   background: center / contain no-repeat;
 }
 

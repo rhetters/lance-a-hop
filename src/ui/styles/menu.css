@@ -12,8 +12,8 @@
    notice board behind them on the left, the gift and the kingdom on the right, and the signs at the foot. */
 .menu {
   /* Everything between the title and the signs is measured from here, so that nothing meets on a short screen. */
-  --from: calc(env(safe-area-inset-top) + max(11dvh, 102px) + var(--u) * 0.18);
-  --foot: calc(env(safe-area-inset-bottom) + max(19dvh, 164px));
+  --from: calc(env(safe-area-inset-top) + max(11dvh, 102 * var(--px)) + var(--u) * 0.18);
+  --foot: calc(env(safe-area-inset-bottom) + max(19dvh, 164 * var(--px)));
   /* How wide the stumps are: smaller on a short screen, with room left for the Grail over the hero's head. */
   --stumps: min(var(--u) * 0.88, (100dvh - var(--from) - var(--foot) - var(--u) * 0.09) / 0.93);
   /* From the title down to the head of the second rider. */
@@ -197,7 +197,7 @@
 .badge.own-level {
   --k: calc(var(--u) * 0.0019);
   position: absolute;
-  bottom: calc(env(safe-area-inset-bottom) + 157px);
+  bottom: calc(env(safe-area-inset-bottom) + 157 * var(--px));
   left: 50%;
   margin: 0;
   padding: 0;
@@ -209,7 +209,7 @@
 
 .own-level .count {
   position: absolute;
-  top: -7px;
+  top: calc(-7 * var(--px));
   right: -3%;
 }
 
@@ -482,7 +482,7 @@
   color: #ffe08a;
   font-family: var(--name);
   font-weight: 700;
-  font-size: clamp(13px, calc(var(--u) * 0.042), 22px);
+  font-size: max(13px, calc(var(--u) * 0.042));
   line-height: 1.25;
   white-space: nowrap;
 }
@@ -499,7 +499,7 @@
 
 .greet {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 67px);
+  top: calc(env(safe-area-inset-top) + 67 * var(--px));
   left: 50%;
   width: calc(var(--u) * 0.54);
   aspect-ratio: 590 / 100;
@@ -513,7 +513,7 @@
   color: var(--umber);
   font-family: var(--name);
   font-weight: 600;
-  font-size: clamp(12px, calc(var(--u) * 0.036), 19px);
+  font-size: max(11.5px, calc(var(--u) * 0.036));
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;
@@ -521,7 +521,7 @@
 
 .title {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + max(11%, 102px));
+  top: calc(env(safe-area-inset-top) + max(11%, 102 * var(--px)));
   left: 0;
   right: 0;
   margin: 0;
@@ -538,17 +538,17 @@
 
 /* As small as in the owner's picture, to stay clear of the ribbon and the title. */
 .on-menu .purse {
-  zoom: 0.84;
+  --px: clamp(0.68px, var(--u) * 0.84 / 375, 1px);
 }
 
 .menu-row {
   position: absolute;
-  left: calc(env(safe-area-inset-left) + 8px);
-  right: calc(env(safe-area-inset-right) + 8px);
-  bottom: calc(env(safe-area-inset-bottom) + 16px);
+  left: calc(env(safe-area-inset-left) + 8 * var(--px));
+  right: calc(env(safe-area-inset-right) + 8 * var(--px));
+  bottom: calc(env(safe-area-inset-bottom) + 16 * var(--px));
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: calc(8 * var(--px));
 }
 
 .menu-row button {
@@ -569,11 +569,11 @@
 .side {
   flex: 1;
   min-width: 0;
-  height: 58px;
-  padding-top: 24px;
+  height: calc(58 * var(--px));
+  padding-top: calc(24 * var(--px));
   border-style: solid;
-  border-width: 19px;
-  border-image: url('../../assets/art/btn-plank.webp') 48 fill / 19px;
+  border-width: calc(19 * var(--px));
+  border-image: url('../../assets/art/btn-plank.webp') 48 fill / calc(19 * var(--px));
   background: url('../../assets/art/btn-plank.webp') center / 100% 100% no-repeat border-box;
 }
 
@@ -587,7 +587,7 @@
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 13px;
+  bottom: calc(13 * var(--px));
   width: calc(var(--u) * 0.2);
   aspect-ratio: 1;
   transform: translateX(-50%);
@@ -612,7 +612,7 @@
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: 4px;
+  bottom: calc(4 * var(--px));
   width: calc(var(--u) * 0.29);
   height: calc(var(--u) * 0.25);
   translate: -50% 0;
@@ -624,7 +624,7 @@
   position: absolute;
   z-index: -1;
   left: 50%;
-  bottom: -20px;
+  bottom: calc(-20 * var(--px));
   width: calc(var(--u) * 0.44);
   aspect-ratio: 1;
   translate: -50% 0;
@@ -637,7 +637,7 @@
   position: relative;
   font-family: var(--name);
   font-weight: 700;
-  font-size: 20px;
+  font-size: calc(20 * var(--px));
   line-height: 1;
 }
 
@@ -645,16 +645,16 @@
 .to-side small {
   position: absolute;
   z-index: 2;
-  top: -54px;
-  right: -14px;
-  min-width: 24px;
-  height: 24px;
-  padding: 2px 6px;
-  border-radius: 12px;
+  top: calc(-54 * var(--px));
+  right: calc(-14 * var(--px));
+  min-width: calc(24 * var(--px));
+  height: calc(24 * var(--px));
+  padding: calc(2 * var(--px)) calc(6 * var(--px));
+  border-radius: calc(12 * var(--px));
   background: #c8321f;
   box-shadow: 0 0 0 2px #f3cf6d;
   font-weight: 800;
-  font-size: 15px;
+  font-size: calc(15 * var(--px));
   text-align: center;
 }
 
@@ -662,11 +662,11 @@
   position: relative;
   isolation: isolate;
   flex: 1.5;
-  gap: 6px;
-  height: 84px;
+  gap: calc(6 * var(--px));
+  height: calc(84 * var(--px));
   border-style: solid;
-  border-width: 24px;
-  border-image: url('../../assets/art/btn-quest.webp') 55 fill / 24px;
+  border-width: calc(24 * var(--px));
+  border-image: url('../../assets/art/btn-quest.webp') 55 fill / calc(24 * var(--px));
   background: url('../../assets/art/btn-quest.webp') center / 100% 100% no-repeat border-box;
 }
 
@@ -675,60 +675,60 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -24px;
+  inset: calc(-24 * var(--px));
   border-style: solid;
-  border-width: 19.64px;
-  border-image: url('../../assets/art/btn-quest.webp') 45 fill / 19.64px;
+  border-width: calc(19.64 * var(--px));
+  border-image: url('../../assets/art/btn-quest.webp') 45 fill / calc(19.64 * var(--px));
 }
 
 .quest span {
   font-family: var(--name);
   font-weight: 700;
-  font-size: 34px;
+  font-size: calc(34 * var(--px));
   line-height: 0.95;
 }
 
 /* The longer words of a first visit. */
 .quest.beckons span {
-  font-size: clamp(20px, calc(var(--u) * 0.066), 32px);
+  font-size: calc(25 * var(--px));
   white-space: nowrap;
 }
 
 .quest small {
   font-weight: 700;
-  font-size: 15px;
+  font-size: calc(15 * var(--px));
   line-height: 1;
 }
 
 .quest small .tok {
-  width: 17px;
-  height: 17px;
-  margin-left: 4px;
-  vertical-align: -3px;
+  width: calc(17 * var(--px));
+  height: calc(17 * var(--px));
+  margin-left: calc(4 * var(--px));
+  vertical-align: calc(-3 * var(--px));
 }
 
 /* A new course of the Daily waits behind it. */
 .quest .count {
   position: absolute;
   z-index: 2;
-  top: -32px;
-  left: -28px;
+  top: calc(-32 * var(--px));
+  left: calc(-28 * var(--px));
 }
 
 .count {
   box-sizing: border-box;
-  min-width: 24px;
-  height: 24px;
-  padding: 1px 6px;
-  border-radius: 12px;
+  min-width: calc(24 * var(--px));
+  height: calc(24 * var(--px));
+  padding: calc(1 * var(--px)) calc(6 * var(--px));
+  border-radius: calc(12 * var(--px));
   background: #c8321f;
   box-shadow: 0 0 0 2px #f3cf6d;
   color: #fff1cc;
   font-family: var(--text);
   font-weight: 800;
   font-style: normal;
-  font-size: 15px;
-  line-height: 21px;
+  font-size: calc(15 * var(--px));
+  line-height: calc(21 * var(--px));
   text-align: center;
 }
 
@@ -752,8 +752,8 @@
 .quest::after {
   content: '';
   position: absolute;
-  inset: -14px;
-  border-radius: 12px;
+  inset: calc(-14 * var(--px));
+  border-radius: calc(12 * var(--px));
   background: linear-gradient(105deg, transparent 42%, rgba(255, 244, 200, 0.55) 50%, transparent 58%) 160% 0 / 260% 100% no-repeat;
   pointer-events: none;
   animation: gleam 4.2s ease-in-out infinite;

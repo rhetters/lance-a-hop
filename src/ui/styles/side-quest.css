@@ -4,21 +4,21 @@
   /* Its count stays clear of the glow over the town. */
   z-index: 1;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 112px);
-  width: 158px;
-  height: 42px;
+  bottom: calc(env(safe-area-inset-bottom) + 112 * var(--px));
+  width: calc(158 * var(--px));
+  height: calc(42 * var(--px));
   translate: -50% 0;
   border-style: solid;
-  border-width: 15px;
-  border-image: url('../../assets/art/btn-plank.webp') 48 fill / 15px;
+  border-width: calc(15 * var(--px));
+  border-image: url('../../assets/art/btn-plank.webp') 48 fill / calc(15 * var(--px));
   background: url('../../assets/art/btn-plank.webp') center / 100% 100% no-repeat border-box;
   --stand: drop-shadow(0 3px 0 #3d1c0a) drop-shadow(0 5px 4px rgba(40, 20, 5, 0.45));
   filter: var(--stand);
   color: var(--cream);
   font-family: var(--name);
   font-weight: 700;
-  font-size: 21px;
-  line-height: 10px;
+  font-size: calc(21 * var(--px));
+  line-height: calc(10 * var(--px));
   white-space: nowrap;
   text-shadow: 0 2px 2px rgba(50, 20, 5, 0.75);
 }
@@ -26,7 +26,7 @@
 .to-side span {
   position: absolute;
   /* To the left, clear of the parchment pinned to the right end. */
-  inset: -15px 23px -15px -15px;
+  inset: calc(-15 * var(--px)) calc(23 * var(--px)) calc(-15 * var(--px)) calc(-15 * var(--px));
   display: grid;
   place-content: center;
 }
@@ -98,10 +98,10 @@
 
 .to-side small {
   box-sizing: border-box;
-  top: -24px;
+  top: calc(-24 * var(--px));
   right: auto;
-  left: -20px;
-  line-height: 20px;
+  left: calc(-20 * var(--px));
+  line-height: calc(20 * var(--px));
   text-shadow: none;
 }
 

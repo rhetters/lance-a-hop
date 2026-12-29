@@ -255,7 +255,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - The game opens on the menu, laid out after the owner's picture (`art/paintings/menu-mock-2.jpg`): the painted valley with the
   party on the stumps, and the player's level under them. The notice board behind them on the left opens the
   leaderboard. On the right hangs the gift for the maker, and under it Expand the Kingdom once that is open. The Grail, once found, shines above the rider in
-  the middle. Side Quests with the Hear ye note, then People, Quest and the town, are at the foot. Music
+  the middle. Side Quests with the Hear ye note, then People, Quest and the town, are at the foot. All of it, words and red counts too,
+  goes with the width of the screen (`--px`), so that it looks the same on every phone; a taller one has more sky and grass. Music
   is tried at once; only where the browser forbids it does "Tap to enter" come first.
 - **During a quest**: gold and platform at the top middle with the streak under them, pause and map top left with
   the party's faces and levels under them, purse top right. Nothing else.
