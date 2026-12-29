@@ -22,7 +22,7 @@ questions yourself, keep replies short and plain, and ask only about taste, mone
    (`docs/leaderboard.md`).
 9. **Words in the game** are short and easy to read, with a touch of the medieval but no thou, thy or -eth, and with no exclamation marks, emoji or em
    dashes (`docs/game-design.md`). `tests/review.test.js` checks all of `src/`, comments too.
-10. **The coin recordings may ship inside the game but not be handed out as sounds** (`docs/art-and-sound.md`).
+10. **The coin and chain recordings may ship inside the game but not be handed out as sounds** (`docs/art-and-sound.md`).
 
 ## Folders
 
@@ -54,7 +54,8 @@ docs/                 the guides listed in README.md
 - Then look at it in a browser at phone size (375 x 812, and 320 x 568 for tight layouts). Tests do not see looks.
 - On the dev server, `?debug` shows frame time and opens `window.lah`; with it, `&world=7` starts in stage 7,
   `&gate` at its first platform (alone, a quest from the very start), `&world=10&last` three hops from the Grail, `&seed=42` fixes the road, and
-  `&deeds` gives a new profile fifteen achievements that wait to pay in (use a private window). `?kingdom` shows a finished Camelot
+  `&deeds` gives a new profile fifteen achievements that wait to pay in (use a private window). `?sides` is a newcomer with a full purse, for whom
+  the side quests open one after another, and saves nothing. `?kingdom` shows a finished Camelot
   with Expand the Kingdom and pretend totals, and saves nothing.
 - Pictures in `src/assets/art` are mostly made by scripts. Change the script or the painting, not the output.
 

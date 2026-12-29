@@ -388,6 +388,11 @@ export function createUI(handlers) {
     ...createRacePanel({ app: el.app, show, sheetMode }),
     ...createRaceMenu({ show, sheetMode, map }),
 
+    // Locked, the plank only swings on its chains. With less motion it hangs still.
+    rattleSides() {
+      if (!calm) restart($('to-side'), 'rattles');
+    },
+
     // Which side quest to play.
     chooseSide(games) {
       show($('pick'), !!games);
@@ -609,7 +614,7 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, level, levels, tutored, kingdom: gives }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, level, levels, tutored, kingdom: gives, noSides }) {
       show($('to-kingdom'), gives);
       show($('quest-news'), news.quest > 0);
       $('quest-name').textContent = tutored ? 'Quest' : 'How to Play';
@@ -617,8 +622,10 @@ export function createUI(handlers) {
       show(el.menuGrail, grail);
       stage.setParty(party, levels);
       dressSigns(signs);
-      $('to-notice').classList.toggle('has-news', news.notice > 0);
-      $('to-notice').dataset.n = news.notice;
+      mark($('to-notice').querySelector('small'), news.notice);
+      $('to-side').classList.toggle('is-locked', noSides);
+      show($('to-side').querySelector('.lock'), noSides);
+      $('to-side').setAttribute('aria-label', noSides ? 'Side Quests, locked' : 'Side Quests');
       mark($('to-board').querySelector('small'), news.board);
       mark($('to-deeds').querySelector('small'), news.level);
       $('own-level').textContent = String(level);

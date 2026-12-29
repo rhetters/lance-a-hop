@@ -1,45 +1,42 @@
-/* The parchment on the menu, pinned to the right end of the side quests' plank. It opens the Hear ye scroll. */
+/* The signpost on the menu, in the grass at the right over the town, with the parchment on it. It opens the Hear ye scroll. */
 .notice {
   position: absolute;
-  z-index: 4;
-  /* Its pin goes into the wood; the rest hangs over the end of the plank and the top of Quest. */
-  bottom: calc(env(safe-area-inset-bottom) + 87 * var(--px));
-  left: calc(50% + 22 * var(--px));
-  width: calc(66 * var(--px));
-  height: calc(63 * var(--px));
-  transform-origin: 50% 8%;
-  background: url('../../assets/art/notice.webp') center / contain no-repeat;
-  --stand: drop-shadow(1px 4px 2px rgba(40, 18, 4, 0.55));
-  filter: var(--stand);
+  right: calc(env(safe-area-inset-right) + 6 * var(--px));
+  bottom: calc(env(safe-area-inset-bottom) + 117 * var(--px));
+  width: calc(60 * var(--px));
+  aspect-ratio: 300 / 440;
 }
 
+.notice i {
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/art/menu-post.webp') center / 100% 100% no-repeat;
+  font-style: normal;
+  /* It swells from its foot, which stays where it is. */
+  transform-origin: 44% 95%;
+}
+
+/* The painted grass is apart from the post and over it, so that neither the pulse nor the glow lifts it out. */
 .notice::after {
   content: '';
   position: absolute;
-  inset: calc(-4 * var(--px));
+  top: 75.5%;
+  left: 3.3%;
+  width: 85%;
+  aspect-ratio: 255 / 135;
+  background: url('../../assets/art/menu-post-grass.webp') center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
-/* Something new to read: a count, until it is opened. */
-.notice.has-news::before {
-  content: attr(data-n);
+.notice .count {
   position: absolute;
-  z-index: 1;
-  top: calc(-5 * var(--px));
-  right: calc(-7 * var(--px));
-  box-sizing: border-box;
-  min-width: calc(24 * var(--px));
-  height: calc(24 * var(--px));
-  padding: calc(2 * var(--px)) calc(6 * var(--px));
-  border-radius: calc(12 * var(--px));
-  background: #c8321f;
-  box-shadow: 0 0 0 2px #f3cf6d;
-  color: #fff1cc;
-  font-weight: 800;
-  font-size: calc(15 * var(--px));
+  /* On the right, clear of the level of the third rider. */
+  top: calc(-6 * var(--px));
+  right: calc(-1 * var(--px));
 }
 
 .notice:active {
-  transform: translateY(2px) scale(0.93);
+  transform: translateY(2px) scale(0.95);
 }
 
 .on-menu.on-sheet .notice {

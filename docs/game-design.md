@@ -168,12 +168,19 @@ Not built yet. Its button, a planet with rings behind clouds (the owner may take
 ## Side quests
 
 Small games of about a minute, for gold without the road. They use the same one press and release, and pay less a
-minute than a good quest, so the road stays the best living. The button is on the menu from the start.
+minute than a good quest, so the road stays the best living. The button is on the menu from the start, grey and with a lock until
+the first has opened. A tap on it then only swings the plank on its chains, with their rattle.
 
-They open one at a time, each by something the player is working towards anyway: The Joust with the Tiltyard,
-Bucket Brigade on setting foot by the River, and Save the City with the rank of City (`SIDE_QUESTS`). A locked one shows in the list
-with what it asks for. When one opens a ribbon says so, over the road or over the town, and a red count sits on the
-button until the list is looked at. One that has been played stays open, for players from before the locks.
+They open one at a time, each by something the player is working towards anyway: Bucket Brigade with the rank of Village,
+The Joust with the Tiltyard, and Save the City with the rank of City (`SIDE_QUESTS`). Each also waits until the one before it has been
+played, be it for a moment, so two never open at once (`openSides`). They go by the town and not by the road because the town is built in one order
+by everybody. Simulated, a good player is at the River and can pay for the Village and the Tiltyard all in the first quest or
+two, and a weak one has the Tiltyard long before the River, if they ever see it. The Village comes in the first to third quest for most,
+the City around the ninth for a good player and the twenty-seventh for a middling one.
+
+A locked one shows in the list with what it asks for: first what the town lacks, then which one to play. When one opens a ribbon says so, over the
+town or on the way back to the menu, and a red count sits on the button until the list is looked at. One that has been played stays
+open, and so does any that was open in a save from before this order (`sidesPlayed`).
 
 - **Save the City** (`village` in the code). Burning logs roll down the hill upon three huts, seen by the road's own camera and with the
   hero who leads the party. Holding sends the aim up the hill towards the log that will be down first (straight ahead while there is none), and back again
@@ -255,7 +262,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - The game opens on the menu, laid out after the owner's picture (`art/paintings/menu-mock-2.jpg`): the painted valley with the
   party on the stumps, and the player's level under them. The notice board behind them on the left opens the
   leaderboard. On the right hangs the gift for the maker, and under it Expand the Kingdom once that is open. The Grail, once found, shines above the rider in
-  the middle. Side Quests with the Hear ye note, then People, Quest and the town, are at the foot. All of it, words and red counts too,
+  the middle. At the foot are People, Quest with Side Quests hanging under it from two chains, and the town, with the Hear ye signpost in the grass
+  over it (`art/paintings/menu-mock-3.png`). All of it, words and red counts too,
   goes with the width of the screen (`--px`), so that it looks the same on every phone; a taller one has more sky and grass. Music
   is tried at once; only where the browser forbids it does "Tap to enter" come first.
 - **During a quest**: gold and platform at the top middle with the streak under them, pause and map top left with
@@ -289,7 +297,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   crosses out the full fare. The player's gold stays in sight over this map. The
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
-- **Hear ye**, the parchment pinned to the Side Quests plank on the menu, holds
+- **Hear ye**, the parchment on the signpost on the menu, holds
   tidings (what is new, in the owner's words), the **Achievements** (deeds in the code), the **Leaderboard** (the Daily, this week and all time, by most gold in one go), whose tab has a red 1 until it has been opened and a name chosen,
   and a page for a **gift** to the maker. Its wood, paper, ribbons and shields are cut from
   the owner's templates by `art/tools/cut_scroll.py`, and stretch to fit the phone.

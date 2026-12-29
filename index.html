@@ -39,14 +39,16 @@
         <button type="button" class="to-kingdom" id="to-kingdom" hidden><span>Expand the<br />Kingdom</span></button>
         <div class="stumps" aria-hidden="true"><canvas id="menu-hero"></canvas><canvas id="menu-second" hidden></canvas><canvas id="menu-third" hidden></canvas><b></b><b hidden></b><b hidden></b></div>
         <button type="button" class="badge own-level" id="to-deeds"><b id="own-level">1</b><span>Your level</span><small class="count" hidden></small></button>
-        <button type="button" class="notice" id="to-notice" aria-label="Notices"></button>
+        <button type="button" class="notice" id="to-notice" aria-label="Hear ye"><i><small class="count" hidden></small></i></button>
         <button type="button" class="to-social" id="to-social"><span>Social</span><small id="social-news" hidden></small></button>
         <p class="greet" id="greet"></p>
         <h1 class="title">Lance-a-Hop</h1>
-        <button type="button" class="to-side" id="to-side"><span>Side Quests</span><small id="side-news" hidden></small></button>
         <nav class="menu-row">
           <button type="button" class="side side-people" id="to-people"><span class="side-name">People</span><small></small></button>
-          <button type="button" class="quest" id="to-quest"><span id="quest-name">Quest</span><small id="quest-note"></small><i class="count" id="quest-news" hidden>1</i></button>
+          <div class="hanging">
+            <button type="button" class="quest" id="to-quest"><span id="quest-name">Quest</span><small id="quest-note"></small><i class="count" id="quest-news" hidden>1</i></button>
+            <button type="button" class="to-side" id="to-side"><span><i class="lock" hidden></i>Side Quests</span><small id="side-news" hidden></small></button>
+          </div>
           <button type="button" class="side side-village" id="to-village"><span class="side-name" id="village-name">Hamlet</span><small></small><span class="sparks" id="village-sparks" aria-hidden="true" hidden></span></button>
         </nav>
       </section>

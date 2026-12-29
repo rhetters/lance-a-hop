@@ -193,7 +193,7 @@
   white-space: nowrap;
 }
 
-/* The player's own level: the shield of the Achievements page, before the stumps, over the plank of the side quests. */
+/* The player's own level: the shield of the Achievements page, before the stumps, over Quest. */
 .badge.own-level {
   --k: calc(var(--u) * 0.00225);
   position: absolute;
@@ -566,6 +566,7 @@
   transform: translateY(3px) scale(0.98);
 }
 
+/* The signs at either side, each as wide as the other. */
 .side {
   flex: 1;
   min-width: 0;
@@ -659,9 +660,10 @@
 }
 
 .quest {
-  position: relative;
+  /* Before the chains of the side quests. */
+  z-index: 1;
   isolation: isolate;
-  flex: 1.5;
+  align-self: stretch;
   gap: calc(6 * var(--px));
   height: calc(84 * var(--px));
   border-style: solid;

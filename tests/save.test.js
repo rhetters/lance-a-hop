@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WORLD } from '../src/data/config.js';
 import { load, resetProgress } from '../src/platform/save.js';
 import { openSides } from '../src/sim/progress.js';
 import { RULES } from '../src/sim/replay.js';
@@ -68,22 +67,13 @@ test('only a stage opened from now on is news on the map', () => {
   assert.equal(loadFrom(null).stageSeen, 0);
 });
 
-test('side quests open one by one, and one already played is never locked', () => {
-  const save = { ...loadFrom({}), runs: 1 };
-  assert.deepEqual(openSides(save), []);
-  save.built = ['tiltyard'];
-  assert.deepEqual(openSides(save), ['joust']);
-  save.farthest = WORLD.platformsPerWorld;
-  assert.deepEqual(openSides(save), ['joust', 'brigade']);
-  save.tier = 2;
-  assert.deepEqual(openSides(save), ['joust', 'brigade']);
-  save.tier = 3;
-  assert.deepEqual(openSides(save), ['joust', 'brigade', 'village']);
-  assert.deepEqual(openSides({ ...loadFrom({}), joustBest: 12 }), ['joust']);
-});
-
-test('an older save is not told of side quests it already had', () => {
-  assert.deepEqual(loadFrom({ runs: 4, farthest: 60, villageBest: 40 }).sideSeen, ['brigade', 'village']);
+test('an older save keeps the side quests that were open to it, played or not, and is not told of them', () => {
+  const save = loadFrom({ runs: 4, farthest: 60, villageBest: 40 });
+  assert.deepEqual(openSides(save), ['brigade', 'village']);
+  assert.deepEqual(save.sideSeen, ['brigade', 'village']);
+  assert.deepEqual(openSides(loadFrom({ runs: 4, tier: 1, built: ['tiltyard'], farthest: 10, sideSeen: ['joust'] })), ['brigade', 'joust']);
+  assert.deepEqual(openSides(loadFrom({ runs: 9, tier: 3, built: ['tiltyard'], farthest: 90 })), ['brigade', 'joust', 'village']);
+  assert.deepEqual(openSides(loadFrom({ ...save, sidesPlayed: ['brigade'], villageBest: 0 })), ['brigade'], 'only a save without the field is an older one');
   assert.deepEqual(loadFrom({ runs: 4, farthest: 60, sideSeen: ['joust'] }).sideSeen, ['joust']);
 });
 

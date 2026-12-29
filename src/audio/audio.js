@@ -8,13 +8,14 @@ import bigBubble from '../assets/sounds/big-bubble.mp3';
 import tada from '../assets/sounds/tada.mp3';
 import chime from '../assets/sounds/chime.mp3';
 import gift from '../assets/sounds/gift.mp3';
+import chains from '../assets/sounds/chains.wav';
 import coin1 from '../assets/sounds/coin-1.wav';
 import coin2 from '../assets/sounds/coin-2.wav';
 import coinsFew from '../assets/sounds/coins-few.wav';
 import coinsSpend from '../assets/sounds/coins-spend.wav';
 import coinsBag from '../assets/sounds/coins-bag.wav';
 
-const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada, chime, gift, 'coin-1': coin1, 'coin-2': coin2, 'coins-few': coinsFew, 'coins-spend': coinsSpend, 'coins-bag': coinsBag };
+const SAMPLES = { 'long-fall': longFall, 'big-bubble': bigBubble, tada, chime, gift, chains, 'coin-1': coin1, 'coin-2': coin2, 'coins-few': coinsFew, 'coins-spend': coinsSpend, 'coins-bag': coinsBag };
 // Seconds into the recording where each part lies, and how fast to play it.
 const LONG_FALL = { rate: 0.88, whistle: [0.34, 2.40], thud: [4.01, 4.52] };
 
@@ -414,6 +415,11 @@ export class Audio {
   // The last coin home.
   treasure() {
     if (this.ready) this.sample('coins-spend', this.ctx.currentTime, 0.7);
+  }
+
+  // The locked plank of the side quests swings on its chains.
+  chains() {
+    if (this.ready) this.sample('chains', this.ctx.currentTime, 0.9, 0.97 + Math.random() * 0.06);
   }
 
   // An achievement pays into the player's level: a breath of wind, then a small pluck for each mote, higher as they come in.

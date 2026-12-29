@@ -1,10 +1,11 @@
 // Side quests: small games of about a minute, with the same press and release as the road.
 
-// In the order they open: with a building, on reaching a stage, or with a rank of the town. `best` is where the save
-// keeps the most gold from one go.
+// In the order they open: with a rank of the town or with a building, and each only once the one before it has been played.
+// The town is built in one order by everybody, while how soon the stages are reached goes by skill. `best` is where the
+// save keeps the most gold from one go.
 export const SIDE_QUESTS = {
+  brigade: { name: 'Bucket Brigade', best: 'brigadeBest', tier: 1 },
   joust: { name: 'The Joust', best: 'joustBest', building: 'tiltyard' },
-  brigade: { name: 'Bucket Brigade', best: 'brigadeBest', stage: 1 },
   // Its id is from when it was the first, and called Save the Village. Saves and the leaderboard know it by that.
   village: { name: 'Save the City', best: 'villageBest', tier: 3 },
 };

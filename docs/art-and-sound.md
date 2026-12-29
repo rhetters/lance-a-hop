@@ -9,7 +9,7 @@ The tools need Python 3 with Pillow and numpy. Run them from the root of the rep
 
 | Made by | What |
 |---|---|
-| `python art/tools/prepare_art.py` | Everything cut or painted for `src/assets/art`. Add names to do only part: `menu signs heroes frame buildings woodworks market village results world map river stages` |
+| `python art/tools/prepare_art.py` | Everything cut or painted for `src/assets/art`. Add names to do only part: `menu signs heroes frame buildings woodworks market village results world map signs post river stages` |
 | `python art/tools/make_coins.py` | The gold coin and the bag |
 | `python art/tools/make_icons.py` | App icons in `public/icons` |
 
@@ -35,6 +35,7 @@ The tools need Python 3 with Pillow and numpy. Run them from the root of the rep
 |---|---|
 | `coin-1`, `coin-2`, `coins-few`, `coins-bag`, `coins-spend` | Recordings by CB Sound Design, "Essential Sounds Vol.01 Coins", in the Sonniss GDC 2023 bundle. Cut by `art/tools/make_coin_sounds.py` from the originals, which are not in the repo |
 | `gift` (a gift has been paid; the music fades away under it) | Pixabay, chosen by the owner |
+| `chains` (the locked plank of the side quests swings) | A recording by InspectorJ, "Essentials 04 Chains", `CHAINMvmt_InsJ_Chains_Metal_Movement_Distant_Very-Short_03-01`, in the same bundle. Cut by `art/tools/make_chain_sound.py` |
 | `long-fall`, `chime`, `tada`, `big-bubble` | Pixabay, chosen by the owner |
 
 All other effects are made in code in `src/audio/audio.js`. Songs were chosen by the owner on Pixabay; how to name and add one is in
@@ -42,7 +43,7 @@ All other effects are made in code in `src/audio/audio.js`. Songs were chosen by
 
 ## Licences
 
-- **Coin recordings:** free to use inside a game, also a paid one. They may not be handed out as sounds by themselves,
+- **Coin and chain recordings:** free to use inside a game, also a paid one. They may not be handed out as sounds by themselves,
   so never offer them as downloads or in a sound pack. The repo is public while testers
   play on the web; it goes private when the apps are out (`docs/phone-apps.md`).
 - **Fonts:** Grenze, Grenze Gotisch and Alegreya Sans, all SIL Open Font License 1.1. The texts are beside them in

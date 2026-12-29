@@ -30,7 +30,7 @@ import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/sha
 import { questPicture } from './ui/quest-picture.js';
 import { deedsDone, recordOf } from './sim/record.js';
 import { shop } from './platform/tips.js';
-import { LEVELS, keepNothing, load, loadRides, mend, save, saveNow, saveRides, resetProgress } from './platform/save.js';
+import { LEVELS, keepNothing, load, loadRides, mend, newSave, save, saveNow, saveRides, resetProgress } from './platform/save.js';
 import { stepBack } from './ui/back.js';
 
 const params = new URLSearchParams(location.search);
@@ -52,6 +52,11 @@ if (DEBUG && params.has('deeds')) {
   }
   store.deedsSeen = [];
 }
+// A newcomer with a full purse, to see the side quests open one after another. Nothing of it is kept.
+if (import.meta.env.DEV && params.has('sides')) {
+  keepNothing();
+  Object.assign(store, newSave(), { tutored: true, runs: 1, farthest: 20, gold: 20_000, wood: 2_000, stone: 2_000, prestige: 200 });
+}
 // Expand the Kingdom, to look at: a finished Camelot, a full purse and what others would have given. Nothing of it is
 // kept, nor sent to a server.
 const pretendKingdom = import.meta.env.DEV && params.has('kingdom') ? newKingdom() : null;
@@ -59,7 +64,7 @@ if (pretendKingdom) {
   keepNothing();
   Object.assign(store, {
     tutored: true, grail: true, justWon: false, tier: TIERS.length - 1, built: BUILDINGS.map((b) => b.id), recruited: HEROES.map((h) => h.id), party: ['lance', 'arthur', 'merlin'], hero: 'lance',
-    farthest: 399, best: 4120, runs: 40, gold: 320_000, wood: 32_000, stone: 32_000, prestige: 6_800, boardKey: '', boardName: [0, 1, 2], gifts: [],
+    farthest: 399, best: 4120, sidesPlayed: Object.keys(SIDE_QUESTS), sideSeen: Object.keys(SIDE_QUESTS), runs: 40, gold: 320_000, wood: 32_000, stone: 32_000, prestige: 6_800, boardKey: '', boardName: [0, 1, 2], gifts: [],
   });
   Object.assign(pretendKingdom, { filled: { gold: 41_200, wood: 4_350, stone: 3_900, prestige: 820 }, own: { gold: 6_300, wood: 700, stone: 640, prestige: 95 } });
 }
@@ -128,6 +133,9 @@ function payGold() {
   return sim.score.total;
 }
 
+// The side quest that playing another has opened, until the player is back on the menu and has been told.
+let opened = '';
+
 // The game's own frame, input and pause go to the side quest while its screen is up.
 const sides = createSideQuest({
   marks: () => sideMarks(store, Date.now(), socialNews()),
@@ -139,6 +147,12 @@ const sides = createSideQuest({
   earned() {
     save(store);
     showPurse();
+  },
+  // Before its gold is written down. The next one may have waited only for this.
+  played(id) {
+    const before = openSides(store);
+    if (!store.sidesPlayed.includes(id)) store.sidesPlayed.push(id);
+    opened = openSides(store).find((s) => !before.includes(s)) || opened;
   },
   // A landing at the Daily teaches the hero as much as one on the road.
   landed({ kind }, id) {
@@ -171,6 +185,8 @@ const sides = createSideQuest({
       backToRoad();
     }
     goScreen('menu');
+    if (opened) ui.announce("You've unlocked", SIDE_QUESTS[opened].name);
+    opened = '';
   },
 });
 const race = createRace({
@@ -541,6 +557,11 @@ const ui = createUI({
     return true;
   },
   onSide() {
+    if (!openSides(store).length) {
+      audio.chains();
+      ui.rattleSides();
+      return;
+    }
     ui.chooseSide(sidesModel(store));
     store.sideSeen = openSides(store);
     save(store);
@@ -1019,10 +1040,8 @@ function grow({ index, x, z, kind }) {
 function handle(e) {
   view.onEvent(e, sim);
   // Ground once come to stays won, however the quest ends.
-  const before = openSides(store);
   store.farthest = Math.max(store.farthest, sim.reached);
   if (!sim.start && !sim.rider && !sim.continued) store.clean = Math.max(store.clean, sim.reached);
-  tellSides(before);
   switch (e.type) {
     case 'runStart':
       crew = [[0, store.party.slice()]];

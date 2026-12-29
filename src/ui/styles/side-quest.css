@@ -1,44 +1,101 @@
 /* Side quests: the button on the menu, the playing field, and the panel before and after. */
+
+/* Quest, and the plank that hangs from it. */
+.hanging {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: calc(146 * var(--px));
+}
+
 .to-side {
+  /* The chains hang from under the edge of Quest, and a touch on them counts as one on the plank. */
+  --chains: calc(16 * var(--px));
+  width: calc(136 * var(--px));
+  height: calc(37 * var(--px) + var(--chains));
+  /* Everything it does, it does from where it hangs. */
+  transform-origin: 50% 0;
+  color: var(--cream);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: calc(20 * var(--px));
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.to-side span {
   position: absolute;
-  /* Its count stays clear of the glow over the town. */
-  z-index: 1;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 112 * var(--px));
-  width: calc(158 * var(--px));
-  height: calc(42 * var(--px));
-  translate: -50% 0;
+  inset: var(--chains) 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(5 * var(--px));
   border-style: solid;
   border-width: calc(15 * var(--px));
   border-image: url('../../assets/art/btn-plank.webp') 48 fill / calc(15 * var(--px));
   background: url('../../assets/art/btn-plank.webp') center / 100% 100% no-repeat border-box;
   --stand: drop-shadow(0 3px 0 #3d1c0a) drop-shadow(0 5px 4px rgba(40, 20, 5, 0.45));
   filter: var(--stand);
-  color: var(--cream);
-  font-family: var(--name);
-  font-weight: 700;
-  font-size: calc(21 * var(--px));
-  line-height: calc(10 * var(--px));
-  white-space: nowrap;
   text-shadow: 0 2px 2px rgba(50, 20, 5, 0.75);
 }
 
-.to-side span {
+/* The two chains, from behind Quest down through the wood. */
+.to-side::before,
+.to-side::after {
+  content: '';
   position: absolute;
-  /* To the left, clear of the parchment pinned to the right end. */
-  inset: calc(-15 * var(--px)) calc(23 * var(--px)) calc(-15 * var(--px)) calc(-15 * var(--px));
-  display: grid;
-  place-content: center;
+  z-index: 1;
+  top: calc(-8 * var(--px));
+  left: 12%;
+  width: calc(11 * var(--px));
+  height: calc(31.5 * var(--px));
+  transform-origin: 50% 0;
+  background: url('../../assets/art/menu-chain.webp') center / 100% 100% no-repeat;
 }
 
-.to-side:active {
-  transform: translateY(2px) scale(0.98);
+.to-side::after {
+  right: 12%;
+  left: auto;
 }
 
-.on-menu.on-sheet .to-side,
-.on-map .to-side,
-.on-door .to-side {
-  visibility: hidden;
+/* Nothing has opened yet. */
+.to-side.is-locked span {
+  filter: grayscale(0.9) brightness(0.8) var(--stand);
+  color: #e3dfd6;
+}
+
+.to-side .lock {
+  position: static;
+  flex: none;
+  width: calc(15 * var(--px));
+  height: calc(19 * var(--px));
+}
+
+/* A push makes it swing: the plank to and fro, tipping a little, and the chains after it. */
+.to-side.rattles span {
+  animation: plank-swings 0.75s ease-out;
+}
+
+.to-side.rattles::before,
+.to-side.rattles::after {
+  animation: chain-swings 0.75s ease-out;
+}
+
+@keyframes plank-swings {
+  12% { transform: translate(-3.2%, -2%) rotate(1.6deg); }
+  28% { transform: translate(3%, 2%) rotate(-1.8deg); }
+  44% { transform: translate(-2.2%, -1%) rotate(1.1deg); }
+  60% { transform: translate(1.5%, 0) rotate(-0.8deg); }
+  78% { transform: translate(-0.7%, 0) rotate(0.3deg); }
+}
+
+@keyframes chain-swings {
+  12% { transform: rotate(9deg); }
+  28% { transform: rotate(-8.5deg); }
+  44% { transform: rotate(6deg); }
+  60% { transform: rotate(-4deg); }
+  78% { transform: rotate(2deg); }
 }
 
 .on-side .menu {
@@ -98,9 +155,9 @@
 
 .to-side small {
   box-sizing: border-box;
-  top: calc(-24 * var(--px));
+  top: calc(4 * var(--px));
   right: auto;
-  left: calc(-20 * var(--px));
+  left: calc(-7 * var(--px));
   line-height: calc(20 * var(--px));
   text-shadow: none;
 }

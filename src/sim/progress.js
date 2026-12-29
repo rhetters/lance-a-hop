@@ -223,12 +223,22 @@ export function farthestStage(save) {
   return save.grail ? FARES.length - 1 : worldOf(save.farthest);
 }
 
-// The side quests that can be played. One that has been played is never locked again, for those who had
-// them all before there were locks.
+// Whether a side quest has been played, if only for a moment.
+const sidePlayed = (save, id) => save[SIDE_QUESTS[id].best] > 0 || save.sidesPlayed.includes(id);
+
+// Whether the town has what a side quest asks for, and the first of those before it that has not been played.
+export function sideNeeds(save, id) {
+  const { building, tier = 0 } = SIDE_QUESTS[id];
+  const ids = Object.keys(SIDE_QUESTS);
+  return { town: save.tier >= tier && (!building || save.built.includes(building)), first: ids.slice(0, ids.indexOf(id)).find((other) => !sidePlayed(save, other)) };
+}
+
+// The side quests that can be played. As each waits for all before it to have been played, two never open at once. One that
+// has been played is never locked again.
 export function openSides(save) {
   return Object.keys(SIDE_QUESTS).filter((id) => {
-    const { best, building, stage = 0, tier = 0 } = SIDE_QUESTS[id];
-    return save[best] > 0 || ((!building || save.built.includes(building)) && farthestStage(save) >= stage && save.tier >= tier);
+    const { town, first } = sideNeeds(save, id);
+    return sidePlayed(save, id) || (town && !first);
   });
 }
 

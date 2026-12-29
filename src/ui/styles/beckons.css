@@ -1,9 +1,8 @@
 /* The one way to call for a look: a pulse and a glow. For everything with a red count or something new
    behind it, and for what a new player should press next. Below the other files, as it adds to their shadows. */
 .beckons,
-.has-news,
 .pick.is-new,
-:is(.quest, .to-daily, .to-board i, .own-level):has(> .count:not([hidden])),
+:is(.quest, .to-daily, .to-board i, .notice i, .own-level):has(> .count:not([hidden])),
 :is(.side, .to-side, .to-map, .to-social, .plank, .tab, .leaf):has(> small:not([hidden])) {
   /* A pale rim, laid twice, with gold round it: gold alone is lost on the grass. */
   --rim: drop-shadow(0 0 3px #fffbd0);

@@ -73,6 +73,9 @@ const DEFAULTS = {
   stageSeen: 0,
   // The side quests the player has seen are open.
   sideSeen: [],
+  // The side quests the player has had a go at, whatever it paid. Those that were open before they waited for one another
+  // count too, so that none was taken away.
+  sidesPlayed: [],
   wood: 0,
   stone: 0,
   prestige: 0,
@@ -148,6 +151,8 @@ function clean(data) {
   if (out.grail) out.grails = Math.max(1, out.grails);
   // Whoever played before the map told of it knows already.
   if (data?.stageSeen === undefined) out.stageSeen = farthestStage(out);
+  if (Array.isArray(data?.sidesPlayed)) out.sidesPlayed = data.sidesPlayed.slice();
+  else out.sidesPlayed = Object.entries({ brigade: farthestStage(out) >= 1, joust: out.built.includes('tiltyard'), village: out.tier >= 3 }).filter(([, open]) => open).map(([id]) => id);
   out.sideSeen = Array.isArray(data?.sideSeen) ? data.sideSeen.slice() : openSides(out);
   out.slideTold = data?.slideTold === undefined ? out.runs > 0 : data.slideTold === true;
   // Whoever has won gold at it knows how already.
@@ -217,6 +222,8 @@ export function load() {
     return clean({});
   }
 }
+
+export const newSave = () => clean({});
 
 export function save(data) {
   put(KEY, data);

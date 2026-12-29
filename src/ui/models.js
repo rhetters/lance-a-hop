@@ -1,5 +1,4 @@
 // What each screen is to show, worked out from the save. Nothing here draws or changes anything.
-import { WORLDS } from '../data/worlds.js';
 import { HEROES, TIERS, heroById, buildingById } from '../data/heroes.js';
 import { SIDE_QUESTS } from '../data/side-quests.js';
 import { growth } from '../sim/levels.js';
@@ -7,7 +6,7 @@ import { mayGive } from '../sim/kingdom.js';
 import { freshSides, menuNews } from '../sim/news.js';
 import { recordOf, standing } from '../sim/record.js';
 import { hasMap } from './map-spots.js';
-import { coachStops, wanting, buildingState, heroState, nextTier, rankNeeds, canAfford, worksList, openSides } from '../sim/progress.js';
+import { coachStops, wanting, buildingState, heroState, nextTier, rankNeeds, canAfford, worksList, openSides, sideNeeds } from '../sim/progress.js';
 
 // What to do about something that is missing, in words.
 function toBuild(id) {
@@ -60,15 +59,21 @@ export function grownModel(store, before) {
 }
 
 export function sidesModel(store) {
+  // What the town still lacks comes first, as that takes longer.
+  const wantsOf = (id, building, tier) => {
+    const { town, first } = sideNeeds(store, id);
+    if (town) return first ? `Play ${SIDE_QUESTS[first].name} first` : '';
+    return building ? toBuild(building) : `Upgrade to a ${TIERS[tier].name}`;
+  };
   const open = openSides(store);
   const fresh = freshSides(store);
-  return Object.entries(SIDE_QUESTS).map(([id, { name, best, building, stage, tier }]) => ({
+  return Object.entries(SIDE_QUESTS).map(([id, { name, best, building, tier }]) => ({
     id,
     name,
     best: store[best],
     open: open.includes(id),
     fresh: fresh.includes(id),
-    wants: building ? toBuild(building) : stage ? `Reach the ${WORLDS[stage].name}` : `Upgrade to a ${TIERS[tier].name}`,
+    wants: wantsOf(id, building, tier),
   }));
 }
 
@@ -87,6 +92,7 @@ export function menuModel(store) {
     levels: store.party.map((id) => growth(store.xp[id]).level),
     news: menuNews(store, Date.now()),
     kingdom: mayGive(store),
+    noSides: !openSides(store).length,
     // The glow is kept for the Beacon.
     calls: buildingState(store, 'beacon') === 'ready',
     evening: hour >= 17 || hour < 5,

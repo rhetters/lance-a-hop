@@ -285,6 +285,61 @@ def menu_signs():
     save(trim(gift), 'menu-gift', 90)
 
 
+def signpost():
+    """The signpost for Hear ye and the chains of the side quests, out of the owner's third picture of the menu. That is a
+    small one, so both are drawn large with their edges cut anew, and the parchment is the finer one there is already.
+    Outlines were read off enlargements, so their points are in those."""
+    mock = load('menu-mock-3.png')
+    k = 6
+
+    def large(box, sharp):
+        img = mock.crop(box)
+        return img.resize((img.width * k, img.height * k), Image.BICUBIC).filter(ImageFilter.UnsharpMask(7, sharp, 0))
+
+    post = large((515, 55, 643, 235), 120)
+    shape = Image.new('L', post.size)
+    draw = ImageDraw.Draw(shape)
+    draw.polygon([
+        (142, 124), (352, 150), (354, 92), (382, 63), (494, 78), (503, 92), (499, 163), (660, 184), (669, 196), (648, 336), (632, 356), (648, 370), (628, 518), (612, 528),
+        (630, 542), (614, 672), (580, 689), (96, 604), (86, 590), (99, 472), (112, 460), (109, 440), (118, 288), (134, 278), (124, 258), (134, 134),
+    ], fill=255)
+    draw.polygon([(304, 630), (432, 650), (412, 905), (350, 935), (286, 905)], fill=255)
+    post.putalpha(shape.filter(ImageFilter.GaussianBlur(1.6)))
+    # Wood over the painted pin, which would show above the finer parchment.
+    post.paste(post.crop((236, 172, 318, 208)), (330, 183))
+    paper = load_out('notice')
+    paper = paper.resize((474, round(474 * paper.height / paper.width)), Image.LANCZOS)
+    shade = Image.new('RGBA', paper.size, (50, 22, 6, 255))
+    shade.putalpha(paper.getchannel('A').filter(ImageFilter.GaussianBlur(5)).point(lambda a: a * 6 // 10))
+    post.alpha_composite(shade, (120, 172))
+    post.alpha_composite(paper, (112, 162))
+    box = (80, 56, 680, 936)
+    save(post.crop(box).resize((300, 440), Image.LANCZOS), 'menu-post', 90)
+
+    # The painted grass at its foot, apart from it as with the notice board.
+    turf = large((515, 55, 643, 235), 60)
+    soft = Image.new('L', turf.size)
+    ImageDraw.Draw(soft).ellipse((150, 760, 560, 950), fill=255)
+    # Not the flag of the town below.
+    ImageDraw.Draw(soft).rectangle((0, 905, 250, 1080), fill=0)
+    turf.putalpha(soft.filter(ImageFilter.GaussianBlur(16)))
+    save(turf.crop((100, 720, 610, 990)).resize((255, 135), Image.LANCZOS), 'menu-post-grass', 90)
+
+    # One chain: half a link behind the button above, a link seen from the side, a whole one, and the last through the wood.
+    chain = large((378, 272, 404, 330), 120)
+    shape = Image.new('L', chain.size)
+    draw = ImageDraw.Draw(shape)
+    at = lambda *box: [v * k / 14 for v in box]
+    draw.rounded_rectangle(at(58, -110, 275, 240), 105 * k / 14, fill=255)
+    draw.rounded_rectangle(at(140, -20, 195, 130), 20 * k / 14, fill=0)
+    draw.rounded_rectangle(at(60, 246, 272, 526), 100 * k / 14, fill=255)
+    draw.rounded_rectangle(at(136, 352, 198, 424), 22 * k / 14, fill=0)
+    draw.rounded_rectangle(at(118, 126, 220, 352), 44 * k / 14, fill=255)
+    draw.rounded_rectangle(at(118, 424, 224, 728), 50 * k / 14, fill=255)
+    chain.putalpha(shape.filter(ImageFilter.GaussianBlur(0.9)))
+    save(chain.crop((22, 30, 122, 316)).resize((50, 143), Image.LANCZOS), 'menu-chain', 92)
+
+
 def flame(tall):
     """flame.svg as a picture, `tall` pixels high."""
     svg = (OUT / 'flame.svg').read_text(encoding='utf-8')
@@ -1041,7 +1096,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'endless': endless_mode, 'kingdom': kingdom, 'social': social, 'signs': menu_signs, 'scroll': hear_ye}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'endless': endless_mode, 'kingdom': kingdom, 'social': social, 'signs': menu_signs, 'post': signpost, 'scroll': hear_ye}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

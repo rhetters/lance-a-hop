@@ -4,7 +4,7 @@ import { TICK } from './data/config.js';
 import { heroById } from './data/heroes.js';
 import { gameOf } from './side-games.js';
 
-export function createSideQuest({ view, store, audio, ui, heroId, earned, landed, rode, marks, taught, open, leave }) {
+export function createSideQuest({ view, store, audio, ui, heroId, earned, played, landed, rode, marks, taught, open, leave }) {
   // Each field is made when it is first wanted.
   const fields = {};
   let game = null;
@@ -34,6 +34,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
     if (game.practice) return 0;
     if (!game.scores) store.gold += run.gold;
     store.onRoad = 0;
+    if (game.kind === 'side') played(game.key);
     const best = game.keep(run, store);
     const told = game.told(run, hero.id);
     if (told) rode(game.kind, told, run.gold);
