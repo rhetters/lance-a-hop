@@ -366,11 +366,11 @@
 
 .board .row {
   display: grid;
-  grid-template-columns: calc(40 * var(--k)) calc(70 * var(--k)) 1fr auto;
+  grid-template-columns: calc(35 * var(--k)) calc(62 * var(--k)) 1fr auto;
   align-items: center;
-  gap: calc(6 * var(--k));
+  gap: calc(5 * var(--k));
   width: 100%;
-  padding: calc(5 * var(--k)) calc(9 * var(--k)) calc(5 * var(--k)) calc(5 * var(--k));
+  padding: calc(5 * var(--k)) calc(6 * var(--k)) calc(5 * var(--k)) calc(4 * var(--k));
   color: inherit;
   text-align: left;
 }
@@ -452,21 +452,34 @@
   justify-items: end;
 }
 
+/* The number stands under its word, so that a long name has room beside them. */
+.won-gold small {
+  display: grid;
+  justify-items: end;
+  line-height: 1;
+}
+
+.won-gold i {
+  font-style: normal;
+  font-weight: 700;
+  font-size: calc(15.5 * var(--k));
+}
+
 .won-gold b {
   display: flex;
   align-items: center;
-  gap: 3px;
-  font-size: calc(20 * var(--k));
+  gap: 2px;
+  font-size: calc(18.5 * var(--k));
 }
 
 .board .tok {
-  width: 18px;
-  height: 18px;
+  width: calc(15 * var(--k));
+  height: calc(15 * var(--k));
 }
 
 .champion b {
   font-family: var(--name);
-  font-size: calc(17 * var(--k));
+  font-size: calc(16.5 * var(--k));
 }
 
 .board small {

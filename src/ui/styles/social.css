@@ -90,7 +90,7 @@
 }
 
 .board .is-unranked {
-  grid-template-columns: calc(70 * var(--k)) 1fr auto;
+  grid-template-columns: calc(62 * var(--k)) 1fr auto;
 }
 
 .champion em {
