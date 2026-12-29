@@ -41,7 +41,9 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 - **Trumpeters** stand beside a platform every 9 to 14 platforms, where the way in and out is straight. Landing there makes them play
   and pays prestige, more for a perfect landing. Each stage has its own (`src/render/trumpeters.js`): a peasant, a man in a boat, a gnome and so on. They stand on
   the ground of their stage, never over a hole and never in front of a platform. The one in the Marsh starts waist deep and sinks: slowly while the
-  hero comes, and out of sight once he has played. With calm motion they stand still.
+  hero comes, and out of sight once he has played. They are as tall as the hero. Only the person moves: feet stay planted, and so do the boat, the wall, the rock, the
+  cart and the hay; only the one in the Heavens floats, cloud and all. Notes come out only when the hero lands, outward and up, and the flags fly straight
+  from the trumpet to their counter. With calm motion they stand still.
 - **Bundles** of wood or stone lie on about a third of platforms, once the works that gather them stand.
 
 ## Score

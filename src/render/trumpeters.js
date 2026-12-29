@@ -3,23 +3,31 @@ import { CAMERA, QUEST, SCENE } from '../data/config.js';
 import { holeGap, holeLines } from '../sim/hole.js';
 import { across, onward } from './ground.js';
 
-// Somebody with a trumpet stands by each platform that pays prestige, another in every stage. They play a note now and then, and
-// a whole tucket when the hero lands there.
+// Somebody with a trumpet stands by each platform that pays prestige, another in every stage. When the hero lands there they play a tucket.
 //
-// `w` and `h` are the size of the picture, `foot` how far along it the feet are, and `bell` where the trumpet ends, from the upper left.
-// `lift` is how far above the ground they are, `foam` how wide the water breaks round them, and `shade` the width of the shadow.
+// `w` and `h` are the size of the picture, which makes a grown man as tall as the hero. The rest is measured along the picture from its
+// upper left: `foot` is how far along the feet are, `bell` where the trumpet ends, and `base` how far down the ground is, if not at the foot of it.
+// Whatever is below `root`, or in one of the `still` boxes, never moves. `wide` and `tall` are the room they need, if more than the picture.
+// `shade` is the width of the shadow. `layers` are pictures behind or before the figure, each in a box of its own.
 // The one in the Mine is `lit` by his candle, or he could not be seen in the dark (gloom.js) before the hero is there.
+const MUD = [['horn-mud-back', false], ['horn-mud', true]].map(([name, front]) => ({ name, front, mud: true }));
 export const TRUMPETERS = [
-  { name: 'horn-village', w: 1.75, h: 1.75, foot: 0.34, bell: [0.93, 0.18], note: '#E8963A', shade: 0.95 },
-  { name: 'horn-river', w: 2.15, h: 1.72, foot: 0.5, bell: [0.87, 0.18], note: '#3F7FD0', foam: 0.8, rock: 0.045 },
-  { name: 'horn-fields', w: 1.9, h: 1.88, foot: 0.5, bell: [0.94, 0.23], note: '#F0B23C', shade: 1.7 },
-  { name: 'horn-ramparts', w: 2.3, h: 2.07, foot: 0.5, bell: [0.7, 0.13], note: '#3F6FD8' },
-  { name: 'horn-forest', w: 1.4, h: 1.9, foot: 0.36, bell: [0.93, 0.22], note: '#8CC63F', shade: 0.9 },
-  { name: 'horn-marsh', w: 1.65, h: 1.23, foot: 0.32, bell: [0.92, 0.18], note: '#C3C24A', shade: 1.35, sinks: true },
-  { name: 'horn-mine', w: 1.85, h: 1.96, foot: 0.5, bell: [0.88, 0.32], note: '#F0644A', shade: 1.7, lit: true },
-  { name: 'horn-mountain', w: 1.8, h: 1.97, foot: 0.43, bell: [0.91, 0.155], note: '#D9703F', shade: 1.6 },
-  { name: 'horn-cinder', w: 1.75, h: 1.82, foot: 0.32, bell: [0.93, 0.19], note: '#FF8A3C', shade: 0.95 },
-  { name: 'horn-heavens', w: 1.7, h: 1.78, foot: 0.47, bell: [0.95, 0.3], note: '#FFC83A', lift: 0.45, bob: 0.07 },
+  { name: 'horn-village', w: 1.12, h: 1.12, foot: 0.34, root: 0.9, bell: [0.93, 0.18], note: '#E8963A', shade: 0.62 },
+  {
+    name: 'horn-river', w: 1.4, h: 1.12, foot: 0.5, base: 0.95, root: 0.62, bell: [0.87, 0.18], note: '#3F7FD0',
+    layers: [{ name: 'horn-ripples', front: true, laps: true, box: [-30 / 345, 215 / 276, 375 / 345, 305 / 276] }],
+  },
+  { name: 'horn-fields', w: 1.21, h: 1.2, foot: 0.5, root: 0.9, still: [[0, 0.4, 0.15, 1], [0, 0.75, 0.21, 1], [0.54, 0.64, 1, 1]], bell: [0.94, 0.23], note: '#F0B23C', shade: 1.1 },
+  {
+    name: 'horn-ramparts', w: 1.12, h: 0.95, foot: 0.36, base: 1.56, root: 0.8, bell: [0.93, 0.21], note: '#3F6FD8', wide: 1.67, tall: 1.5,
+    layers: [{ name: 'w-wall', front: true, box: [-0.106, 0.691, 1.384, 1.587] }],
+  },
+  { name: 'horn-forest', w: 1.12, h: 1.52, foot: 0.36, root: 0.97, bell: [0.93, 0.22], note: '#8CC63F', shade: 0.6 },
+  { name: 'horn-marsh', w: 1.02, h: 0.76, foot: 0.3, root: 0.95, bell: [0.92, 0.18], note: '#C3C24A', sinks: true, layers: MUD },
+  { name: 'horn-mine', w: 1.13, h: 1.2, foot: 0.5, root: 0.92, still: [[0.54, 0.55, 1, 1]], bell: [0.88, 0.32], note: '#F0644A', shade: 1.05, lit: true },
+  { name: 'horn-mountain', w: 1.19, h: 1.26, foot: 0.45, root: 0.78, bell: [0.915, 0.15], note: '#D9703F' },
+  { name: 'horn-cinder', w: 1.08, h: 1.12, foot: 0.32, root: 0.9, bell: [0.93, 0.19], note: '#FF8A3C', shade: 0.62 },
+  { name: 'horn-heavens', w: 1.12, h: 1.17, foot: 0.47, bell: [0.95, 0.3], note: '#FFC83A', lift: 0.6, bob: 0.06 },
 ];
 
 const SLOPE = Math.sin((CAMERA.pitchDeg * Math.PI) / 180);
@@ -29,9 +37,25 @@ const NOTES = 14;
 // The tucket (`fanfare` in audio.js) is three short notes and a long one.
 const TUCKET = [0.04, 0.17, 0.3, 0.5, 0.9];
 const BLOWS = 1.3;
-const EVERY = 1.15;
 // The one in the Marsh: how much of him is gone while the hero comes, how fast, and how soon after the tucket begins the mud has him.
-const SINK = { most: 0.34, pace: 0.05, gone: 3.1 };
+// `girth` is how wide he is in the mud as he goes down, against the hollow painted for him.
+const SINK = { most: 0.34, pace: 0.05, gone: 3.1, girth: [[0, 0.62], [0.2, 0.62], [0.36, 0.44], [0.6, 0.62], [0.85, 0.5], [1, 0.3]] };
+// The picture is bent at so many lines across and down.
+const [COLS, ROWS] = [20, 16];
+// Towards the eye, which moves nothing on the screen but sets one thing before another.
+const BEFORE = 0.5;
+
+function along(steps, at) {
+  const i = Math.max(1, steps.findIndex(([t]) => t >= at));
+  const [[a, x], [b, y]] = [steps[i - 1], steps[i]];
+  return x + ((y - x) * (at - a)) / (b - a);
+}
+
+// How much each spot of a picture moves with the player.
+function give({ root = 1.3, still = [] }, u, v) {
+  if (still.some(([l, t, r, b]) => u > l - 0.001 && u < r + 0.001 && v > t && v < b)) return 0;
+  return Math.max(0, (root - v) / root) ** 1.25;
+}
 
 // Candlelight on the floor.
 function glow() {
@@ -80,24 +104,30 @@ export class Trumpeters {
     this.painted = painted;
     this.right = new THREE.Vector3(1, 0, 0).applyQuaternion(painted.facing);
     this.up = new THREE.Vector3(0, 1, 0).applyQuaternion(painted.facing);
+    this.eye = new THREE.Vector3(0, 0, 1).applyQuaternion(painted.facing);
+    this.layered = new Map();
     // Those who are out now, each with a mesh and a shadow out of the pool.
     this.out = [];
     this.seed = -1;
     const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).rotateY(Math.PI / 4);
     this.spare = Array.from({ length: POOL }, () => {
-      const mesh = new THREE.Mesh(painted.quad);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, COLS, ROWS));
+      mesh.frustumCulled = false;
+      mesh.quaternion.copy(painted.facing);
+      const plates = [0, 1].map(() => new THREE.Mesh(new THREE.PlaneGeometry(1, 1)));
+      for (const plate of plates) plate.quaternion.copy(painted.facing);
       const shadow = new THREE.Mesh(flat, new THREE.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false }));
       shadow.renderOrder = 1;
-      mesh.visible = shadow.visible = false;
-      scene.add(mesh, shadow);
-      return { mesh, shadow };
+      mesh.visible = shadow.visible = plates[0].visible = plates[1].visible = false;
+      scene.add(mesh, shadow, ...plates);
+      return { mesh, shadow, plates };
     });
     // The dark is laid over the picture at 1000. These come after it.
     this.glow = new THREE.Mesh(flat, glow());
     this.glow.renderOrder = 1001;
     this.glow.visible = false;
     scene.add(this.glow);
-    this.notes = Array.from({ length: NOTES }, () => ({ t: 1, long: 1, x: 0, y: 0, z: 0, side: 1, sway: 0, size: 0, kind: 0, colour: new THREE.Color() }));
+    this.notes = Array.from({ length: NOTES }, () => ({ t: 1, long: 1, x: 0, y: 0, z: 0, sway: 0, size: 0, kind: 0, out: 0, high: 0, colour: new THREE.Color() }));
     this.next = 0;
     const material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, transparent: true });
     this.sheets = noteShapes().map((g) => {
@@ -125,9 +155,15 @@ export class Trumpeters {
     for (const n of this.notes) n.t = n.long;
   }
 
-  away({ mesh, shadow }) {
-    mesh.visible = shadow.visible = false;
-    this.spare.push({ mesh, shadow });
+  away({ mesh, shadow, plates }) {
+    mesh.visible = shadow.visible = plates[0].visible = plates[1].visible = false;
+    this.spare.push({ mesh, shadow, plates });
+  }
+
+  // Layers fade out softly at their edges, unlike the figures.
+  layer(name) {
+    if (!this.layered.has(name)) this.layered.set(name, new THREE.MeshBasicMaterial({ map: this.painted.look(name).mat.map, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    return this.layered.get(name);
   }
 
   sync(sim, lo, hi) {
@@ -142,19 +178,32 @@ export class Trumpeters {
       const p = sim.gen.get(i);
       if (!p.royal || !this.spare.length || this.out.some((t) => t.index === i)) continue;
       const who = TRUMPETERS[p.world];
-      const it = { ...who, ...this.spare.pop(), ...this.place(sim, p, who), index: i, blown: this.played.has(i) ? 99 : -1, sunk: 0, since: i % 2 };
+      const it = { ...who, ...this.spare.pop(), ...this.place(sim, p, who), index: i, blown: this.played.has(i) ? 99 : -1, sunk: this.played.has(i) && who.sinks ? 1 : 0, at: new THREE.Vector3(), lean: 0, puff: 0 };
+      it.bends = this.bendsOf(who);
       it.mesh.material = this.painted.look(who.name).mat;
       it.mesh.visible = true;
-      it.mesh.renderOrder = who.lit ? 1002 : 0;
+      it.mesh.renderOrder = who.lit ? 1002 : 2;
+      (who.layers || []).forEach((layer, k) => {
+        it.plates[k].material = this.layer(layer.name);
+        it.plates[k].renderOrder = layer.front ? 3 : 1;
+        it.plates[k].visible = true;
+      });
       it.shadow.visible = !!who.shade;
-      it.shadow.material.opacity = who.sinks ? 0.8 : 0.5;
+      it.shadow.material.opacity = 0.6;
       this.out.push(it);
     }
   }
 
+  bendsOf(who) {
+    who.bends ||= Array.from({ length: (COLS + 1) * (ROWS + 1) }, (_, i) => give(who, (i % (COLS + 1)) / COLS, Math.floor(i / (COLS + 1)) / ROWS));
+    return who.bends;
+  }
+
   // Beside the platform, with the trumpet towards it: as near as can be without covering any platform, or being covered by one, and
   // with firm ground of the right stage underfoot.
-  place(sim, p, { w, h, foot, lift = 0 }) {
+  place(sim, p, who) {
+    const { foot, lift = 0 } = who;
+    const [w, h] = [who.wide || who.w, who.tall || who.h];
     const { ground } = this.painted;
     const around = [];
     for (let j = Math.max(sim.gen.base, p.index - 4); j <= Math.min(QUEST.last, p.index + 5); j++) {
@@ -173,7 +222,7 @@ export class Trumpeters {
           const x = p.x + (da + dz) * Math.SQRT1_2;
           const z = p.z + (da - dz) * Math.SQRT1_2;
           // The feet, as (x, z) is the middle of the picture.
-          const off = (foot - 0.5) * w * -side * Math.SQRT1_2;
+          const off = (foot - 0.5) * who.w * -side * Math.SQRT1_2;
           const at = ground.at(x + off, z + off);
           let cost = a + Math.abs(o) * 0.8 + (side === near ? 0 : 1) + Math.max(0, a - 3.1) * 2;
           if (at.stage !== p.world || at.room < w / 2 + 0.3) cost += 1000;
@@ -195,7 +244,7 @@ export class Trumpeters {
   crowds(x, z, w, h) {
     return this.out.some((t) => {
       const high = onward(x - t.x, z - t.z) * SLOPE;
-      return Math.abs(across(x - t.x, z - t.z)) < (w + t.w) * 0.46 && high < t.h + (t.lift || 0) && high > -h;
+      return Math.abs(across(x - t.x, z - t.z)) < (w + (t.wide || t.w)) * 0.46 && high < (t.tall || t.h) + (t.lift || 0) && high > -h;
     });
   }
 
@@ -212,7 +261,9 @@ export class Trumpeters {
   }
 
   bell(t, to) {
-    return to.copy(t.mesh.position).addScaledVector(this.right, (t.bell[0] - 0.5) * t.w * t.side).addScaledVector(this.up, (1 - t.bell[1]) * t.h);
+    const [u, v] = t.bell;
+    const k = give(t, u, v);
+    return to.copy(t.at).addScaledVector(this.right, (u - 0.5) * t.w * t.side + t.lean * k).addScaledVector(this.up, ((t.base || 1) - v) * t.h + t.puff * k);
   }
 
   update(cur, dt, now, calm) {
@@ -234,47 +285,70 @@ export class Trumpeters {
     if (t.sinks) {
       if (t.blown < 0 && cur >= t.index - 1) t.sunk = Math.min(SINK.most, t.sunk + SINK.pace * dt);
       if (t.blown >= 0) t.sunk = Math.min(1, t.sunk + ((1 - SINK.most * 0.5) / SINK.gone) * dt);
-      if (was < SINK.gone && t.sunk >= 1) t.blown = 99;
     }
-    const beat = now * 2.6 + t.index;
-    const breath = calm ? 0 : blows ? 0.05 * Math.sin(t.blown * 24) : 0.012 * Math.sin(beat);
-    const hop = calm || !blows || t.sinks || t.foam ? 0 : 0.13 * Math.abs(Math.sin(t.blown * 9.6));
-    const bob = calm ? 0 : (t.bob || (t.rock ? 0.03 : 0)) * Math.sin(now * 1.5 + t.index);
-    t.mesh.position.set(t.x, SCENE.hazardY + 0.02 + (t.lift || 0) + bob, t.z).addScaledVector(this.up, hop - t.sunk * (t.h + 0.05));
-    t.mesh.quaternion.copy(this.painted.facing);
-    if (!calm && !t.sinks) t.mesh.rotateZ((t.rock || 0.015) * (blows ? 1.8 : 1) * Math.sin(now * (blows ? 7 : 1.4) + t.index));
-    t.mesh.scale.set(t.w * t.side * (1 - breath * 0.6), t.h * (1 + breath), 1);
-    t.mesh.visible = t.sunk < 1;
+    // He leans back for breath and into every note. Feet, props and whatever they stand on stay where they are.
+    const swell = blows ? Math.min(1, t.blown / 0.12, (BLOWS - t.blown) / 0.25) : 0;
+    t.lean = calm ? 0 : t.side * t.h * (0.012 * Math.sin(now * 1.7 + t.index) + swell * 0.045 * Math.sin(t.blown * 15));
+    t.puff = calm ? 0 : t.h * (0.008 * Math.sin(now * 2.6 + t.index) + swell * 0.05 * Math.abs(Math.sin(t.blown * 11)));
+    const bob = calm ? 0 : (t.bob || 0) * Math.sin(now * 1.5 + t.index);
+    t.at.set(t.x, SCENE.hazardY + 0.02 + (t.lift || 0) + bob, t.z);
+    t.mesh.position.copy(t.at);
+    if (t.sinks) t.at.addScaledVector(this.up, -t.sunk * (t.h + 0.03));
+    this.bend(t);
+    const there = t.sunk < 1;
+    t.mesh.visible = there;
+    (t.layers || []).forEach((layer, k) => this.lay(t, layer, t.plates[k], now, calm, there));
     if (t.shade) {
-      // In the Marsh it is the pool he goes down in, which closes over him.
-      const wide = t.shade * (t.sinks ? Math.min(1, (1.25 - t.sunk) * 1.6) * (t.sunk < 1 ? 1 : 0.4) : 1 - hop);
-      t.shadow.position.set(t.x + t.off * 0.8, SCENE.hazardY + 0.015, t.z + t.off * 0.8);
-      t.shadow.scale.set(wide, 1, wide * 0.62);
-      t.shadow.visible = t.sunk < 1;
+      t.shadow.position.set(t.x + t.off, SCENE.hazardY + 0.015, t.z + t.off);
+      t.shadow.scale.set(t.shade, 1, t.shade * 0.62);
     }
     // Under the mud there is nothing more to hear.
-    if (t.sunk > 0.75) return;
-    if (blows) {
-      const due = TUCKET.filter((at) => was < at && t.blown >= at).length;
-      for (let i = 0; i < due; i++) this.send(t, 1);
-    } else if (Math.abs(t.index - cur) < 3 && t.blown < 0) {
-      t.since += dt;
-      if (t.since > (calm ? 2 : 1) * EVERY) {
-        t.since = 0;
-        this.send(t, 0.8);
-      }
-    }
+    if (!blows || t.sunk > 0.8) return;
+    const due = TUCKET.filter((at) => was < at && t.blown >= at).length;
+    for (let i = 0; i < due; i++) this.send(t);
   }
 
-  send(t, size) {
+  bend(t) {
+    const p = t.mesh.geometry.attributes.position;
+    const base = t.base || 1;
+    const down = t.sinks ? t.sunk * (t.h + 0.03) : 0;
+    for (let i = 0; i < p.count; i++) {
+      const u = (i % (COLS + 1)) / COLS;
+      const v = Math.floor(i / (COLS + 1)) / ROWS;
+      const k = t.bends[i];
+      p.setXY(i, (u - 0.5) * t.w * t.side + t.lean * k, (base - v) * t.h + t.puff * k - down);
+    }
+    p.needsUpdate = true;
+  }
+
+  lay(t, layer, plate, now, calm, there) {
+    plate.position.set(t.x, SCENE.hazardY + 0.02, t.z);
+    if (layer.mud) {
+      // The hollow is painted 144 wide, 42 to 57 down a picture of 260 by 100, and its lowest point is where he goes under.
+      plate.visible = there;
+      const size = along(SINK.girth, t.sunk) * (260 / 144);
+      plate.scale.set(size, (size * 100) / 260, 1);
+      plate.position.addScaledVector(this.right, (t.foot - 0.5) * t.w * t.side).addScaledVector(this.up, plate.scale.y * (0.57 - 0.5)).addScaledVector(this.eye, layer.front ? BEFORE : 0);
+      return;
+    }
+    const [l, top, r, b] = layer.box;
+    const laps = layer.laps && !calm ? 1 + 0.025 * Math.sin(now * 1.9 + t.index) : 1;
+    plate.scale.set((r - l) * t.w * t.side * laps, (b - top) * t.h, 1);
+    plate.position.addScaledVector(this.right, ((l + r) / 2 - 0.5) * t.w * t.side).addScaledVector(this.up, ((t.base || 1) - (top + b) / 2) * t.h).addScaledVector(this.eye, layer.laps ? BEFORE : 0.03);
+  }
+
+  // From just outside the bell, and before it.
+  send(t) {
     const n = this.notes[this.next];
     this.next = (this.next + 1) % NOTES;
-    this.bell(t, this.p);
-    Object.assign(n, { t: 0, long: 1.5, x: this.p.x, y: this.p.y, z: this.p.z, side: t.side, sway: Math.random() * 6, size: size * 0.24, kind: this.next % 2, way: [0.9, -0.15, 0.4][this.next % 3], high: 0.9 + 0.45 * Math.random() });
+    this.bell(t, this.p).addScaledVector(this.right, 0.1 * t.side).addScaledVector(this.up, 0.09).addScaledVector(this.eye, BEFORE);
+    // Outward, but more up than out, so that they clear the hero.
+    const rise = [0.85, 1.2, 1.0, 0.75, 1.1][this.next % 5];
+    Object.assign(n, { t: 0, long: 1.4, x: this.p.x, y: this.p.y, z: this.p.z, sway: Math.random() * 6, size: 0.17, kind: this.next % 2, out: Math.cos(rise) * 1.5 * t.side, high: Math.sin(rise) * 1.5 });
     n.colour.set(t.note);
   }
 
-  // Out of the bell and up in a wavy line, growing and then fading to nothing.
+  // Outward and up in a wavy line, growing and then dwindling to nothing.
   fly(dt) {
     const counts = [0, 0];
     for (const n of this.notes) {
@@ -283,7 +357,7 @@ export class Trumpeters {
       const u = Math.min(1, n.t / n.long);
       const far = 1 - (1 - u) ** 2;
       const size = n.size * Math.min(1, 0.35 + u * 4) * Math.min(1, (1 - u) * 3.5);
-      this.p.set(n.x, n.y, n.z).addScaledVector(this.right, n.side * far * 0.85 * n.way).addScaledVector(this.up, far * n.high + 0.07 * Math.sin(n.t * 7 + n.sway));
+      this.p.set(n.x, n.y, n.z).addScaledVector(this.right, far * n.out).addScaledVector(this.up, far * n.high + 0.05 * Math.sin(n.t * 7 + n.sway));
       this.q.copy(this.painted.facing).multiply(this.turn.setFromAxisAngle(this.z, 0.25 * Math.sin(n.t * 5 + n.sway)));
       this.m.compose(this.p, this.q, this.s.setScalar(Math.max(0.001, size)));
       const sheet = this.sheets[n.kind];

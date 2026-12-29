@@ -1137,7 +1137,7 @@ function handle(e) {
       save(store);
       audio.fanfare();
       const p = sim.gen.get(e.index);
-      ui.fly('prestige', view.hornScreen(e.index) || view.project(p.x, 1.4, p.z), e.amount);
+      ui.fly('prestige', view.hornScreen(e.index) || view.project(p.x, 1.4, p.z), e.amount, true);
       break;
     }
     case 'reset':

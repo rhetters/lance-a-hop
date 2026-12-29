@@ -187,6 +187,7 @@ export class Painted {
     for (const type of WORLDS[world].types) paintedPlatform(world, type);
     paintedGate(world);
     for (const name of [...stage.main.map((m) => m.name), ...stage.small, ...(stage.banks || []), TRUMPETERS[world].name]) this.look(name);
+    for (const layer of TRUMPETERS[world].layers || []) this.look(layer.name);
   }
 
   look(name) {
@@ -234,7 +235,7 @@ export class Painted {
     return kind === 'water' || kind === 'moat' ? 'grass' : kind;
   }
 
-  // Foam round the platforms, and round whoever sits in a boat.
+  // Foam round the platforms.
   wash(sim, lo, hi, now) {
     let n = 0;
     const put = (x, z, r, i) => {
@@ -251,7 +252,6 @@ export class Painted {
       const p = sim.gen.get(i);
       put(p.x, p.z, p.r * p.sizeJitter, i);
     }
-    for (const t of this.trumpeters.out) if (t.foam) put(t.x, t.z, t.foam, t.index + 0.5);
     this.rings.count = n;
     this.rings.instanceMatrix.needsUpdate = true;
   }
@@ -304,7 +304,7 @@ export class Painted {
   // The big pieces of scenery as circles on the ground. Flowers and pebbles do not count.
   solids() {
     return this.standing().filter((s) => s.w > 0.5 && s.name !== 'd-tuft').map((s) => ({ x: s.mesh.position.x, z: s.mesh.position.z, r: s.w * 0.45 }))
-      .concat(this.trumpeters.out.map(({ x, z }) => ({ x, z, r: 0.5 })));
+      .concat(this.trumpeters.out.map(({ x, z }) => ({ x, z, r: 0.4 })));
   }
 
   sync(sim, lo, hi) {

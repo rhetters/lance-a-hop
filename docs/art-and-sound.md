@@ -25,7 +25,8 @@ The tools need Python 3 with Pillow and numpy. Run them from the root of the rep
   only the pictures you meant to change.
 
 - `horn-` are the trumpeters beside the road, cut from the owner's sheet `art/paintings/trumpeters.jpg` (made with Gemini) by `cut_trumpeters.py`.
-  The sheet has none for the Ramparts: the one of the Village stands in, in blue on a piece of wall. The notes are drawn by the game.
+  The sheet has none for the Ramparts: the one of the Village stands in, in blue on a piece of wall. The same script paints the ripples about the boat, the mud
+  round the man in the Marsh and the snow on the rock. The notes are drawn by the game.
 
 ## Heroes
 

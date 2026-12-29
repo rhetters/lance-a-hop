@@ -151,8 +151,9 @@ export function createCoins(el, handlers, isCalm) {
     }
   }
 
-  // A token rises from where it was found, then flies to its counter and is counted on arrival.
-  function fly(res, from, count = 1) {
+  // A token rises from where it was found, then flies to its counter and is counted on arrival. One that is blown out of a
+  // trumpet goes `straight` there.
+  function fly(res, from, count = 1, straight = false) {
     show(el.purse[res], true);
     const n = Math.min(count, 4);
     const { x: tx, y: ty } = middle(el.purse[res].querySelector('.tok'));
@@ -164,6 +165,14 @@ export function createCoins(el, handlers, isCalm) {
       };
       if (isCalm() || !from) {
         arrive();
+        continue;
+      }
+      if (straight) {
+        throwToken(res, [
+          { transform: `translate(${from.x - 13}px, ${from.y - 13}px) scale(0.25)`, offset: 0 },
+          { transform: `translate(${from.x - 13 + (tx - from.x + 13) * 0.16}px, ${from.y - 13 + (ty - from.y + 13) * 0.16}px) scale(1.2)`, offset: 0.3 },
+          { transform: `translate(${tx}px, ${ty}px) scale(0.9)`, offset: 1 },
+        ], { duration: 800, delay: i * 170, easing: 'ease-in' }, arrive);
         continue;
       }
       const sx = from.x - 10 + (i - (n - 1) / 2) * 14;

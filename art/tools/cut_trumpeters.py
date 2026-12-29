@@ -2,7 +2,8 @@
 # left out, as the game makes its own. Run through prepare_art.py: python art/tools/prepare_art.py trumpeters
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageFilter, ImageOps
+from paint_river import SS, Sheet, curve, oval
 
 SHEET = Path('art/paintings/trumpeters.jpg')
 OUT = Path('src/assets/art')
@@ -97,7 +98,7 @@ def cut(sheet, box, gaps, also=(), glow=(), stray=None):
 
 
 def watchman(village):
-    """There is no drawing for the Ramparts. The one of the Village stands in, in blue, on a piece of wall in the moat."""
+    """There is no drawing for the Ramparts. The one of the Village stands in, in blue."""
     a = np.asarray(village).astype(float)
     r, g, b, y = a[..., 0], a[..., 1], a[..., 2], np.arange(village.height)[:, None]
     lum = a[..., :3].mean(-1)
@@ -106,22 +107,70 @@ def watchman(village):
     grey = np.where(y > 118, np.clip((135 - lum) / 25, 0, 1), 0) * (np.arange(village.width)[None] < 158)
     for much, tint in ((red, np.stack([r * 0.2, r * 0.42, r * 0.86], -1)), (grey, np.stack([lum * 0.8, lum * 0.95, lum * 1.16], -1))):
         a[..., :3] += (tint - a[..., :3]) * much[..., None]
-    man = Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
-    man = man.resize((round(man.width * 0.85), round(man.height * 0.85)), Image.LANCZOS)
-    wall = Image.open(OUT / 'w-wall.webp').convert('RGBA')
-    out = Image.new('RGBA', (wall.width, 138 + wall.height))
-    # His legs are behind the wall.
-    out.alpha_composite(man.crop((0, 0, man.width, 200)), (25, 0))
-    out.alpha_composite(wall, (0, 138))
-    return out
+    # His legs are behind the wall, which the game sets before him (`w-wall`).
+    return Image.fromarray(np.clip(a, 0, 255).astype('uint8')).crop((0, 0, village.width, 235))
+
+
+def snowed_in(man):
+    """The rock of the Mountain, with snow blown up against its foot."""
+    drift = Image.open(OUT / 's-drift.webp').convert('RGBA')
+    out = Image.new('RGBA', (man.width + 16, man.height + 12))
+    out.alpha_composite(man, (16, 0))
+    for x, wide, flip in ((178, 112, False), (0, 136, True), (90, 122, False)):
+        d = drift.resize((wide, round(drift.height * wide / drift.width * 1.3)), Image.LANCZOS)
+        out.alpha_composite(ImageOps.mirror(d) if flip else d, (x, out.height - d.height))
+    # It runs out into the snow that lies there, without an edge.
+    a = np.asarray(out).astype(float)
+    a[..., 3] *= np.clip((out.height - 3 - np.arange(out.height)) / 16, 0, 1)[:, None]
+    return Image.fromarray(a.astype('uint8'))
+
+
+def ripples():
+    """White water along the hull of the boat and about its oar. Measured on the picture of the River man, from 30 to the left and 215 down."""
+    s = Sheet(405, 90, 5)
+    hull = lambda dx, dy: curve((36 + dx, 14 + dy), (185, 76 + dy), (352 - dx, 28 + dy))
+    s.wash(s.mask(line=hull(14, 2), width=13).filter(ImageFilter.GaussianBlur(4 * SS)), (22, 74, 92), 0.6)
+    for a, b, down, width, strong in ((0.02, 0.42, 3, 7, 1), (0.47, 0.72, 3, 7, 1), (0.77, 1, 3, 6.5, 1), (0.16, 0.36, 14, 4, 0.8), (0.48, 0.88, 14, 4, 0.8)):
+        line = hull(6, down)
+        s.wash(s.mask(line=line[round(a * (len(line) - 1)):round(b * (len(line) - 1)) + 1], width=width), (240, 252, 250), strong)
+    for rx, ry, a0, a1, width, strong in ((33, 7, 10, 170, 5.5, 1), (44, 13, 35, 100, 3.5, 0.75), (44, 13, 125, 175, 3.5, 0.75)):
+        s.wash(s.mask(line=oval(63, 58, rx, ry, a0, a1, 20), width=width), (240, 252, 250), strong)
+    return s
+
+
+def mud(front):
+    """Where the Marsh has hold of its man: the pool behind him, and what closes round him in front."""
+    s = Sheet(260, 100, 6)
+    cx, cy = 130, 42
+    pool = s.mask(oval(cx, cy + 4, 112, 34, wob=0.05, rng=s.rng)).filter(ImageFilter.GaussianBlur(5 * SS))
+    # He stands in a hollow that dips towards the eye.
+    rim = [(cx - 72 * np.cos(t), cy + 15 * np.sin(t)) for t in np.linspace(0, np.pi, 30)]
+    below = s.mask([(0, cy)] + rim + [(260, cy), (260, 100), (0, 100)])
+    if front:
+        pool = ImageChops.multiply(pool, below)
+    s.wash(pool, (99, 96, 66), 0.97)
+    if front:
+        s.wash(s.clip(s.mask(line=[(x, y + 5) for x, y in rim], width=9), below), (124, 122, 86), 0.8)
+        s.wash(s.clip(s.mask(line=rim, width=4), below), (62, 56, 36), 0.85)
+    arcs = ((84, 21, 12, 78), (84, 21, 96, 160), (98, 27, 35, 62), (98, 27, 112, 140)) if front else ((84, 21, 196, 250), (84, 21, 290, 345), (98, 27, 215, 238))
+    for rx, ry, a0, a1 in arcs:
+        s.wash(s.mask(line=oval(cx, cy, rx, ry, a0, a1, 20), width=2.4), (176, 184, 152), 0.75)
+    if front:
+        for x, y, r in ((58, 62, 4), (68, 67, 2.6), (196, 60, 3.4)):
+            s.shape(s.mask(ellipse=(x - r, y - r, x + r, y + r)), (190, 196, 164), (120, 120, 86), ink=1)
+    return s
 
 
 def main():
     sheet = Image.open(SHEET).convert('RGB')
     cuts = {name: cut(sheet, **how) for name, how in FIGURES.items()}
     cuts['ramparts'] = watchman(cuts['village'])
+    cuts['mountain'] = snowed_in(cuts['mountain'])
     for name, img in cuts.items():
         img.save(OUT / f'horn-{name}.webp', quality=88, method=6)
+    # Not trimmed, as the game lays them against a figure by their full size.
+    for name, s in (('ripples', ripples()), ('mud-back', mud(False)), ('mud', mud(True))):
+        s.img.resize((s.w, s.h), Image.LANCZOS).save(OUT / f'horn-{name}.webp', quality=90, method=6)
 
 
 if __name__ == '__main__':
