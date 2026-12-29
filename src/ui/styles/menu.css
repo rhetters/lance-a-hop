@@ -9,18 +9,20 @@
 }
 
 /* Main menu, after the owner's picture (art/paintings/menu-mock-2.jpg): the painted valley, the party on the stumps, the
-   notice board behind them on the left, the kingdom on the right, and the signs at the foot. */
+   notice board behind them on the left with the Grail over it, the kingdom on the right under the painted town, and the signs at the foot. */
 .menu {
   /* Everything between the title and the signs is measured from here, so that nothing meets on a short screen. */
   --from: calc(env(safe-area-inset-top) + max(11dvh, 102 * var(--px)) + var(--u) * 0.18);
   --foot: calc(env(safe-area-inset-bottom) + max(19dvh, 164 * var(--px)));
-  /* How wide the stumps are: smaller on a short screen, with room left for the Grail over the hero's head. */
+  /* How wide the stumps are: smaller on a short screen, with some room left over the hero's head. */
   --stumps: min(var(--u) * 0.88, (100dvh - var(--from) - var(--foot) - var(--u) * 0.09) / 0.93);
-  /* From the title down to the head of the second rider. */
-  --room: calc(100dvh - var(--from) - var(--foot) - var(--stumps) * 0.62);
-  --column: min(var(--u) * 0.25, var(--room) / 0.9);
   /* How tall `cover` makes the valley. */
   --painting: max(100dvh, var(--u) * 16 / 9);
+  /* The foot of the painted town on the right, which stays in view. */
+  --town: calc(60dvh - var(--painting) * 0.24);
+  /* From there down to the staff of the third rider, which would hide the words of Expand the Kingdom. */
+  --room: calc(100dvh - var(--town) - var(--foot) - var(--stumps) * 0.61);
+  --column: min(var(--u) * 0.25, var(--room) / 0.834);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -29,7 +31,7 @@
 
 .banner {
   position: absolute;
-  top: calc(var(--from) + var(--column) * 0.1);
+  top: var(--town);
   right: calc(var(--u) * 0.03);
   width: calc(var(--column) * 0.72);
 }
@@ -69,10 +71,11 @@
 }
 
 .grail-menu {
-  /* Its foot is hidden by the hero's head. */
-  bottom: calc(var(--foot) + var(--stumps) * 0.87);
-  left: 47.5%;
-  width: min(var(--u) * 0.15, (100dvh - var(--from) - var(--foot) - var(--stumps) * 0.87) / 1.28);
+  /* Over the leaderboard, and no taller than the room between that and the title. */
+  --over: calc(40dvh + var(--painting) * 0.0275 + var(--u) * 0.405);
+  bottom: var(--over);
+  left: calc(var(--u) * 0.198);
+  width: min(var(--u) * 0.15, (100dvh - var(--from) - var(--over)) / 1.28);
   translate: -50% 0;
 }
 

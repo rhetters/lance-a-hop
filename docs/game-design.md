@@ -279,8 +279,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 - The game opens on the menu, laid out after the owner's picture (`art/paintings/menu-mock-2.jpg`): the painted valley with the
   party on the stumps, and the player's level under them. The notice board behind them on the left opens the
-  leaderboard. At the top, beside Social, is Give a Gift, with Leave review and Leave feedback on its page. A soft light comes up behind it for a moment about three times a minute, and no oftener, so that it never nags. On the right hangs Expand the Kingdom once that is open. The Grail, once found, shines above the rider in
-  the middle. At the foot are People, Quest with Side Quests hanging under it from two chains, and the town, with the Hear ye signpost in the grass
+  leaderboard. At the top, beside Social, is Give a Gift, with Leave review and Leave feedback on its page. A soft light comes up behind it for a moment about three times a minute, and no oftener, so that it never nags. On the right, beneath the painted town and never over it, hangs Expand the Kingdom once that is open. The Grail, once found, shines above
+  the leaderboard. At the foot are People, Quest with Side Quests hanging under it from two chains, and the town, with the Hear ye signpost in the grass
   over it (`art/paintings/menu-mock-3.png`). All of it, words and red counts too,
   goes with the width of the screen (`--px`), so that it looks the same on every phone; a taller one has more sky and grass. Music
   is tried at once; only where the browser forbids it does "Tap to enter" come first.
