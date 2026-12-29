@@ -6,6 +6,10 @@ compatibility_date = "2026-12-01"
 [assets]
 directory = "./pages"
 
+# Twice a day old things are cleared away, and the boards are read through (`tidy` in board.js).
+[triggers]
+crons = ["17 1,13 * * *"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "lance-a-hop-board"

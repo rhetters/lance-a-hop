@@ -17,14 +17,27 @@ One board for everyone, on the "Leaderboard" page of the Hear ye scroll: the Dai
 What it turns away:
 
 - a ride that could not have been: a hop from the air, a hold longer than the time there was, a platform that had already sunk;
-- a ride it has had before (table `rides`);
+- a ride it has had before, by the marks of the last 40 on the player's line (`recent`). Older ones are forgotten: sent again they could only
+  count towards levels, and only within the time there has been;
 - more riding than there has been time since the player's first ride, with 8 hours to spare for what was ridden before;
 - a Daily that is not open. One more hour is given to those sent late.
 
-**What this does not stop:** a program that plays the game very well by itself. Its rides are real ones.
+**Roads come from the server.** The phone keeps up to a dozen (`src/roads.js`), so quests without a connection are on them too. Each is a seed with the time it
+was handed out and the server's signature (`server/roads.js`), and nothing of it is kept or says who asked. Only a quest on such a road goes on the board, if there was time
+for it since and the road is no older than 30 days (`ROADS`). So nobody can pick an easy road, make one up, or send in a second what takes minutes. A quest on a
+road of the phone's own, when it has run out of others, counts for levels and achievements only.
+
+**What this does not stop:** a program that plays the game very well by itself and takes its time. Its rides are real ones. Next would be to ask Apple and Google whether
+a ride comes from the real app, and to hold back top scores with landings no hand can make. Endless needs both most of all.
+
+**Where a player stands** (`server/ranks.js`): the first 200 have a number, and all others are told their share, as in the top 12%. Counting everyone ahead would read the
+whole board for every ride. Twice a day a timer reads the boards through once and notes which score is how far down (`spreads`), and clears old Dailies, codes and races.
+A test in `tests/board.test.js` fails if any other question reads through a whole table.
 
 - **Names** are picked from lists (`src/data/names.js`), never typed: nothing rude, nothing private, nothing to police.
-  Two players may pick the same one. Lists only grow at the end, because a name is saved as three numbers.
+  A name has a word in front, a title, a name and a place: 4.8 million in all. No two players can have the same one: `/name` takes it for whoever asks first,
+  so picking one needs a connection. Long titles are only offered with short words, so that a name fits on two lines of the smallest phone. In races the word is left out.
+  Those from before December 2026 have no word, and may be shared. Lists only grow at the end, because a name is saved as places in them.
 - **Joining is a choice.** Until a player takes a name, nothing leaves the phone. "Remove my name" wipes all there is of them.
 - **Quests begun by coach** are counted for levels and deeds but never put on a board. They take nobody's farthest platform beyond
   where the player has come on foot.
@@ -57,8 +70,10 @@ The same server counts what all players give (`server/kingdom.js`; what the play
 | File | What |
 |---|---|
 | `server/board.js` | The server, a Cloudflare Worker. Races are in `docs/races.md` |
+| `server/ranks.js` | The boards, and where a player stands on them |
+| `server/roads.js` | The roads it hands out, and knows again |
 | `server/kingdom.js` | The gifts to the kingdom |
-| `server/schema.sql` | Its tables (Cloudflare D1): players, rides already counted, the Daily, friends and their codes |
+| `server/schema.sql` | Its tables (Cloudflare D1): players, the Daily, friends and their codes |
 | `server/pages/` | The page behind links from friends, and the privacy text. Put online together with the server |
 | `server/local.js` | The database for the tests. `npm run board`, beside `npm run dev`, runs the whole server on this computer with a board of its own (`.wrangler`) |
 | `src/platform/board.js` | The game's side |
@@ -73,14 +88,14 @@ the server online just before the game.
 
 ## Looking after the server
 
-To take a player off at the owner's word: find the line by its name, which is three numbers (`nameOf` in `src/data/names.js`), make sure there is only one, and keep a
-copy. Then delete the `id` from `riders`, `rides`, `dailies`, `friends` (also as `friend`), `invites`, `races` and `gifts`, as `/leave` does.
+To take a player off at the owner's word: find the line by its name, which is three or four numbers (`nameOf` in `src/data/names.js`), make sure there is only one, and keep a
+copy. Then delete the `id` from `riders`, `dailies`, `friends` (also as `friend`), `invites`, `races` and `gifts`, as `/leave` does.
 
 From the root of the repo; `npx wrangler login` first if it asks (the owner clicks Allow):
 
 - `npx wrangler deploy --config server/wrangler.toml` puts a changed server online.
 - `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --file server/schema.sql` adds tables that are new. It
-  leaves those that are there alone. Run it before the server that needs them goes online.
+  leaves those that are there alone. Run it before the server that needs them goes online. For the change of December 30, 2026, run `server/move-recent.sql` first, once.
 - `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --command "SELECT COUNT(*) FROM riders"`
   asks the real database something. Players' lines live there: never drop or clear the table unasked.
 

@@ -6,13 +6,14 @@ import { SIDE_QUESTS } from './data/side-quests.js';
 import { BUILDINGS, HEROES, TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
 import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
+import { createRoads } from './roads.js';
 import { courseOf, turnOf } from './sim/course.js';
 import { RULES, retell } from './sim/replay.js';
 import { worldOf } from './sim/generation.js';
 import { coachOff, coachStops, dailyOpen, farthestStage, freeContinues, newDaily, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, tradePlaces, upgradeTier } from './sim/progress.js';
 import { growth, learn } from './sim/levels.js';
 import { newKingdom } from './sim/kingdom.js';
-import { scrollNews, sideMarks } from './sim/news.js';
+import { placed, scrollNews, sideMarks } from './sim/news.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
@@ -24,7 +25,7 @@ import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown,
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack, onBackButton, showPrivacy } from './platform/app.js';
-import { endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendRide, takeInvite } from './platform/board.js';
+import { claimName, endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendRide, takeInvite } from './platform/board.js';
 import { buzz, canBuzz, setBuzz } from './platform/buzz.js';
 import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/share.js';
 import { questPicture } from './ui/quest-picture.js';
@@ -120,6 +121,12 @@ function showPurse() {
   ui.setPurse(store, purseShown(store));
 }
 
+// The road under this quest, if it is one of the server's.
+let ticket = null;
+const roads = createRoads({ store, save });
+// The key a name is being taken with.
+let claiming = '';
+
 function payGold() {
   if (paid) return 0;
   paid = true;
@@ -128,7 +135,8 @@ function payGold() {
   store.road = null;
   if (sim.holds.length) {
     const { seed, start, free, holds, waits } = sim;
-    keepRide('quest', { seed, start, free, holds: holds.slice(), waits: waits.slice(), crew }, start ? 0 : sim.score.total);
+    keepRide('quest', { seed, start, free, holds: holds.slice(), waits: waits.slice(), crew, ticket }, start ? 0 : sim.score.total);
+    ticket = null;
   }
   return sim.score.total;
 }
@@ -539,11 +547,17 @@ const ui = createUI({
     await sendRides();
     return readBoard(span, store.boardKey || undefined, friends);
   },
+  // Gives what went wrong, if anything. The key stays the same until it is done, as an answer may have been lost.
   async onTakeName(name) {
-    store.boardKey = newKey();
+    claiming ||= newKey();
+    const { error, why } = await claimName(claiming, name, store.party[0]);
+    if (error) return why === 'taken' ? 'taken' : 'away';
+    store.boardKey = claiming;
+    claiming = '';
     store.boardName = name;
     save(store);
     await sendRides();
+    return '';
   },
   async onDropName() {
     await kingdom.send();
@@ -861,7 +875,10 @@ function newRun(start = 0) {
   sendRides();
   ui.hidePanels();
   if (screen === 'play') audio.setScene('stage');
-  sim.reset(freshSeed(), start || (DEBUG ? debugStart : 0));
+  // A road that nobody has set foot on yet is still good.
+  const road = ticket ? { ticket, seed: ticket.seed } : roads.next();
+  ticket = road.ticket;
+  sim.reset(road.seed, start || (DEBUG ? debugStart : 0));
   paid = false;
   learnedBefore = { ...store.xp };
   drainEvents();
@@ -875,7 +892,7 @@ function newRun(start = 0) {
 // The quest as it stands, to be saved. The lists are the quest's own, so they grow with it.
 function roadNow() {
   const { seed, start, party, free, holds, waits } = sim;
-  return { rules: RULES, seed, start, party, free, holds, waits, crew, learnedBefore };
+  return { rules: RULES, seed, start, party, free, holds, waits, crew, learnedBefore, ticket };
 }
 
 // The phone closed the game in the middle of a quest: puts it back as it was, and asks whether to ride on.
@@ -897,6 +914,7 @@ function findRoad() {
   paid = false;
   learnedBefore = { ...road.learnedBefore };
   crew = road.crew;
+  ticket = road.ticket ?? null;
   store.road = roadNow();
   // The picture starts from here, and does not show again what has been gathered.
   view.onEvent({ type: 'reset' }, sim);
@@ -1020,8 +1038,8 @@ async function sendAll() {
     if (rides[0] === next) rides.shift();
     saveRides(rides);
     if (!place) continue;
-    if (beats?.week && screen === 'play') ui.toast(`You are number ${place.rank} this week`);
-    if (beats?.daily && screen === 'side') ui.toast(`You are number ${place.rank} in the Daily`);
+    if (beats?.week && screen === 'play') ui.toast(`You are ${placed(place)} this week`);
+    if (beats?.daily && screen === 'side') ui.toast(`You are ${placed(place)} in the Daily`);
   }
 }
 
@@ -1296,6 +1314,7 @@ findRoad();
 openDoor();
 sendRides().then(() => kingdom.send()).then(() => showPurse());
 shop.settle();
+roads.fill();
 drainEvents();
 requestAnimationFrame((t) => {
   last = t;

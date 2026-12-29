@@ -56,17 +56,18 @@ they cost nothing while nobody does anything.
 
 | | Free plan, a day | About enough for | Paid plan, $5 a month | After that |
 |---|---|---|---|---|
-| Rows written to the database | 100,000 | 20,000 rides, so 2,000 players a day | 50 million a month | $1 a million |
+| Rows written to the database | 100,000 | 4,000 players a day | 50 million a month | $1 a million |
 | Requests | 100,000 | 4,000 players a day | 10 million a month | $0.30 a million |
-| Rows read | 5 million | see below | 25,000 million a month | $0.001 a million |
+| Rows read | 5 million | 4,000 players a day | 25,000 million a month | $0.001 a million |
 | Races, by the time their servers are awake | 13,000 GB-s | over 1,000 races | about 35,000 races a month | about $0.15 for 1,000 |
 
-- **Now, with testers:** the free plan is far more than enough. Past its limits the board and races stop until midnight UTC, and the
-  rest of the game goes on. Nothing is billed.
-- **On release:** go to the paid plan first. The owner does that in Cloudflare, and can set a limit on what is spent there.
-- **To mend when there are tens of thousands of players:** a player's rank is counted from all who are ahead, and "Friends only"
-  ranks everyone. That is fast now, and reads more with every player. Also `rides` keeps a mark of every ride for good;
-  marks older than some months can go, once the server also turns away rides that old. One database holds 10 GB on the paid plan.
+This takes a player who rides 20 times and looks at the board 3 times a day.
+
+- **Free is enough to begin with, on release too.** Past its limits the board, friends and races stop until midnight UTC, and the rest of the game goes on. The phones
+  keep their last rides and send them later. Nothing is billed.
+- **Go to the paid plan** at about 2,000 players a day, or as soon as Cloudflare tells of a limit that was reached. The owner does that in Cloudflare. A limit on
+  spending there covers requests and work, not the database.
+- **Room:** a player takes about 1 KB and rides take none, so the 500 MB of the free plan hold a few hundred thousand players, and the 10 GB of the paid one some millions.
 
 ## Files
 

@@ -29,7 +29,7 @@ export function createTogether({ view, store, audio, ui, gain, rose, hearRoad })
   let awaySince = null;
 
   const riderOf = (n) => party.find((p) => p.n === n) || party[0];
-  const called = (n) => nameOf(riderOf(n).name).name;
+  const called = (n) => nameOf(riderOf(n).name).short;
   const heroOf = (n) => heroById(riderOf(n).hero);
 
   function dress() {

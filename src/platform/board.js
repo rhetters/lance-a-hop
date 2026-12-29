@@ -7,17 +7,20 @@ export const HOME = import.meta.env.DEV ? `http://${window.location.hostname}:87
 
 export const newKey = () => [...window.crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-// Gives the answer, or an `error`: `refused` when asking again is no use, `away` when it may be later.
+// Gives the answer, or an `error`: `refused` when asking again is no use, `away` when it may be later. A refusal says `why`.
 async function ask(path, body) {
   try {
     const res = await fetch(HOME + path, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(8000) });
     if (res.ok) return await res.json();
-    return { error: res.status === 400 ? 'refused' : 'away' };
+    return res.status === 400 ? { error: 'refused', why: (await res.json()).error } : { error: 'away' };
   } catch {
     return { error: 'away' };
   }
 }
 
+// Takes a name, which nobody else may have, and roads for quests that can go on the board. Neither says who is asking for roads.
+export const claimName = (key, name, hero) => ask('/name', { key, name, hero });
+export const askRoads = (count) => ask('/roads', { count });
 export const readBoard = (span, key, friends) => ask('/board', { span, key, friends });
 export const readFriends = (key) => ask('/friends', { key });
 export const newInvite = ({ boardKey, boardName, hero }) => ask('/invite', { key: boardKey, name: boardName, hero });

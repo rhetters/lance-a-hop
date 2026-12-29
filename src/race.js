@@ -26,7 +26,7 @@ const SORRY = {
   lost: 'The way to your friends was lost.',
 };
 const PLACES = ['1st', '2nd', '3rd', '4th'];
-const called = (player) => nameOf(player.name).name;
+const called = (player) => nameOf(player.name).short;
 const clock = (ticks) => `${(ticks * TICK).toFixed(1)} s`;
 
 export function createRace({ view, store, audio, ui, open, leave, gain, rose }) {

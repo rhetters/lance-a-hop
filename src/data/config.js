@@ -109,6 +109,15 @@ export const LESSON = {
   twist: 8,
 };
 
+// Roads for quests, from the leaderboard's server (`src/roads.js`): how many the phone keeps, how few make it ask for more,
+// how long it keeps one, and how long the server takes a quest on one, in milliseconds.
+export const ROADS = {
+  most: 12,
+  few: 4,
+  keep: 25 * 24 * 3600 * 1000,
+  good: 30 * 24 * 3600 * 1000,
+};
+
 // How the next of the party hops in after a fall: from how far behind, how long it takes, how high.
 export const RELAY = {
   distance: 3,

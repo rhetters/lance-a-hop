@@ -106,6 +106,8 @@ const DEFAULTS = {
   boardName: null,
   // The friends the player has seen on their list.
   friendsSeen: [],
+  // Roads from the server that have not been ridden yet (`src/roads.js`).
+  roads: [],
   // What was given to the kingdom and has not been counted by the server yet. It has left the purse already.
   gifts: [],
 };
@@ -113,6 +115,8 @@ const DEFAULTS = {
 // One from other rules might come out differently, so it only pays its gold.
 const isRoad = (r) => !!r && r.rules === RULES && [r.seed, r.start, r.party, r.free].every(Number.isInteger) && Array.isArray(r.holds) && r.holds.length > 0
   && Array.isArray(r.waits) && r.waits.length === r.holds.length && Array.isArray(r.crew);
+
+const isTicket = (t) => Number.isInteger(t?.seed) && Number.isInteger(t.at) && typeof t.sign === 'string';
 
 const isGift = (g) => !!g && typeof g.mark === 'string' && ['step', ...RES].every((k) => Number.isInteger(g[k]) && g[k] >= 0);
 
@@ -132,6 +136,7 @@ function clean(data) {
   out.deedsSeen = Array.isArray(out.deedsSeen) ? out.deedsSeen.slice() : [];
   out.friendsSeen = Array.isArray(out.friendsSeen) ? out.friendsSeen.slice() : [];
   out.gifts = Array.isArray(out.gifts) ? out.gifts.filter(isGift).map((g) => ({ ...g })) : [];
+  out.roads = Array.isArray(out.roads) ? out.roads.filter(isTicket).map((t) => ({ ...t })) : [];
   out.justWon = out.justWon === true;
   if (!isName(out.boardName) || !out.boardKey) Object.assign(out, { boardKey: '', boardName: null });
   out.boardSeen = out.boardSeen === true || !!out.boardName;

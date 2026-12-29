@@ -1,6 +1,7 @@
 // The Hear ye scroll on the menu: tidings, achievements, the leaderboard, and gifts for the maker.
 import { GIFT, GIFT_AWAY, GIFT_LATER, GIFT_SLOW, TIDINGS, TIPS } from '../data/notices.js';
 import { nameOf, pickName } from '../data/names.js';
+import { placed } from '../sim/news.js';
 import { DEEDS } from '../data/deeds.js';
 import { WORLDS } from '../data/worlds.js';
 import { deedsDone, standing } from '../sim/record.js';
@@ -181,23 +182,29 @@ export function createScroll(el, handlers, isCalm) {
       list.append(rider({ rank, ...row }));
     });
     // Below the last of them, how the player stands.
-    if (me && !top.some((row) => row.me)) foot.prepend(make('p', 'board-mine', `Number ${me.rank}, with ${me.score} ${span === 'daily' ? 'points' : 'gold'}`));
+    if (me && !top.some((row) => row.me)) foot.prepend(make('p', 'board-mine', `You are ${placed(me)}, with ${me.score} ${span === 'daily' ? 'points' : 'gold'}`));
   }
 
   // `then` is what to go on with once there is a name.
-  function choose(name = pickName(Math.random), then = board) {
+  function choose(name = pickName(Math.random), then = board, said = '') {
     const { name: called, place } = nameOf(name);
     const take = leaf('Take it', async () => {
       take.disabled = true;
-      model.name = name;
-      await handlers.onTakeName(name);
-      then();
+      const mine = turn;
+      const wrong = await handlers.onTakeName(name);
+      if (!wrong) model.name = name;
+      if (mine !== turn) return;
+      if (wrong === 'taken') return void choose(undefined, then, `Another player is already ${called} ${place}. How about this one?`);
+      take.disabled = false;
+      if (wrong) word.textContent = 'The herald cannot be reached. Try again soon.';
+      else then();
     });
+    const word = make('p', 'board-word', said || 'Everyone can see this name, your best quests, your level and your achievements. Nothing else about you is kept.');
     fill(
       ribbon('Choose your name', 'has-leaves is-wide'),
       make('p', 'board-name', make('b', '', called), place),
       make('div', 'spans', leaf('Another', () => choose(undefined, then)), take),
-      make('p', 'board-word', 'Everyone can see this name, your best quests, your level and your achievements. Nothing else about you is kept.'),
+      word,
     );
   }
 

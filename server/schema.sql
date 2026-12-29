@@ -15,17 +15,27 @@ CREATE TABLE IF NOT EXISTS riders (
   tally TEXT NOT NULL,
   -- When the first ride came in, in milliseconds, and how many seconds of riding there have been since.
   since INTEGER NOT NULL,
-  ridden REAL NOT NULL DEFAULT 0
+  ridden REAL NOT NULL DEFAULT 0,
+  -- Marks of the last rides, as a list, so that none counts twice.
+  recent TEXT NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS by_best ON riders (best DESC);
 CREATE INDEX IF NOT EXISTS by_week ON riders (week, week_best DESC);
+CREATE INDEX IF NOT EXISTS by_name ON riders (name);
 
--- Every ride already counted, so that none counts twice.
-CREATE TABLE IF NOT EXISTS rides (
-  id TEXT NOT NULL,
-  mark TEXT NOT NULL,
-  PRIMARY KEY (id, mark)
+-- For each board, which score is how far down, as a list of [percent, score]. Made anew twice a day, while more are on it than get a
+-- number. `turn` is the week or the Daily it is of.
+CREATE TABLE IF NOT EXISTS spreads (
+  span TEXT PRIMARY KEY,
+  turn INTEGER NOT NULL,
+  steps TEXT NOT NULL
 ) WITHOUT ROWID;
+
+-- One line: what the server signs its roads with. It makes this up itself.
+CREATE TABLE IF NOT EXISTS secret (
+  one INTEGER PRIMARY KEY CHECK (one = 1),
+  key TEXT NOT NULL
+);
 
 -- Each player's best at the Daily. Old ones are cleared away.
 CREATE TABLE IF NOT EXISTS dailies (
@@ -36,6 +46,7 @@ CREATE TABLE IF NOT EXISTS dailies (
   hops INTEGER NOT NULL,
   PRIMARY KEY (turn, id)
 ) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS by_turn ON dailies (turn, score DESC);
 
 -- Who is friends with whom, once for each of the two. `pair` is the same in both, and all that the game is told of it.
 CREATE TABLE IF NOT EXISTS friends (
@@ -52,6 +63,7 @@ CREATE TABLE IF NOT EXISTS invites (
   id TEXT NOT NULL,
   until INTEGER NOT NULL
 ) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS by_giver ON invites (id);
 
 -- The race a player has open, for their friends to find.
 CREATE TABLE IF NOT EXISTS races (

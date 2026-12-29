@@ -5,10 +5,15 @@ import { RULES, replayQuest } from '../src/sim/replay.js';
 import { chargeForDistance } from '../src/sim/jump.js';
 import { mulberry32 } from '../src/sim/rng.js';
 import { JUMP, TICK } from '../src/data/config.js';
-import { isName, nameOf, pickName } from '../src/data/names.js';
-import { handle, weekOf } from '../server/board.js';
+import { isName, nameOf, pickName, wordsFor } from '../src/data/names.js';
+import { handle, tidy } from '../server/board.js';
+import { RANKED, weekOf } from '../server/ranks.js';
+import { roadOf } from '../server/roads.js';
+import { ROADS } from '../src/data/config.js';
+import { placed } from '../src/sim/news.js';
 import { localDatabase } from '../server/local.js';
 import { DAILY } from '../src/data/dailies.js';
+import { emptyTally } from '../src/sim/record.js';
 import { courseOf, seedOf, turnOf } from '../src/sim/course.js';
 import { createJoust } from '../src/sim/joust.js';
 import { ride as rideCourse } from './rider.js';
@@ -54,13 +59,20 @@ test('a run told again from its holds comes to the same score and platform', () 
 
 const KEYS = ['a', 'b', 'c'].map((c) => c.repeat(32));
 const NOW = Date.UTC(2026, 11, 24);
+const DAY = 24 * 3600 * 1000;
 
 function server() {
   const db = localDatabase();
-  return async (path, body, now = NOW) => {
+  // Every quest is on a road the server handed out the day before, unless it says otherwise.
+  const ask = async (path, body, now = NOW) => {
+    if (path === '/ride' && body.kind === 'quest' && Number.isInteger(body.ride?.seed) && body.ride.ticket === undefined) {
+      const { at, sign } = await roadOf(db, body.ride.seed, now - DAY);
+      body = { ...body, ride: { ...body.ride, ticket: { at, sign } } };
+    }
     const res = await handle(new Request(`http://x${path}`, { method: 'POST', body: JSON.stringify(body) }), db, now);
     return { status: res.status, ...(await res.json()) };
   };
+  return Object.assign(ask, { db });
 }
 const ride = (key, played, more) => ({ key, name: [0, 1, 2], rules: RULES, kind: 'quest', ride: played.run, ...more });
 
@@ -188,7 +200,7 @@ test('the Daily has a board of its own, with the best try of each', async () => 
   const send = (key, run, now = DAY1, more = {}) => ask('/ride', { key, name: [0, 1, 2], rules: RULES, kind: 'daily', ride: daily(run, more) }, now);
   assert.equal((await send(KEYS[0], good)).score, good.gold);
   assert.equal((await send(KEYS[0], poor)).beats.daily, false);
-  assert.deepEqual((await send(KEYS[1], poor)).place, { rank: 2, score: poor.gold, hops: poor.reached });
+  assert.deepEqual((await send(KEYS[1], poor)).place, { rank: 2, top: null, score: poor.gold, hops: poor.reached });
   const { top } = await ask('/board', { span: 'daily', key: KEYS[1] }, DAY1);
   assert.deepEqual(top.map((t) => [t.score, t.me, t.party]), [[good.gold, false, ['uther']], [poor.gold, true, ['uther']]]);
   assert.equal(top[0].record.courses, 1);
@@ -273,4 +285,120 @@ test('the board marks friends, and alone they keep the rank they have among all'
   }
   assert.equal((await ask('/board', { span: 'daily', key: KEYS[0], friends: true })).top.length, 0);
   assert.equal((await ask('/board', { span: 'all', friends: true })).status, 400);
+});
+
+const claim = (i, name) => ({ key: KEYS[i], name, hero: 'lance' });
+
+test('no two players have the same name with a word before it', async () => {
+  const ask = server();
+  assert.equal((await ask('/name', claim(0, [0, 1, 2, 3]))).status, 200);
+  assert.deepEqual(await ask('/name', claim(0, [0, 1, 2, 3])), { status: 200, name: [0, 1, 2, 3] }, 'asked twice, as the answer was lost');
+  assert.equal((await ask('/name', claim(1, [0, 1, 2, 3]))).error, 'taken');
+  assert.equal((await ask('/ride', ride(KEYS[1], play(3, 1, 0, 8), { name: [0, 1, 2, 3] }))).error, 'taken', 'nor by riding under it');
+  assert.equal((await ask('/name', claim(1, [0, 1, 2, 4]))).status, 200);
+  assert.equal((await ask('/name', claim(1, [0, 1, 2, 3]))).error, 'taken');
+  assert.equal((await ask('/name', claim(0, [0, 1, 2, 5]))).status, 200, 'another one, and the first is free again');
+  assert.equal((await ask('/name', claim(2, [0, 1, 2, 3]))).status, 200);
+  await ask('/leave', { key: KEYS[2] });
+  assert.equal((await ask('/name', claim(1, [0, 1, 2, 3]))).status, 200);
+  for (const bad of [[0, 1, 2], [0, 1, 2, 999], [0, 1, 2, 3, 4], 'Rude', null]) assert.equal((await ask('/name', claim(2, bad))).status, 400);
+});
+
+test('there are names enough for a few million players, and none is said twice', () => {
+  const last = pickName(() => 0.9999999);
+  const [titles, names, places] = last.map((n) => n + 1);
+  const count = Array.from({ length: titles }, (_, title) => wordsFor(title).length).reduce((a, b) => a + b) * names * places;
+  assert.ok(count > 4e6, `only ${count}`);
+  last.forEach((most, i) => {
+    const seen = new Set();
+    for (let n = 0; n <= most; n++) seen.add(JSON.stringify(nameOf([0, 0, 0, 0].map((z, k) => (k === i ? n : z)))));
+    assert.equal(seen.size, most + 1);
+  });
+  assert.equal(nameOf([0, 1, 2]).name, nameOf([0, 1, 2, 3]).short);
+});
+
+test('only quests on roads of the server go on the board, and the others still count for levels', async () => {
+  const ask = server();
+  const good = play(3, 1, 0, 20);
+  const signed = await roadOf(ask.db, 3, NOW - DAY);
+  const send = async (ticket, now = NOW) => {
+    await ask('/leave', { key: KEYS[0] });
+    return ask('/ride', ride(KEYS[0], { run: { ...good.run, ticket } }), now);
+  };
+  assert.equal((await send(signed)).score, good.score);
+  const other = await roadOf(ask.db, 4, NOW - DAY);
+  for (const [why, ticket, now] of [
+    ['none', null], ['another road', other], ['made up', { at: NOW - DAY, sign: 'a'.repeat(32) }], ['another day', { ...signed, at: NOW - 2 * DAY }], ['nonsense', { at: 'x', sign: {} }],
+    ['too old', signed, NOW + ROADS.good], ['faster than anyone can ride', await roadOf(ask.db, 3, NOW - 1000)], ['from tomorrow', await roadOf(ask.db, 3, NOW + DAY)],
+  ]) {
+    assert.equal((await send(ticket, now)).kept, true, why);
+    assert.equal((await ask('/board', { span: 'all' }, now)).top.length, 0, why);
+    assert.equal((await ask.db.prepare('SELECT tally FROM riders WHERE hero = ?').bind('lance').first()).tally.includes('"runs":1'), true, why);
+  }
+  const { roads } = await ask('/roads', { count: ROADS.most });
+  assert.equal(new Set(roads.map((r) => r.seed)).size, ROADS.most);
+  assert.equal((await ask('/roads', { count: ROADS.most + 1 })).status, 400);
+  const run = play(roads[0].seed, 1, 0, 8);
+  assert.equal((await ask('/ride', ride(KEYS[1], { run: { ...run.run, ticket: roads[0] } }), NOW + DAY)).score, run.score);
+});
+
+test('a line forgets its oldest rides, and never grows', async () => {
+  const ask = server();
+  for (let seed = 1; seed <= 45; seed++) assert.equal((await ask('/ride', ride(KEYS[0], play(seed, 1, 0, 3)))).status, 200);
+  const { recent } = await ask.db.prepare('SELECT recent FROM riders WHERE hero = ?').bind('lance').first();
+  assert.equal(JSON.parse(recent).length, 40);
+  assert.equal((await ask('/ride', ride(KEYS[0], play(45, 1, 0, 3)))).error, 'twice');
+});
+
+test('near the top a player has a number, and further down a share', async () => {
+  const ask = server();
+  const { db } = ask;
+  const MANY = 5000;
+  const tally = JSON.stringify(emptyTally());
+  for (let i = 1; i <= MANY; i++) await db.prepare('INSERT INTO riders (id, name, hero, best, hops, week, week_best, week_hops, party, week_party, tally, since) VALUES (?, ?, ?, ?, 1, ?, ?, 1, ?, ?, ?, 0)').bind(`x${i}`, '[0,1,2]', 'lance', i * 10, weekOf(NOW), i * 10, '["lance"]', '["lance"]', tally).run();
+  const mine = async (score, now = NOW) => {
+    await ask('/leave', { key: KEYS[0] });
+    await ask('/invite', { key: KEYS[0], name: [0, 1, 2], hero: 'lance' });
+    await db.prepare('UPDATE riders SET best = ?, week = ?, week_best = ?, party = ?, week_party = ? WHERE since > ?').bind(score, weekOf(NOW), score, '["lance"]', '["lance"]', 1).run();
+    const { rank, top } = (await ask('/board', { span: 'week', key: KEYS[0] }, now)).me ?? {};
+    return [rank, top];
+  };
+  assert.deepEqual(await mine(MANY * 10 + 5), [1, null]);
+  assert.deepEqual(await mine((MANY - RANKED + 1) * 10 + 5), [RANKED, null]);
+  assert.deepEqual(await mine((MANY - RANKED) * 10 + 5), [null, null], 'no list has been made yet');
+  await tidy(db, NOW);
+  for (const share of [12, 50, 87, 99]) assert.deepEqual(await mine(MANY * 10 * (1 - (share - 0.5) / 100)), [null, share]);
+  assert.deepEqual(await mine(1), [null, 100]);
+  const { top } = await ask('/board', { span: 'week', key: KEYS[0], friends: true });
+  assert.deepEqual(top.map((r) => [r.me, r.rank]), [[true, null]]);
+  assert.deepEqual([placed({ rank: 7, top: null }), placed({ rank: null, top: 12 }), placed({ rank: null, top: null })], ['number 7', 'in the top 12%', 'on the board']);
+});
+
+test('no question reads through a whole board', async () => {
+  const seen = [];
+  const { db } = server();
+  const plan = async (sql, values) => (await db.prepare(`EXPLAIN QUERY PLAN ${sql}`).bind(...values).all()).results.map((r) => r.detail);
+  const watched = {
+    prepare: (sql) => ({
+      bind(...values) {
+        const query = db.prepare(sql).bind(...values);
+        const look = (how) => async () => {
+          for (const step of await plan(sql, values)) if (/^SCAN (riders|r|dailies|d|friends|f|invites|i|gifts)\b/.test(step) && !/LIMIT/.test(sql)) seen.push(`${sql}: ${step}`);
+          return query[how]();
+        };
+        return { first: look('first'), all: look('all'), run: look('run') };
+      },
+    }),
+  };
+  const ask = async (path, body) => (await handle(new Request(`http://x${path}`, { method: 'POST', body: JSON.stringify(body) }), watched, NOW)).json();
+  for (const span of ['all', 'week', 'daily']) for (const friends of [false, true]) await ask('/board', { span, key: KEYS[0], friends });
+  await ask('/name', claim(0, [0, 1, 2, 3]));
+  const ticket = await roadOf(watched, 3, NOW - DAY);
+  await ask('/ride', { ...ride(KEYS[0], { run: { ...play(3, 1, 0, 8).run, ticket } }), name: [0, 1, 2, 3] });
+  const { code } = await ask('/invite', asKnown(0));
+  await ask('/invited', { code, key: KEYS[1] });
+  await ask('/accept', asKnown(1, { code }));
+  await ask('/friends', { key: KEYS[0] });
+  await ask('/leave', { key: KEYS[0] });
+  assert.deepEqual(seen, []);
 });

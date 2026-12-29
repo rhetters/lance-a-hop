@@ -33,6 +33,7 @@ src/side-quest.js     the same for the side quests; side-games.js lists them
 src/tutorial.js       How to Play, run as a side quest
 src/race.js           the same for a race among friends (docs/races.md)
 src/kingdom.js        gifts to Expand the Kingdom, between the page and the server
+src/roads.js          the roads for quests that the leaderboard's server hands out
 src/data/             numbers, prices, heroes, buildings, stages, notices. Most changes start here
 src/sim/              the rules. No screen, no sound; runs in tests
 src/render/           the 3D picture

@@ -31,3 +31,6 @@ export function sideMarks(store, now, social) {
   const { board, all } = menuNews(store, now, social);
   return { scores: board, menu: all };
 }
+
+// How a place on the leaderboard is told: as a number near the top, and as a share of all further down.
+export const placed = ({ rank, top }) => (rank ? `number ${rank}` : top ? `in the top ${top}%` : 'on the board');
