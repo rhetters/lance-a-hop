@@ -12,7 +12,7 @@ game is being built, and closes once the apps are out. The owner said to start o
    again, called `gift_crust` ($1), `gift_pie` ($4) and `gift_feast` ($8). Until all three are there, the page says that the store cannot be reached.
 3. **The store apps**, by wrapping this same game with Capacitor. The Android app runs on a virtual phone. Still to do for it: the gifts tried for real, the page
    behind friends' links, a signing key, and a try on a real phone. The owner wants the iPhone app out first (2026-12-26); it runs on a virtual iPhone. He has been in Apple's
-   Developer Program, as an individual, since 2026-12-29. Still to do: signing, TestFlight, the gifts and the links tried for real.
+   Developer Program, as an individual, since 2026-12-29. It has been on TestFlight since that day. Still to do: a try on his iPhone, the gifts and the links tried for real, and the store page.
 4. **Close the website and make the repo private**, so the songs and sounds are no longer open to download.
 
 ## The Android app
@@ -42,16 +42,19 @@ second: it shows whether things work, not how they feel. Its pictures come late,
 
 ### Sending it to TestFlight
 
-Never run yet: it waits for the key. `.github/workflows/testflight.yml` packs the app in one job, and signs and sends it in another.
+First sent on 2026-12-29 (build 1). `.github/workflows/testflight.yml` packs the app in one job, and signs and sends it in another.
 The repo is public, so:
 
 - It starts only when somebody who may write to the repo pushes to the branch `testflight`. A copy or a pull request of an outsider cannot start it.
 - The key is kept in GitHub's environment `testflight`, never in the repo, a log or a chat. It was made on 2026-12-28. It allows only the branch
-  `testflight` and waits for an approval by `rhetters`, the owner's account. The secrets are still to be put in, by the owner.
+  `testflight` and waits for an approval by `rhetters`, the owner's account. The owner put the secrets in.
 - What comes from npm runs in the first job, which has no key.
 - It needs in the environment the secrets `APPLE_KEY` (all the text of the `.p8` file), `APPLE_KEY_ID` and
   `APPLE_ISSUER_ID`. The key is a team key with the role Admin, as others report that Apple signs for the store with no less.
 - On GitHub's free plan a private repo has no such environments. Settle that before the repo goes private.
+
+To send one, at the owner's word: `git push origin HEAD:testflight` (with `-f` if need be). He then presses Review deployments on GitHub. The build's number is the number of the run.
+He is the only tester, in the group Ron, which gets every build by itself. A build works for 90 days.
 
 In Apple's account `com.lanceahop.game` is registered, with Associated Domains switched on for the links.
 
