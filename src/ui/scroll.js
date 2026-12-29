@@ -83,10 +83,11 @@ export function createScroll(el, handlers, isCalm) {
     const from = standing(model.record).points - rows.reduce((sum, { deed }) => sum + deed.points, 0);
     const own = createStanding(from);
     fill(own.node, make('p', 'board-word is-small', 'Achievements and hero levels raise your own level.'), counts(model.record, true), list);
+    count(handlers.onDeedsRead());
     if (rows.length) deposit({ standing: own, rows, from, body, layer, isCalm, onTaken, handlers });
   }
 
-  // How much is new behind each tab. The count stays until all of it has been seen or done.
+  // How much is new behind each tab.
   function count(news) {
     PAGES.forEach(([, , what], i) => {
       tabs.children[i]?.querySelector('small')?.remove();
@@ -94,11 +95,8 @@ export function createScroll(el, handlers, isCalm) {
     });
   }
 
-  // One that has paid in is no longer new.
-  function onTaken({ id }) {
-    model.seen.push(id);
-    count(handlers.onDeed(id));
-  }
+  // One that has paid in is no longer new on the page. The others still pay in when the player turns back to it.
+  const onTaken = ({ id }) => model.seen.push(id);
 
   // Another player, or oneself as others see it.
   // `back` is where it was opened from, and `more` stands at the foot.
@@ -265,6 +263,8 @@ export function createScroll(el, handlers, isCalm) {
   const PAGES = [['Tidings', tidings, 'tidings'], ['Achievements', deeds, 'deeds'], ['Leaderboard', board, 'board'], ['Gift', tips]];
 
   function turnTo(page) {
+    // Opened again, the achievements would stop paying in.
+    if (page[1] === deeds && tabs.querySelector('[aria-pressed="true"]')?.firstChild.data === page[0]) return;
     handlers.onGift(false);
     for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.firstChild.data === page[0]));
     page[1]();

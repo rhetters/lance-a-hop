@@ -294,7 +294,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   and a page for a **gift** to the maker. Its wood, paper, ribbons and shields are cut from
   the owner's templates by `art/tools/cut_scroll.py`, and stretch to fit the phone.
 - **A red count tells of the page its button opens**, and of nothing else, and makes the button pulse (`src/sim/news.js`). Hear ye has a 1 until
-  the newest tidings are read, the leaderboard's board until a name is chosen, and the player's level counts the new achievements. The tabs of
+  the newest tidings are read, the leaderboard's board until a name is chosen, and the player's level counts the new achievements until their page is opened. The tabs of
   the scroll show the same. Scores on the panel of a side quest counts as the board does. Only Menu, there and at the end of a run, adds up all that
   is new on the menu.
 
@@ -306,7 +306,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   Achievements page lists them all with how far along the others are.
 - **New ones pay in on the Achievements page** (`src/ui/deposit.js`). Each one, once all of it has come into sight, sends violet and blue motes up into
   the experience bar, and the next one begins when it is a quarter done (`NEXT_AT`). Its New fades with its last mote. The motes all go into the XP gem at the foot of the bar, never along it, and the bar beats and glows as they do. It moves only with the motes that land, and ends with the last of them: a level gained plays its sound and drops the next number onto the shield, but never holds the bar up. The level and bar stay at the top of the page until the last new one has
-  paid in, and then slide out of the way. One the player has not scrolled to stays new, and stays in the red counts.
+  paid in, and then slide out of the way. Opening the page clears the red counts, and a touch on its tab while it is open does nothing. One not scrolled to can still pay in until the scroll is closed.
 - The **player's level** comes from those points and 2 for every level gained by any hero. It changes no play, but the Daily waits for it.
   Level 30 is the highest (`RANK`), and takes every achievement and all nine people at their own top level.
 - It stands on the menu too, on the shield of the Achievements page over the words Your level, under the stumps. A touch opens the achievements.

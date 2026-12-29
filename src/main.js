@@ -28,7 +28,7 @@ import { endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, r
 import { buzz, canBuzz, setBuzz } from './platform/buzz.js';
 import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/share.js';
 import { questPicture } from './ui/quest-picture.js';
-import { recordOf } from './sim/record.js';
+import { deedsDone, recordOf } from './sim/record.js';
 import { shop } from './platform/tips.js';
 import { LEVELS, keepNothing, load, loadRides, mend, save, saveNow, saveRides, resetProgress } from './platform/save.js';
 import { stepBack } from './ui/back.js';
@@ -485,9 +485,9 @@ const ui = createUI({
     save(store);
     side.offer('daily', store.dailyTold ? null : DAILY_NEWS);
   },
-  // A new achievement has been seen, and pays into the player's own level.
-  onDeed(id) {
-    if (!store.deedsSeen.includes(id)) store.deedsSeen.push(id);
+  // Whoever opens the achievements has been told of all the new ones.
+  onDeedsRead() {
+    store.deedsSeen = deedsDone(recordOf(store)).map((d) => d.id);
     save(store);
     return scrollNews(store);
   },
