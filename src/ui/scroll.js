@@ -1,6 +1,6 @@
 // The Hear ye scroll on the menu: tidings, achievements, the leaderboard, and gifts for the maker.
 import { GIFT, GIFT_AWAY, GIFT_LATER, GIFT_SLOW, TIDINGS, TIPS } from '../data/notices.js';
-import { nameOf, pickName } from '../data/names.js';
+import { nameOf } from '../data/names.js';
 import { placed } from '../sim/news.js';
 import { DEEDS } from '../data/deeds.js';
 import { WORLDS } from '../data/worlds.js';
@@ -13,6 +13,8 @@ import { levelMark, tok } from './parts.js';
 import { createSocial } from './social.js';
 
 const $ = (id) => document.getElementById(id);
+
+const AWAY = 'The herald cannot be reached. Try again soon.';
 
 export function createScroll(el, handlers, isCalm) {
   const body = $('notice-body');
@@ -152,7 +154,7 @@ export function createScroll(el, handlers, isCalm) {
       const banner = ribbon(`You are ${name}`, 'is-long is-name');
       banner.append(make('small', '', place));
       foot.append(banner, leaf('Remove my name', leave));
-    } else foot.append(make('p', 'not-here', 'Your name is not here yet'), marked(leaf('Choose a name', () => choose())));
+    } else foot.append(make('p', 'not-here', 'Your name is not here yet'), marked(leaf('Choose a name', () => chooseName())));
     if (model.name) {
       const only = leaf('Friends only', () => {
         friendsOnly = !friendsOnly;
@@ -167,7 +169,7 @@ export function createScroll(el, handlers, isCalm) {
     count(handlers.onNews());
     const { error, top, me } = await answer;
     if (mine !== turn) return;
-    if (error) return void list.before(make('p', 'board-word', 'The herald cannot be reached. Try again soon.'));
+    if (error) return void list.before(make('p', 'board-word', AWAY));
     if (friendsOnly && model.name && !top.some((row) => row.friend)) {
       list.after(make('p', 'board-word', 'None of your friends has a score here yet.'), make('div', 'spans', leaf('Add a friend', social.show)));
       if (!top.length) return;
@@ -185,27 +187,47 @@ export function createScroll(el, handlers, isCalm) {
     if (me && !top.some((row) => row.me)) foot.prepend(make('p', 'board-mine', `You are ${placed(me)}, with ${me.score} ${span === 'daily' ? 'points' : 'gold'}`));
   }
 
-  // `then` is what to go on with once there is a name.
-  function choose(name = pickName(Math.random), then = board, said = '') {
-    const { name: called, place } = nameOf(name);
+  // Names the server has just found free. `then` is what to go on with once there is a name.
+  let offered = [];
+  function chooseName(then = board) {
+    offered = [];
+    choose(then);
+  }
+
+  async function choose(then, said = 'Everyone can see this name, your best quests, your level and your achievements. Nothing else about you is kept.') {
+    let name = offered.shift();
+    const shown = make('p', 'board-name');
+    const word = make('p', 'board-word', said);
+    const another = leaf('Another', () => choose(then));
     const take = leaf('Take it', async () => {
       take.disabled = true;
       const mine = turn;
       const wrong = await handlers.onTakeName(name);
       if (!wrong) model.name = name;
       if (mine !== turn) return;
-      if (wrong === 'taken') return void choose(undefined, then, `Another player is already ${called} ${place}. How about this one?`);
+      // Only when somebody took it since it was offered.
+      if (wrong === 'taken') return void choose(then, 'Another player took that name just now. How about this one?');
       take.disabled = false;
-      if (wrong) word.textContent = 'The herald cannot be reached. Try again soon.';
+      if (wrong) word.textContent = AWAY;
       else then();
     });
-    const word = make('p', 'board-word', said || 'Everyone can see this name, your best quests, your level and your achievements. Nothing else about you is kept.');
-    fill(
-      ribbon('Choose your name', 'has-leaves is-wide'),
-      make('p', 'board-name', make('b', '', called), place),
-      make('div', 'spans', leaf('Another', () => choose(undefined, then)), take),
-      word,
-    );
+    const show = () => {
+      const { name: called, place } = nameOf(name);
+      shown.replaceChildren(make('b', '', called), place);
+    };
+    if (name) show();
+    else shown.append(make('b', '', '\u00a0'), '\u00a0');
+    another.disabled = take.disabled = !name;
+    fill(ribbon('Choose your name', 'has-leaves is-wide'), shown, make('div', 'spans', another, take), word);
+    if (name) return;
+    const mine = turn;
+    const { names } = await handlers.onNames();
+    if (mine !== turn) return;
+    another.disabled = false;
+    if (!names?.length) return void (word.textContent = AWAY);
+    [name, ...offered] = names;
+    take.disabled = false;
+    show();
   }
 
   function leave() {
@@ -264,7 +286,7 @@ export function createScroll(el, handlers, isCalm) {
     pay.disabled = false;
   }
 
-  const social = createSocial({ fill, rider, look, handlers, shut: () => (el.notice.hidden = true), open: () => !el.notice.hidden, model: () => model, turn: () => turn, choose: (then) => choose(undefined, then) });
+  const social = createSocial({ fill, rider, look, handlers, shut: () => (el.notice.hidden = true), open: () => !el.notice.hidden, model: () => model, turn: () => turn, choose: chooseName });
 
   // What each tab says, what it opens, and which news it tells of (`scrollNews`).
   const PAGES = [['Tidings', tidings, 'tidings'], ['Achievements', deeds, 'deeds'], ['Leaderboard', board, 'board'], ['Gift', tips]];

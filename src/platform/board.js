@@ -18,7 +18,8 @@ async function ask(path, body) {
   }
 }
 
-// Takes a name, which nobody else may have, and roads for quests that can go on the board. Neither says who is asking for roads.
+// Names that nobody has, one of them for the player, and roads for quests that can go on the board. Only `claimName` says who is asking.
+export const askNames = () => ask('/names', {});
 export const claimName = (key, name, hero) => ask('/name', { key, name, hero });
 export const askRoads = (count) => ask('/roads', { count });
 export const readBoard = (span, key, friends) => ask('/board', { span, key, friends });

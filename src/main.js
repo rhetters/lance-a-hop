@@ -25,7 +25,7 @@ import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown,
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack, onBackButton, showPrivacy } from './platform/app.js';
-import { claimName, endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendRide, takeInvite } from './platform/board.js';
+import { askNames, claimName, endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendRide, takeInvite } from './platform/board.js';
 import { buzz, canBuzz, setBuzz } from './platform/buzz.js';
 import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/share.js';
 import { questPicture } from './ui/quest-picture.js';
@@ -547,6 +547,7 @@ const ui = createUI({
     await sendRides();
     return readBoard(span, store.boardKey || undefined, friends);
   },
+  onNames: askNames,
   // Gives what went wrong, if anything. The key stays the same until it is done, as an answer may have been lost.
   async onTakeName(name) {
     claiming ||= newKey();

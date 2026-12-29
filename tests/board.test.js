@@ -304,6 +304,19 @@ test('no two players have the same name with a word before it', async () => {
   for (const bad of [[0, 1, 2], [0, 1, 2, 999], [0, 1, 2, 3, 4], 'Rude', null]) assert.equal((await ask('/name', claim(2, bad))).status, 400);
 });
 
+test('only names that nobody has are offered', async (t) => {
+  const ask = server();
+  let n = 0;
+  // The same dozen comes up each time.
+  t.mock.method(Math, 'random', () => (n++ % 48) / 48);
+  const { names } = await ask('/names', {});
+  assert.equal(names.length, 12);
+  assert.ok(names.every(isName));
+  await ask('/name', claim(0, names[3]));
+  n = 0;
+  assert.deepEqual((await ask('/names', {})).names, names.filter((_, i) => i !== 3));
+});
+
 test('there are names enough for a few million players, and none is said twice', () => {
   const last = pickName(() => 0.9999999);
   const [titles, names, places] = last.map((n) => n + 1);
@@ -392,6 +405,7 @@ test('no question reads through a whole board', async () => {
   };
   const ask = async (path, body) => (await handle(new Request(`http://x${path}`, { method: 'POST', body: JSON.stringify(body) }), watched, NOW)).json();
   for (const span of ['all', 'week', 'daily']) for (const friends of [false, true]) await ask('/board', { span, key: KEYS[0], friends });
+  await ask('/names', {});
   await ask('/name', claim(0, [0, 1, 2, 3]));
   const ticket = await roadOf(watched, 3, NOW - DAY);
   await ask('/ride', { ...ride(KEYS[0], { run: { ...play(3, 1, 0, 8).run, ticket } }), name: [0, 1, 2, 3] });

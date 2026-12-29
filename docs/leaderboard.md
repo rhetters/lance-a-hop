@@ -35,7 +35,7 @@ whole board for every ride. Twice a day a timer reads the boards through once an
 A test in `tests/board.test.js` fails if any other question reads through a whole table.
 
 - **Names** are picked from lists (`src/data/names.js`), never typed: nothing rude, nothing private, nothing to police.
-  A name has a word in front, a title, a name and a place: 4.8 million in all. No two players can have the same one: `/name` takes it for whoever asks first,
+  A name has a word in front, a title, a name and a place: 4.8 million in all. No two players can have the same one: `/names` offers only free ones, and `/name` takes one for whoever asks first,
   so picking one needs a connection. Long titles are only offered with short words, so that a name fits on two lines of the smallest phone. In races the word is left out.
   Those from before December 2026 have no word, and may be shared. Lists only grow at the end, because a name is saved as places in them.
 - **Joining is a choice.** Until a player takes a name, nothing leaves the phone. "Remove my name" wipes all there is of them.

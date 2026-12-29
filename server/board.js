@@ -2,7 +2,7 @@
 // It keeps no names, addresses or accounts: only a made-up name, the best scores and what it has counted itself.
 import { SIDE_QUESTS } from '../src/data/side-quests.js';
 import { QUEST, ROADS, WORLD } from '../src/data/config.js';
-import { isName } from '../src/data/names.js';
+import { isName, pickName } from '../src/data/names.js';
 import { courseOf, seedOf, turnOf } from '../src/sim/course.js';
 import { addTo, emptyTally, recordOfTally } from '../src/sim/record.js';
 import { RULES, replayCourse, replayQuest, replaySide } from '../src/sim/replay.js';
@@ -31,6 +31,8 @@ const MOST_FRIENDS = 100;
 const RACE_OPEN = 3 * HOUR;
 // A line remembers this many of its last rides. The phone never holds more that wait to be sent.
 const RECENT = 40;
+// How many names a player gets to choose from at a time.
+const OFFERED = 12;
 
 const HEADERS = {
   'access-control-allow-origin': '*',
@@ -139,6 +141,14 @@ const ROUTES = {
       for (const row of top) row.rank = ahead.indexOf(row.score) + 1 || null;
     }
     return reply({ top, me: id && (await placeOf(db, id, span, now)) });
+  },
+
+  // Names to choose from, that nobody has. Whoever asks does not have to say who they are.
+  async '/names'(_, db) {
+    const names = Array.from({ length: OFFERED }, () => pickName(Math.random));
+    const { results } = await db.prepare('SELECT name FROM riders WHERE name IN (SELECT value FROM json_each(?))').bind(JSON.stringify(names.map((n) => JSON.stringify(n)))).all();
+    const taken = new Set(results.map((r) => r.name));
+    return reply({ names: names.filter((n) => !taken.has(JSON.stringify(n))) });
   },
 
   // Takes a name for the player, if it is still to be had. Asked again with the same key, it may be another one.
