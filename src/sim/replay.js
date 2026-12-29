@@ -2,6 +2,7 @@ import { TICK } from '../data/config.js';
 import { GROWTH } from '../data/heroes.js';
 import { createBrigade } from './bucket-brigade.js';
 import { createCourse } from './course.js';
+import { createDragon } from './dragon.js';
 import { createJoust } from './joust.js';
 import { createVillageRun } from './save-village.js';
 import { createSimulation } from './simulation.js';
@@ -98,7 +99,7 @@ export function replayCourse({ id, seed, hero, hops, ticks }) {
 }
 
 // A side quest: every press, release and drop of the finger, and the tick it came on.
-const SIDES = { village: createVillageRun, joust: createJoust, brigade: createBrigade };
+const SIDES = { village: createVillageRun, joust: createJoust, brigade: createBrigade, dragon: createDragon };
 export function replaySide({ id, seed, taught, touches, ticks }) {
   const run = SIDES[id](seed, taught);
   let next = 0;

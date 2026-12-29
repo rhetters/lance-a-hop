@@ -55,14 +55,16 @@ test('a level begins where the bar of the one before is full', () => {
   assert.deepEqual([levelAt(points).level, levelAt(points).u], [30, 1]);
 });
 
-test('level 30 is the highest, and takes every achievement', () => {
+test('level 30 is the highest, and takes nearly every achievement', () => {
   const all = Object.fromEntries(DEEDS.map((d) => [d.count, d.goal]));
   const levels = HEROES.length * (GROWTH.most - 1);
   const top = standing({ ...all, levels });
   assert.deepEqual([top.level, top.u], [30, 1]);
   assert.equal(standing({ ...all, levels: 1e6 }).level, 30);
-  for (const d of DEEDS) {
-    assert.equal(standing({ ...all, levels, [d.count]: d.goal - 1 }).level < 30, true, d.id);
+  // The dragon came later, and took nobody's level away.
+  assert.equal(standing({ ...all, levels, dragon: 0 }).level, 30);
+  for (const d of DEEDS.filter((d) => d.id !== 'dragon')) {
+    assert.equal(standing({ ...all, levels, dragon: 0, [d.count]: d.goal - 1 }).level < 30, true, d.id);
   }
 });
 

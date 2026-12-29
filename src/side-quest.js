@@ -99,6 +99,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, played
       field.away?.();
       ui().showSide(null);
       ui().setSpeed(null);
+      ui().setFoe(null);
       leave();
     },
 
@@ -142,6 +143,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, played
       field.render(run, paused ? 0 : dt, now, paused ? 1 : acc / TICK);
       ui().setClock(on ? run.left ?? null : null);
       ui().setSpeed(on && run.id === 'race' ? run.speed : null);
+      ui().setFoe(on && game.foe ? game.foe(run) : null);
     },
 
     resize() {
@@ -163,7 +165,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, played
 
     gold: () => run.gold,
     charge: () => game.charge(run),
-    streak: () => (on ? run.streak : 0),
+    streak: () => (on && run.streak) || 0,
     // Not yet in the purse.
     owed: () => (on && !game.scores ? run.gold : 0),
     // For looking closer, on the dev server.

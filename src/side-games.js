@@ -1,13 +1,16 @@
 // The side quests there are: what each says, how it sounds, and which rules and which field it has.
-import { BRIGADE, JOUST, SIDE_QUESTS, VILLAGE } from './data/side-quests.js';
+import { BRIGADE, DRAGON, JOUST, SIDE_QUESTS, VILLAGE } from './data/side-quests.js';
 import { HEROES } from './data/heroes.js';
 import { freshSeed } from './sim/rng.js';
 import { createVillageRun } from './sim/save-village.js';
 import { createJoust } from './sim/joust.js';
 import { createBrigade } from './sim/bucket-brigade.js';
+import { createDragon } from './sim/dragon.js';
 import { VillageField } from './render/village-field.js';
 import { JoustField } from './render/joust-field.js';
 import { BrigadeField } from './render/brigade-field.js';
+import { DragonField } from './render/dragon-field.js';
+import { buzz } from './platform/buzz.js';
 import { dailyGame } from './daily.js';
 import { tutorialGame } from './tutorial.js';
 
@@ -111,6 +114,60 @@ const GAMES = {
       };
     },
   },
+
+  dragon: {
+    line: 'It has three balls of fire. Hop up to the ballista and tap as fast as you can, before each one comes.',
+    rules: createDragon,
+    makeField: (view) => new DragonField(view),
+    charge: (run) => run.charge,
+    lesson: {
+      left: 'Hop up to the ballista\non the left tower.',
+      right: 'Now the other ballista,\non the right tower.',
+      gate: 'Out through the gate.\nFace the dragon.',
+      shoot: 'Tap, tap, tap\nto shoot.',
+      strike: 'Tap, tap, tap\nto strike.',
+    },
+    foe: (run) => ({ health: run.health / DRAGON.health, flame: run.flame(), balls: run.balls }),
+    hear(e, { audio, field, ui }) {
+      if (e.type === 'release') audio.release(e.charge);
+      if (e.type === 'landed') {
+        audio.land(e.perfect ? 'perfect' : 'landed', e.perfect);
+        buzz(e.perfect ? 'perfect' : 'land');
+        if (e.perfect) ui.earn(field.project(e.x, e.y + 1.2, e.z), e.pay, true);
+        if (e.posted) audio.crank();
+      }
+      if (e.type === 'fall') audio.breakStreak();
+      if (e.type === 'thud' || e.type === 'crash') {
+        audio.bump();
+        buzz('fall');
+      }
+      if (e.type === 'shot') audio.shoot(e.part === 2, e.combo);
+      if (e.type === 'hit') {
+        audio.scales(e.burns, e.combo);
+        buzz('land');
+        if (e.pay) ui.earn(field.spot(), e.pay, e.burns);
+      }
+      if (e.type === 'third') ui.earn(field.spot(), e.pay, true);
+      if (e.type === 'blow') audio.roar(1);
+      if (e.type === 'blast') {
+        audio.blast();
+        buzz('fall');
+      }
+      if (e.type === 'slain') {
+        audio.roar(0.7, 1.5);
+        audio.topples(1.25);
+        audio.fanfare();
+        buzz('grail');
+        ui.earn(field.spot(), e.pay, true);
+      }
+    },
+    ending(e) {
+      const left = Math.ceil(e.left * 100);
+      return e.slain
+        ? { title: 'The dragon is slain', line: 'The kingdom can sleep in peace.' }
+        : { title: left <= 15 ? 'So close' : 'The dragon wins', line: `It had ${left}% of its strength left.` };
+    },
+  },
 };
 
 // Writes down what the player does and on which tick, for the leaderboard to tell again.
@@ -150,7 +207,7 @@ export function gameOf(id) {
     make(store) {
       const seed = freshSeed();
       // Only The Joust has a lesson. It is given until it has been learned once.
-      const taught = !!game.lesson && !store.joustLearned;
+      const taught = id === 'joust' && !store.joustLearned;
       return recorded(game.rules(seed, taught), seed, taught);
     },
     keep(run, store) {

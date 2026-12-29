@@ -5,7 +5,7 @@ import { BUILDINGS, HEROES } from '../data/heroes.js';
 import { growth } from './levels.js';
 
 const ADDED = ['grails', 'cleanGrails', 'loneGrails', 'perfects', 'flags', 'runs'];
-const MOST = ['farthest', 'clean', 'streak', 'gold', 'village', 'joust', 'brigade', 'tier'];
+const MOST = ['farthest', 'clean', 'streak', 'gold', 'village', 'joust', 'brigade', 'dragon', 'tier'];
 
 // What the server knows of someone who has not sent anything yet.
 export const emptyTally = () => ({ ...Object.fromEntries([...ADDED, ...MOST].map((k) => [k, 0])), courses: [], xp: {} });
@@ -40,7 +40,7 @@ export function recordOf(save) {
   return {
     ...withLevels({
       farthest, clean, grails, cleanGrails, loneGrails, perfects, flags, runs, courses, xp, streak: save.topStreak, gold: save.best,
-      village: save.villageBest, joust: save.joustBest, brigade: save.brigadeBest,
+      village: save.villageBest, joust: save.joustBest, brigade: save.brigadeBest, dragon: save.dragonBest,
     }, recruited),
     tier, people: recruited.length,
   };

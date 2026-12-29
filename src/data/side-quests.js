@@ -1,13 +1,14 @@
 // Side quests: small games of about a minute, with the same press and release as the road.
 
-// In the order they open: with a rank of the town or with a building, and each only once the one before it has been played.
-// The town is built in one order by everybody, while how soon the stages are reached goes by skill. `best` is where the
-// save keeps the most gold from one go.
+// In the order they open: one with each rank of the town, and only once the one before it has been played. The town is
+// built in one order by everybody, while how soon the stages are reached goes by skill. `best` is where the save keeps the
+// most gold from one go.
 export const SIDE_QUESTS = {
   brigade: { name: 'Bucket Brigade', best: 'brigadeBest', tier: 1 },
-  joust: { name: 'The Joust', best: 'joustBest', building: 'tiltyard' },
+  joust: { name: 'The Joust', best: 'joustBest', tier: 2 },
   // Its id is from when it was the first, and called Save the Village. Saves and the leaderboard know it by that.
   village: { name: 'Save the City', best: 'villageBest', tier: 3 },
+  dragon: { name: 'Slay a Dragon', best: 'dragonBest', tier: 4 },
 };
 
 // Save the City: burning logs roll down the hill upon three huts, and the hero stops them with thrown
@@ -103,4 +104,42 @@ export const BRIGADE = {
   douse: 0.5,
   // Gold for each good throw goes up by one after so many in a row, up to `most`.
   pay: { every: 2, most: 5, perfect: 1, hut: 5 },
+};
+
+// Slay a Dragon: hop up to one ballista and then to the other, and at last out through the gate to fight it hand to hand.
+// All the while it draws breath for a ball of fire, and it has three. Across, up the field, and up from the ground.
+export const DRAGON = {
+  // What it can take. A third of it goes at each of the three places, and whatever is left over goes on to the next.
+  health: 150,
+  // Seconds until each ball of fire. When a third is gone, the dragon loses patience and blows at once.
+  breath: [19, 19, 22],
+  // The way to each place: the platforms with their reach (`r`) and height (`h`). The last of each is where the hero fights from.
+  ways: [
+    [{ x: 0, d: 0, h: 0.3, r: 1.2 }, { x: -2.1, d: 1.3, h: 0.7, r: 0.95 }, { x: -4.2, d: 2.8, h: 1.2, r: 0.95 }, { x: -2.7, d: 4.9, h: 1.8, r: 0.9 }, { x: -4.6, d: 6.7, h: 2.5, r: 0.9 }, { x: -4, d: 9.6, h: 3.4, r: 1.6 }],
+    [{ x: 0, d: 0, h: 0.3, r: 1.2 }, { x: 2.1, d: 1.3, h: 0.7, r: 0.95 }, { x: 4.2, d: 2.8, h: 1.2, r: 0.95 }, { x: 2.7, d: 4.9, h: 1.8, r: 0.9 }, { x: 4.6, d: 6.7, h: 2.5, r: 0.9 }, { x: 4, d: 9.6, h: 3.4, r: 1.6 }],
+    [{ x: 0, d: 0, h: 0.3, r: 1.2 }, { x: 0.7, d: 2.7, h: 0.3, r: 0.9 }, { x: -0.5, d: 5.2, h: 0.3, r: 0.9 }, { x: 0, d: 7.7, h: 0.3, r: 0.9 }, { x: 0.3, d: 11.3, h: 0.3, r: 0.95 }, { x: -0.5, d: 13.9, h: 0.3, r: 0.9 }, { x: 0, d: 16.6, h: 0.3, r: 1.3 }],
+  ],
+  // How far a platform may stand from there, so that no two goes are the same.
+  shift: 0.22,
+  // Where it sits, and how high its chest is.
+  at: 20,
+  chest: 2.4,
+  // Seconds a shot takes to get there, and a blow. As much must pass before the next.
+  flight: [0.24, 0.24, 0.07],
+  again: 0.075,
+  // Each landing in the center gives so many burning shots, which do as much more harm.
+  burning: { each: 4, harm: 2 },
+  // Blows this close together count as a streak.
+  steady: 0.5,
+  // Seconds: a missed hop down to the ground and lying there, a ball of fire on its way, the flight back to the courtyard,
+  // lying there, and what is watched at the end.
+  down: 0.45,
+  lies: 0.4,
+  ball: 0.95,
+  thrown: 1.05,
+  dazed: 0.7,
+  end: { won: 3, lost: 1.9 },
+  // Gold: one for so much harm, for a landing in the center, for each third done in time with one more for every
+  // second left, and for the dragon with so much a second.
+  pay: { harm: 5, center: 1, third: 5, spare: 1, slain: 72, swift: 1 },
 };

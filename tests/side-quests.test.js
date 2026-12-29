@@ -44,17 +44,16 @@ test('nothing is open at first, and then each opens with its own step of the tow
   assert.deepEqual(openSides(save), ['brigade']);
   played(save, 'brigade');
   assert.deepEqual(openSides(save), ['brigade']);
-  build(save, 'tiltyard');
-  assert.deepEqual(openSides(save), ['brigade', 'joust']);
-  played(save, 'joust');
-  for (const id of ['stoneworks', 'smithy', 'lumbermill', 'quarry', 'stables']) {
+  for (let i = 1; i < IDS.length; i++) {
+    for (const b of BUILDINGS) build(save, b.id);
+    for (const h of HEROES) recruit(save, h.id);
+    assert.deepEqual(openSides(save), IDS.slice(0, i), 'no building opens one');
     upgradeTier(save);
-    build(save, id);
+    assert.equal(save.tier, i + 1);
+    assert.deepEqual(openSides(save), IDS.slice(0, i + 1));
+    played(save, IDS[i]);
   }
-  assert.deepEqual(openSides(save), ['brigade', 'joust']);
-  upgradeTier(save);
-  assert.equal(save.tier, 3);
-  assert.deepEqual(openSides(save), IDS);
+  assert.deepEqual(IDS, ['brigade', 'joust', 'village', 'dragon']);
 });
 
 test('whoever builds without playing finds the next one as soon as they have played, one after another', () => {
@@ -97,14 +96,15 @@ test('each locked one knows whether it waits for the town or for another to be p
   const save = rich();
   assert.deepEqual(sideNeeds(save, 'brigade'), { town: false, first: undefined });
   assert.deepEqual(sideNeeds(save, 'joust'), { town: false, first: 'brigade' });
-  Object.assign(save, { tier: 3, built: ['tiltyard'] });
+  save.tier = 3;
   assert.deepEqual(sideNeeds(save, 'village'), { town: true, first: 'brigade' });
   played(save, 'brigade');
   assert.deepEqual(sideNeeds(save, 'village'), { town: true, first: 'joust' });
+  assert.deepEqual(sideNeeds(save, 'dragon'), { town: false, first: 'joust' });
 });
 
 test('a go that paid nothing still counts as played, and each opening shows one on the button', () => {
-  const save = { ...rich(), tier: 1, built: ['tiltyard'] };
+  const save = { ...rich(), tier: 2 };
   assert.equal(menuNews(save, 0).sides, 1);
   save.sideSeen = openSides(save);
   assert.equal(menuNews(save, 0).sides, 0);

@@ -3,7 +3,7 @@
 // same list, so deploy it again after a change here.
 
 // The points go by how long simulated players of every skill needed for each: minutes for the first, dozens of hours of
-// play for a streak of 50. All of them, with everyone at the top level, come to just enough for level RANK.most.
+// play for a streak of 50. All of them, with everyone at the top level, come to a little more than level RANK.most takes.
 export const DEEDS = [
   // The road.
   { id: 'river', name: 'Wet Boots', how: 'Reach the River', points: 5, count: 'farthest', goal: 40 },
@@ -37,6 +37,8 @@ export const DEEDS = [
   { id: 'village', name: 'City Watch', how: '100 gold at Save the City', points: 55, count: 'village', goal: 100 },
   { id: 'joust', name: 'Champion of the Lists', how: '90 gold at The Joust', points: 70, count: 'joust', goal: 90 },
   { id: 'brigade', name: 'Fire Watch', how: '100 gold at Bucket Brigade', points: 55, count: 'brigade', goal: 100 },
+  // Only a slain dragon pays this much.
+  { id: 'dragon', name: 'Dragon Slayer', how: 'Slay the dragon', points: 40, count: 'dragon', goal: 100 },
   // Camelot and its people.
   { id: 'town', name: 'Market Day', how: 'Build a Town', points: 15, count: 'tier', goal: 2 },
   { id: 'kingdom', name: 'Long Live Camelot', how: 'Build a Kingdom', points: 70, count: 'tier', goal: 4 },

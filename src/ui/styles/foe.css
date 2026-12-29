@@ -1,0 +1,111 @@
+/* Whoever is fought in a side quest: its strength on a bar, its flame as it is drawn, and the balls of fire it has left. */
+.foe {
+  width: min(calc(100vw - 150px), 300px);
+  margin: 5px auto 0;
+}
+
+.on-sheet .foe {
+  visibility: hidden;
+}
+
+.foe-health {
+  position: relative;
+  height: 22px;
+  overflow: hidden;
+  border: 3px solid #3d1c0a;
+  border-radius: 12px;
+  background: #2a1410;
+  box-shadow: 0 0 0 2px #e2a93a, 0 4px 5px 1px rgba(40, 20, 5, 0.5);
+}
+
+/* What was lost just now stays a moment longer, pale. */
+.foe-health i,
+.foe-health b {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--health));
+  transform-origin: 0 50%;
+}
+
+.foe-health i {
+  background: #ffe9b0;
+  transition: transform 420ms ease-out 120ms;
+}
+
+.foe-health b {
+  background: linear-gradient(#ff8a5c, #e0301c 45%, #a5150f);
+}
+
+/* A mark at each third. */
+.foe-health s {
+  position: absolute;
+  inset: 0 auto 0 33.33%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #3d1c0a;
+}
+
+.foe-health s + s {
+  left: 66.67%;
+}
+
+.foe.is-hit .foe-health {
+  animation: foe-struck 0.14s ease-out;
+}
+
+@keyframes foe-struck {
+  0% { filter: brightness(1.7); transform: scale(1.03, 1.12); }
+}
+
+.foe-breath {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 7px 4px 0;
+}
+
+.foe-flame {
+  flex: 1;
+  height: 11px;
+  overflow: hidden;
+  border: 2px solid #3d1c0a;
+  border-radius: 7px;
+  background: #2a1a10;
+}
+
+.foe-flame i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ffe98a, #ff9a2a 55%, #ff3d12);
+  transform: scaleX(var(--flame));
+  transform-origin: 0 50%;
+}
+
+.foe.is-near .foe-flame {
+  animation: foe-near 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes foe-near {
+  to { box-shadow: 0 0 10px 4px #ff6a1c; }
+}
+
+/* A ball of fire. */
+.foe-breath u {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border: 2px solid #3d1c0a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #fff6c0, #ffc23a 35%, #f0501a 75%);
+  transition: scale 260ms var(--spring), filter 200ms;
+}
+
+.foe-breath .is-spent {
+  scale: 0.72;
+  filter: grayscale(1) brightness(0.45);
+}
+
+/* The bar needs the room of what cannot be won here. */
+.hud-score:has(.foe:not([hidden])) ~ .purse .coin:not(#purse-gold) {
+  visibility: hidden;
+}

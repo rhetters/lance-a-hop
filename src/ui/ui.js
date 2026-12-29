@@ -104,6 +104,7 @@ export function createUI(handlers) {
   let shownNews = 0;
   let shownHops = -1;
   let shownClock = null;
+  let shownFoe = null;
   let signTimer = 0;
   let newsTimer = 0;
   let news = [];
@@ -328,6 +329,22 @@ export function createUI(handlers) {
     },
 
     // Seconds until the bell, or null where there is none.
+    // Whoever is fought, with how much strength is left, how far its flame is drawn (0 to 1) and how many balls of fire it has.
+    setFoe(foe) {
+      const box = $('foe');
+      if (!foe && !shownFoe) return;
+      if (!foe !== !shownFoe) show(box, !!foe);
+      if (foe) {
+        const { health, flame, balls } = foe;
+        box.style.setProperty('--health', health);
+        box.style.setProperty('--flame', flame);
+        box.classList.toggle('is-near', flame > 0.75);
+        if (balls !== shownFoe?.balls) box.querySelectorAll('u').forEach((u, i) => u.classList.toggle('is-spent', i >= balls));
+        if (shownFoe && health < shownFoe.health) restart(box, 'is-hit');
+      }
+      shownFoe = foe;
+    },
+
     setClock(left) {
       const now = left === null ? null : Math.ceil(left);
       if (now === shownClock) return;

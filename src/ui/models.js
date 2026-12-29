@@ -60,20 +60,20 @@ export function grownModel(store, before) {
 
 export function sidesModel(store) {
   // What the town still lacks comes first, as that takes longer.
-  const wantsOf = (id, building, tier) => {
+  const wantsOf = (id, tier) => {
     const { town, first } = sideNeeds(store, id);
     if (town) return first ? `Play ${SIDE_QUESTS[first].name} first` : '';
-    return building ? toBuild(building) : `Upgrade to a ${TIERS[tier].name}`;
+    return `Upgrade to a ${TIERS[tier].name}`;
   };
   const open = openSides(store);
   const fresh = freshSides(store);
-  return Object.entries(SIDE_QUESTS).map(([id, { name, best, building, tier }]) => ({
+  return Object.entries(SIDE_QUESTS).map(([id, { name, best, tier }]) => ({
     id,
     name,
     best: store[best],
     open: open.includes(id),
     fresh: fresh.includes(id),
-    wants: wantsOf(id, building, tier),
+    wants: wantsOf(id, tier),
   }));
 }
 

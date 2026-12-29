@@ -676,6 +676,92 @@ export class Audio {
     [24, 19, 16, 12, 16, 19, 24, 28].forEach((n, i) => this.pluck(mtof(root + n), top + 0.25 + i * 0.13, 0.09, 1.3));
   }
 
+  // The ballista is wound up, and ready.
+  crank() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime + 0.05;
+    for (let i = 0; i < 4; i++) this.knock(t + i * 0.055, 900 + i * 160, 8, 0.3, 0.04);
+    this.thump(t + 0.24, 150, 0.4, 0.12);
+  }
+
+  // The cord of a ballista lets go, or `near`, a weapon is swung. Quick ones in a row climb a little.
+  shoot(near, combo) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    const up = 1 + Math.min(24, combo) * 0.012;
+    if (near) return void this.wind(t, 0.11, 900 * up, 2600 * up, 0.3);
+    this.thump(t, 150 * up, 0.42, 0.09);
+    this.knock(t, 760 * up, 7, 0.42, 0.05);
+    this.wind(t + 0.01, 0.16, 2600, 900, 0.14);
+  }
+
+  // A blow on the dragon's hide. A burning one bursts.
+  scales(burns, combo) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    const up = 1 + Math.min(24, combo) * 0.014;
+    this.thump(t, 92 * up, 0.55, 0.14);
+    this.knock(t, 1250 * up, 1.6, 0.38, 0.06);
+    if (burns) this.knock(t, 420, 0.7, 0.6, 0.28, 'lowpass');
+  }
+
+  // A dragon's roar: low voices rubbing against each other, falling, with a rush of breath. Lower and longer when it dies.
+  roar(pitch, long = 0.95) {
+    if (!this.ready) return;
+    const c = this.ctx;
+    const t = c.currentTime;
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.Q.value = 5;
+    f.frequency.setValueAtTime(320, t);
+    f.frequency.linearRampToValueAtTime(1150 * pitch, t + long * 0.25);
+    f.frequency.exponentialRampToValueAtTime(180, t + long);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.3, t + 0.07);
+    g.gain.setValueAtTime(0.3, t + long * 0.5);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + long);
+    // The rattle in its throat.
+    const rattle = c.createOscillator();
+    const deep = c.createGain();
+    rattle.frequency.value = 27 * pitch;
+    deep.gain.value = 26;
+    rattle.connect(deep);
+    rattle.start(t);
+    rattle.stop(t + long);
+    for (const [hz, type] of [[88, 'sawtooth'], [93, 'sawtooth'], [59, 'square']]) {
+      const o = c.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(hz * pitch * 0.8, t);
+      o.frequency.linearRampToValueAtTime(hz * pitch * 1.35, t + long * 0.3);
+      o.frequency.exponentialRampToValueAtTime(hz * pitch * 0.5, t + long);
+      deep.connect(o.frequency);
+      o.connect(f);
+      o.start(t);
+      o.stop(t + long + 0.02);
+    }
+    f.connect(g).connect(this.sfx);
+    this.wind(t, long, 1500, 380, 0.4);
+  }
+
+  // A ball of fire strikes, and what it struck comes down.
+  blast() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    this.thump(t, 44, 1, 0.7);
+    this.knock(t, 700, 0.5, 1, 0.5, 'lowpass');
+    this.knock(t, 2600, 0.6, 0.35, 0.16);
+    for (let i = 0; i < 9; i++) this.knock(t + 0.25 + i * 0.09 + Math.random() * 0.05, 500 + Math.random() * 1300, 4, 0.36 * (1 - i / 11), 0.07);
+  }
+
+  // Something very heavy falls over, after `wait` seconds.
+  topples(wait) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime + wait;
+    this.thump(t, 38, 1, 0.8);
+    this.knock(t, 320, 0.5, 0.8, 0.45, 'lowpass');
+  }
+
   // Armour against the edge of a platform.
   bump() {
     if (!this.ready) return;

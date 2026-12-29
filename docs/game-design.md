@@ -171,12 +171,11 @@ Small games of about a minute, for gold without the road. They use the same one 
 minute than a good quest, so the road stays the best living. The button is on the menu from the start, grey and with a lock until
 the first has opened. A tap on it then only swings the plank on its chains, with their rattle.
 
-They open one at a time, each by something the player is working towards anyway: Bucket Brigade with the rank of Village,
-The Joust with the Tiltyard, and Save the City with the rank of City (`SIDE_QUESTS`). Each also waits until the one before it has been
+They open one at a time, one with each rank of the town: Bucket Brigade with Village, The Joust with Town, Save the City with
+City, and Slay a Dragon with Kingdom (`SIDE_QUESTS`). Each also waits until the one before it has been
 played, be it for a moment, so two never open at once (`openSides`). They go by the town and not by the road because the town is built in one order
-by everybody. Simulated, a good player is at the River and can pay for the Village and the Tiltyard all in the first quest or
-two, and a weak one has the Tiltyard long before the River, if they ever see it. The Village comes in the first to third quest for most,
-the City around the ninth for a good player and the twenty-seventh for a middling one.
+by everybody. Simulated, the Village comes in the first to third quest for most, the Town around the third for a good player and the
+sixth to tenth for a middling one, and the City around the ninth and the twenty-seventh.
 
 A locked one shows in the list with what it asks for: first what the town lacks, then which one to play. When one opens a ribbon says so, over the
 town or on the way back to the menu, and a red count sits on the button until the list is looked at. One that has been played stays
@@ -207,6 +206,17 @@ open, and so does any that was open in a save from before this order (`sidesPlay
 - Its gold: 1 for a good throw, one more for every two in a row up to 5, 1 more if perfect, and 5 for each hut left.
   About 40 seconds. Simulated, a beginner makes about 30, a middling player 80, a flawless one 145. Numbers:
   `BRIGADE` in the same file.
+- **Slay a Dragon.** The dragon sits before the castle and draws breath the whole time, for three balls of fire. The hero hops
+  up from the courtyard to the ballista on the left tower, and every tap is a shot. The first ball of fire brings that tower down and
+  throws the hero back to the courtyard. The same again on the right tower. Then out through the gate, which fades from sight, to the
+  dragon's feet, where every tap is a blow with the hero's own weapon. It must be dead before the third ball.
+- A bar shows its strength in thirds, one for each place. When a third is gone the dragon blows at once, so quick hands save time
+  and earn gold; what is left of a third when its ball comes is still to be done later. A missed hop costs a moment on the ground and
+  no more. A landing in the center gives burning shots that do double harm. Only the steps of the way the hero is on stand out of the ground.
+- Its gold: 1 for every five harm, 1 for a center landing, 5 and the seconds to spare for a third done in time, and 72 and the
+  seconds to spare for the dragon. A slain dragon always pays 100 or more and one that lives never does, which is how the achievement
+  knows. About 45 seconds. Simulated, a sharp player makes about 155, a middling one 130, a weak one wins two times in three, and a small child
+  gets about 25. Numbers: `DRAGON` in the same file.
 
 ## The stages
 
@@ -310,13 +320,13 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 `src/data/deeds.js`, `src/sim/record.js`.
 
-- Thirty-two achievements, called deeds in the code, each worth 5 to 200 points by how hard it is. A ribbon tells of a new one, and the
+- Thirty-three achievements, called deeds in the code, each worth 5 to 200 points by how hard it is. A ribbon tells of a new one, and the
   Achievements page lists them all with how far along the others are.
 - **New ones pay in on the Achievements page** (`src/ui/deposit.js`). Each one, once all of it has come into sight, sends violet and blue motes up into
   the experience bar, and the next one begins when it is a quarter done (`NEXT_AT`). Its New fades with its last mote. The motes all go into the XP gem at the foot of the bar, never along it, and the bar beats and glows as they do. It moves only with the motes that land, and ends with the last of them: a level gained plays its sound and drops the next number onto the shield, but never holds the bar up. The level and bar stay at the top of the page until the last new one has
   paid in, and then slide out of the way. Opening the page clears the red counts, and a touch on its tab while it is open does nothing. One not scrolled to can still pay in until the scroll is closed.
 - The **player's level** comes from those points and 2 for every level gained by any hero. It changes no play, but the Daily waits for it.
-  Level 30 is the highest (`RANK`), and takes every achievement and all nine people at their own top level.
+  Level 30 is the highest (`RANK`), and takes nearly every achievement and all nine people at their own top level.
 - It stands on the menu too, on the shield of the Achievements page over the words Your level, under the stumps. A touch opens the achievements.
 - The points come from 6,000 simulated quests by shaky to superb players. A middling one finds the Grail in about 20 minutes of play, wins a
   streak of 10 in 3 hours and gets there without a fall in 40. Only a superb one ever has a streak of 50. Not real players: watch the testers.
