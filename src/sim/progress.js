@@ -226,11 +226,12 @@ export function farthestStage(save) {
 // Whether a side quest has been played, if only for a moment.
 const sidePlayed = (save, id) => save[SIDE_QUESTS[id].best] > 0 || save.sidesPlayed.includes(id);
 
-// Whether the town has what a side quest asks for, and the first of those before it that has not been played.
+// Whether the town has what a side quest asks for, and which one is to be played first: the nearest before it that has not
+// been.
 export function sideNeeds(save, id) {
   const { tier } = SIDE_QUESTS[id];
   const ids = Object.keys(SIDE_QUESTS);
-  return { town: save.tier >= tier, first: ids.slice(0, ids.indexOf(id)).find((other) => !sidePlayed(save, other)) };
+  return { town: save.tier >= tier, first: ids.slice(0, ids.indexOf(id)).reverse().find((other) => !sidePlayed(save, other)) };
 }
 
 // The side quests that can be played. As each waits for all before it to have been played, two never open at once. One that

@@ -97,10 +97,14 @@ test('each locked one knows whether it waits for the town or for another to be p
   assert.deepEqual(sideNeeds(save, 'brigade'), { town: false, first: undefined });
   assert.deepEqual(sideNeeds(save, 'joust'), { town: false, first: 'brigade' });
   save.tier = 3;
-  assert.deepEqual(sideNeeds(save, 'village'), { town: true, first: 'brigade' });
+  assert.deepEqual(sideNeeds(save, 'joust'), { town: true, first: 'brigade' });
+  assert.deepEqual(sideNeeds(save, 'village'), { town: true, first: 'joust' });
   played(save, 'brigade');
   assert.deepEqual(sideNeeds(save, 'village'), { town: true, first: 'joust' });
-  assert.deepEqual(sideNeeds(save, 'dragon'), { town: false, first: 'joust' });
+  assert.deepEqual(sideNeeds(save, 'dragon'), { town: false, first: 'village' });
+  // One from an old save may have been played before its turn.
+  const old = { ...rich({ joustBest: 9 }), tier: 3 };
+  assert.deepEqual(sideNeeds(old, 'village'), { town: true, first: 'brigade' });
 });
 
 test('a go that paid nothing still counts as played, and each opening shows one on the button', () => {
