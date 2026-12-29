@@ -115,10 +115,11 @@ export const DRAGON = {
   breath: [19, 19, 22],
   // The way to each place: the platforms with their reach (`r`) and height (`h`). The last of each is where the hero fights from.
   ways: [
-    [{ x: 0, d: 0, h: 0.3, r: 1.2 }, { x: -2.1, d: 1.3, h: 0.7, r: 0.95 }, { x: -4.2, d: 2.8, h: 1.2, r: 0.95 }, { x: -2.7, d: 4.9, h: 1.8, r: 0.9 }, { x: -4.6, d: 6.7, h: 2.5, r: 0.9 }, { x: -4, d: 9.6, h: 3.4, r: 1.6 }],
-    [{ x: 0, d: 0, h: 0.3, r: 1.2 }, { x: 2.1, d: 1.3, h: 0.7, r: 0.95 }, { x: 4.2, d: 2.8, h: 1.2, r: 0.95 }, { x: 2.7, d: 4.9, h: 1.8, r: 0.9 }, { x: 4.6, d: 6.7, h: 2.5, r: 0.9 }, { x: 4, d: 9.6, h: 3.4, r: 1.6 }],
+    [{ x: 0, d: 0, h: 0.3, r: 1.2 }, { x: -2.1, d: 1.3, h: 0.7, r: 0.95 }, { x: -3.7, d: 2.8, h: 1.2, r: 0.95 }, { x: -2.7, d: 4.9, h: 1.8, r: 0.9 }, { x: -3.9, d: 6.7, h: 2.5, r: 0.9 }, { x: -4, d: 9.6, h: 3.4, r: 1.6 }],
+    [{ x: 0, d: 0, h: 0.3, r: 1.2 }, { x: 2.1, d: 1.3, h: 0.7, r: 0.95 }, { x: 3.7, d: 2.8, h: 1.2, r: 0.95 }, { x: 2.7, d: 4.9, h: 1.8, r: 0.9 }, { x: 3.9, d: 6.7, h: 2.5, r: 0.9 }, { x: 4, d: 9.6, h: 3.4, r: 1.6 }],
     [{ x: 0, d: 0, h: 0.3, r: 1.2 }, { x: 0.7, d: 2.7, h: 0.3, r: 0.9 }, { x: -0.5, d: 5.2, h: 0.3, r: 0.9 }, { x: 0, d: 7.7, h: 0.3, r: 0.9 }, { x: 0.3, d: 11.3, h: 0.3, r: 0.95 }, { x: -0.5, d: 13.9, h: 0.3, r: 0.9 }, { x: 0, d: 16.6, h: 0.3, r: 1.3 }],
   ],
+  // On the outer side of each way there is room to fall in, before the edge of a narrow screen.
   // How far a platform may stand from there, so that no two goes are the same.
   shift: 0.22,
   // Where it sits, and how high its chest is.
@@ -129,10 +130,12 @@ export const DRAGON = {
   again: 0.075,
   // Blows this close together count as a streak.
   steady: 0.5,
-  // Seconds: a ball of fire on its way, the leap back down from the tower in good time, the flight back to the courtyard for
+  // Seconds: a ball of fire on its way, the leap back down from the tower in good time, the
+  // little hop to the right spot behind the ballista, the flight back to the courtyard for
   // whoever is hit, lying there, and what is watched at the end.
   ball: 0.95,
   back: { time: 0.85, high: 2.4 },
+  aside: { time: 0.26, high: 0.5 },
   thrown: 1.05,
   dazed: 0.9,
   end: { won: 3, lost: 1.9 },

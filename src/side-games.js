@@ -130,6 +130,7 @@ const GAMES = {
           ui.earn(field.project(e.x, e.y + 1.1, e.z), e.points, e.kind === 'perfect');
         }
         if (e.posted) audio.crank();
+        if (e.home) audio.step();
       }
       if (e.type === 'rallyStart') buzz('rally');
       if (e.type === 'fall') {
@@ -142,7 +143,7 @@ const GAMES = {
         audio.splash('grass');
       }
       if (e.type === 'back') audio.release(1);
-      if (e.type === 'home') audio.step();
+      if (e.type === 'settle') audio.release(0.1);
       if (e.type === 'shot') audio.shoot(e.part === 2, e.combo);
       if (e.type === 'hit') {
         audio.scales(e.combo);

@@ -14,8 +14,8 @@ const HANDFUL = 3;
 // again are the same.
 const turned = ({ x, z }) => ({ x: (x + z) * Math.SQRT1_2, z: (x - z) * Math.SQRT1_2 });
 // The towers, the wall to either side of the gate, and what is past the sides of the screen are not to be fallen into.
-const SIDE = 5.6;
-const ASIDE = [-1, 1].flatMap((s) => Array.from({ length: 13 }, (_, z) => [s * 7.6, z, 2.3]));
+const SIDE = 5.45;
+const ASIDE = [-1, 1].flatMap((s) => Array.from({ length: 13 }, (_, z) => [s * 7.9, z, 2]));
 const SOLID = [[-4, 9.6, 1.95], [4, 9.6, 1.95], [-1.65, 9, 0.6], [1.65, 9, 0.6], [-1.65, 10.2, 0.6], [1.65, 10.2, 0.6], ...ASIDE].map(([x, z, r]) => ({ ...turned({ x, z }), r }));
 
 // The ground that the taller platforms hide from the eye: nobody should lie there. The road's own height is seen to by planFall.
@@ -59,7 +59,8 @@ export function createDragon(seed) {
     part: 0,
     ways,
     cur: 0,
-    // What the hero does: idle, charging, flying, landing, falling, leaving the tower in good time, thrown, won or burnt.
+    // What the hero does: idle, charging, flying, landing, settling behind the ballista, falling, leaving the tower in good
+    // time, thrown, won or burnt.
     move: 'idle',
     moveTime: 0,
     pos: { x: 0, y: ways[0][0].h, z: 0 },
@@ -78,6 +79,8 @@ export function createDragon(seed) {
     // Gold on its way out of the flame's bar.
     pours: 0,
     fall: null,
+    // Came down in the ballista, and is not where they shoot from yet.
+    askew: false,
   };
   let events = [];
   let held = 0;
@@ -96,8 +99,9 @@ export function createDragon(seed) {
 
   const list = () => run.ways[run.part];
   const last = () => list().length - 1;
+  const atBow = (i) => run.part < THIRDS - 1 && i === last();
   // Whether the hero is where they fight from.
-  run.posted = () => run.cur === last() && run.mode === 'playing' && ['idle', 'charging', 'landing'].includes(run.move);
+  run.posted = () => run.cur === last() && !run.askew && run.mode === 'playing' && ['idle', 'charging', 'landing'].includes(run.move);
   // How far the breath is drawn, from 0 to 1.
   run.flame = () => Math.min(1, run.drawn / DRAGON.breath[run.part]);
   const drawing = () => run.mode === 'playing' && run.ball === null && !['leaving', 'thrown'].includes(run.move);
@@ -167,10 +171,15 @@ export function createDragon(seed) {
     const next = list()[run.cur + 1];
     lookOn();
     // Nobody hops over the battlements, nor into the dragon, nor past the side of the screen.
+    const right = Math.hypot(next.x - run.pos.x, next.z - run.pos.z);
     const most = next.index === last()
-      ? Math.hypot(next.x - run.pos.x, next.z - run.pos.z) + next.r * 0.6
+      ? right + next.r * 0.6
       : (SIDE - run.pos.x * Math.sign(run.facing.x)) / Math.max(1e-6, Math.abs(run.facing.x));
-    Object.assign(run.hop, { sx: run.pos.x, sy: run.pos.y, sz: run.pos.z, dx: run.facing.x, dz: run.facing.z, D: Math.min(distance, most), T, H, ey: next.h, t: 0 });
+    let D = Math.min(distance, most);
+    // One that will be perfect at a ballista ends on the very spot.
+    const end = resolveLanding(run.pos.x + run.facing.x * D, run.pos.z + run.facing.z * D, [next], run.cur, JUMP.edgeForgiveness);
+    if (atBow(next.index) && end.kind === 'perfect') D = right;
+    Object.assign(run.hop, { sx: run.pos.x, sy: run.pos.y, sz: run.pos.z, dx: run.facing.x, dz: run.facing.z, D, T, H, ey: next.h, t: 0 });
     setMove('flying');
     emit('release', { charge: run.charge });
     return true;
@@ -188,8 +197,6 @@ export function createDragon(seed) {
     run.charge = 0;
     const { kind, platform } = resolveLanding(at.x, at.z, list().slice(run.cur, run.cur + 3), run.cur, JUMP.edgeForgiveness);
     if (kind === 'fall') return tumble(at, platform);
-    const { points, rallyStarted } = applyLanding(run.score, kind);
-    run.gold += points;
     run.cur = platform.index;
     Object.assign(run.pos, at, { y: platform.h });
     setMove('landing');
@@ -199,9 +206,37 @@ export function createDragon(seed) {
       run.combo = 0;
       since = 9;
     }
-    emit('landed', { ...run.pos, r: platform.r, kind, points, posted });
+    run.askew = atBow(run.cur) && kind !== 'perfect';
+    return reward(kind, { posted });
+  }
+
+  function reward(kind, more) {
+    const { points, rallyStarted } = applyLanding(run.score, kind);
+    run.gold += points;
+    emit('landed', { ...run.pos, r: list()[run.cur].r, kind, points, ...more });
     if (rallyStarted) emit('rallyStart');
-    return undefined;
+  }
+
+  // To a platform of this way, whatever the finger does.
+  function hopTo(to, { time, high }) {
+    const { x, y, z } = run.pos;
+    const D = Math.hypot(to.x - x, to.z - z);
+    Object.assign(run.hop, { sx: x, sy: y, sz: z, dx: (to.x - x) / (D || 1), dz: (to.z - z) / (D || 1), D, T: time, H: high, ey: to.h, t: 0 });
+  }
+
+  // Out of the ballista, with the eyes on the dragon.
+  function settle() {
+    hopTo(list()[run.cur], DRAGON.aside);
+    setMove('settling');
+    emit('settle', {});
+  }
+
+  function settling() {
+    if (!along()) return;
+    run.askew = false;
+    stand(run.cur);
+    setMove('landing');
+    emit('settled', { ...run.pos });
   }
 
   // A step further along the hop. Answers whether it is over.
@@ -217,14 +252,19 @@ export function createDragon(seed) {
   function tumble(at, platform) {
     const near = list().map((p) => ({ ...turned(p), r: p.r }));
     const start = turned(at);
-    const plan = planFall(start, turned({ x: run.hop.dx, z: run.hop.dz }), platform && near[platform.index], near, SOLID.concat(hidden(list())));
+    const plan = planFall(start, turned({ x: run.hop.dx, z: run.hop.dz }), platform && near[platform.index], near, SOLID.concat(hidden(list())), null, 1.2);
+    const { kind } = plan;
+    // With no room ahead it is over on the back, and not round in the air.
+    if (kind === 'face' && turned(plan.head).x * run.hop.dx + turned(plan.head).z * run.hop.dz < 0) {
+      Object.assign(plan, { kind: 'edge', face: { x: -plan.head.x, z: -plan.head.z } });
+    }
     // In the directions of the world, for the picture.
     run.fall = { ...plan, start, t: 0, down: false, h: run.pos.y };
     breakStreak(run.score);
     run.score.rallyLeft = 0;
     setMove('falling');
     falling();
-    emit('fall', { kind: plan.kind });
+    emit('fall', { kind });
   }
 
   function falling() {
@@ -292,16 +332,16 @@ export function createDragon(seed) {
     setMove('leaving');
     run.charge = 0;
     const [to] = list();
-    const { x, y, z } = run.pos;
     face(to.x, to.z);
-    Object.assign(run.hop, { sx: x, sy: y, sz: z, dx: run.facing.x, dz: run.facing.z, D: Math.hypot(to.x - x, to.z - z), T: DRAGON.back.time, H: DRAGON.back.high, ey: to.h, t: 0 });
+    hopTo(to, DRAGON.back);
     emit('back', {});
   }
 
   function leaving() {
     if (run.cur && along()) {
       run.cur = 0;
-      emit('home', { ...run.pos });
+      // As good as a landing in the center, for whoever was quick.
+      reward('perfect', { home: true });
     }
     // Not on to the next before the fire has struck.
     if (run.cur || run.ball !== null) return;
@@ -323,6 +363,7 @@ export function createDragon(seed) {
     if (safe) return;
     run.charge = 0;
     run.combo = 0;
+    run.askew = false;
     run.fall = null;
     breakStreak(run.score);
     run.score.rallyLeft = 0;
@@ -376,8 +417,12 @@ export function createDragon(seed) {
     } else if (run.move === 'flying') {
       if (along()) land();
     } else if (run.move === 'landing') {
-      if (run.moveTime >= JUMP.landingLockout) setMove('idle');
-    } else if (run.move === 'falling') falling();
+      if (run.moveTime >= JUMP.landingLockout) {
+        if (run.askew) settle();
+        else setMove('idle');
+      }
+    } else if (run.move === 'settling') settling();
+    else if (run.move === 'falling') falling();
     else if (run.move === 'leaving') leaving();
     else if (run.move === 'thrown') return void flyBack();
 

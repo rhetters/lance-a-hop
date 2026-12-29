@@ -241,19 +241,15 @@ export class DragonField extends Field {
       this.knight.onLand(perfect);
       const p = put(this.v, e.x, e.y, e.z);
       effects.puff(p.x, p.y, p.z, '#CFC8BC', 6, 1.3, 0.07, 0.5, 0.35);
+      if (e.home) this.rumble(0.4);
       if (perfect) {
         effects.perfect({ x: p.x, z: p.z, r: e.r }, '#FFFFFF');
         effects.rings.at((effects.nextRing + effects.rings.length - 1) % effects.rings.length).mesh.position.y = p.y + 0.04;
         effects.puff(p.x, p.y + 0.3, p.z, '#FFA63A', 9, 2.2, 0.11, 2.6, 0.6);
       }
     }
-    if (e.type === 'back') this.knight.onRelease();
-    if (e.type === 'home') {
-      this.knight.onLand(false);
-      const p = put(this.v, e.x, e.y, e.z);
-      effects.puff(p.x, p.y, p.z, '#CFC8BC', 9, 1.7, 0.1, 0.8, 0.45);
-      this.rumble(0.4);
-    }
+    if (e.type === 'back' || e.type === 'settle') this.knight.onRelease();
+    if (e.type === 'settled') this.knight.onLand(false);
     if (e.type === 'splash') {
       // Dust goes up from the middle of the body, and the stars come out round the head.
       effects.puff(e.x + e.hx * 0.7, 0.05, e.z + e.hz * 0.7, '#C9B183', 9, 1.6, 0.13, 1.1, 0.6);
@@ -318,7 +314,7 @@ export class DragonField extends Field {
     stub.mode = run.move;
     const back = stub.facing.clone().negate();
     if (run.move === 'falling') stub.fall = run.fall;
-    if (run.move === 'leaving') stub.mode = 'flying';
+    if (run.move === 'leaving' || run.move === 'settling') stub.mode = 'flying';
     if (run.move === 'thrown' || run.move === 'burnt') {
       stub.mode = 'falling';
       stub.fall = { t: run.moveTime, hang: 0, thud: run.move === 'thrown' ? DRAGON.thrown : 0.5, kind: 'edge', face: put(new THREE.Vector3(), 0, 0, 1), head: back };
