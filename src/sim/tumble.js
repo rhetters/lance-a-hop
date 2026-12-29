@@ -122,12 +122,12 @@ export function planFall(lp, dir, platform, columns, solids = [], keepOut = null
         const hx = Math.cos(lie + turn);
         const hz = Math.sin(lie + turn);
         let c = cost + spin * Math.abs(turn);
-        for (let i = 0; i <= 4; i++) {
+        for (let i = 0; i <= 4 && !(best && c >= best.cost); i++) {
           const s = (i / 4) * FALL.length;
           const px = x + hx * s;
           const pz = z + hz * s;
           c += 14 * Math.max(0, FALL.girth - free(px, pz));
-          for (const f of [0.35, 0.7]) if (gap(px + TO_EYE.x * behind * f, pz + TO_EYE.z * behind * f, all) < 0.1) c += 0.35;
+          if (behind) for (const f of [0.35, 0.7]) if (gap(px + TO_EYE.x * behind * f, pz + TO_EYE.z * behind * f, all) < 0.1) c += 0.35;
         }
         if (!best || c < best.cost) best = { cost: c, x, z, hx, hz };
       }

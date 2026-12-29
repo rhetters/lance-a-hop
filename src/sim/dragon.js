@@ -16,6 +16,8 @@ const turned = ({ x, z }) => ({ x: (x + z) * Math.SQRT1_2, z: (x - z) * Math.SQR
 // The towers and what is past the sides of the screen are not to be fallen into, nor the wall to either side of the gate for
 // as long as it is seen.
 const SIDE = 5.45;
+// How far from where a hop ends anybody can come to lie, with room to spare.
+const REACH = 5;
 // How far up the field the wall begins to fade.
 export const GATE = 5.9;
 const ASIDE = [-1, 1].flatMap((s) => Array.from({ length: 13 }, (_, z) => [s * 7.9, z, 2]));
@@ -258,7 +260,8 @@ export function createDragon(seed) {
     const start = turned(at);
     // The wall has faded by the hop into the gate.
     const through = run.part === THIRDS - 1 && at.z > GATE;
-    const solids = SOLID.concat(through ? [] : WALL, hidden(list()));
+    // Only what is within reach of a fall: to look past the rest takes a phone, and the server, too long.
+    const solids = SOLID.concat(through ? [] : WALL, hidden(list())).filter((c) => Math.hypot(c.x - start.x, c.z - start.z) - c.r < REACH);
     const plan = planFall(start, turned({ x: run.hop.dx, z: run.hop.dz }), platform && near[platform.index], near, solids, null, { spin: 1.2, behind: 0 });
     const { kind } = plan;
     // With no room ahead it is over on the back, and not round in the air.
