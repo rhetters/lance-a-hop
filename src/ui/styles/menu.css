@@ -19,6 +19,8 @@
   /* From the title down to the head of the second rider. */
   --room: calc(100dvh - var(--from) - var(--foot) - var(--stumps) * 0.62);
   --column: min(var(--u) * 0.25, var(--room) / 1.72);
+  /* How tall `cover` makes the valley. */
+  --painting: max(100dvh, var(--u) * 16 / 9);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -74,14 +76,13 @@
   translate: -50% 0;
 }
 
-/* The leaderboard. It stands behind the second rider, before the little rock on the near hill of the painting, 57.5%
+/* The leaderboard. It stands behind the second rider, behind the little rock on the near hill of the painting, 57%
    down it, wherever `cover` puts that on this screen. Any higher and it floats over the edge of the hill. */
 .to-board {
   --wide: calc(var(--u) * 0.33);
-  --painting: max(100dvh, var(--u) * 16 / 9);
   position: absolute;
-  bottom: calc(40dvh + var(--painting) * 0.025);
-  left: calc(var(--u) * 0.012);
+  bottom: calc(40dvh + var(--painting) * 0.0275);
+  left: calc(var(--u) * 0.033);
   width: var(--wide);
   aspect-ratio: 349 / 425;
 }
@@ -96,8 +97,8 @@
   --lean: 1.04;
 }
 
-/* The grass before the posts and the shade on the ground are apart from the board and over it, so that neither the
-   pulse nor the glow lifts it off them. */
+/* The painted grass before the posts and the shade on the ground are apart from the board and over it, so that neither
+   the pulse nor the glow lifts it off them. */
 .to-board::after {
   content: '';
   position: absolute;
@@ -106,9 +107,20 @@
   width: 128%;
   aspect-ratio: 447 / 120;
   background:
-    url('../../assets/art/menu-tufts.webp') 50% 36% / 78.1% auto no-repeat,
-    radial-gradient(closest-side, rgba(44, 82, 20, 0.95), rgba(52, 92, 24, 0.7) 50%, transparent) 0% 91% / 46% 36% no-repeat,
-    radial-gradient(closest-side, rgba(44, 82, 20, 0.95), rgba(52, 92, 24, 0.7) 50%, transparent) 100% 39% / 42% 34% no-repeat;
+    url('../../assets/art/menu-tufts.webp') 50% 70% / 78.1% auto no-repeat,
+    radial-gradient(closest-side, rgba(52, 92, 24, 0.75), rgba(52, 92, 24, 0.45) 50%, transparent) 0% 91% / 46% 36% no-repeat,
+    radial-gradient(closest-side, rgba(52, 92, 24, 0.75), rgba(52, 92, 24, 0.45) 50%, transparent) 100% 39% / 42% 34% no-repeat;
+  pointer-events: none;
+}
+
+/* The painting's own rocks once more, exactly where they lie in it, so that the left post is behind them. */
+.rocks {
+  position: absolute;
+  top: calc(60dvh - var(--painting) * 0.068);
+  left: calc(50% - var(--painting) * 0.24425);
+  width: calc(var(--painting) * 0.094);
+  aspect-ratio: 188 / 102;
+  background: url('../../assets/art/menu-rocks.webp') center / 100% 100% no-repeat;
   pointer-events: none;
 }
 
@@ -130,7 +142,8 @@
 .to-board .count {
   position: absolute;
   top: 5.4%;
-  right: 4%;
+  right: auto;
+  left: 2%;
 }
 
 /* A gift for the maker, in the light of its own rays. */

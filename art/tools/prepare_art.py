@@ -209,39 +209,6 @@ def social():
     save(img.resize((240, round(240 * img.height / img.width)), Image.LANCZOS), 'social', 90)
 
 
-def tufts():
-    """The grass before the two posts of the notice board, 90 high and as wide as the board. It lies over the posts, so
-    that they stand in it wherever the valley behind them happens to be."""
-    k = 4
-    img = Image.new('RGBA', (349 * k, 90 * k))
-    d = ImageDraw.Draw(img)
-    rng = np.random.default_rng(5)
-    for middle, ground in ((62, 74), (298, 42)):
-        # From the back to the front: dark and tall, then light and low.
-        for color, count, spread, tall, drop in (('#4b7a2a', 13, 37, 27, -3), ('#6b9a35', 13, 34, 21, 1), ('#93bb48', 11, 30, 14, 5)):
-            for at in np.linspace(-1, 1, count):
-                x = middle + at * spread + rng.uniform(-1.5, 1.5)
-                y = ground + drop + 3 * (1 - at * at)
-                high = tall * (1 - 0.55 * at * at) * rng.uniform(0.75, 1.1)
-                tip = (x + at * 11 + rng.uniform(-3, 3), y - high)
-                bend = (x + at * 2, y - high * 0.55)
-                wide = 2.7
-                sides = []
-                for side in (-1, 1):
-                    a, b = (x + side * wide, y), (bend[0] + side * wide * 0.8, bend[1])
-                    sides.append([tuple(k * ((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r) for p, q, r in zip(a, b, tip)) for t in np.linspace(0, 1, 9)])
-                blade = sides[0] + sides[1][::-1]
-                d.polygon(blade, fill=color)
-                d.line(blade, fill='#3f6524', width=2)
-    # The roots go over into the ground.
-    a = np.asarray(img).astype(float)
-    ys = np.arange(90 * k)[:, None] / k
-    xs = np.arange(349 * k)[None, :] / k
-    ground = np.where(xs < 180, 74, 42)
-    a[..., 3] *= np.clip((ground + 9 - ys) / 7, 0, 1)
-    return Image.fromarray(a.astype('uint8')).resize((349, 90), Image.LANCZOS)
-
-
 def menu_signs():
     """The leaderboard's notice board and the gift, out of the owner's second picture of the menu. Their words are
     written by the game. The outlines were read off enlargements, so their points are in those."""
@@ -278,9 +245,34 @@ def menu_signs():
     for left, right, top, end, foot in ((54, 100, 342, 374, 445), (292, 334, 318, 346, 413)):
         tall.paste((0, 0, 0, 0), (left, top, right, tall.height))
         tall.paste(board.crop((left, top, right, end)).resize((right - left, foot - top), Image.LANCZOS), (left, top))
-    board = tall
-    save(trim(board), 'menu-board', 90)
-    save(tufts(), 'menu-tufts', 90)
+    save(trim(tall), 'menu-board', 90)
+
+    # The painted grass at its feet, moved down with them, with a soft edge that goes over into the menu's own. Apart
+    # from the board, which glows and pulses.
+    turf = mock.crop((40, 610, 420, 1040))
+    soft = Image.new('L', turf.size)
+    for x, y, rx, ry in ((76, 397, 33, 15), (313, 368, 30, 13)):
+        ImageDraw.Draw(soft).ellipse((x - rx, y - ry, x + rx, y + ry), fill=255)
+    turf.putalpha(soft.filter(ImageFilter.GaussianBlur(3)))
+    grass = Image.new('RGBA', tall.size)
+    grass.paste(turf, (0, 40))
+    left, _, right, _ = tall.getchannel('A').point(lambda a: 255 * (a > 20)).getbbox()
+    save(grass.crop((left, 384, right, 464)), 'menu-tufts', 90)
+
+    # The rocks of the valley, to lie before the board. Read off an enlargement of (60, 1040) to (280, 1180).
+    valley = Image.open(SRC / 'menu-background.jpg').convert('RGB')
+    shape = Image.new('L', (220 * 6, 140 * 6))
+    draw = ImageDraw.Draw(shape)
+    for points in (
+        [(94, 665), (140, 595), (165, 550), (205, 525), (285, 520), (312, 498), (345, 420), (410, 292), (455, 250), (560, 212), (640, 176), (690, 166), (740, 182),
+         (870, 224), (905, 250), (960, 340), (1006, 438), (965, 478), (920, 512), (884, 600), (780, 650), (700, 662), (620, 650), (470, 622), (412, 596), (434, 662), (380, 695), (280, 736), (225, 728), (120, 690)],
+        [(884, 598), (920, 505), (970, 465), (1030, 437), (1090, 438), (1132, 462), (1204, 590), (1180, 612), (1075, 652), (985, 650), (900, 612)],
+        [(490, 525), (525, 550), (558, 625), (590, 550), (642, 518), (625, 590), (600, 660), (510, 660), (505, 590)],
+    ):
+        draw.polygon(points, fill=255)
+    rocks = valley.crop((60, 1040, 280, 1180)).convert('RGBA')
+    rocks.putalpha(shape.resize(rocks.size, Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.6)))
+    save(rocks.crop((14, 24, 202, 126)), 'menu-rocks', 90)
 
     gift = outlined((930, 430), 4, (290, 240), [
         (102, 565), (200, 584), (290, 588), (305, 604), (307, 655), (324, 664), (316, 434), (298, 421), (294, 318), (305, 308), (403, 282), (381, 264),
