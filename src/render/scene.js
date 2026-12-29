@@ -485,10 +485,10 @@ export class GameRenderer {
     return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h };
   }
 
-  // Where the trumpet by a platform ends.
+  // Where the trumpet by a platform ends, and to which `side` it points.
   hornScreen(index) {
     const at = this.trumpeters.bellAt(index, this._p);
-    return at && this.project(at.x, at.y, at.z);
+    return at && { ...this.project(at.x, at.y, at.z), side: this.trumpeters.sideOf(index) };
   }
 
   // The score's ink. Where there is no daylight it depends on what lies behind the score itself.

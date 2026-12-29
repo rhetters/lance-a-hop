@@ -627,6 +627,7 @@ export function createUI(handlers) {
     pourFlame: () => coins.trickle($('foe-gold').lastElementChild),
     setPurse: coins.setPurse,
     fly: coins.fly,
+    blow: coins.blow,
 
     toast(text) {
       el.toast.textContent = text;

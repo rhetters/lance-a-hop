@@ -2,6 +2,8 @@
 // The counters always show what has landed, so they run a little behind the save.
 import { restart, tok } from './parts.js';
 
+// Flags out of a trumpet: how long each flies and how far apart they come, in ms, and how far out and up they are blown, in pixels.
+const BLOWN = { time: 1700, apart: 260, out: 110, up: 40 };
 const PURSE = ['gold', 'prestige', 'wood', 'stone'];
 
 export function createCoins(el, handlers, isCalm) {
@@ -151,9 +153,8 @@ export function createCoins(el, handlers, isCalm) {
     }
   }
 
-  // A token rises from where it was found, then flies to its counter and is counted on arrival. One that is blown out of a
-  // trumpet goes `straight` there.
-  function fly(res, from, count = 1, straight = false) {
+  // A token rises from where it was found, then flies to its counter and is counted on arrival.
+  function fly(res, from, count = 1) {
     show(el.purse[res], true);
     const n = Math.min(count, 4);
     const { x: tx, y: ty } = middle(el.purse[res].querySelector('.tok'));
@@ -167,14 +168,6 @@ export function createCoins(el, handlers, isCalm) {
         arrive();
         continue;
       }
-      if (straight) {
-        throwToken(res, [
-          { transform: `translate(${from.x - 13}px, ${from.y - 13}px) scale(0.25)`, offset: 0 },
-          { transform: `translate(${from.x - 13 + (tx - from.x + 13) * 0.16}px, ${from.y - 13 + (ty - from.y + 13) * 0.16}px) scale(1.2)`, offset: 0.3 },
-          { transform: `translate(${tx}px, ${ty}px) scale(0.9)`, offset: 1 },
-        ], { duration: 800, delay: i * 170, easing: 'ease-in' }, arrive);
-        continue;
-      }
       const sx = from.x - 10 + (i - (n - 1) / 2) * 14;
       const sy = from.y - 8;
       throwToken(res, [
@@ -186,5 +179,45 @@ export function createCoins(el, handlers, isCalm) {
     }
   }
 
-  return { earn, trickle, fly, middle, pour, setPurse, shower };
+  // Flags blown out of a trumpet: slowly out of its mouth, the way it points, then round and ever faster up to their counter.
+  // `bell` tells where the mouth is now, as the picture still slides along after a landing.
+  function blow(res, bell, count) {
+    if (isCalm() || !bell()) return void fly(res, null, count);
+    show(el.purse[res], true);
+    for (let i = 0; i < count; i++) {
+      const node = tok(res);
+      node.classList.add('fly');
+      node.style.visibility = 'hidden';
+      el.flyers.append(node);
+      const entry = { node, anim: { cancel: () => cancelAnimationFrame(next) } };
+      inFlight.add(entry);
+      let from = bell();
+      let began = 0;
+      const step = (now) => {
+        began ||= now + i * BLOWN.apart;
+        const t = Math.min(1, (now - began) / BLOWN.time);
+        if (t >= 1) {
+          inFlight.delete(entry);
+          node.remove();
+          setPurseValue(res, purse[res] + 1);
+          return void bumpCoin(res);
+        }
+        next = requestAnimationFrame(step);
+        if (t < 0) return;
+        from = bell() || from;
+        const half = node.offsetWidth / 2;
+        const to = middle(el.purse[res].querySelector('.tok'));
+        const u = 0.3 * t + 0.7 * t ** 3;
+        const [a, b, c, d] = [(1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3];
+        const x = (a + b) * from.x + b * from.side * BLOWN.out + (c + d) * (to.x + 13);
+        const y = (a + b) * from.y - b * BLOWN.up + c * (to.y + 13 + (from.y - to.y) * 0.45) + d * (to.y + 13);
+        const size = t < 0.25 ? 0.35 + 3.4 * t : 1.2 - 0.4 * (t - 0.25);
+        node.style.visibility = '';
+        node.style.transform = `translate(${x - half}px, ${y - half}px) scale(${size})`;
+      };
+      let next = requestAnimationFrame(step);
+    }
+  }
+
+  return { earn, trickle, fly, blow, middle, pour, setPurse, shower };
 }

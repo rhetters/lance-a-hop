@@ -12,22 +12,25 @@ import { across, onward } from './ground.js';
 // The one in the Mine is `lit` by his candle, or he could not be seen in the dark (gloom.js) before the hero is there.
 const MUD = [['horn-mud-back', false], ['horn-mud', true]].map(([name, front]) => ({ name, front, mud: true }));
 export const TRUMPETERS = [
-  { name: 'horn-village', w: 1.12, h: 1.12, foot: 0.34, root: 0.9, bell: [0.93, 0.18], note: '#E8963A', shade: 0.62 },
+  { name: 'horn-village', w: 1.09, h: 1.09, foot: 0.3, root: 0.9, bell: [0.93, 0.15], note: '#E8963A', shade: 0.62 },
   {
     name: 'horn-river', w: 1.4, h: 1.12, foot: 0.5, base: 0.95, root: 0.62, bell: [0.87, 0.18], note: '#3F7FD0',
-    layers: [{ name: 'horn-ripples', front: true, laps: true, box: [-30 / 345, 215 / 276, 375 / 345, 305 / 276] }],
+    layers: [
+      { name: 'horn-ripples', front: true, laps: true, box: [-30 / 345, 215 / 277, 375 / 345, 305 / 277] },
+      { name: 'horn-oar', front: true, box: [0, 226 / 277, 90 / 345, 1] },
+    ],
   },
-  { name: 'horn-fields', w: 1.21, h: 1.2, foot: 0.5, root: 0.9, still: [[0, 0.4, 0.15, 1], [0, 0.75, 0.21, 1], [0.54, 0.64, 1, 1]], bell: [0.94, 0.23], note: '#F0B23C', shade: 1.1 },
+  { name: 'horn-fields', w: 1.21, h: 1.16, foot: 0.5, root: 0.9, still: [[0, 0.4, 0.15, 1], [0, 0.75, 0.21, 1], [0.54, 0.64, 1, 1]], bell: [0.92, 0.2], note: '#F0B23C', shade: 1.1 },
   {
-    name: 'horn-ramparts', w: 1.12, h: 0.95, foot: 0.36, base: 1.56, root: 0.8, bell: [0.93, 0.21], note: '#3F6FD8', wide: 1.67, tall: 1.5,
-    layers: [{ name: 'w-wall', front: true, box: [-0.106, 0.691, 1.384, 1.587] }],
+    name: 'horn-ramparts', w: 1.09, h: 0.96, foot: 0.3, base: 1.5, root: 0.8, bell: [0.93, 0.17], note: '#3F6FD8', wide: 1.67, tall: 1.5,
+    layers: [{ name: 'w-wall', front: true, box: [-0.162, 0.634, 1.395, 1.53] }],
   },
   { name: 'horn-forest', w: 1.12, h: 1.52, foot: 0.36, root: 0.97, bell: [0.93, 0.22], note: '#8CC63F', shade: 0.6 },
   { name: 'horn-marsh', w: 1.02, h: 0.76, foot: 0.3, root: 0.95, bell: [0.92, 0.18], note: '#C3C24A', sinks: true, layers: MUD },
-  { name: 'horn-mine', w: 1.13, h: 1.2, foot: 0.5, root: 0.92, still: [[0.54, 0.55, 1, 1]], bell: [0.88, 0.32], note: '#F0644A', shade: 1.05, lit: true },
-  { name: 'horn-mountain', w: 1.19, h: 1.26, foot: 0.45, root: 0.78, bell: [0.915, 0.15], note: '#D9703F' },
-  { name: 'horn-cinder', w: 1.08, h: 1.12, foot: 0.32, root: 0.9, bell: [0.93, 0.19], note: '#FF8A3C', shade: 0.62 },
-  { name: 'horn-heavens', w: 1.12, h: 1.17, foot: 0.47, bell: [0.95, 0.3], note: '#FFC83A', lift: 0.6, bob: 0.06 },
+  { name: 'horn-mine', w: 1.13, h: 1.19, foot: 0.5, root: 0.92, still: [[0.54, 0.55, 1, 1]], bell: [0.88, 0.32], note: '#F0644A', shade: 1.05, lit: true },
+  { name: 'horn-mountain', w: 1.19, h: 1.29, foot: 0.45, root: 0.76, bell: [0.915, 0.165], note: '#D9703F' },
+  { name: 'horn-cinder', w: 1.1, h: 1.14, foot: 0.32, root: 0.9, bell: [0.92, 0.18], note: '#FF8A3C', shade: 0.62 },
+  { name: 'horn-heavens', w: 1.22, h: 1.17, foot: 0.52, bell: [0.93, 0.27], note: '#FFC83A', lift: 0.6, bob: 0.06 },
 ];
 
 const SLOPE = Math.sin((CAMERA.pitchDeg * Math.PI) / 180);
@@ -185,7 +188,7 @@ export class Trumpeters {
       it.mesh.renderOrder = who.lit ? 1002 : 2;
       (who.layers || []).forEach((layer, k) => {
         it.plates[k].material = this.layer(layer.name);
-        it.plates[k].renderOrder = layer.front ? 3 : 1;
+        it.plates[k].renderOrder = layer.front ? 3 + k : 1;
         it.plates[k].visible = true;
       });
       it.shadow.visible = !!who.shade;
@@ -258,6 +261,11 @@ export class Trumpeters {
   bellAt(index, to) {
     const t = this.out.find((it) => it.index === index);
     return t ? this.bell(t, to) : null;
+  }
+
+  // Which way it points: to the right of the screen or the left.
+  sideOf(index) {
+    return this.out.find((it) => it.index === index)?.side;
   }
 
   bell(t, to) {
@@ -334,7 +342,7 @@ export class Trumpeters {
     const [l, top, r, b] = layer.box;
     const laps = layer.laps && !calm ? 1 + 0.025 * Math.sin(now * 1.9 + t.index) : 1;
     plate.scale.set((r - l) * t.w * t.side * laps, (b - top) * t.h, 1);
-    plate.position.addScaledVector(this.right, ((l + r) / 2 - 0.5) * t.w * t.side).addScaledVector(this.up, ((t.base || 1) - (top + b) / 2) * t.h).addScaledVector(this.eye, layer.laps ? BEFORE : 0.03);
+    plate.position.addScaledVector(this.right, ((l + r) / 2 - 0.5) * t.w * t.side).addScaledVector(this.up, ((t.base || 1) - (top + b) / 2) * t.h).addScaledVector(this.eye, t.layers[0].laps ? BEFORE : 0.03);
   }
 
   // From just outside the bell, and before it.

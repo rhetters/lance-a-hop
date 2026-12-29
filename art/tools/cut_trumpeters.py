@@ -2,7 +2,7 @@
 # left out, as the game makes its own. Run through prepare_art.py: python art/tools/prepare_art.py trumpeters
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageChops, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 from paint_river import SS, Sheet, curve, oval
 
 SHEET = Path('art/paintings/trumpeters.jpg')
@@ -44,7 +44,7 @@ def about(a, k, most=False):
 
 
 # Where each is on the sheet, then the spots where paper shows through, and what else belongs to them though it lies apart.
-# `glow` are boxes with something that shines, which has no outline, and `stray` one with a slip of the brush. Without `gaps` nothing in the
+# `glow` are boxes with something that shines, which has no outline. Without `gaps` nothing in the
 # figure is white, and all that is must be paper.
 FIGURES = {
     'village': dict(box=(290, 60, 640, 375), gaps=[(502, 164)]),
@@ -54,12 +54,12 @@ FIGURES = {
     'marsh': dict(box=(870, 465, 1170, 680), gaps=[]),
     'mountain': dict(box=(1395, 400, 1760, 750), gaps=[(1530, 653)]),
     'mine': dict(box=(295, 765, 645, 1090), gaps=[(457, 911)], also=[(532, 1007)], glow=[(350, 765, 460, 804), (350, 804, 399, 815), (415, 804, 460, 815)]),
-    'heavens': dict(box=(845, 765, 1210, 1090), gaps=[(950, 796), (1074, 893)], glow=[(890, 765, 1010, 822)], stray=(1031, 860, 1048, 878)),
+    'heavens': dict(box=(822, 765, 1210, 1090), gaps=[(950, 796), (1074, 893)], glow=[(890, 765, 1010, 822)]),
     'cinder': dict(box=(1405, 770, 1770, 1090), gaps=[]),
 }
 
 
-def cut(sheet, box, gaps, also=(), glow=(), stray=None):
+def cut(sheet, box, gaps, also=(), glow=()):
     a = np.asarray(sheet.crop(box)).astype(float)
     x0, y0 = box[:2]
     dark = a.min(-1)
@@ -78,8 +78,6 @@ def cut(sheet, box, gaps, also=(), glow=(), stray=None):
     keep = [ids[sizes.argmax()]] + [near(ink, *spot) for spot in also]
     # All that lies about the figure, and what shows through it. Specks within the white of a cloud or a beard stay.
     kept = np.isin(ink, keep)
-    if stray:
-        kept[stray[1] - y0:stray[3] - y0, stray[0] - x0:stray[2] - x0] = False
     rest = parts(~kept)
     paper = np.isin(rest, [rest[0, 0]] + [rest[light == near(light, *spot)][0] for spot in gaps]) if gaps else rest > 0
     # Along the paper the outline runs out into white. There it is as solid as it is dark, and the white is taken out of its colour.
@@ -104,7 +102,7 @@ def watchman(village):
     lum = a[..., :3].mean(-1)
     red = np.clip((r - g - 70) / 60, 0, 1) * np.clip((90 - g) / 30, 0, 1) * (np.arange(village.width)[None] > 150)
     # Leather, which is darker than sleeves and hands.
-    grey = np.where(y > 118, np.clip((135 - lum) / 25, 0, 1), 0) * (np.arange(village.width)[None] < 158)
+    grey = np.where(y > 101, np.clip((135 - lum) / 25, 0, 1), 0) * (np.arange(village.width)[None] < 158)
     for much, tint in ((red, np.stack([r * 0.2, r * 0.42, r * 0.86], -1)), (grey, np.stack([lum * 0.8, lum * 0.95, lum * 1.16], -1))):
         a[..., :3] += (tint - a[..., :3]) * much[..., None]
     # His legs are behind the wall, which the game sets before him (`w-wall`).
@@ -138,6 +136,15 @@ def ripples():
     return s
 
 
+def oar(man):
+    """The oar as far as it is in the water, to lie before the ripples: 90 wide, from 226 down the picture of the River man."""
+    reach = Image.new('L', man.size, 0)
+    ImageDraw.Draw(reach).polygon([(62, 226), (80, 226), (61, 247), (61, 257), (56, 268), (48, man.height), (5, man.height), (8, 270), (20, 255), (31, 245), (41, 240), (51, 240)], fill=255)
+    out = man.copy()
+    out.putalpha(ImageChops.multiply(man.getchannel('A'), reach))
+    return out.crop((0, 226, 90, man.height))
+
+
 def mud(front):
     """Where the Marsh has hold of its man: the pool behind him, and what closes round him in front."""
     s = Sheet(260, 100, 6)
@@ -165,6 +172,7 @@ def main():
     sheet = Image.open(SHEET).convert('RGB')
     cuts = {name: cut(sheet, **how) for name, how in FIGURES.items()}
     cuts['ramparts'] = watchman(cuts['village'])
+    cuts['oar'] = oar(cuts['river'])
     cuts['mountain'] = snowed_in(cuts['mountain'])
     for name, img in cuts.items():
         img.save(OUT / f'horn-{name}.webp', quality=88, method=6)
