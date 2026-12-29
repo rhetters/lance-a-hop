@@ -1,5 +1,5 @@
-/* Whoever is fought in a side quest: its strength on a bar, the balls of fire it has left, and its flame, which eats the
-   gold in its bar as it is drawn. */
+/* Whoever is fought in a side quest: its strength on a bar, the balls of fire it has left, and its flame as it is
+   drawn, with the gold beside it that dwindles meanwhile. */
 .foe {
   width: min(calc(100vw - 56px), 340px);
   margin: 5px auto 0;
@@ -75,22 +75,12 @@
   background: #2a1a10;
 }
 
-.foe-flame i,
-.foe-flame em {
+.foe-flame i {
   position: absolute;
   inset: 0;
-}
-
-.foe-flame i {
   background: linear-gradient(90deg, #ffe98a, #ff9a2a 55%, #ff3d12);
   transform: scaleX(var(--flame));
   transform-origin: 0 50%;
-}
-
-/* What the flame has not eaten yet. It pours out at the side of the coin. */
-.foe-flame em {
-  background: linear-gradient(#fff0a0, #f0b429 50%, #c17f14);
-  clip-path: inset(0 0 0 calc(100% - 100% * var(--gold)));
 }
 
 /* What there is to win just now, on the end of the bar. */

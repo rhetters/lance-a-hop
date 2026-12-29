@@ -108,7 +108,7 @@ test('each ball of fire takes one tower, and the hero is off it if the third was
   const { seen, run } = fight(3, HANDS.good);
   assert.deepEqual(seen.filter((e) => e.type === 'blast').map((e) => [e.part, e.safe]), [[0, true], [1, true]]);
   assert.ok(!seen.some((e) => e.type === 'crash'), 'whoever was quick hops down unhurt');
-  assert.equal(seen.filter((e) => e.type === 'step').length, 2 * (DRAGON.ways[0].length - 1));
+  assert.equal(seen.filter((e) => e.type === 'home').length, 2);
   assert.equal(run.balls, 1);
   assert.equal(run.health, 0);
 });

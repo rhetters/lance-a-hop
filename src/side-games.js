@@ -120,7 +120,7 @@ const GAMES = {
     rules: createDragon,
     makeField: (view) => new DragonField(view),
     charge: (run) => run.charge,
-    foe: (run) => ({ health: run.health / DRAGON.health, balls: run.balls, whole: DRAGON.pay.flame, ...run.bar() }),
+    foe: (run) => ({ health: run.health / DRAGON.health, balls: run.balls, ...run.bar() }),
     hear(e, { audio, field, ui }) {
       if (e.type === 'release') audio.release(e.charge);
       if (e.type === 'landed') {
@@ -141,11 +141,11 @@ const GAMES = {
         audio.whack();
         audio.splash('grass');
       }
-      if (e.type === 'back') audio.release(0.3);
-      if (e.type === 'step') audio.step();
+      if (e.type === 'back') audio.release(1);
+      if (e.type === 'home') audio.step();
       if (e.type === 'shot') audio.shoot(e.part === 2, e.combo);
       if (e.type === 'hit') {
-        audio.scales(e.burns, e.combo);
+        audio.scales(e.combo);
         buzz('land');
         if (e.pay) ui.earn(field.spot(), e.pay, false);
       }

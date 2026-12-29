@@ -211,13 +211,13 @@ open, and so does any that was open in a save from before this order (`sidesPlay
   again on the right tower. Then out through the gate, which fades from sight, to the dragon's feet, where every tap is a blow with
   the hero's own weapon. It must be dead before the third ball. The panel before it says all there is to say, and no ribbon does.
 - A bar shows its strength in thirds, one for each place. When a third is gone the dragon blows at once, but the hero turns round and
-  hops back down to the courtyard, and the fire finds only the tower. Whoever is too slow is hit: thrown through the air, black with
+  leaps all the way back down to the courtyard, and the fire finds only the tower. Whoever is too slow is hit: thrown through the air, black with
   soot, and stunned for a moment. What is left of that third is then still to be done later. A missed hop is a fall as on the road,
   over the edge or flat on the face, after which the hero is back where the hop began.
-- Its gold: landings pay as on the road, with the same streak and Rally (`applyLanding`); being hit ends the streak. The flame has a bar full of
-  gold, 50 of it, and eats it as it grows. When a third is done, what is left pours into the count. Besides that 1 for every five
-  harm, and 60 for the dragon. A center landing also gives burning shots that do double harm. Only the steps of the way the hero is on stand
-  out of the ground. About 45 seconds. Simulated, a middling player makes about 150 and a good one 190; a weak one wins three times in five
+- Its gold: landings pay as on the road, with the same streak and Rally (`applyLanding`); being hit ends the streak. Beside the
+  flame's bar stand 50 gold, which count down as it grows. When a third is done, what is left pours into the count. Besides that 1 for every five
+  harm, and 60 for the dragon. Only the steps of the way the hero is on stand
+  out of the ground. About 45 seconds. Simulated, a middling player makes about 145 and a good one 180; a weak one wins three times in five
   and a small child never. Hardly ever missing the center pays far more, as it does on the road. Numbers: `DRAGON` in the same file.
 
 ## The stages

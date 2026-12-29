@@ -110,7 +110,7 @@ export const BRIGADE = {
 // All the while it draws breath for a ball of fire, and it has three. Across, up the field, and up from the ground.
 export const DRAGON = {
   // What it can take. A third of it goes at each of the three places, and whatever is left over goes on to the next.
-  health: 150,
+  health: 132,
   // Seconds until each ball of fire. When a third is gone, the dragon loses patience and blows at once.
   breath: [19, 19, 22],
   // The way to each place: the platforms with their reach (`r`) and height (`h`). The last of each is where the hero fights from.
@@ -127,14 +127,12 @@ export const DRAGON = {
   // Seconds a shot takes to get there, and a blow. As much must pass before the next.
   flight: [0.24, 0.24, 0.07],
   again: 0.075,
-  // Each landing in the center also gives so many burning shots, which do as much more harm.
-  burning: { each: 4, harm: 2 },
   // Blows this close together count as a streak.
   steady: 0.5,
-  // Seconds: a ball of fire on its way, a hop back down from the tower in good time, the flight back to the courtyard for
+  // Seconds: a ball of fire on its way, the leap back down from the tower in good time, the flight back to the courtyard for
   // whoever is hit, lying there, and what is watched at the end.
   ball: 0.95,
-  back: { time: 0.3, high: 0.8 },
+  back: { time: 0.85, high: 2.4 },
   thrown: 1.05,
   dazed: 0.9,
   end: { won: 3, lost: 1.9 },

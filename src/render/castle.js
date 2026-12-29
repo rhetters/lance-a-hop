@@ -11,8 +11,9 @@ const WALL = { d: 9.6, thick: 1.3, high: 2.7 };
 const HOUSE = { half: 1.95, high: 4.1, thick: 1.7 };
 const GATE = { half: 1.12, spring: 1.75 };
 const TOWER = { r: 1.95, at: 4 };
-// How far down the steps wait until it is their turn, and how many seconds they take to come up.
-const SUNK = { deep: 4, long: 0.45 };
+// How far down the steps wait until it is their turn, how many seconds each takes to come up, and how much of that is
+// between one and the next.
+const SUNK = { deep: 4, long: 0.24, apart: 0.3 };
 // The pattern on the wall goes there and back again after so much, across and up.
 const FOLD = [5.5, 3];
 const DRUMS = ['wallSlab', 'crenDrum', 'postern'];
@@ -307,7 +308,7 @@ export class Castle {
     ways.forEach((way, part) => {
       this.steps[part].forEach((s, i) => {
         s.at = way[i + (part ? 1 : 0)];
-        s.up = part ? -0.3 * i : 1;
+        s.up = part ? this.waits(i) : 1;
         s.mesh.position.set(s.at.x, 0, -s.at.z);
         s.under.position.set(s.at.x + 0.15, 0.02, -s.at.z);
       });
@@ -333,12 +334,17 @@ export class Castle {
     }
   }
 
+  // By threes, as there are three on this side of the gate.
+  waits(n) {
+    return -SUNK.apart * (n % 3);
+  }
+
   // Only the steps of the way the hero is on stand out of the ground, and they come up one after another. Those beyond the
   // wall wait until the hero is `through` it.
   update(dt, part, through) {
     this.steps.forEach((steps, i) => steps.forEach((s, n) => {
       const stays = (i === part && (through || s.at.z < WALL.d)) || (!i && !n);
-      s.up = stays ? Math.min(1, s.up + dt / SUNK.long) : Math.max(-0.3 * n, s.up - dt / SUNK.long);
+      s.up = stays ? Math.min(1, s.up + dt / SUNK.long) : Math.max(this.waits(n), s.up - dt / SUNK.long);
       const u = Math.max(0, s.up);
       s.mesh.visible = s.under.visible = u > 0;
       s.mesh.position.y = s.at.h - SUNK.deep * (1 - u) ** 2;

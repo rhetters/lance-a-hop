@@ -73,9 +73,8 @@ export function createDragon(seed) {
     ball: null,
     // Balls it has left.
     balls: THIRDS,
-    // Shots on their way, and burning ones left.
+    // Shots on their way.
     shots: [],
-    burning: 0,
     // Gold on its way out of the flame's bar.
     pours: 0,
     fall: null,
@@ -142,10 +141,8 @@ export function createDragon(seed) {
     if (since < DRAGON.again || run.ball !== null) return false;
     run.combo = since <= DRAGON.steady ? run.combo + 1 : 1;
     since = 0;
-    const burns = run.burning > 0;
-    if (burns) run.burning -= 1;
-    run.shots.push({ left: DRAGON.flight[run.part], whole: DRAGON.flight[run.part], burns });
-    emit('shot', { part: run.part, burns, combo: run.combo });
+    run.shots.push({ left: DRAGON.flight[run.part], whole: DRAGON.flight[run.part] });
+    emit('shot', { part: run.part, combo: run.combo });
     return true;
   }
 
@@ -195,7 +192,6 @@ export function createDragon(seed) {
     run.gold += points;
     run.cur = platform.index;
     Object.assign(run.pos, at, { y: platform.h });
-    if (kind === 'perfect') run.burning += DRAGON.burning.each;
     setMove('landing');
     lookOn();
     const posted = run.cur === last();
@@ -256,17 +252,15 @@ export function createDragon(seed) {
     emit('pour', { left: run.pours });
   }
 
-  function hurt({ burns }) {
+  function hurt() {
     // Not beyond the third that is to be won here.
     const least = Math.round(DRAGON.health * (1 - (run.part + 1) / THIRDS));
-    const took = Math.min(run.health - least, burns ? DRAGON.burning.harm : 1);
-    if (took <= 0) return;
-    run.health -= took;
-    harm += took;
-    const pay = Math.floor(harm / DRAGON.pay.harm);
-    harm -= pay * DRAGON.pay.harm;
+    if (run.health <= least) return;
+    run.health -= 1;
+    harm += 1;
+    const pay = harm % DRAGON.pay.harm ? 0 : 1;
     run.gold += pay;
-    emit('hit', { part: run.part, burns, took, pay, combo: run.combo, health: run.health });
+    emit('hit', { part: run.part, pay, combo: run.combo, health: run.health });
     if (run.health > least) return;
     run.pours = spare();
     handful = Math.ceil((run.pours * HANDFUL * TICK) / DRAGON.pay.pours);
@@ -293,15 +287,11 @@ export function createDragon(seed) {
     emit('blow', { part: run.part });
   }
 
-  // Down from the tower by the way the hero came, before the fire gets there.
+  // Down from the tower to the courtyard in one leap, before the fire gets there.
   function leave() {
     setMove('leaving');
     run.charge = 0;
-    hopBack();
-  }
-
-  function hopBack() {
-    const to = list()[run.cur - 1];
+    const [to] = list();
     const { x, y, z } = run.pos;
     face(to.x, to.z);
     Object.assign(run.hop, { sx: x, sy: y, sz: z, dx: run.facing.x, dz: run.facing.z, D: Math.hypot(to.x - x, to.z - z), T: DRAGON.back.time, H: DRAGON.back.high, ey: to.h, t: 0 });
@@ -310,9 +300,8 @@ export function createDragon(seed) {
 
   function leaving() {
     if (run.cur && along()) {
-      run.cur -= 1;
-      emit('step', { ...run.pos });
-      if (run.cur) hopBack();
+      run.cur = 0;
+      emit('home', { ...run.pos });
     }
     // Not on to the next before the fire has struck.
     if (run.cur || run.ball !== null) return;
@@ -396,7 +385,7 @@ export function createDragon(seed) {
       shot.left -= TICK;
       if (shot.left > 0 || run.ball !== null || run.mode !== 'playing') continue;
       run.shots.splice(run.shots.indexOf(shot), 1);
-      hurt(shot);
+      hurt();
     }
     if (run.mode !== 'playing') return;
     if (run.ball !== null) {

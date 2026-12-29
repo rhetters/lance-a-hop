@@ -96,9 +96,8 @@ export class DragonField extends Field {
     this.scene.add(this.ball);
     this.bolts = Array.from({ length: BOLTS }, () => {
       const mesh = bolt();
-      const fire = this.flame(this.scene);
       this.yard.add(mesh);
-      return { mesh, fire };
+      return mesh;
     });
     this.makeStones();
     this.fires = [-1, 1].flatMap((side) => [[-0.9, 0.7, 1.5], [0.2, 1.1, 2], [1, 0.5, 1.3]].map(([dx, dy, size], i) => {
@@ -249,10 +248,11 @@ export class DragonField extends Field {
       }
     }
     if (e.type === 'back') this.knight.onRelease();
-    if (e.type === 'step') {
+    if (e.type === 'home') {
       this.knight.onLand(false);
       const p = put(this.v, e.x, e.y, e.z);
-      effects.puff(p.x, p.y, p.z, '#CFC8BC', 4, 1.1, 0.06, 0.5, 0.3);
+      effects.puff(p.x, p.y, p.z, '#CFC8BC', 9, 1.7, 0.1, 0.8, 0.45);
+      this.rumble(0.4);
     }
     if (e.type === 'splash') {
       // Dust goes up from the middle of the body, and the stars come out round the head.
@@ -271,11 +271,11 @@ export class DragonField extends Field {
       if (e.part < 2) this.knight.onLand(false);
     }
     if (e.type === 'hit') {
-      this.dragon.onHit(e.burns);
+      this.dragon.onHit();
       const at = this.belly(this.blows = (this.blows || 0) + 1);
-      this.burst(at, e.burns ? 2.6 : 1.7);
-      effects.puff(at.x, at.y, at.z, e.burns ? '#FF9A2A' : '#FFE07A', e.burns ? 6 : 3, 2.8, 0.1, 2.2, 0.4);
-      this.rumble(e.burns ? 0.45 : 0.22);
+      this.burst(at, 1.7);
+      effects.puff(at.x, at.y, at.z, '#FFE07A', 3, 2.8, 0.1, 2.2, 0.4);
+      this.rumble(0.22);
     }
     if (e.type === 'blow') {
       this.dragon.onBlow();
@@ -327,7 +327,7 @@ export class DragonField extends Field {
     this.knight.update(stub, at, dt, now);
     // Head over heels on the way.
     if (run.move === 'thrown') this.knight.root.rotation.z += Math.PI * 2 * Math.min(1, run.moveTime / DRAGON.thrown);
-    this.knight.setRally(Math.min(1, (run.score.rallyLeft ? 1 : 0) + run.burning / 4 + run.combo / 30), dt);
+    this.knight.setRally(Math.min(1, (run.score.rallyLeft ? 1 : 0) + run.combo / 30), dt);
     // Whoever is hit is black with soot, and it comes off once they are up again.
     const burnt = ['burnt', 'thrown'].includes(run.move);
     this.sooty = burnt ? Math.min(1, run.moveTime * 8) : Math.max(0, this.sooty - dt * 2);
@@ -353,10 +353,9 @@ export class DragonField extends Field {
   }
 
   drawBolts(run) {
-    this.bolts.forEach(({ mesh, fire }, i) => {
+    this.bolts.forEach((mesh, i) => {
       const shot = run.part < 2 && run.shots[i];
       mesh.visible = !!shot;
-      fire.visible = !!shot && shot.burns;
       if (!shot) return;
       const u = 1 - shot.left / shot.whole;
       const side = run.part ? 4 : -4;
@@ -365,9 +364,6 @@ export class DragonField extends Field {
       mesh.position.lerpVectors(from, to, u);
       mesh.position.y += 0.9 * 4 * u * (1 - u);
       mesh.rotation.set(0.35 * (1 - 2 * u), Math.atan2(from.x - to.x, from.z - to.z), 0, 'YXZ');
-      if (!fire.visible) return;
-      this.yard.localToWorld(fire.position.copy(mesh.position)).addScaledVector(this.up, -0.35).addScaledVector(this.near, 0.6);
-      fire.scale.set(1.1, 1.6, 1);
     });
   }
 
@@ -452,9 +448,11 @@ export class DragonField extends Field {
     const want = out ? THREE.MathUtils.clamp((run.pos.z - 1) / 13, 0, 1) : 0;
     this.zoom += (want - this.zoom) * (1 - Math.exp(-dt * 3));
     this.frame();
-    this.veil += ((out && run.pos.z > 7 ? 0 : 1) - this.veil) * (1 - Math.exp(-dt * 9));
+    // From the hop into the gate on, so that the way beyond it is there when the hero lands.
+    const through = out && run.pos.z > 5.9;
+    this.veil += ((through ? 0 : 1) - this.veil) * (1 - Math.exp(-dt * 9));
     this.castle.fade(this.veil > 0.985 ? 1 : this.veil);
-    this.castle.update(dt, run.part, this.veil < 0.6);
+    this.castle.update(dt, run.part, through);
 
     this.drawHero(run, dt, now, alpha);
     const flame = run.mode === 'playing' && run.ball === null && !['leaving', 'thrown'].includes(run.move) ? run.flame() : 0;

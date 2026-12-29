@@ -122,9 +122,9 @@ export class Dragon {
     this.all.position.set(0, 0, 0);
   }
 
-  onHit(hard) {
-    this.hit = Math.min(1.3, this.hit + (hard ? 0.7 : 0.4));
-    this.flash = hard ? 0.12 : 0.06;
+  onHit() {
+    this.hit = Math.min(1.3, this.hit + 0.4);
+    this.flash = 0.06;
   }
 
   onBlow() {

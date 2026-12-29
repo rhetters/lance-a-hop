@@ -684,12 +684,12 @@ export class Audio {
     this.thump(t + 0.24, 150, 0.4, 0.12);
   }
 
-  // A hop from stone to stone that wins nothing.
+  // Down on stone after a great leap that wins nothing.
   step() {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
-    this.knock(t, 1800, 5, 0.22, 0.05);
-    this.thump(t, 85, 0.3, 0.09);
+    this.knock(t, 1800, 5, 0.3, 0.05);
+    this.thump(t, 72, 0.6, 0.16);
   }
 
   // The cord of a ballista lets go, or `near`, a weapon is swung. Quick ones in a row climb a little.
@@ -703,14 +703,13 @@ export class Audio {
     this.wind(t + 0.01, 0.16, 2600, 900, 0.14);
   }
 
-  // A blow on the dragon's hide. A burning one bursts.
-  scales(burns, combo) {
+  // A blow on the dragon's hide.
+  scales(combo) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     const up = 1 + Math.min(24, combo) * 0.014;
     this.thump(t, 92 * up, 0.55, 0.14);
     this.knock(t, 1250 * up, 1.6, 0.38, 0.06);
-    if (burns) this.knock(t, 420, 0.7, 0.6, 0.28, 'lowpass');
   }
 
   // A dragon's roar: low voices rubbing against each other, falling, with a rush of breath. Lower and longer when it dies.
