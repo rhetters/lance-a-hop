@@ -46,8 +46,8 @@ Prepared on 2026-12-28 and never run: it waits for the Apple account. `.github/w
 The repo is public, so:
 
 - It starts only when somebody who may write to the repo pushes to the branch `testflight`. A copy or a pull request of an outsider cannot start it.
-- The key is kept in GitHub's environment `testflight`, never in the repo, a log or a chat. The environment must allow only the branch `testflight` and ask for an
-  approval. **Make it, with both rules, before the first push there**: GitHub otherwise makes one without rules.
+- The key is kept in GitHub's environment `testflight`, never in the repo, a log or a chat. It was made on 2026-12-28. It allows only the branch
+  `testflight` and waits for an approval by `rhetters`, the owner's account. The secrets are still to be put in, by the owner.
 - What comes from npm runs in the first job, which has no key.
 - It needs `TEAM` in the workflow (not a secret), and in the environment the secrets `APPLE_KEY` (all the text of the `.p8` file), `APPLE_KEY_ID` and
   `APPLE_ISSUER_ID`. The key is a team key with the role Admin, as others report that Apple signs for the store with no less.
