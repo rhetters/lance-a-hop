@@ -82,10 +82,6 @@ export function cyl(rTop, rBot, h, segments = 10) {
   return new THREE.CylinderGeometry(rTop, rBot, h, segments);
 }
 
-export function cone(r, h, segments = 10) {
-  return new THREE.ConeGeometry(r, h, segments);
-}
-
 export function blob(r, detail = 0) {
   return new THREE.IcosahedronGeometry(r, detail);
 }
