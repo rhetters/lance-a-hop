@@ -1,5 +1,5 @@
 import { WORLDS } from '../data/worlds.js';
-import { respectSilentSwitch } from '../platform/app.js';
+import { respectSilentSwitch, soundMayBeDeaf } from '../platform/app.js';
 import { FALL } from '../data/config.js';
 import { ONCE, Songs } from './songs.js';
 import { streakChord } from './tunes.js';
@@ -53,10 +53,23 @@ export class Audio {
     this.songs = null;
     this.song = false;
     this.samples = {};
+    // Whether it was begun without a tap where that may leave it silent.
+    this.unproven = false;
   }
 
-  // Many browsers only allow audio to start from a gesture; called on load and on every pointerup.
+  // Many browsers only allow audio to start from a gesture; called on every pointerup.
   unlock() {
+    this.begin();
+    if (!this.unproven) return;
+    this.unproven = false;
+    // As if the game had been left and opened again.
+    if (this.ctx?.state !== 'running') return;
+    this.songs.play(this.wantedSongs(), false);
+    this.ctx.suspend().catch(() => {}).then(() => this.resume());
+  }
+
+  // Also called on load, without a tap.
+  begin() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -106,7 +119,8 @@ export class Audio {
 
   // Tries to start without a tap. Answers true once there is music, or false if none has come in `wait` ms.
   tryNow(wait) {
-    this.unlock();
+    this.begin();
+    this.unproven = soundMayBeDeaf;
     // Without any audio there is nothing to wait for.
     if (!this.ctx) return Promise.resolve(true);
     return new Promise((done) => {

@@ -9,7 +9,7 @@
 }
 
 /* Main menu, after the owner's picture (art/paintings/menu-mock-2.jpg): the painted valley, the party on the stumps, the
-   notice board behind them on the left, the gift and the kingdom on the right, and the signs at the foot. */
+   notice board behind them on the left, the kingdom on the right, and the signs at the foot. */
 .menu {
   /* Everything between the title and the signs is measured from here, so that nothing meets on a short screen. */
   --from: calc(env(safe-area-inset-top) + max(11dvh, 102 * var(--px)) + var(--u) * 0.18);
@@ -18,7 +18,7 @@
   --stumps: min(var(--u) * 0.88, (100dvh - var(--from) - var(--foot) - var(--u) * 0.09) / 0.93);
   /* From the title down to the head of the second rider. */
   --room: calc(100dvh - var(--from) - var(--foot) - var(--stumps) * 0.62);
-  --column: min(var(--u) * 0.25, var(--room) / 1.72);
+  --column: min(var(--u) * 0.25, var(--room) / 0.9);
   /* How tall `cover` makes the valley. */
   --painting: max(100dvh, var(--u) * 16 / 9);
   position: absolute;
@@ -29,7 +29,7 @@
 
 .banner {
   position: absolute;
-  top: calc(var(--from) + var(--column) * 0.9);
+  top: calc(var(--from) + var(--column) * 0.1);
   right: calc(var(--u) * 0.03);
   width: calc(var(--column) * 0.72);
 }
@@ -146,15 +146,19 @@
   left: 2%;
 }
 
-/* Give a Gift, in the light of its own rays. */
+/* Give a Gift, beside Social. */
 .to-gift {
+  --wide: calc(82 * var(--px));
   position: absolute;
-  top: var(--from);
-  right: calc(var(--u) * 0.018);
-  width: var(--column);
+  z-index: 4;
+  top: calc(env(safe-area-inset-top) + 6 * var(--px));
+  left: calc(env(safe-area-inset-left) + 137 * var(--px));
+  width: var(--wide);
   aspect-ratio: 249 / 184;
   isolation: isolate;
 }
+
+/* Now and then it stands in a soft light for a moment. Seldom, as the owner does not want it to nag. */
 
 .to-gift::before {
   content: '';
@@ -169,7 +173,19 @@
     radial-gradient(closest-side, rgba(255, 250, 215, 0.95), rgba(255, 222, 120, 0.4) 55%, rgba(255, 214, 100, 0) 90%),
     repeating-conic-gradient(rgba(255, 214, 100, 0.6) 0 9deg, rgba(255, 220, 120, 0) 15deg 30deg);
   mask: radial-gradient(closest-side, #000 25%, transparent 92%);
+  opacity: 0;
   pointer-events: none;
+  animation: gift-light 18s linear infinite;
+}
+
+.calm .to-gift::before {
+  animation: none;
+}
+
+@keyframes gift-light {
+  0%, 82% { opacity: 0; }
+  90% { opacity: 0.75; }
+  100% { opacity: 0; }
 }
 
 .to-gift::after {
@@ -188,7 +204,7 @@
   color: var(--umber);
   font-family: var(--name);
   font-weight: 700;
-  font-size: calc(var(--column) * 0.135);
+  font-size: calc(var(--wide) * 0.135);
   line-height: 1;
   white-space: nowrap;
 }
@@ -499,7 +515,7 @@
 
 .greet {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 67 * var(--px));
+  top: calc(env(safe-area-inset-top) + 73 * var(--px));
   left: 50%;
   width: calc(var(--u) * 0.54);
   aspect-ratio: 590 / 100;

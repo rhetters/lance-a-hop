@@ -26,7 +26,7 @@ import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack, onBackButton, showPrivacy } from './platform/app.js';
 import { askNames, claimName, endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendNote, sendRide, takeInvite } from './platform/board.js';
-import { buzz, canBuzz, setBuzz } from './platform/buzz.js';
+import { buzz, buzzSoon, canBuzz, setBuzz } from './platform/buzz.js';
 import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/share.js';
 import { questPicture } from './ui/quest-picture.js';
 import { deedsDone, recordOf } from './sim/record.js';
@@ -975,6 +975,7 @@ function lead() {
 
 bindInput(canvas, {
   down() {
+    buzzSoon();
     if (screen === 'side') side.down();
     if (paused || screen !== 'play') return;
     if (sim.pressStart(lead())) audio.chargeStart();
@@ -987,6 +988,7 @@ bindInput(canvas, {
     save(store);
   },
   up() {
+    buzzSoon();
     audio.unlock();
     if (screen === 'side') side.up();
     if (paused || screen !== 'play') return;

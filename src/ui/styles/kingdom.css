@@ -2,10 +2,9 @@
 
 /* It stands across from the player's own level, in the place of the banner. */
 .to-kingdom {
-  /* Under the gift. */
   --wide: var(--column);
   position: absolute;
-  top: calc(var(--from) + var(--column) * 0.86);
+  top: calc(var(--from) + var(--column) * 0.06);
   right: calc(var(--u) * 0.018);
   width: var(--wide);
   aspect-ratio: 468 / 390;

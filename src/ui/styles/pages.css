@@ -87,6 +87,11 @@
   transform: translateY(1px) scale(0.96);
 }
 
+/* The head of a page is below the camera hole already. Any lower and the party lies over the button. */
+.page-head .back {
+  top: 9px;
+}
+
 #village .back {
   width: 108px;
   height: 40px;

@@ -48,4 +48,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- For navigator.vibrate, see src/platform/buzz.js. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

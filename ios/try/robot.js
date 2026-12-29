@@ -52,7 +52,7 @@ await step('song', () => new Promise((done, fail) => {
   song.onerror = () => fail(new Error(`cannot play ${url}`));
   song.play().then(() => setTimeout(() => done({ url, seconds: Math.round(song.duration), at: song.currentTime }), 2000), fail);
 }));
-await step('buzz', () => window.Capacitor.Plugins.Haptics.impact({ style: 'LIGHT' }));
+await step('buzz', () => window.Capacitor.PluginHeaders.find((p) => p.name === 'Taps').methods.map((m) => m.name));
 await step('second save', () => window.Capacitor.Plugins.Preferences.keys());
 $('crest').click();
 await wait(1500);

@@ -1,7 +1,7 @@
 // The game as an app on its device: going away, coming back, the back button, and playing without a connection.
 import { App } from '@capacitor/app';
 import { HOME } from './board.js';
-import { inApp } from './home.js';
+import { inApp, onIPhone } from './home.js';
 
 // Both stores want the way to it inside the game. It opens in the phone's browser.
 export const showPrivacy = () => window.open(`${HOME}/privacy`, '_blank', 'noopener');
@@ -33,6 +33,10 @@ export function respectSilentSwitch() {
     if (navigator.audioSession) navigator.audioSession.type = 'ambient';
   } catch { /* not supported */ }
 }
+
+// The iPhone app lets sound start without a tap. The first time the owner opened it nothing was heard until it was
+// opened again (2026-12-29). The likely cause is that early start, so the first tap starts the sound once more.
+export const soundMayBeDeaf = onIPhone;
 
 // Keeps a copy of the whole game on the device. Only for the website: a store app carries its own.
 export function keepOffline() {
