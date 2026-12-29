@@ -1,9 +1,10 @@
-// What the scroll on the menu says, in the owner's own plain words to the players. Two or three short lines
+// What the scroll on the menu says, in plain words from the owner to the players. Two or three short lines
 // at most: take an old one out when a new one goes in. Whenever the `line` of the first one changes, the parchment pulses for every
 // player until they open it.
 export const TIDINGS = [
-  { title: 'Leaderboards Active!', line: 'Leaderboards are now active. Claim a name and set your score!' },
-  { title: 'New: Side Quests', line: 'Play them to earn extra gold.' },
+  { title: 'The Quest Begins', line: 'Welcome, and thank you for being here from the start. The Holy Grail is out there, and Sir Lance-a-Hop needs your help to find it.' },
+  { title: 'Bring Your Friends', line: 'Choose a name and take your place on the leaderboard. Then share a code and race a friend.' },
+  { title: 'Fair Play', line: 'No ads, and nothing for sale that helps you win. Just you, your thumb and a brave knight.' },
 ];
 
 // What the page for tips says, the owner's words too.

@@ -293,10 +293,10 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   tidings (what is new, in the owner's words), the **Achievements** (deeds in the code), the **Leaderboard** (the Daily, this week and all time, by most gold in one go), whose tab has a red 1 until it has been opened and a name chosen,
   and a page for a **gift** to the maker. Its wood, paper, ribbons and shields are cut from
   the owner's templates by `art/tools/cut_scroll.py`, and stretch to fit the phone.
-- **Red counts add up.** Whatever has a red count puts it on every button that leads there as well, and each of them pulses (`src/sim/news.js`).
-  So a new player finds a 1 on the leaderboard's board, for the name still to be chosen, and a 2 on Hear ye, for that and the tidings. The Achievements'
-  count is on Hear ye and on the player's level. Scores and Menu on the panel of a side quest, and Menu at the end of a run, show the sum of what is behind
-  them, where nothing counts twice.
+- **A red count tells of the page its button opens**, and of nothing else, and makes the button pulse (`src/sim/news.js`). Hear ye has a 1 until
+  the newest tidings are read, the leaderboard's board until a name is chosen, and the player's level counts the new achievements. The tabs of
+  the scroll show the same. Scores on the panel of a side quest counts as the board does. Only Menu, there and at the end of a run, adds up all that
+  is new on the menu.
 
 ## Achievements and the player's level
 
@@ -339,7 +339,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - Easy, modern sentences, with a medieval word where one fits: "Good morrow", "Hear ye", "At your service", knight,
   purse, coach. No thou, thy or -eth: testers found that hard to read. `tests/review.test.js` looks for them.
 - Anything locked says what to do about it: "Build a Smithy", "Reach the River".
-- The tidings are the owner speaking to the players: two or three short lines, no more.
+- The tidings are the owner speaking to the players: two or three short ones, no more. They are the first thing a new player reads, so the
+  first of them is a welcome.
 - No exclamation marks, except the owner's own words (listed as `OWNER` in `tests/review.test.js`). No emoji. No em dashes.
 - No hype ("epic", "amazing", "unlock"), no stock fantasy ("realm", "ancient", "mystic"). Names are plain and
   could have been real. The full list is in `tests/review.test.js`.
