@@ -209,6 +209,52 @@ def social():
     save(img.resize((240, round(240 * img.height / img.width)), Image.LANCZOS), 'social', 90)
 
 
+def menu_signs():
+    """The leaderboard's notice board and the gift, out of the owner's second picture of the menu. Their words are
+    written by the game. The outlines were read off enlargements, so their points are in those."""
+    mock = load('menu-mock-2.jpg')
+
+    def outlined(corner, k, size, points, extra=()):
+        """What lies within `points`, and in `extra` with a soft edge that goes over into the menu's own grass."""
+        img = mock.crop((*corner, corner[0] + size[0], corner[1] + size[1]))
+        hard = Image.new('L', (size[0] * k, size[1] * k))
+        ImageDraw.Draw(hard).polygon(points, fill=255)
+        hard = hard.resize(size, Image.LANCZOS)
+        soft = Image.new('L', size)
+        for x, y, rx, ry in extra:
+            ImageDraw.Draw(soft).ellipse([v / k for v in (x - rx, y - ry, x + rx, y + ry)], fill=255)
+        img.putalpha(ImageChops.lighter(hard, soft.filter(ImageFilter.GaussianBlur(3))))
+        return img
+
+    # The wizard's hat stands before the lowest beam, which is made whole from what is left of it.
+    a = np.asarray(mock).copy()
+    for x in range(40 + 425 // 3, 40 + 705 // 3):
+        y0, y1 = (round(610 + (y - (x * 3 - 120 - 285) * 0.111) / 3) for y in (948, 1012))
+        over = 93 if x < 40 + 565 // 3 else 47
+        up = round(over * 0.111)
+        a[y0:y1, x] = a[y0 - up:y1 - up, x + over]
+    mock = Image.fromarray(a)
+
+    board = outlined((40, 610), 3, (380, 430), [
+        (113, 197), (160, 183), (394, 202), (398, 168), (420, 130), (460, 95), (520, 70), (590, 62), (660, 72), (715, 97), (757, 130), (782, 165),
+        (793, 195), (975, 174), (989, 190), (991, 238), (980, 254), (1003, 290), (1029, 320), (1026, 332), (1086, 405), (1079, 433), (1031, 438),
+        (989, 505), (989, 866), (1016, 866), (1018, 930), (989, 940), (989, 1120), (886, 1120), (886, 938), (287, 1009), (287, 1215), (174, 1215),
+        (172, 1016), (141, 1008), (139, 942), (166, 932), (162, 525), (119, 441), (114, 453), (49, 448), (42, 425), (87, 355), (84, 345), (129, 285), (117, 268),
+    ], [(228, 1190, 100, 44), (938, 1105, 90, 40)])
+    board = wipe(board, (130, 170, 268, 199), lambda p: lum(p) < 150, 2)
+    save(trim(board), 'menu-board', 90)
+
+    gift = outlined((930, 430), 4, (290, 240), [
+        (102, 565), (200, 584), (290, 588), (305, 604), (307, 655), (324, 664), (316, 434), (298, 421), (294, 318), (305, 308), (403, 282), (381, 264),
+        (371, 232), (384, 195), (420, 150), (455, 133), (495, 142), (532, 175), (560, 218), (574, 236), (598, 235), (614, 220), (650, 177), (690, 147),
+        (740, 139), (777, 150), (797, 190), (805, 235), (797, 275), (789, 291), (872, 312), (874, 330), (868, 420), (857, 432), (910, 560), (910, 580),
+        (892, 597), (950, 592), (1066, 565), (1032, 645), (1082, 708), (958, 741), (957, 802), (925, 828), (850, 847), (700, 860), (590, 864), (450, 857), (300, 837),
+        (213, 807), (210, 741), (87, 709), (152, 650),
+    ])
+    gift = wipe(gift, (68, 174, 224, 208), lambda p: lum(p) < 150, 2)
+    save(trim(gift), 'menu-gift', 90)
+
+
 def flame(tall):
     """flame.svg as a picture, `tall` pixels high."""
     svg = (OUT / 'flame.svg').read_text(encoding='utf-8')
@@ -965,7 +1011,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'endless': endless_mode, 'kingdom': kingdom, 'social': social, 'scroll': hear_ye}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'endless': endless_mode, 'kingdom': kingdom, 'social': social, 'signs': menu_signs, 'scroll': hear_ye}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

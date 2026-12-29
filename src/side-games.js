@@ -9,6 +9,7 @@ import { VillageField } from './render/village-field.js';
 import { JoustField } from './render/joust-field.js';
 import { BrigadeField } from './render/brigade-field.js';
 import { dailyGame } from './daily.js';
+import { tutorialGame } from './tutorial.js';
 
 const rivalsOf = (hero) => HEROES.filter((h) => h.id !== hero.id);
 
@@ -140,6 +141,7 @@ function recorded(run, seed, taught) {
 
 export function gameOf(id) {
   if (id === 'daily') return dailyGame();
+  if (id === 'tutorial') return tutorialGame();
   const game = { ...GAMES[id], ...SIDE_QUESTS[id] };
   return {
     ...game,

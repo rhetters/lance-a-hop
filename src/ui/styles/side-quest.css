@@ -156,3 +156,35 @@
   transform: translateY(2px);
   filter: brightness(1.2);
 }
+
+/* How to Play: Skip on the road, and the pictures on the cards after it. */
+.skip {
+  position: absolute;
+  z-index: 4;
+  top: calc(env(safe-area-inset-top) + 16px);
+  right: calc(env(safe-area-inset-right) + 10px);
+  width: 84px;
+  height: 40px;
+  font-size: 18px;
+}
+
+.on-sheet .skip {
+  display: none;
+}
+
+.lore-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  height: 104px;
+  margin: 6px 0;
+}
+
+.lore-art img {
+  flex: 0 1 auto;
+  width: 104px;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(10, 5, 0, 0.5));
+}

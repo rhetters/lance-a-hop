@@ -11,6 +11,8 @@
 .on-map .notice,
 .on-map .to-social,
 .on-map .own-level,
+.on-map .to-board,
+.on-map .to-gift,
 .on-map .greet,
 .on-map .stage-sign {
   visibility: hidden;

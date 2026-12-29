@@ -34,7 +34,7 @@ test('an older save keeps what it built, and what a building grew from', () => {
   assert.deepEqual(data.party, ['merlin', 'lance', 'arthur']);
   assert.equal(data.hero, 'merlin');
   assert.equal(data.gold, 0);
-  assert.equal(data.learned, 3);
+  assert.equal(data.tutored, true);
 });
 
 test('gold from a run cut short is kept', () => {
@@ -92,10 +92,18 @@ test('what heroes have learned is kept, and older saves start from nothing', () 
   assert.equal(loadFrom({ runs: 9 }).xp.lance, 0);
 });
 
-test('only new players are told of the middle of the platform', () => {
-  assert.equal(loadFrom(null).middleLearned, 0);
-  assert.equal(loadFrom({ learned: 3 }).middleLearned, 5);
-  assert.equal(loadFrom({ learned: 3, middleLearned: 2 }).middleLearned, 2);
+test('only newcomers are shown how to play, once', () => {
+  assert.equal(loadFrom(null).tutored, false);
+  // A newcomer who has only turned the music off.
+  assert.equal(loadFrom({ ...loadFrom(null), music: false }).tutored, false);
+  assert.equal(loadFrom({ tutored: true }).tutored, true);
+  // Every save from before, whatever it holds.
+  for (const old of [{ runs: 4 }, { learned: 2, middleLearned: 0 }, { introSeen: true }, { music: false }]) {
+    const data = loadFrom(old);
+    assert.equal(data.tutored, true);
+    assert.ok(!('learned' in data) && !('middleLearned' in data));
+  }
+  assert.equal(resetProgress(loadFrom({ runs: 4 })).tutored, true);
 });
 
 test('a finger that slides is told so once, and never those who have played before', () => {

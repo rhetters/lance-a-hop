@@ -12,6 +12,7 @@ import { worldOf } from './sim/generation.js';
 import { coachOff, coachStops, dailyOpen, farthestStage, freeContinues, newDaily, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, tradePlaces, upgradeTier } from './sim/progress.js';
 import { growth, learn } from './sim/levels.js';
 import { newKingdom } from './sim/kingdom.js';
+import { scrollNews, sideMarks } from './sim/news.js';
 import { GameRenderer } from './render/scene.js';
 import { heroModel } from './render/hero-model.js';
 import { Audio } from './audio/audio.js';
@@ -19,7 +20,7 @@ import { createUI } from './ui/ui.js';
 import { createSideQuest } from './side-quest.js';
 import { createRace } from './race.js';
 import { createKingdom } from './kingdom.js';
-import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, scrollNews, sideMarks, sidesModel, signs, villageModel } from './ui/models.js';
+import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack, onBackButton, showPrivacy } from './platform/app.js';
@@ -42,6 +43,7 @@ const debugSeed = DEBUG && params.has('seed') ? parseInt(params.get('seed'), 10)
 const store = load();
 // Fifteen achievements that all wait to pay in, again with every reload. It never writes over a quest really ridden.
 if (DEBUG && params.has('deeds')) {
+  store.tutored = true;
   if (!store.runs) {
     Object.assign(store, {
       farthest: 290, clean: 90, topStreak: 12, perfects: 140, flags: 110, best: 620, runs: 12, courses: ['tower'], villageBest: 105, brigadeBest: 104,
@@ -56,7 +58,7 @@ const pretendKingdom = import.meta.env.DEV && params.has('kingdom') ? newKingdom
 if (pretendKingdom) {
   keepNothing();
   Object.assign(store, {
-    grail: true, justWon: false, tier: TIERS.length - 1, built: BUILDINGS.map((b) => b.id), recruited: HEROES.map((h) => h.id), party: ['lance', 'arthur', 'merlin'], hero: 'lance',
+    tutored: true, grail: true, justWon: false, tier: TIERS.length - 1, built: BUILDINGS.map((b) => b.id), recruited: HEROES.map((h) => h.id), party: ['lance', 'arthur', 'merlin'], hero: 'lance',
     farthest: 399, best: 4120, runs: 40, gold: 320_000, wood: 32_000, stone: 32_000, prestige: 6_800, boardKey: '', boardName: [0, 1, 2], gifts: [],
   });
   Object.assign(pretendKingdom, { filled: { gold: 41_200, wood: 4_350, stone: 3_900, prestige: 820 }, own: { gold: 6_300, wood: 700, stone: 640, prestige: 95 } });
@@ -128,7 +130,7 @@ function payGold() {
 
 // The game's own frame, input and pause go to the side quest while its screen is up.
 const sides = createSideQuest({
-  marks: () => sideMarks(store),
+  marks: () => sideMarks(store, Date.now(), socialNews()),
   view,
   store,
   audio,
@@ -159,7 +161,17 @@ const sides = createSideQuest({
     showPurse();
     goScreen('side');
   },
-  leave: () => goScreen('menu'),
+  taught() {
+    endTutorial();
+    ui.showLore(true);
+  },
+  leave() {
+    if (sides.isTutorial()) {
+      endTutorial();
+      backToRoad();
+    }
+    goScreen('menu');
+  },
 });
 const race = createRace({
   view,
@@ -169,9 +181,7 @@ const race = createRace({
   open: () => goScreen('side'),
   leave() {
     // A race may have been on the quest's own road.
-    applyGather();
-    applyParty();
-    view.onEvent({ type: 'reset' }, sim);
+    backToRoad();
     goScreen('menu');
   },
   // The player's share of a quest among friends.
@@ -192,6 +202,37 @@ const race = createRace({
 });
 // Whichever of the two is on.
 let side = sides;
+
+// After something else was drawn where the quest's own road is.
+function backToRoad() {
+  applyGather();
+  applyParty();
+  view.onEvent({ type: 'reset' }, sim);
+}
+
+function beginTutorial() {
+  side = sides;
+  sides.teach();
+  audio.setScene('stage');
+  ui.showSkip(true);
+}
+
+// To its end or skipped, it is not offered again.
+function endTutorial() {
+  store.tutored = true;
+  save(store);
+  ui.showSkip(false);
+  ui.showLore(false);
+}
+
+// From the first platform of `stage`.
+function setOut(stage) {
+  if (stage > 0) audio.treasure();
+  else audio.cue('tucket');
+  save(store);
+  newRun(stage * WORLD.platformsPerWorld);
+  goScreen('play');
+}
 
 // To a friend, or somewhere new that friends can come to, for whatever the player chooses.
 function goRace(code) {
@@ -248,7 +289,7 @@ function goScreen(name) {
   audio.setScene({ village: 'camelot', side: 'sidequests', play: over ? 'results' : 'stage' }[name] || name);
   if (over && name !== 'side') {
     showPurse();
-    ui.settleResults(sim.score.total, signs(store));
+    ui.settleResults(sim.score.total, signs(store, socialNews()));
   }
   if (name === 'menu') {
     ui.renderMenu(menuModel(store));
@@ -299,6 +340,7 @@ const ui = createUI({
   },
   // The map asks where to set out from. The first stage is free, and picked already.
   onQuest() {
+    if (!store.tutored) return void beginTutorial();
     if (hasMap()) {
       openCoach(0);
       return;
@@ -360,12 +402,17 @@ const ui = createUI({
   },
   onCoach(stage) {
     ui.showMap(null);
-    if (!payFare(store, stage).ok) return;
-    if (stage > 0) audio.treasure();
-    else audio.cue('tucket');
-    save(store);
-    newRun(stage * WORLD.platformsPerWorld);
-    goScreen('play');
+    if (payFare(store, stage).ok) setOut(stage);
+  },
+  onHowToPlay() {
+    ui.showSettings(false);
+    beginTutorial();
+  },
+  onSkip: () => sides.quit(),
+  // From the last card straight on to the road.
+  onFirstQuest() {
+    sides.quit();
+    setOut(0);
   },
   onMapBack() {
     ui.showMap(null);
@@ -374,10 +421,15 @@ const ui = createUI({
     last = performance.now();
     acc = 0;
   },
-  onNotice() {
+  onNotice: () => openScroll(),
+  onHeard() {
     store.heard = TIDINGS[0].line;
-    openScroll();
+    save(store);
+    return scrollNews(store);
   },
+  onNews: () => scrollNews(store),
+  onLeaders: () => openScroll('week'),
+  onGifts: () => openScroll('gift'),
   onScores: () => openScroll('daily'),
   onSocial: () => openScroll('social'),
   onDeeds: () => openScroll('deeds'),
@@ -420,7 +472,8 @@ const ui = createUI({
   // Some of what it told of has now been seen.
   onNoticeClosed() {
     audio.gift(false);
-    if (screen === 'side') ui.markSide(sideMarks(store));
+    if (screen === 'side') ui.markSide(sideMarks(store, Date.now(), socialNews()));
+    if (screen === 'menu') ui.renderMenu(menuModel(store));
   },
   // The first time, the panel tells what a Daily is.
   onDaily() {
@@ -436,7 +489,7 @@ const ui = createUI({
   onDeed(id) {
     if (!store.deedsSeen.includes(id)) store.deedsSeen.push(id);
     save(store);
-    ui.renderMenu(menuModel(store));
+    return scrollNews(store);
   },
   onXpPour() {
     audio.xpPour();
@@ -718,9 +771,11 @@ let newFriends = 0;
 let races = 0;
 let invited = '';
 
+const socialNews = () => newFriends + races + (invited ? 1 : 0);
+
 function tellFriends(n = newFriends) {
   newFriends = n;
-  ui.markSocial(newFriends + races + (invited ? 1 : 0));
+  ui.markSocial(socialNews());
 }
 
 // Not more often than this, in milliseconds, as every look costs the server something.
@@ -752,9 +807,7 @@ function answerLink(link) {
 
 function openScroll(at) {
   sendRides();
-  save(store);
-  ui.renderMenu(menuModel(store));
-  ui.showNotice({ shop, name: store.boardName, newBoard: scrollNews(store).board > 0, record: recordOf(store), party: store.party, seen: store.deedsSeen.slice(), course: courseOf(turnOf(Date.now())).name, invited: at === 'social' ? invited : '' }, at);
+  ui.showNotice({ shop, name: store.boardName, record: recordOf(store), party: store.party, seen: store.deedsSeen.slice(), course: courseOf(turnOf(Date.now())).name, invited: at === 'social' ? invited : '' }, at);
   if (at === 'social') {
     invited = '';
     tellFriends();
@@ -839,23 +892,18 @@ function restartRun() {
   newRun();
 }
 
-// The first lesson, in words on a ribbon: how to hop, and then where to land. `lesson` is the one being told on the road.
-let lesson = '';
-let quietUntil = 0;
+// What the ribbon says on the road and in How to Play. It tells of the finger while that slides.
 function teach() {
-  if (screen === 'side') return ui.teach(...side.lesson());
+  const slides = performance.now() < slideUntil;
+  if (screen === 'side') {
+    const [how, words] = side.lesson();
+    return how && slides ? ui.teach('slide') : ui.teach(how, words);
+  }
   if (screen !== 'play' || paused || !['idle', 'charging', 'landing', 'flying'].includes(sim.mode)) return ui.teach('');
-  const now = performance.now();
-  const how = now < slideUntil ? 'slide' : roadLesson();
-  // The finger is told of while it slides, and all else waits a little after the one before it.
-  if (how !== lesson && lesson && how !== 'slide') quietUntil = now + LESSON.gap;
-  lesson = how;
-  ui.teach(now < quietUntil && how !== 'slide' ? '' : how);
+  ui.teach(slides ? 'slide' : roadLesson());
 }
 
 function roadLesson() {
-  if (store.learned < LESSON.hops) return 'hop';
-  if (store.middleLearned < LESSON.middle) return 'middle';
   // The first time in a stage where the platforms do something, for its first few hops.
   const { twist } = WORLDS[worldOf(sim.cur)];
   const at = sim.cur % WORLD.platformsPerWorld;
@@ -877,7 +925,8 @@ bindInput(canvas, {
     if (sim.pressStart(lead())) audio.chargeStart();
   },
   move(far) {
-    if (store.slideTold || far <= LESSON.stray || sim.mode !== 'charging') return;
+    const on = screen === 'side' && side === sides && sides.isTutorial() ? sides.run : sim;
+    if (store.slideTold || far <= LESSON.stray || on.mode !== 'charging') return;
     store.slideTold = true;
     slideUntil = performance.now() + LESSON.told;
     save(store);
@@ -998,9 +1047,6 @@ function handle(e) {
       if (e.points > 0) buzz(e.kind === 'perfect' ? 'perfect' : 'land');
       if (e.points > 0) {
         ui.earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
-        if (store.learned < LESSON.hops) store.learned += 1;
-        // Only those made with the words in sight.
-        else if (store.middleLearned < LESSON.middle && performance.now() >= quietUntil) store.middleLearned += 1;
         grow(e);
       }
       break;
@@ -1095,7 +1141,7 @@ function handle(e) {
         isBest: isBest && e.score > 0,
         haul: e.haul,
         grown: grownModel(store, learnedBefore),
-        signs: signs(store),
+        signs: signs(store, socialNews()),
       });
       syncOptions();
       break;

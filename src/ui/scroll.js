@@ -37,6 +37,7 @@ export function createScroll(el, handlers, isCalm) {
     const line = () => make('i', 'line');
     const cards = TIDINGS.map((t, i) => make('li', 'card', ribbon(t.title, i ? 'is-star' : 'is-seal'), make('p', '', t.line)));
     fill(ribbon('Tidings', 'has-leaves'), line(), make('ul', 'tidings', ...cards), line());
+    count(handlers.onHeard());
   }
 
   function counts(record, own) {
@@ -85,14 +86,18 @@ export function createScroll(el, handlers, isCalm) {
     if (rows.length) deposit({ standing: own, rows, from, body, layer, isCalm, onTaken, handlers });
   }
 
-  // One that has paid in is no longer new, and the red count on the tab goes down with it.
+  // How much is new behind each tab. The count stays until all of it has been seen or done.
+  function count(news) {
+    PAGES.forEach(([, , what], i) => {
+      tabs.children[i]?.querySelector('small')?.remove();
+      if (tabs.children[i] && news[what]) marked(tabs.children[i], news[what]);
+    });
+  }
+
+  // One that has paid in is no longer new.
   function onTaken({ id }) {
     model.seen.push(id);
-    handlers.onDeed(id);
-    const count = [...tabs.children].find((b) => b.firstChild.data === 'Achievements')?.querySelector('small');
-    if (!count) return;
-    if (count.textContent === '1') count.remove();
-    else count.textContent = String(count.textContent - 1);
+    count(handlers.onDeed(id));
   }
 
   // Another player, or oneself as others see it.
@@ -159,7 +164,9 @@ export function createScroll(el, handlers, isCalm) {
     }
     if (span === 'daily') list.before(make('p', 'strip', make('b', '', model.course), ' · The course changes every 3 days.'));
     const mine = turn;
-    const { error, top, me } = await handlers.onBoard(span, friendsOnly && !!model.name);
+    const answer = handlers.onBoard(span, friendsOnly && !!model.name);
+    count(handlers.onNews());
+    const { error, top, me } = await answer;
     if (mine !== turn) return;
     if (error) return void list.before(make('p', 'board-word', 'The herald cannot be reached. Try again soon.'));
     if (friendsOnly && model.name && !top.some((row) => row.friend)) {
@@ -254,18 +261,17 @@ export function createScroll(el, handlers, isCalm) {
 
   const social = createSocial({ fill, rider, look, handlers, shut: () => (el.notice.hidden = true), open: () => !el.notice.hidden, model: () => model, turn: () => turn, choose: (then) => choose(undefined, then) });
 
-  const PAGES = [['Tidings', tidings], ['Achievements', deeds], ['Leaderboard', board], ['Gift', tips]];
+  // What each tab says, what it opens, and which news it tells of (`scrollNews`).
+  const PAGES = [['Tidings', tidings, 'tidings'], ['Achievements', deeds, 'deeds'], ['Leaderboard', board, 'board'], ['Gift', tips]];
 
   function turnTo(page) {
     handlers.onGift(false);
     for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.firstChild.data === page[0]));
-    // The count on the achievements goes down as each of them is seen.
-    if (page[1] !== deeds) for (const b of tabs.children) if (b.firstChild.data === page[0]) b.querySelector('small')?.remove();
     page[1]();
   }
 
   return {
-    // On the achievements, on the leaderboard of the Daily, or among friends, if `at` says so.
+    // On the achievements, on the gift, among friends, or on the leaderboard with the span that `at` names.
     open(next, at = '') {
       model = next;
       const amongFriends = at === 'social';
@@ -273,14 +279,10 @@ export function createScroll(el, handlers, isCalm) {
       $('notice-title').textContent = amongFriends ? 'Social' : 'Hear ye';
       el.notice.hidden = false;
       if (amongFriends) return void (model.invited ? social.answer(model.invited) : social.show());
-      const first = at === 'deeds' ? deeds : at ? board : tidings;
+      const first = { '': tidings, deeds, gift: tips }[at] || board;
       if (first === board) span = at;
-      tabs.replaceChildren(...PAGES.map((p) => {
-        const tab = leaf(p[0], () => turnTo(p), 'tab');
-        if (p[1] === board && model.newBoard) return marked(tab);
-        const fresh = p[1] === deeds ? deedsDone(model.record).filter((d) => !model.seen.includes(d.id)).length : 0;
-        return fresh ? marked(tab, fresh) : tab;
-      }));
+      tabs.replaceChildren(...PAGES.map((p) => leaf(p[0], () => turnTo(p), 'tab')));
+      count(handlers.onNews());
       turnTo(PAGES.find((p) => p[1] === first));
     },
   };

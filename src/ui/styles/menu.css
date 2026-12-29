@@ -2,12 +2,23 @@
 
 /* Settings lie over the menu. Only what the panel would cover is put away. */
 .on-menu.on-sheet .own-level,
+.on-menu.on-sheet .to-board,
+.on-menu.on-sheet .to-gift,
 .on-menu.on-sheet .menu-row {
   visibility: hidden;
 }
 
-/* Main menu: the painted valley, a hero on the stumps, and three signs. */
+/* Main menu, after the owner's picture (art/paintings/menu-mock-2.jpg): the painted valley, the party on the stumps, the
+   notice board behind them on the left, the gift and the kingdom on the right, and the signs at the foot. */
 .menu {
+  /* Everything between the title and the signs is measured from here, so that nothing meets on a short screen. */
+  --from: calc(env(safe-area-inset-top) + max(11dvh, 102px) + var(--u) * 0.18);
+  --foot: calc(env(safe-area-inset-bottom) + max(19dvh, 164px));
+  /* How wide the stumps are: smaller on a short screen, with room left for the Grail over the hero's head. */
+  --stumps: min(var(--u) * 0.88, (100dvh - var(--from) - var(--foot) - var(--u) * 0.09) / 0.93);
+  /* From the title down to the head of the second rider. */
+  --room: calc(100dvh - var(--from) - var(--foot) - var(--stumps) * 0.62);
+  --column: min(var(--u) * 0.25, var(--room) / 1.72);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -16,9 +27,9 @@
 
 .banner {
   position: absolute;
-  left: 78%;
-  bottom: 47%;
-  width: calc(var(--u) * 0.19);
+  top: calc(var(--from) + var(--column) * 0.9);
+  right: calc(var(--u) * 0.03);
+  width: calc(var(--column) * 0.72);
 }
 
 /* The Grail once won: over the valley on the menu, and over the hall in Camelot. */
@@ -56,42 +67,116 @@
 }
 
 .grail-menu {
-  left: 11%;
-  top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.22);
-  width: calc(var(--u) * 0.16);
+  /* Its foot is hidden by the hero's head. */
+  bottom: calc(var(--foot) + var(--stumps) * 0.87);
+  left: 47.5%;
+  width: min(var(--u) * 0.15, (100dvh - var(--from) - var(--foot) - var(--stumps) * 0.87) / 1.28);
+  translate: -50% 0;
 }
 
-/* The player's own level: the shield of the Achievements page, between the Grail and the second of the party. */
-.badge.own-level {
-  --k: calc(var(--u) * 0.0021);
-  /* The room it stands in the middle of: down from the foot of the Grail, and up from the head of the second rider. */
-  --from: calc(max(11%, 102px) + var(--u) * 0.425);
+/* The leaderboard. It stands in the grass behind the second rider. */
+.to-board {
+  --wide: min(var(--u) * 0.33, var(--room) / 1.135);
   position: absolute;
-  top: calc(env(safe-area-inset-top) + var(--from));
-  bottom: calc(env(safe-area-inset-bottom) + max(18%, 150px) + min(var(--u) * 0.88, 100dvh - 300px) * 0.68);
-  left: calc(var(--u) * 0.19);
-  margin: auto 0;
+  bottom: calc(var(--foot) + var(--stumps) * 0.62);
+  left: calc(var(--u) * 0.012);
+  width: var(--wide);
+  aspect-ratio: 349 / 396;
+  background: url('../../assets/art/menu-board.webp') center / 100% 100% no-repeat;
+}
+
+/* On the paper, which hangs a little askew. */
+.to-board span {
+  position: absolute;
+  top: 38.6%;
+  left: 27.5%;
+  width: 53%;
+  rotate: -3.4deg;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: calc(var(--wide) * 0.096);
+  line-height: 1;
+  text-align: center;
+}
+
+.to-board .count {
+  position: absolute;
+  top: 6%;
+  right: 4%;
+}
+
+/* A gift for the maker, in the light of its own rays. */
+.to-gift {
+  position: absolute;
+  top: var(--from);
+  right: calc(var(--u) * 0.018);
+  width: var(--column);
+  aspect-ratio: 249 / 184;
+  isolation: isolate;
+}
+
+.to-gift::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  left: 50%;
+  top: 45%;
+  width: 165%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(closest-side, rgba(255, 250, 215, 0.95), rgba(255, 222, 120, 0.4) 55%, rgba(255, 214, 100, 0) 90%),
+    repeating-conic-gradient(rgba(255, 214, 100, 0.6) 0 9deg, rgba(255, 220, 120, 0) 15deg 30deg);
+  mask: radial-gradient(closest-side, #000 25%, transparent 92%);
+  pointer-events: none;
+}
+
+.to-gift::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url('../../assets/art/menu-gift.webp') center / 100% 100% no-repeat;
+}
+
+.to-gift span {
+  position: absolute;
+  inset: 76.5% 20% 3%;
+  display: grid;
+  place-content: center;
+  color: var(--umber);
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: calc(var(--column) * 0.135);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The player's own level: the shield of the Achievements page, before the stumps, over the plank of the side quests. */
+.badge.own-level {
+  --k: calc(var(--u) * 0.0019);
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 157px);
+  left: 50%;
+  margin: 0;
   padding: 0;
   translate: -50% 0;
   color: var(--umber);
-  filter: drop-shadow(0 3px 3px rgba(60, 40, 10, 0.4));
+  --stand: drop-shadow(0 3px 3px rgba(60, 40, 10, 0.4));
+  filter: var(--stand);
 }
 
+.own-level .count {
+  position: absolute;
+  top: -7px;
+  right: -3%;
+}
+
+.to-board:active,
+.to-gift:active,
 .own-level:active {
   transform: translateY(2px) scale(0.95);
-}
-
-/* Too short for one below the other: the shield stays by the party, and the Grail goes over to the other side. */
-@media (min-aspect-ratio: 54/100) {
-  .badge.own-level {
-    --from: calc(max(11%, 102px) + var(--u) * 0.18);
-  }
-
-  .grail-menu {
-    left: 77%;
-    top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.19);
-    width: calc(var(--u) * 0.13);
-  }
 }
 
 .grail-town {
@@ -307,9 +392,8 @@
   pointer-events: none;
   left: 49%;
   /* High enough to clear the signs below. The picture ends in grass. */
-  bottom: calc(env(safe-area-inset-bottom) + max(18%, 150px));
-  /* Smaller on a short screen, so that the hero stays out of the title. */
-  width: min(88%, 100dvh - 300px);
+  bottom: var(--foot);
+  width: var(--stumps);
   translate: -50% 0;
   aspect-ratio: 963 / 528;
   background: url('../../assets/art/stumps.webp') center / 100% 100% no-repeat;
@@ -410,6 +494,11 @@
   -webkit-text-stroke: calc(var(--u) * 0.014) #f3cf6d;
   paint-order: stroke fill;
   text-shadow: 0 2px 0 #c98a2c, 0 4px 0 #9a5f1c, 0 6px 6px rgba(80, 50, 10, 0.35);
+}
+
+/* As small as in the owner's picture, to stay clear of the ribbon and the title. */
+.on-menu .purse {
+  zoom: 0.84;
 }
 
 .menu-row {
@@ -557,6 +646,12 @@
   font-weight: 700;
   font-size: 34px;
   line-height: 0.95;
+}
+
+/* The longer words of a first visit. */
+.quest.beckons span {
+  font-size: clamp(20px, calc(var(--u) * 0.066), 32px);
+  white-space: nowrap;
 }
 
 .quest small {

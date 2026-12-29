@@ -5,6 +5,8 @@
 .on-door .notice,
 .on-door .to-social,
 .on-door .own-level,
+.on-door .to-board,
+.on-door .to-gift,
 .on-door .greet,
 .on-door .purse,
 .on-door .menu-row {
@@ -16,6 +18,8 @@
 .on-menu .notice,
 .on-menu .to-social,
 .on-menu .own-level,
+.on-menu .to-board,
+.on-menu .to-gift,
 .on-menu .greet,
 .on-menu .purse,
 .on-menu .menu-row {

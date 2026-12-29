@@ -100,15 +100,11 @@ export const LIFECYCLE = {
   sinkRest: 1.6,
 };
 
-// The first lesson: how many good landings the hop is told of for, for how many more the middle is, how far a
-// finger may stray before it is told, once ever, that there is no need, and for how long in milliseconds.
+// What is told on the road itself; how to hop is in tutorial.js. How far a finger may stray before it is told, once
+// ever, that there is no need, and for how long in milliseconds.
 export const LESSON = {
-  hops: 3,
-  middle: 5,
   stray: 26,
   told: 5000,
-  // How long there is no ribbon between two lessons, in milliseconds. Without it the words change unseen.
-  gap: 2000,
   // Up to which platform of a stage its own ways are told of.
   twist: 8,
 };

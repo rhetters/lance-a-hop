@@ -30,6 +30,7 @@ questions yourself, keep replies short and plain, and ask only about taste, mone
 index.html            every screen's markup
 src/main.js           joins everything: the loop, what each button does, what each event sets off
 src/side-quest.js     the same for the side quests; side-games.js lists them
+src/tutorial.js       How to Play, run as a side quest
 src/race.js           the same for a race among friends (docs/races.md)
 src/kingdom.js        gifts to Expand the Kingdom, between the page and the server
 src/data/             numbers, prices, heroes, buildings, stages, notices. Most changes start here

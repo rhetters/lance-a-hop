@@ -356,6 +356,11 @@ export class Audio {
     notes.forEach((n, i) => this.horn(mtof(root + n), when + i * 0.008, long, gain));
   }
 
+  // One trumpet, for a newcomer's first landings.
+  hail() {
+    if (this.ready) this.horn(mtof(this.key().root + streakChord(1, false)[0]), this.ctx.currentTime + 0.02, 0.4, 0.1);
+  }
+
   // A log split by a thrown lance, with more coins for each in a row.
   strike(streak) {
     this.perfects = streak;

@@ -4,7 +4,7 @@ import { TICK } from './data/config.js';
 import { heroById } from './data/heroes.js';
 import { gameOf } from './side-games.js';
 
-export function createSideQuest({ view, store, audio, ui, heroId, earned, landed, rode, marks, open, leave }) {
+export function createSideQuest({ view, store, audio, ui, heroId, earned, landed, rode, marks, taught, open, leave }) {
   // Each field is made when it is first wanted.
   const fields = {};
   let game = null;
@@ -31,6 +31,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
     if (!on) return 0;
     on = false;
     audio.chargeStop();
+    if (game.practice) return 0;
     if (!game.scores) store.gold += run.gold;
     store.onRoad = 0;
     const best = game.keep(run, store);
@@ -43,28 +44,40 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
   function handle(e) {
     field.onEvent(e);
     game.hear(e, { audio, field, hero, ui: ui() });
-    if (e.type === 'land' && e.points > 0) landed(e, hero.id);
+    if (e.type === 'land' && e.points > 0 && !game.practice) landed(e, hero.id);
     if (e.type === 'learned') {
       store.joustLearned = true;
       earned();
     }
     if (e.type !== 'over') return;
     const best = pay();
+    if (game.practice) return void taught();
     audio.results(e.gold > best);
     if (e.gold && !game.scores) audio.treasure();
     const { title, line } = game.ending(e);
     ui().showSide({ title, line: `${line} ${e.gold > best ? 'Your best yet.' : `Your best is ${best}.`}`, pay: e.gold, points: game.scores, sum: e.sum, go: 'Again', board: game.board, marks: marks() });
   }
 
+  // Gets one ready, and shows it.
+  function enter(id) {
+    game = gameOf(id);
+    field = fields[game.key] ||= game.makeField(view);
+    setOut();
+    open();
+    field.resize();
+    ui().countPoints(!!game.scores);
+  }
+
   return {
+    // How to Play needs no panel before it.
+    teach() {
+      enter('tutorial');
+      this.begin();
+    },
+
     // `first` is what a newcomer to it is told instead.
     offer(id, first = null) {
-      game = gameOf(id);
-      field = fields[game.key] ||= game.makeField(view);
-      setOut();
-      open();
-      field.resize();
-      ui().countPoints(!!game.scores);
+      enter(id);
       ui().showSide(first ? { ...first, line: `${first.line} ${game.how}`, marks: marks() } : { title: game.name, line: game.line, go: 'Begin', board: game.board, marks: marks() });
     },
 
@@ -82,6 +95,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
     quit() {
       pay();
       paused = false;
+      field.away?.();
       ui().showSide(null);
       ui().setSpeed(null);
       leave();
@@ -134,6 +148,7 @@ export function createSideQuest({ view, store, audio, ui, heroId, earned, landed
     },
 
     isDaily: () => game?.kind === 'daily',
+    isTutorial: () => !!game?.practice,
 
     // How far along the course, where there is one.
     word: () => game.word,

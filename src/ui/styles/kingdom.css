@@ -2,15 +2,13 @@
 
 /* It stands across from the player's own level, in the place of the banner. */
 .to-kingdom {
-  --wide: calc(var(--u) * 0.3);
+  /* Under the gift. */
+  --wide: var(--column);
   position: absolute;
-  top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.36);
-  bottom: calc(env(safe-area-inset-bottom) + max(18%, 150px) + min(var(--u) * 0.88, 100dvh - 300px) * 0.68);
-  left: calc(var(--u) * 0.825);
+  top: calc(var(--from) + var(--column) * 0.86);
+  right: calc(var(--u) * 0.018);
   width: var(--wide);
   aspect-ratio: 468 / 390;
-  margin: auto 0;
-  translate: -50% 0;
   background: url('../../assets/art/to-kingdom.webp') center / 100% 100% no-repeat;
   --stand: drop-shadow(0 3px 3px rgba(60, 40, 10, 0.45));
   filter: var(--stand);
@@ -43,47 +41,6 @@
 .on-door .to-kingdom,
 .on-menu.on-sheet .to-kingdom {
   visibility: hidden;
-}
-
-/* On a short screen the Grail rises out of the castle. */
-@media (min-aspect-ratio: 54/100) {
-  .to-kingdom {
-    --wide: calc(var(--u) * 0.205);
-    top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.36);
-    bottom: auto;
-    left: calc(var(--u) * 0.87);
-  }
-
-  .menu:has(.to-kingdom:not([hidden])) .grail-menu {
-    left: 82%;
-    top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.205);
-    width: calc(var(--u) * 0.1);
-  }
-}
-
-/* Closer together where the third rider's staff reaches up to them. */
-@media (min-aspect-ratio: 54/100) and (max-height: 900px) {
-  .to-kingdom {
-    top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.33);
-  }
-
-  .menu:has(.to-kingdom:not([hidden])) .grail-menu {
-    top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.187);
-  }
-}
-
-/* The smallest phones have no room for one over the other above the third rider's staff, so they stand side by side. */
-@media (min-aspect-ratio: 54/100) and (max-height: 632px) {
-  .to-kingdom {
-    top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.225);
-    left: calc(var(--u) * 0.88);
-  }
-
-  .menu:has(.to-kingdom:not([hidden])) .grail-menu {
-    left: 71.5%;
-    top: calc(env(safe-area-inset-top) + max(11%, 102px) + var(--u) * 0.2);
-    width: calc(var(--u) * 0.09);
-  }
 }
 
 .kingdom h2 {

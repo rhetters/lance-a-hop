@@ -1,4 +1,3 @@
-import { LESSON } from '../data/config.js';
 import { farthestStage, openSides, settleParty } from '../sim/progress.js';
 import { BUILDINGS, HEROES, TIERS } from '../data/heroes.js';
 import { RES } from '../sim/kingdom.js';
@@ -55,10 +54,8 @@ const DEFAULTS = {
   motion: true,
   // Whether the phone may buzz.
   buzz: true,
-  // Good landings so far, up to the number the first lesson lasts for.
-  learned: 0,
-  // Good landings made since then, while the lesson was about the middle of the platform.
-  middleLearned: 0,
+  // Whether the player has been through How to Play, or has skipped it.
+  tutored: false,
   // Told once that a finger need not slide.
   slideTold: false,
   // The stages with ways of their own the player has been through.
@@ -137,20 +134,21 @@ function clean(data) {
   if (!Number.isInteger(out.dailySeen)) out.dailySeen = -1;
   out.dailyTold = out.dailyTold === true;
   if (typeof out.heard !== 'string') out.heard = '';
-  if (out.introSeen) out.learned = LESSON.hops;
+  // Any save from before there was such a thing is of someone who knows the game.
+  out.tutored = data?.tutored === undefined ? Object.keys(data || {}).length > 0 : data.tutored === true;
   // Left by earlier versions.
+  delete out.learned;
+  delete out.middleLearned;
   delete out.introSeen;
   delete out.villageCalls;
   delete out.seen;
   delete out.unsent;
-  for (const k of ['learned', 'middleLearned', 'farthest', 'clean', 'grails', 'cleanGrails', 'loneGrails', 'perfects', 'flags', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'wood', 'stone', 'prestige', 'tier', 'places']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
+  for (const k of ['farthest', 'clean', 'grails', 'cleanGrails', 'loneGrails', 'perfects', 'flags', 'gold', 'onRoad', 'fare', 'coachSeen', 'stageSeen', 'villageBest', 'joustBest', 'brigadeBest', 'wood', 'stone', 'prestige', 'tier', 'places']) out[k] = Math.max(0, Math.floor(Number(out[k]) || 0));
   // Won before they were counted.
   if (out.grail) out.grails = Math.max(1, out.grails);
   // Whoever played before the map told of it knows already.
   if (data?.stageSeen === undefined) out.stageSeen = farthestStage(out);
   out.sideSeen = Array.isArray(data?.sideSeen) ? data.sideSeen.slice() : openSides(out);
-  // Those who had the first lesson before there was a second know the middle by now.
-  if (data?.middleLearned === undefined && out.learned >= LESSON.hops) out.middleLearned = LESSON.middle;
   out.slideTold = data?.slideTold === undefined ? out.runs > 0 : data.slideTold === true;
   // Whoever has won gold at it knows how already.
   out.joustLearned = data?.joustLearned === undefined ? out.joustBest > 0 : data.joustLearned === true;
@@ -241,7 +239,7 @@ export function saveRides(rides) {
 }
 
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, buzz: data.buzz, learned: data.learned, middleLearned: data.middleLearned, slideTold: data.slideTold, twistsTold: data.twistsTold, boardKey: data.boardKey, boardName: data.boardName, boardSeen: data.boardSeen, friendsSeen: data.friendsSeen, heard: data.heard, dailyTold: data.dailyTold };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, buzz: data.buzz, tutored: data.tutored, slideTold: data.slideTold, twistsTold: data.twistsTold, boardKey: data.boardKey, boardName: data.boardName, boardSeen: data.boardSeen, friendsSeen: data.friendsSeen, heard: data.heard, dailyTold: data.dailyTold };
   Object.assign(data, clean(keep));
   save(data);
   return data;

@@ -1,13 +1,13 @@
 // What each screen is to show, worked out from the save. Nothing here draws or changes anything.
-import { TIDINGS } from '../data/notices.js';
 import { WORLDS } from '../data/worlds.js';
 import { HEROES, TIERS, heroById, buildingById } from '../data/heroes.js';
 import { SIDE_QUESTS } from '../data/side-quests.js';
 import { growth } from '../sim/levels.js';
 import { mayGive } from '../sim/kingdom.js';
-import { deedsDone, recordOf, standing } from '../sim/record.js';
+import { freshSides, menuNews } from '../sim/news.js';
+import { recordOf, standing } from '../sim/record.js';
 import { hasMap } from './map-spots.js';
-import { coachStops, wanting, buildingState, heroState, nextTier, rankNeeds, canAfford, buildable, readyPeople, worksList, openSides, newDaily } from '../sim/progress.js';
+import { coachStops, wanting, buildingState, heroState, nextTier, rankNeeds, canAfford, worksList, openSides } from '../sim/progress.js';
 
 // What to do about something that is missing, in words.
 function toBuild(id) {
@@ -30,15 +30,16 @@ function guide(store) {
   return null;
 }
 
-export function signs(store) {
+export function signs(store, social) {
+  const { town, people, sides, all } = menuNews(store, Date.now(), social);
   return {
     tier: store.tier,
     tierName: TIERS[store.tier].name,
-    toBuild: buildable(store).length + wanting(store).filter((w) => w.enough).length,
-    ready: readyPeople(store),
-    sides: freshSides(store).length,
+    toBuild: town,
+    ready: people,
+    sides,
     // All that is new on the menu, but for what the two signs tell of themselves.
-    awaits: freshSides(store).length + menuNews(store) + (newDaily(store, Date.now()) ? 1 : 0),
+    awaits: all - town - people,
     beckon: guide(store)?.page,
   };
 }
@@ -58,9 +59,6 @@ export function grownModel(store, before) {
   });
 }
 
-// Side quests that have opened since the player last looked at the list of them.
-const freshSides = (store) => openSides(store).filter((id) => !store.sideSeen.includes(id));
-
 export function sidesModel(store) {
   const open = openSides(store);
   const fresh = freshSides(store);
@@ -74,38 +72,20 @@ export function sidesModel(store) {
   }));
 }
 
-// What is new behind each tab of the Hear ye scroll. The leaderboard asks for a name until there is one.
-export const scrollNews = (store) => ({
-  tidings: store.heard !== TIDINGS[0].line ? 1 : 0,
-  deeds: deedsDone(recordOf(store)).filter((d) => !store.deedsSeen.includes(d.id)).length,
-  board: store.boardSeen && store.boardName ? 0 : 1,
-});
-
-function menuNews(store) {
-  const { tidings, deeds } = scrollNews(store);
-  return tidings + deeds;
-}
-
-// The red counts on the two buttons that lead away from a side quest: the sum of those behind them.
-export function sideMarks(store) {
-  const { deeds, board } = scrollNews(store);
-  const { toBuild, ready, awaits } = signs(store);
-  return { scores: deeds + board, menu: toBuild + ready + awaits };
-}
-
 export function menuModel(store) {
   const hour = new Date().getHours();
   return {
     party: store.party,
     signs: signs(store),
-    daily: newDaily(store, Date.now()),
+    // A newcomer is shown how to play before the first quest.
+    tutored: store.tutored,
     heroName: heroById(store.hero).name,
     best: store.best,
     grail: store.grail,
     justWon: store.justWon,
     level: standing(recordOf(store)).level,
     levels: store.party.map((id) => growth(store.xp[id]).level),
-    news: menuNews(store),
+    news: menuNews(store, Date.now()),
     kingdom: mayGive(store),
     // The glow is kept for the Beacon.
     calls: buildingState(store, 'beacon') === 'ready',

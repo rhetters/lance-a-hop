@@ -252,7 +252,10 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 ## Screens
 
-- The game opens on the menu: the painted valley, the party on the stumps, and People, Quest and the town. Music
+- The game opens on the menu, laid out after the owner's picture (`art/paintings/menu-mock-2.jpg`): the painted valley with the
+  party on the stumps, and the player's level under them. The notice board behind them on the left opens the
+  leaderboard. On the right hangs the gift for the maker, and under it Expand the Kingdom once that is open. The Grail, once found, shines above the rider in
+  the middle. Side Quests with the Hear ye note, then People, Quest and the town, are at the foot. Music
   is tried at once; only where the browser forbids it does "Tap to enter" come first.
 - **During a quest**: gold and platform at the top middle with the streak under them, pause and map top left with
   the party's faces and levels under them, purse top right. Nothing else.
@@ -260,16 +263,23 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   anything in that corner do nothing, so none is a hop by mistake.
   The streak shows from two in a row, as a banner with the number under it. The number warms from white to flame
   until ten, and from five a fire burns behind it. Once broken, the fire fades first and then the words.
-- **The first lesson** is a ribbon with two short lines: how to hop, for the first three good landings, then the double gold and XP
-  in the center, for five more (`LESSON`). Between two lessons the ribbon is gone for a moment, or nobody sees that the words are new. The first time a finger slides, it is told once ever that there is no need.
-  The Joust has the only other lesson, on the same ribbon.
+- **How to Play** is what Quest says on the menu until a new player has played it through or skipped it. It is a short
+  road of its own with wide platforms, by the road's own rules, and the ribbon says what to do in two short lines: hop, hold longer to jump farther, land
+  in the center for double score and XP (a red ring marks it), then three centers in a row for a streak (`TUTORIAL`). Whoever falls, or misses the center once that is asked for,
+  is back at once where the step began, and told whether it was too short or too far. Trumpets sound for
+  everything done right. Three cards then say what it is all for: gold and the kingdom, a bigger party and free
+  continues, the Grail and the arches. The last one's Begin starts the first quest. Skip is there all the way.
+  It counts a score, not gold, and nothing of it is kept or sent. Players from before it never meet it; Settings has it for anyone.
+  The coach is left to the map, which explains him where he is of use.
+- A quest itself teaches only what is new on it: what its platforms do, and the first time a finger slides, once ever, that there is no need.
+  The Joust has a lesson of its own, on the same ribbon.
 - **End of a run**: gold counts into the bag and pours into the purse. People and the town stand on either side.
   Pause and the map stay at the top left. The map is the coach's here, and its red count tells of a new stage. Menu has a red
   count of what is new on the menu.
 - **Share**, at the end of a run and at the Grail, makes a picture of the party, the gold and the stage, and hands it to the
   phone's own share sheet.
 - **Buzz**: the phone buzzes lightly on a landing, more on a perfect one, longest on a fall. Android only on the web.
-- **Settings**: Volume (everything), Music (songs only), Motion, Buzz (only where the phone can), Reset progress with a confirm. Motion set to
+- **Settings**: Volume (everything), Music (songs only), Motion, Buzz (only where the phone can), Reset progress with a confirm, and under them How to Play and Privacy. Motion set to
   Less stills sway, shake and gusts.
 - **The coach.** Quest on the menu opens the map, with the free first stage picked and Begin under it. A red sash over the map's empty corner reads The Quest for the Holy Grail. From there a quest begins at any stage the player has once reached, for gold from the purse
   (never farther, however rich: the rest are locked on the map; `FARES` in `src/data/heroes.js`): River 100, Fields 300, and dearer from there to 5,500 for the Heavens. It gives gold
@@ -278,12 +288,14 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   crosses out the full fare. The player's gold stays in sight over this map. The
   fare comes back if the player leaves before the first hop. Quests by coach do not count on the leaderboard, so a
   place there cannot be bought.
-- **Hear ye**, the parchment pinned to the Side Quests plank on the menu, pulses with a red 1 until the newest tidings have been opened. It holds
-  tidings (what is new, in the owner's words), the **Achievements** (deeds in the code), the **Leaderboard** (the Daily, this week and all time, by most gold in one go), whose tab has a red 1 until it is first opened and
-  whose Choose a name has one until there is a name, and a page for a **gift** to the maker. Its wood, paper, ribbons and shields are cut from
+- **Hear ye**, the parchment pinned to the Side Quests plank on the menu, holds
+  tidings (what is new, in the owner's words), the **Achievements** (deeds in the code), the **Leaderboard** (the Daily, this week and all time, by most gold in one go), whose tab has a red 1 until it has been opened and a name chosen,
+  and a page for a **gift** to the maker. Its wood, paper, ribbons and shields are cut from
   the owner's templates by `art/tools/cut_scroll.py`, and stretch to fit the phone.
-- **Red counts add up.** A button that leads to others with a red count shows the sum of them and pulses: Scores and Menu on the panel of a
-  side quest, and Menu at the end of a run.
+- **Red counts add up.** Whatever has a red count puts it on every button that leads there as well, and each of them pulses (`src/sim/news.js`).
+  So a new player finds a 1 on the leaderboard's board, for the name still to be chosen, and a 2 on Hear ye, for that and the tidings. The Achievements'
+  count is on Hear ye and on the player's level. Scores and Menu on the panel of a side quest, and Menu at the end of a run, show the sum of what is behind
+  them, where nothing counts twice.
 
 ## Achievements and the player's level
 
@@ -296,8 +308,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   paid in, and then slide out of the way. One the player has not scrolled to stays new, and stays in the red counts.
 - The **player's level** comes from those points and 2 for every level gained by any hero. It changes no play, but the Daily waits for it.
   Level 30 is the highest (`RANK`), and takes every achievement and all nine people at their own top level.
-- It stands on the menu too, on the shield of the Achievements page over the words Your level, between the Grail and the rider on the left. A touch opens the achievements. A screen
-  too short for one below the other has the Grail on the right instead (`menu.css`).
+- It stands on the menu too, on the shield of the Achievements page over the words Your level, under the stumps. A touch opens the achievements.
 - The points come from 6,000 simulated quests by shaky to superb players. A middling one finds the Grail in about 20 minutes of play, wins a
   streak of 10 in 3 hours and gets there without a fall in 40. Only a superb one ever has a streak of 50. Not real players: watch the testers.
 - On the leaderboard it is worked out by the server from what was really ridden (`leaderboard.md`), so nobody can make one up. It
@@ -317,7 +328,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - Coins are recordings of real ones, heavy and old. A plain landing is always the same coin; perfect landings in
   a row add coins until they rattle. Buying is a handful of gold set down.
 - Other effects are made in code: lute-like plucks, drum thumps, wood and stone knocks, in the key of the song.
-  Trumpets are kept for arches, setting out, the Grail, and perfect landings where no gold is won: the Daily and
+  Trumpets are kept for arches, setting out, the Grail, and perfect landings where no gold is won: How to Play, the Daily and
   every race among friends. Where gold is won, also on a quest among friends, coins sound.
 - Songs are the owner's. They cross over between stages, and the built-in music plays wherever one is missing.
 - No sound on every little thing, and no "turn on sound" message.

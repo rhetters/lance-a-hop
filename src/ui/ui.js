@@ -3,6 +3,7 @@
 import { QUEST, RALLY } from '../data/config.js';
 import { art } from '../assets/art.js';
 import { heroById } from '../data/heroes.js';
+import { TUTORIAL_CARDS } from '../data/tutorial.js';
 import { createMenuStage } from './menu-stage.js';
 import { hasMap } from './map-spots.js';
 import { createMap } from './map-page.js';
@@ -19,8 +20,6 @@ import { countSum } from './side-sum.js';
 
 // Told once each, to new players. Two short lines at most, to be read between two hops.
 const LESSON_WORDS = {
-  hop: 'Hold and release to jump.\nHold longer to jump farther.',
-  middle: 'Land in the center to\nget double gold and XP.',
   slide: 'No need to slide your finger.\nJust hold and release.',
   sink: 'The marsh pulls you down.\nDo not stand too long.',
   ice: 'Cracked ice is thin.\nHop off before it breaks.',
@@ -113,6 +112,7 @@ export function createUI(handlers) {
   let askTimer = 0;
   let showing = 0;
   let taught = '';
+  let card = 0;
   const show = (node, on) => {
     node.hidden = !on;
   };
@@ -123,6 +123,8 @@ export function createUI(handlers) {
   on('to-notice', () => handlers.onNotice());
   on('to-social', () => handlers.onSocial());
   on('to-deeds', () => handlers.onDeeds());
+  on('to-board', () => handlers.onLeaders());
+  on('to-gift', () => handlers.onGifts());
   on('to-kingdom', () => handlers.onKingdom());
   on('race-leave', () => handlers.onRaceLeave());
   on('race-go', () => handlers.onRaceGo());
@@ -133,6 +135,13 @@ export function createUI(handlers) {
     handlers.onNoticeClosed();
   });
   on('to-quest', () => handlers.onQuest());
+  on('lore-next', () => {
+    if (card + 1 < TUTORIAL_CARDS.length) tellCard(card + 1);
+    else handlers.onFirstQuest();
+  });
+  on('skip', () => handlers.onSkip());
+  on('lore-skip', () => handlers.onSkip());
+  on('play-help', () => handlers.onHowToPlay());
   on('to-side', () => handlers.onSide());
   on('side-go', () => handlers.onSideGo());
   on('side-back', () => handlers.onSideBack());
@@ -212,6 +221,22 @@ export function createUI(handlers) {
         $(sign).classList.toggle('beckons', beckon === page && !quiet);
       }
     }
+  }
+
+  function tellCard(n) {
+    card = n;
+    const { title, art: pictures, line } = TUTORIAL_CARDS[n];
+    const last = n + 1 === TUTORIAL_CARDS.length;
+    $('lore-title').textContent = title;
+    $('lore-line').textContent = line;
+    $('lore-art').replaceChildren(...pictures.map((name) => {
+      const img = document.createElement('img');
+      img.src = art(name);
+      img.alt = '';
+      return img;
+    }));
+    $('lore-next').textContent = last ? 'Begin' : 'Next';
+    $('lore-skip').textContent = last ? 'Menu' : 'Skip';
   }
 
   // The results stay up under whatever is opened over them.
@@ -415,6 +440,23 @@ export function createUI(handlers) {
       }, 600);
     },
 
+    // Skip stands on the screen for as long as How to Play goes on.
+    showSkip: (on) => show($('skip'), on),
+
+    // The cards after it.
+    showLore(on) {
+      show($('lore'), on);
+      sheetMode(on);
+      if (!on) return;
+      tellCard(0);
+      // A thumb still busy with the last hop turns no card.
+      $('lore-next').disabled = true;
+      clearTimeout(askTimer);
+      askTimer = setTimeout(() => {
+        $('lore-next').disabled = false;
+      }, 600);
+    },
+
     markSide({ scores, menu }) {
       mark($('side-board').querySelector('small'), scores);
       mark($('side-back').querySelector('small'), menu);
@@ -567,14 +609,18 @@ export function createUI(handlers) {
       toastTimer = setTimeout(() => show(el.toast, false), 1900);
     },
 
-    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, level, levels, daily, kingdom: gives }) {
+    renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, level, levels, tutored, kingdom: gives }) {
       show($('to-kingdom'), gives);
-      show($('quest-news'), daily);
+      show($('quest-news'), news.quest > 0);
+      $('quest-name').textContent = tutored ? 'Quest' : 'How to Play';
+      $('to-quest').classList.toggle('beckons', !tutored);
       show(el.menuGrail, grail);
       stage.setParty(party, levels);
       dressSigns(signs);
-      $('to-notice').classList.toggle('has-news', news > 0);
-      $('to-notice').dataset.n = news;
+      $('to-notice').classList.toggle('has-news', news.notice > 0);
+      $('to-notice').dataset.n = news.notice;
+      mark($('to-board').querySelector('small'), news.board);
+      mark($('to-deeds').querySelector('small'), news.level);
       $('own-level').textContent = String(level);
       $('to-deeds').setAttribute('aria-label', `Your level: ${level}. Achievements`);
       el.greet.textContent = justWon ? `You did it, ${heroName}!` : `${evening ? 'Good evening' : 'Good morrow'}, ${heroName}`;
