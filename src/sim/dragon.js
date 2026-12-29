@@ -85,7 +85,6 @@ export function createDragon(seed) {
   let events = [];
   let held = 0;
   let since = 9;
-  let harm = 0;
   let end = 0;
   let handful = 0;
   let wait = 0;
@@ -297,8 +296,7 @@ export function createDragon(seed) {
     const least = Math.round(DRAGON.health * (1 - (run.part + 1) / THIRDS));
     if (run.health <= least) return;
     run.health -= 1;
-    harm += 1;
-    const pay = harm % DRAGON.pay.harm ? 0 : 1;
+    const pay = DRAGON.pay.hit;
     run.gold += pay;
     emit('hit', { part: run.part, pay, combo: run.combo, health: run.health });
     if (run.health > least) return;

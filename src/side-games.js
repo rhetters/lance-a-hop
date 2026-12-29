@@ -148,7 +148,7 @@ const GAMES = {
       if (e.type === 'hit') {
         audio.scales(e.combo);
         buzz('land');
-        if (e.pay) ui.earn(field.spot(), e.pay, false);
+        ui.earn(field.spot(), e.pay, false);
       }
       if (e.type === 'pour') ui.pourFlame();
       if (e.type === 'blow') audio.roar(1);

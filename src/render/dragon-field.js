@@ -12,7 +12,7 @@ const STONES = 26;
 const BURSTS = 5;
 // How much of the world is in sight from top to bottom, and how far up the screen its foot is: from the towers, and at the
 // dragon's feet. On a wide screen there is no need for more.
-const FAR = { tall: 25.5, foot: -3 };
+const FAR = { tall: 25.5, foot: -1.9 };
 const NEAR = { tall: 18.5, foot: 2.6 };
 // The least across the screen, so that both towers stay in sight.
 const ACROSS = 11.8;

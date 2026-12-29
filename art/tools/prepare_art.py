@@ -1086,6 +1086,11 @@ def hear_ye():
     cut_scroll.scroll()
 
 
+def dragon():
+    import cut_dragon_bars
+    cut_dragon_bars.dragon_bars(save)
+
+
 def piece(module, i):
     from importlib import import_module
     import_module(module).PIECES[i](OUT)
@@ -1096,7 +1101,7 @@ if __name__ == '__main__':
     from functools import partial
     from multiprocessing import Pool
     from importlib import import_module
-    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'endless': endless_mode, 'kingdom': kingdom, 'social': social, 'signs': menu_signs, 'post': signpost, 'scroll': hear_ye}
+    stages = {'menu': menu, 'heroes': heroes, 'frame': frame, 'buildings': buildings, 'woodworks': woodworks, 'market': market, 'village': village, 'results': results, 'world': world, 'map': stage_map, 'buttons': tinted_buttons, 'side': side_village, 'daily': daily_challenge, 'endless': endless_mode, 'kingdom': kingdom, 'social': social, 'signs': menu_signs, 'post': signpost, 'scroll': hear_ye, 'dragon': dragon}
     # A painted stage is many separate pieces, done side by side.
     pieces = lambda *modules: [partial(piece, m, i) for m in modules for i in range(len(import_module(m).PIECES))]
     painted = {'river': [river_rock] + pieces('paint_river'), 'stages': pieces('paint_ground', 'paint_platforms', 'paint_scenery')}

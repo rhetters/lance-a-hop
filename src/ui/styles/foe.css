@@ -1,136 +1,247 @@
-/* Whoever is fought in a side quest: its strength on a bar, the balls of fire it has left, and its flame as it is
-   drawn, with the gold beside it that dwindles meanwhile. */
+/* Whoever is fought in a side quest, after the owner's painting (art/paintings/dragon-bars.jpg): its strength on a bar,
+   the balls of fire it has left, and its flame as it is drawn, with the gold beside it that dwindles meanwhile.
+   The frame has two open slots, and what moves lies behind it. All is measured in the painting: `--p` is one of its dots. */
 .foe {
-  width: min(calc(100vw - 56px), 340px);
-  margin: 5px auto 0;
+  --p: calc(min(100vw - 14px, 400px) / 1510);
+  position: relative;
+  width: calc(1510 * var(--p));
+  height: calc(320 * var(--p));
+  /* The dragon's horns reach up beside the count. */
+  margin: calc(-22 * var(--p)) auto 0;
+  filter: drop-shadow(0 2px 2px rgba(40, 20, 5, 0.45));
 }
 
 .on-sheet .foe {
   visibility: hidden;
 }
 
-.foe-health {
-  position: relative;
-  height: 22px;
-  overflow: hidden;
-  border: 3px solid #3d1c0a;
-  border-radius: 12px;
-  background: #2a1410;
-  box-shadow: 0 0 0 2px #e2a93a, 0 4px 5px 1px rgba(40, 20, 5, 0.5);
+.foe-frame {
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/art/dragon-bars.webp') center / 100% 100% no-repeat;
 }
 
-/* What was lost just now stays a moment longer, pale. */
+.foe-health,
+.foe-flame {
+  position: absolute;
+  overflow: hidden;
+  background: url('../../assets/art/dragon-wood.webp') 0 0 / auto 100%;
+}
+
+.foe-health {
+  top: calc(109 * var(--p));
+  left: calc(112 * var(--p));
+  width: calc(1324 * var(--p));
+  height: calc(58 * var(--p));
+}
+
+/* What was lost just now stays a moment longer, pale. The marks of the thirds are 433 apart, and the bar begins under
+   the dragon's cheek. */
 .foe-health i,
 .foe-health b {
   position: absolute;
-  inset: 0;
-  transform: scaleX(var(--health));
-  transform-origin: 0 50%;
+  inset: 0 auto 0 calc(25 * var(--p));
+  width: calc(1299 * var(--p));
+  clip-path: inset(0 calc(100% - 100% * var(--health)) 0 0);
 }
 
 .foe-health i {
   background: #ffe9b0;
-  transition: transform 420ms ease-out 120ms;
+  transition: clip-path 420ms ease-out 120ms;
 }
 
 .foe-health b {
-  background: linear-gradient(#ff8a5c, #e0301c 45%, #a5150f);
+  background: url('../../assets/art/dragon-red.webp') 0 0 / auto 100%;
 }
 
-/* A mark at each third. */
-.foe-health s {
-  position: absolute;
-  inset: 0 auto 0 33.33%;
-  width: 3px;
-  margin-left: -1.5px;
-  background: #3d1c0a;
-}
-
-.foe-health s + s {
-  left: 66.67%;
-}
-
+.foe.is-hit .foe-frame,
 .foe.is-hit .foe-health {
   animation: foe-struck 0.14s ease-out;
 }
 
 @keyframes foe-struck {
-  0% { filter: brightness(1.7); transform: scale(1.03, 1.12); }
-}
-
-.foe-breath {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 7px;
+  0% { filter: brightness(1.5); }
 }
 
 .foe-flame {
-  position: relative;
-  flex: 1;
-  height: 18px;
-  overflow: hidden;
-  border: 2px solid #3d1c0a;
-  border-radius: 10px;
-  background: #2a1a10;
+  --at: calc(766 * var(--p) * var(--flame));
+  top: calc(232 * var(--p));
+  left: calc(424 * var(--p));
+  width: calc(776 * var(--p));
+  height: calc(54 * var(--p));
 }
 
+/* The fire streams to the right in two sheets, one quicker than the other, and is cut off where it has got to. */
 .foe-flame i {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #ffe98a, #ff9a2a 55%, #ff3d12);
-  transform: scaleX(var(--flame));
+  inset: 0 auto 0 0;
+  width: var(--at);
+  overflow: hidden;
+}
+
+.foe-flame i::before,
+.foe-flame i::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(-237.13 * var(--p));
+  width: calc(1040 * var(--p));
+  background: url('../../assets/art/dragon-fire.webp') 0 0 / calc(237.13 * var(--p)) 100%;
+  animation: foe-stream 0.9s linear infinite;
+}
+
+.foe-flame i::after {
+  mix-blend-mode: screen;
+  opacity: 0.65;
+  scale: 1 -1.25;
+  animation-duration: 0.53s;
+}
+
+@keyframes foe-stream {
+  to { transform: translateX(calc(237.13 * var(--p))); }
+}
+
+/* The tongues that lick ahead of it, and a white-hot front. */
+.foe-flame em,
+.foe-flame em::before,
+.foe-flame em::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(300 * var(--p));
+  height: 100%;
+}
+
+.foe-flame em {
+  transform: translateX(calc(var(--at) - 3 * var(--p)));
+}
+
+.foe-flame em::before,
+.foe-flame em::after {
+  content: '';
+  background: url('../../assets/art/dragon-lick.webp') 0 0 / 100% 100% no-repeat;
   transform-origin: 0 50%;
+  animation: foe-lick 0.46s ease-in-out infinite alternate;
 }
 
-/* What there is to win just now, on the end of the bar. */
-.foe-gold {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1px;
-  width: 58px;
-  margin-left: -4px;
+.foe-flame em::after {
+  scale: 1 -1;
+  animation-duration: 0.31s;
+  animation-delay: -0.2s;
 }
 
+@keyframes foe-lick {
+  0% { transform: scale(0.45, 0.8); opacity: 0.55; }
+  45% { transform: scale(0.95, 1.15) skewY(3deg); opacity: 1; }
+  100% { transform: scale(0.7, 1) skewY(-3deg); opacity: 0.8; }
+}
+
+/* Sparks that fly on ahead. */
+.foe-flame s {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(70 * var(--p));
+  height: 100%;
+  transform: translateX(calc(var(--at) - 20 * var(--p)));
+}
+
+.foe-flame s::before,
+.foe-flame s::after {
+  content: '';
+  position: absolute;
+  top: 45%;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #ffd84a;
+  box-shadow: 0 0 3px 1px #ff7a1c, 9px -3px 0 -0.3px #ffb43a, 17px 2px 0 -0.2px #ff8a2a;
+  animation: foe-spark 0.8s linear infinite;
+}
+
+.foe-flame s::after {
+  top: 62%;
+  animation-duration: 1.13s;
+  animation-delay: -0.5s;
+}
+
+@keyframes foe-spark {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  50% { transform: translate(22px, -3px); }
+  100% { transform: translate(48px, 1px) scale(0.5); opacity: 0; }
+}
+
+.foe:not(.is-drawing) .foe-flame :is(i, em, s) {
+  visibility: hidden;
+}
+
+/* All but drawn. */
+.foe.is-near .foe-flame {
+  animation: foe-near 0.26s ease-in-out infinite alternate;
+}
+
+@keyframes foe-near {
+  to { filter: brightness(1.35); }
+}
+
+/* A ball of fire in its socket: lit, then an ember, then cold as the frame has it. */
+.foe u {
+  position: absolute;
+  top: calc(217 * var(--p));
+  left: calc(130 * var(--p));
+  width: calc(84 * var(--p));
+  height: calc(84 * var(--p));
+  background: url('../../assets/art/dragon-balls.webp') 0 0 / 200% 100%;
+  transition: opacity 500ms;
+}
+
+.foe u + u {
+  left: calc(219 * var(--p));
+}
+
+.foe u + u + u {
+  left: calc(309 * var(--p));
+}
+
+.foe u.is-spent {
+  background-position: 100% 0;
+}
+
+.foe u.is-cold {
+  opacity: 0;
+}
+
+/* What there is to win just now, on the plank at the end. */
 .foe-gold b {
-  color: #ffe173;
-  -webkit-text-stroke: 5px #4a240b;
+  position: absolute;
+  top: calc(258 * var(--p));
+  left: calc(1291 * var(--p));
+  translate: -50% -50%;
+  color: #ffd766;
+  -webkit-text-stroke: 3px #3a1a08;
   paint-order: stroke fill;
   font-family: var(--name);
-  font-size: 24px;
+  font-size: calc(76 * var(--p));
   line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.foe-gold .tok {
-  flex: none;
-  width: 25px;
-  height: 25px;
+/* Where its coins leap from. */
+.foe-gold i {
+  position: absolute;
+  top: calc(258 * var(--p));
+  left: calc(1395 * var(--p));
+  width: 1px;
+  height: 1px;
 }
 
-.foe.is-near .foe-flame {
-  animation: foe-near 0.3s ease-in-out infinite alternate;
-}
-
-@keyframes foe-near {
-  to { box-shadow: 0 0 10px 4px #ff6a1c; }
-}
-
-/* A ball of fire. */
-.foe-breath u {
-  flex: none;
-  width: 19px;
-  height: 19px;
-  border: 2px solid #3d1c0a;
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 38%, #fff6c0, #ffc23a 35%, #f0501a 75%);
-  transition: scale 260ms var(--spring), filter 200ms;
-}
-
-.foe-breath .is-spent {
-  scale: 0.72;
-  filter: grayscale(1) brightness(0.45);
+.calm .foe-flame :is(i, em, s)::before,
+.calm .foe-flame :is(i, em, s)::after {
+  animation: none;
 }
 
 /* The bar needs the room of what cannot be won here. */
@@ -138,10 +249,17 @@
   visibility: hidden;
 }
 
-/* The streak stands at the side, clear of the dragon. */
+/* The streak stands under it, small, above the dragon's horns. */
 .foe:not([hidden]) ~ .streak {
-  position: absolute;
-  top: 162px;
-  left: calc(50% - min(50vw, 210px));
+  margin-top: 4px;
   zoom: 0.8;
+}
+
+/* On a short screen the dragon's face is there, so it goes to the side. */
+@media (max-height: 700px) and (max-width: 700px) {
+  .foe:not([hidden]) ~ .streak {
+    position: absolute;
+    top: 150px;
+    left: 4px;
+  }
 }

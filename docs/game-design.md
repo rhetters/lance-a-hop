@@ -210,15 +210,16 @@ open, and so does any that was open in a save from before this order (`sidesPlay
   up from the courtyard to the ballista on the left tower, and every tap is a shot. The first ball of fire brings that tower down. The same
   again on the right tower. Then out through the gate, which fades from sight, to the dragon's feet, where every tap is a blow with
   the hero's own weapon. It must be dead before the third ball. The panel before it says all there is to say, and no ribbon does.
-- A bar shows its strength in thirds, one for each place. When a third is gone the dragon blows at once, but the hero turns round and
+- The bars are cut out of the owner's painting (`art/paintings/dragon-bars.jpg`), with the streak under them.
+  One shows its strength in thirds, one for each place. When a third is gone the dragon blows at once, but the hero turns round and
   leaps all the way back down to the courtyard, which pays and counts as a landing in the center, and the fire finds only the tower. Whoever is too slow is hit: thrown through the air, black with
   soot, and stunned for a moment. What is left of that third is then still to be done later. A missed hop is a fall as on the road,
   over the edge or flat on the face, after which the hero is back where the hop began. There is room to fall
   at the outer side of each way. Whoever lands off the center at a ballista takes a little hop to the right spot before they can shoot.
 - Its gold: landings pay as on the road, with the same streak and Rally (`applyLanding`); being hit ends the streak. Beside the
-  flame's bar stand 50 gold, which count down as it grows. When a third is done, what is left pours into the count. Besides that 1 for every five
-  harm, and 60 for the dragon. Only the steps of the way the hero is on stand
-  out of the ground. About 45 seconds. Simulated, a middling player makes about 155 and a good one 200; a weak one wins three times in five
+  flame's bar stand 50 gold, which count down as it grows. When a third is done, what is left pours into the count. Besides that 1 for every
+  hit, and 60 for the dragon. Only the steps of the way the hero is on stand
+  out of the ground. About 45 seconds. Simulated, a middling player makes about 260 and a good one 310; a weak one wins three times in five
   and a small child never. Hardly ever missing the center pays far more, as it does on the road. Numbers: `DRAGON` in the same file.
 
 ## The stages

@@ -340,8 +340,12 @@ export function createUI(handlers) {
         box.style.setProperty('--health', health);
         box.style.setProperty('--flame', flame);
         box.classList.toggle('is-near', flame > 0.75);
+        box.classList.toggle('is-drawing', flame > 0.01);
         if (gold !== shownFoe?.gold) $('foe-gold').firstElementChild.textContent = gold;
-        if (balls !== shownFoe?.balls) box.querySelectorAll('u').forEach((u, i) => u.classList.toggle('is-spent', i >= balls));
+        if (balls !== shownFoe?.balls) box.querySelectorAll('u').forEach((u, i) => {
+          u.classList.toggle('is-spent', i >= balls);
+          u.classList.toggle('is-cold', i > balls);
+        });
         if (shownFoe && health < shownFoe.health) restart(box, 'is-hit');
       }
       shownFoe = foe;

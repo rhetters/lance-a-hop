@@ -139,7 +139,7 @@ export const DRAGON = {
   thrown: 1.05,
   dazed: 0.9,
   end: { won: 3, lost: 1.9 },
-  // Gold, besides what each landing pays as on the road: one for so much harm, all that the flame has not yet eaten of
+  // Gold, besides what each landing pays as on the road: so much for each hit, all that the flame has not yet eaten of
   // `flame` when a third is done, in the seconds of `pours`, and for the dragon itself.
-  pay: { harm: 5, flame: 50, pours: 0.9, slain: 60 },
+  pay: { hit: 1, flame: 50, pours: 0.9, slain: 60 },
 };
