@@ -81,14 +81,39 @@
   bottom: calc(var(--foot) + var(--stumps) * 0.62);
   left: calc(var(--u) * 0.012);
   width: var(--wide);
-  aspect-ratio: 349 / 396;
+  aspect-ratio: 349 / 386;
+}
+
+.to-board i {
+  position: absolute;
+  inset: 0;
   background: url('../../assets/art/menu-board.webp') center / 100% 100% no-repeat;
+  font-style: normal;
+  /* It swells from its feet, which stay where they are. */
+  transform-origin: 50% 95%;
+  --lean: 1.04;
+}
+
+/* The grass before the posts and the shade on the ground are apart from the board and over it, so that neither the
+   pulse nor the glow lifts it off them. */
+.to-board::after {
+  content: '';
+  position: absolute;
+  top: 77%;
+  left: -14%;
+  width: 128%;
+  aspect-ratio: 447 / 120;
+  background:
+    url('../../assets/art/menu-tufts.webp') 50% 36% / 78.1% auto no-repeat,
+    radial-gradient(closest-side, rgba(44, 82, 20, 0.95), rgba(52, 92, 24, 0.7) 50%, transparent) 0% 91% / 46% 36% no-repeat,
+    radial-gradient(closest-side, rgba(44, 82, 20, 0.95), rgba(52, 92, 24, 0.7) 50%, transparent) 100% 39% / 42% 34% no-repeat;
+  pointer-events: none;
 }
 
 /* On the paper, which hangs a little askew. */
 .to-board span {
   position: absolute;
-  top: 38.6%;
+  top: 39.6%;
   left: 27.5%;
   width: 53%;
   rotate: -3.4deg;

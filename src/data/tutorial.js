@@ -37,5 +37,5 @@ export const TUTORIAL_WORDS = {
 export const TUTORIAL_CARDS = [
   { title: 'Build your kingdom', art: ['gold-bag', 'hall-2'], line: 'On a quest, your score is gold. Gold raises buildings, and they bring you new heroes and upgrades.' },
   { title: 'Grow your party', art: ['hero-galahop', 'hero-lance', 'hero-percivault'], line: 'In a bigger town, more heroes ride with you. When one falls, the next takes over. The best buildings give you free continues.' },
-  { title: 'Find the Holy Grail', art: ['grail'], line: 'It waits at the end of 10 stages. On the way, land under the arches to win flags. They recruit new heroes.' },
+  { title: 'Find the Holy Grail', art: ['grail'], line: 'The Grail waits at the end of 10 stages. On the way, land under the arches to win flags. They recruit new heroes.' },
 ];

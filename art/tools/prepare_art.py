@@ -209,21 +209,50 @@ def social():
     save(img.resize((240, round(240 * img.height / img.width)), Image.LANCZOS), 'social', 90)
 
 
+def tufts():
+    """The grass before the two posts of the notice board, 90 high and as wide as the board. It lies over the posts, so
+    that they stand in it wherever the valley behind them happens to be."""
+    k = 4
+    img = Image.new('RGBA', (349 * k, 90 * k))
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(5)
+    for middle, ground in ((62, 74), (298, 42)):
+        # From the back to the front: dark and tall, then light and low.
+        for color, count, spread, tall, drop in (('#4b7a2a', 13, 37, 27, -3), ('#6b9a35', 13, 34, 21, 1), ('#93bb48', 11, 30, 14, 5)):
+            for at in np.linspace(-1, 1, count):
+                x = middle + at * spread + rng.uniform(-1.5, 1.5)
+                y = ground + drop + 3 * (1 - at * at)
+                high = tall * (1 - 0.55 * at * at) * rng.uniform(0.75, 1.1)
+                tip = (x + at * 11 + rng.uniform(-3, 3), y - high)
+                bend = (x + at * 2, y - high * 0.55)
+                wide = 2.7
+                sides = []
+                for side in (-1, 1):
+                    a, b = (x + side * wide, y), (bend[0] + side * wide * 0.8, bend[1])
+                    sides.append([tuple(k * ((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r) for p, q, r in zip(a, b, tip)) for t in np.linspace(0, 1, 9)])
+                blade = sides[0] + sides[1][::-1]
+                d.polygon(blade, fill=color)
+                d.line(blade, fill='#3f6524', width=2)
+    # The roots go over into the ground.
+    a = np.asarray(img).astype(float)
+    ys = np.arange(90 * k)[:, None] / k
+    xs = np.arange(349 * k)[None, :] / k
+    ground = np.where(xs < 180, 74, 42)
+    a[..., 3] *= np.clip((ground + 9 - ys) / 7, 0, 1)
+    return Image.fromarray(a.astype('uint8')).resize((349, 90), Image.LANCZOS)
+
+
 def menu_signs():
     """The leaderboard's notice board and the gift, out of the owner's second picture of the menu. Their words are
     written by the game. The outlines were read off enlargements, so their points are in those."""
     mock = load('menu-mock-2.jpg')
 
-    def outlined(corner, k, size, points, extra=()):
-        """What lies within `points`, and in `extra` with a soft edge that goes over into the menu's own grass."""
+    def outlined(corner, k, size, points):
+        """What lies within `points`."""
         img = mock.crop((*corner, corner[0] + size[0], corner[1] + size[1]))
         hard = Image.new('L', (size[0] * k, size[1] * k))
         ImageDraw.Draw(hard).polygon(points, fill=255)
-        hard = hard.resize(size, Image.LANCZOS)
-        soft = Image.new('L', size)
-        for x, y, rx, ry in extra:
-            ImageDraw.Draw(soft).ellipse([v / k for v in (x - rx, y - ry, x + rx, y + ry)], fill=255)
-        img.putalpha(ImageChops.lighter(hard, soft.filter(ImageFilter.GaussianBlur(3))))
+        img.putalpha(hard.resize(size, Image.LANCZOS))
         return img
 
     # The wizard's hat stands before the lowest beam, which is made whole from what is left of it.
@@ -240,9 +269,10 @@ def menu_signs():
         (793, 195), (975, 174), (989, 190), (991, 238), (980, 254), (1003, 290), (1029, 320), (1026, 332), (1086, 405), (1079, 433), (1031, 438),
         (989, 505), (989, 866), (1016, 866), (1018, 930), (989, 940), (989, 1120), (886, 1120), (886, 938), (287, 1009), (287, 1215), (174, 1215),
         (172, 1016), (141, 1008), (139, 942), (166, 932), (162, 525), (119, 441), (114, 453), (49, 448), (42, 425), (87, 355), (84, 345), (129, 285), (117, 268),
-    ], [(228, 1190, 100, 44), (938, 1105, 90, 40)])
+    ])
     board = wipe(board, (130, 170, 268, 199), lambda p: lum(p) < 150, 2)
     save(trim(board), 'menu-board', 90)
+    save(tufts(), 'menu-tufts', 90)
 
     gift = outlined((930, 430), 4, (290, 240), [
         (102, 565), (200, 584), (290, 588), (305, 604), (307, 655), (324, 664), (316, 434), (298, 421), (294, 318), (305, 308), (403, 282), (381, 264),
