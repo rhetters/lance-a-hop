@@ -294,7 +294,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   road of its own with wide platforms, by the road's own rules, and the ribbon says what to do in two short lines: hop, hold longer to jump farther, land
   in the center for double score and XP (a red ring marks it), then three centers in a row for a streak (`TUTORIAL`). Whoever falls, or misses the center once that is asked for,
   is back at once where the step began, and told whether it was too short or too far. Trumpets sound for
-  everything done right. Three cards then say what it is all for: gold and the kingdom, a bigger party and free
+  everything done right. While a word of praise is up, a tap brings what comes after it and does not hop, so nothing is missed. Three cards then say what it is all for: gold and the kingdom, a bigger party and free
   continues, the Grail and the trumpeters. The last one's Begin starts the first quest. Skip is there all the way.
   It counts a score, not gold, and nothing of it is kept or sent. Players from before it never meet it; Settings has it for anyone.
   The coach is left to the map, which explains him where he is of use.

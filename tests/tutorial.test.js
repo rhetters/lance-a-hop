@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JUMP } from '../src/data/config.js';
+import { JUMP, TICK } from '../src/data/config.js';
 import { TUTORIAL, TUTORIAL_WORDS } from '../src/data/tutorial.js';
 import { chargeForDistance } from '../src/sim/jump.js';
 import { createTutorial } from '../src/sim/tutorial.js';
@@ -48,6 +48,56 @@ test('the steps come in order, and end after a streak', () => {
   assert.equal(run.streak, TUTORIAL.streak);
   assert.equal(run.over, true);
   assert.equal(heard.at(-1).type, 'over');
+});
+
+test('a tap on a word of praise brings the next words, and not a hop', () => {
+  const run = createTutorial();
+  const { sim } = run;
+  const land = (off) => {
+    const next = sim.gen.get(sim.cur + 1);
+    assert.ok(run.press());
+    sim.holdTime = chargeForDistance(Math.hypot(next.x - sim.pos.x, next.z - sim.pos.z) + off) * JUMP.chargeTime;
+    run.release();
+    while (sim.mode === 'flying') run.step();
+  };
+  const stood = () => {
+    while (sim.mode !== 'idle') run.step();
+  };
+  for (const [off, praise, next] of [[0.6, 'well', 'far'], [0.6, 'well', 'center'], [0, 'double', 'streak']]) {
+    land(off);
+    assert.equal(run.how(), praise);
+    const { cur } = sim;
+    assert.equal(run.press(), false);
+    assert.equal(run.release(), false);
+    assert.equal(run.how(), next);
+    stood();
+    assert.equal(sim.cur, cur);
+  }
+  land(0);
+  stood();
+  land(0);
+  assert.equal(run.how(), 'row');
+  assert.equal(run.press(), false);
+  assert.equal(run.how(), 'row');
+  let left = 0;
+  while (!run.over) {
+    run.step();
+    left += TICK;
+  }
+  assert.ok(left > TUTORIAL.late / 2 && left < TUTORIAL.late * 1.5);
+});
+
+test('a tap just after the praise has gone by itself is no hop either', () => {
+  const run = createTutorial();
+  run.press();
+  run.sim.holdTime = chargeForDistance(TUTORIAL.gaps[0]) * JUMP.chargeTime;
+  run.release();
+  while (run.how() !== 'well') run.step();
+  while (run.how() === 'well') run.step();
+  assert.equal(run.how(), 'far');
+  assert.equal(run.press(), false);
+  for (let t = 0; t < TUTORIAL.late; t += TICK) run.step();
+  assert.equal(run.press(), true);
 });
 
 test('a miss puts the hero back where the step began, and says why', () => {

@@ -55,6 +55,8 @@ export function createTutorial() {
   // What went wrong last, until it goes right.
   let slip = '';
   let praise = 0;
+  // Ticks since the last word of praise went by itself. A tap meant for it may come a moment late.
+  let since = Infinity;
 
   const ticks = (seconds) => Math.round(seconds / TICK);
 
@@ -70,7 +72,19 @@ export function createTutorial() {
     get target() { return STEPS[step].center && !end && !run.over ? sim.gen.get(sim.cur + 1) : null; },
     step: advance,
 
-    press: (lead) => !back && !end && !run.over && sim.pressStart(lead),
+    // Over a word of praise a tap only brings what comes after it, or the player would hop past that unread.
+    press(lead) {
+      if (end) {
+        // The cards come next, and the finger must be up by then or the same tap would press one.
+        end = Math.min(end, ticks(TUTORIAL.late));
+        return false;
+      }
+      if (praise > 0) {
+        praise = 0;
+        return false;
+      }
+      return since >= ticks(TUTORIAL.late) && !back && !run.over && sim.pressStart(lead);
+    },
     release: (lead) => sim.pressEnd(lead),
     cancel: () => sim.pressCancel(),
 
@@ -130,7 +144,8 @@ export function createTutorial() {
     // Worked out before the landing, which moves the hero on.
     const short = sim.mode === 'flying' && tooShort();
     sim.step();
-    if (praise > 0) praise -= 1;
+    since += 1;
+    if (praise > 0 && (praise -= 1) === 0) since = 0;
     if (back && (back -= 1) === 0) sendBack();
     // Not left lying as long as on a quest.
     if (sim.mode === 'falling' && sim.fall.down && sim.fall.t >= sim.fall.thud + TUTORIAL.lies) sendBack();

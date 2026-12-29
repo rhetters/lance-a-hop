@@ -9,10 +9,12 @@ export const TUTORIAL = {
   // How many center landings in a row end it.
   streak: 3,
   // In seconds: how long a fallen hero lies there, how long one who missed the center stands there, how long a word of
-  // praise stays, and how long the last of them does.
+  // praise stays, how long after it a tap is still taken as meant for it (and how soon after
+  // a tap the cards come), and how long the last of them stays.
   lies: 0.1,
   stands: 0.4,
   praise: 1.3,
+  late: 0.35,
   end: 1.6,
   // The scenery beside the road.
   seed: 11,
