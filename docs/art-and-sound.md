@@ -12,7 +12,7 @@ The tools need Python 3 with Pillow and numpy. Run them from the root of the rep
 | `python art/tools/prepare_art.py` | Everything cut or painted for `src/assets/art`. Add names to do only part: `menu signs heroes frame buildings woodworks market village results world map signs post dragon trumpeters river stages` |
 | `python art/tools/make_coins.py` | The gold coin and the bag |
 | `python art/tools/make_dragon.py` | The dragon of Slay a Dragon, sculpted and painted in code, and its face for the list |
-| `python art/tools/make_icons.py` | App icons in `public/icons` |
+| `python art/tools/make_icons.py` | The app icons for the web, iPhone and Android, from `art/paintings/app-icon.jpg` |
 
 - `art/paintings` holds the owner's paintings as delivered. `*-mock.jpg` are pictures of whole screens, and pieces
   are cut from them too.
