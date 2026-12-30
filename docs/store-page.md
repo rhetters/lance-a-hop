@@ -23,7 +23,7 @@ Guide Sir Lance-a-Hop along the platforms, through ten painted lands, from the V
 BUILD CAMELOT
 Bring home gold, wood and stone. Turn a small hamlet into a kingdom, and call new heroes to ride with you, from Sir Gala-hop to King Arthur.
 
-A NEW DAILY
+THE DAILY
 Climb the tower, cross the drifting logs, remember the lantern path, throw at the targets or race a hungry horse. The course changes every three days.
 
 RIDE WITH FRIENDS
