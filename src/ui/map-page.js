@@ -34,11 +34,6 @@ export function createMap(el, handlers) {
   });
   $('daily-wants').append(gem(DAILY.level));
 
-  $('map-endless').addEventListener('click', (e) => {
-    e.stopPropagation();
-    tell('Endless Mode', 'Coming soon');
-  });
-
   // What is still locked says why on the board below, and there is nothing to set out on.
   function tell(title, ...line) {
     $('map-title').textContent = title;
@@ -151,7 +146,6 @@ export function createMap(el, handlers) {
       $('map-deal').textContent = '';
       $('map-close').hidden = true;
       $('map-daily').hidden = true;
-      $('map-endless').hidden = true;
       go.textContent = 'Resume';
       go.disabled = false;
       go.style.visibility = '';
@@ -165,7 +159,6 @@ export function createMap(el, handlers) {
       open(true);
       $('map-close').hidden = false;
       $('map-daily').hidden = true;
-      $('map-endless').hidden = true;
       go.textContent = 'Race';
       go.disabled = false;
       go.style.visibility = '';
@@ -177,7 +170,6 @@ export function createMap(el, handlers) {
       open(true);
       $('map-close').hidden = false;
       $('map-daily').hidden = false;
-      $('map-endless').hidden = false;
       $('map-daily').classList.toggle('is-locked', !model.dailyOpen);
       $('map-daily').querySelector('small').hidden = !model.newDaily;
       choose(model.stage);

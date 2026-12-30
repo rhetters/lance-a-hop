@@ -167,7 +167,7 @@ looked at. The first time, the panel tells how it works.
 
 ## Endless Mode
 
-Not built yet. Its button, a planet with rings behind clouds (the owner may take it to space), stands on the map beside the light at the end of the way, grey and locked, and says that it is coming soon.
+Not built yet, and since 2026-12-30 not shown either: Apple turns down games that show what is not finished. Its button, a planet with rings behind clouds (the owner may take it to space), is kept in `art/paintings/endless-mode.webp`. It stood on the map beside the light at the end of the way.
 
 ## Side quests
 

@@ -41,6 +41,6 @@ Your horse is saddled and the Grail is waiting. Hop to it!
 
 ## Pictures
 
-Seven, in `art/store`, approved by the owner and at Apple since 2026-12-30, in this order. Real pictures of the game in a gold frame with a few words above. Apple wants PNG, 1206 x 2622, and uses those for all iPhones. The map is shown without the signs of Endless Mode and the Daily.
+Seven, in `art/store`, approved by the owner and at Apple since 2026-12-30, in this order. Real pictures of the game in a gold frame with a few words above. Apple wants PNG, 1206 x 2622, and uses those for all iPhones. The map is shown without the button of the Daily.
 
 The wide header over the page is the owner's `art/paintings/store-header.jpg`, fitted to 3840 x 1646 (`art/store/header.jpg`). At Apple since 2026-12-30. Only iOS 27 and later show it.
