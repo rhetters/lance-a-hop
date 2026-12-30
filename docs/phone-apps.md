@@ -9,7 +9,8 @@ game is being built, and closes once the apps are out. The owner said to start o
 2. **A gift to the maker.** Built, and wanted by the owner in the first release. In the apps it is paid through the stores (`src/platform/shop.js`, with the
    plugin `@capgo/native-purchases`); on the website Pay says that it is not ready yet, and `?debug&pay` on the dev server shows a pretend shop.
    Not yet tried with a real store: that needs the developer accounts. In each store make three one-time products that can be bought
-   again, called `gift_crust` ($1), `gift_pie` ($4) and `gift_feast` ($8). Until all three are there, the page says that the store cannot be reached.
+   again, called `gift_crust` ($1), `gift_pie` ($4) and `gift_feast` ($8). Apple has all three, with their prices, since 2026-12-29. Until all three can be bought, the page says that the store cannot be reached. Apple also wants a picture of
+   the gift page with each of them, and the first three go to its review together with the app.
 3. **The store apps**, by wrapping this same game with Capacitor. The Android app runs on a virtual phone. Still to do for it: the gifts tried for real, the page
    behind friends' links, a signing key, and a try on a real phone. The owner wants the iPhone app out first (2026-12-26); it runs on a virtual iPhone. He has been in Apple's
    Developer Program, as an individual, since 2026-12-29. It has been on TestFlight since that day. Still to do: a try on his iPhone, the gifts and the links tried for real, and the store page.
