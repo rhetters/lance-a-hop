@@ -1,6 +1,6 @@
 # The App Store page
 
-The owner approved the words, and they stand at Apple since 2026-12-29. Nothing has been sent for review. Still missing there: pictures, age rating, the privacy answers, copyright, and whom Apple's reviewers can call. Apple's limits were read on 2026-12-28.
+The owner approved the words, and they stand at Apple since 2026-12-29. Nothing has been sent for review. Still missing there: age rating, the privacy answers, copyright, and whom Apple's reviewers can call. Apple's limits were read on 2026-12-28.
 
 | Field | Limit | Draft |
 |---|---|---|
@@ -41,5 +41,6 @@ Your horse is saddled and the Grail is waiting. Hop to it!
 
 ## Pictures
 
-One to ten, as PNG or JPEG without transparency. 1320 x 2868 serves the large phones, and Apple scales it for the smaller ones. To be taken once the
-app runs from TestFlight, or from the browser at that size.
+Seven, in `art/store`, approved by the owner and at Apple since 2026-12-30, in this order. Real pictures of the game in a gold frame with a few words above. Apple wants PNG, 1206 x 2622, and uses those for all iPhones. The map is shown without the signs of Endless Mode and the Daily.
+
+Apple also has a wide header over the page (3840 x 1646), still empty. The owner's `art/paintings/store-poster.jpg` is the look for it, but it is upright: a wide one is needed.
