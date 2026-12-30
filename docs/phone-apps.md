@@ -53,7 +53,7 @@ The repo is public, so:
   `APPLE_ISSUER_ID`. The key is a team key with the role Admin, as others report that Apple signs for the store with no less.
 - On GitHub's free plan a private repo has no such environments. Settle that before the repo goes private.
 
-To send one, at the owner's word: `git push origin HEAD:testflight` (with `-f` if need be). He then presses Review deployments on GitHub. The build's number is the number of the run.
+To send one, at the owner's word: `git push origin HEAD:testflight` (with `-f` if need be). He then presses Review deployments on GitHub. The build's number is the number of the run. If GitHub finds no free Mac it gives up ("not acquired by Runner"): Re-run failed jobs on the run's page sends the same build, once he has approved it again.
 He is the only tester, in the group Ron, which gets every build by itself. A build works for 90 days.
 
 In Apple's account `com.lanceahop.game` is registered, with Associated Domains switched on for the links.
