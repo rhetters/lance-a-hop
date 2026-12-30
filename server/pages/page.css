@@ -1,4 +1,4 @@
-/* The few pages on the server: links from friends, and the privacy text. */
+/* The few pages on the server: links from friends, help, and the privacy text. */
 @font-face { font-family: Title; src: url('title.woff2') format('woff2'); font-weight: 700; }
 @font-face { font-family: Text; src: url('text.woff2') format('woff2'); font-weight: 500; }
 @font-face { font-family: Text; src: url('bold.woff2') format('woff2'); font-weight: 800; }

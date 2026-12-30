@@ -2,7 +2,7 @@ name = "lance-a-hop-board"
 main = "board.js"
 compatibility_date = "2026-12-01"
 
-# The page behind links from friends, the privacy text, and what tells Android that the links belong to the app.
+# The page behind links from friends, the help page, the privacy text, and what tells Android that the links belong to the app.
 [assets]
 directory = "./pages"
 

@@ -11,7 +11,7 @@ A draft for the owner to approve. Nothing of it has been sent. Apple's limits we
 | Category | | Games: Action, then Adventure |
 | Price | | Free, with gifts to the maker as in-app purchases |
 | Privacy address | | https://lance-a-hop-board.lance-a-hop.workers.dev/privacy |
-| Support address | | **Missing.** A page of ours that must show a real way to reach the maker, such as an email address. The owner picks which. The privacy text must then point there |
+| Support address | | https://lance-a-hop-board.lance-a-hop.workers.dev/support |
 
 ## Description
 
