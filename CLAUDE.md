@@ -5,6 +5,8 @@ hosted on the web for the owner's testers only. All code,
 docs and most assets are made by AI. **The owner dictates and does not write code**: decide the technical
 questions yourself, keep replies short and plain, and ask only about taste, money or going live.
 
+**Starting a new session, or asked to "work on Lance-a-Hop"? Read `docs/pick-up.md` first.** It says where things stand and what is next.
+
 ## Rules that must hold
 
 1. **`main` is live.** A push to it reaches the testers in a minute or two. Work on another branch, and merge or

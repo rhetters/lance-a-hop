@@ -19,7 +19,7 @@ the owner's yes for that step. The owner opens all accounts.
 - [x] Expand the Kingdom has all three steps open, with larger amounts.
 - [x] The countdown of the first step stays (`until` in `src/data/kingdom.js`).
 - [ ] Make what the first step opens, a new Daily, before that countdown ends (January 31, 2027).
-- [ ] A new build on the owner's iPhone, and the invite link tried with it.
+- [ ] The first step: a new build on the owner's iPhone, and the invite link tried with it.
 
 ## Apple
 

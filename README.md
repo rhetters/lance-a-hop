@@ -26,6 +26,7 @@ Every push to `main` is tested, built and put live by `.github/workflows/deploy.
 | File | What it covers |
 |---|---|
 | [`CLAUDE.md`](CLAUDE.md) | How an AI works here: the rules, the folders, the checks. Read first |
+| [`docs/pick-up.md`](docs/pick-up.md) | Where things stand and what is next |
 | [`docs/game-design.md`](docs/game-design.md) | How the game plays, looks, sounds and speaks |
 | [`docs/architecture.md`](docs/architecture.md) | How the code fits together, and where to make a change |
 | [`docs/art-and-sound.md`](docs/art-and-sound.md) | Where every picture, model and sound comes from, how to remake it, licences |
