@@ -104,7 +104,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
   country to all, and **the full address once the app takes money**, gifts too. The owner decides about that before a payments profile is made.
 - **What Apple shows.** The owner's legal name as the seller, to all. Address (a P.O. box will do), phone and email, but only in the European Union and only of those who count as traders there. Income from
   the app points to that. The owner declares it; leaving the Union out is the other way,
-  and the one the owner chose for the first release (2026-12-29). Apple has the app down for all its countries but the 27 of the Union.
+  and the one the owner chose for the first release (2026-12-29). Apple has the app down for all its countries but the 27 of the Union and mainland China.
 - **Tips.** Apple's rules (3.1.1) name in-app purchase as the way to tip a developer, and have turned away links to outside
   tip pages. Links are allowed in the US only. Google's rules point the same way. So tips go through the stores, which
   keep a share. Read both rules again before release.

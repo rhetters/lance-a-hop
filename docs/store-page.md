@@ -10,7 +10,7 @@ The owner approved the words, and they stand at Apple since 2026-12-29. Nothing 
 | Promotional text | 170 | Hear ye, hear ye! Knights wanted at Camelot. There is a dragon to slay, a city to save and a Holy Grail to find. No ads to bother you on the way. |
 | Category | | Games: Action, then Adventure |
 | Price | | Free, with gifts to the maker as in-app purchases. Set at Apple |
-| Countries | | All but the European Union, for now. Set at Apple |
+| Countries | | All but the European Union and mainland China, for now. Set at Apple. China wants a security report and a filing about what was made with AI |
 | Privacy address | | https://lance-a-hop-board.lance-a-hop.workers.dev/privacy |
 | Support address | | https://lance-a-hop-board.lance-a-hop.workers.dev/support |
 
