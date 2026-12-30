@@ -10,6 +10,7 @@ A draft for the owner to approve. Nothing of it has been sent. Apple's limits we
 | Promotional text | 170 | Hold to brace, let go to hop. Ride through ten painted lands to the Holy Grail, and build Camelot with the gold you bring home. |
 | Category | | Games: Action, then Adventure |
 | Price | | Free, with gifts to the maker as in-app purchases |
+| Countries | | All but the European Union, for now. Set at Apple |
 | Privacy address | | https://lance-a-hop-board.lance-a-hop.workers.dev/privacy |
 | Support address | | https://lance-a-hop-board.lance-a-hop.workers.dev/support |
 
