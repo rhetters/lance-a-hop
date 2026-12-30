@@ -1,6 +1,6 @@
 # The App Store page
 
-A draft for the owner to approve. Nothing of it has been sent. Apple's limits were read on 2026-12-28.
+The owner approved the words, and they stand at Apple since 2026-12-29. Nothing has been sent for review. Still missing there: pictures, age rating, the privacy answers, copyright, and whom Apple's reviewers can call. Apple's limits were read on 2026-12-28.
 
 | Field | Limit | Draft |
 |---|---|---|
