@@ -95,6 +95,19 @@ The server runs a copy of `src/sim` and `src/data`. **After changing anything th
 would now come out differently, also raise `RULES` in `src/sim/replay.js`; rides from the old rules are then turned away. Put
 the server online just before the game.
 
+## The fresh start on launch day
+
+The owner wants the boards and the kingdom cleared of the testers when the game launches (said on 2026-12-30). It cannot be
+undone, so ask for a yes on the day itself, and keep a copy first (`npx wrangler d1 export lance-a-hop-board --remote --config server/wrangler.toml --output <a file outside the repo>`).
+
+1. Deploy the server with the rules of the version that launches.
+2. Empty `riders`, `dailies`, `spreads`, `friends`, `invites`, `races`, `gifts` and `kingdom`. Keep `secret`, which signs the
+   roads phones already have, and `notes`, the feedback.
+3. Look at the boards and the kingdom in the game: all empty, at step 1.
+
+A tester's phone keeps its own game, name and purse. It comes back on the board with its next ride, at zero, and may only give what
+it has ridden for since. Their friends are gone and must be invited again.
+
 ## Looking after the server
 
 To take a player off at the owner's word: find the line by its name, which is three or four numbers (`nameOf` in `src/data/names.js`), make sure there is only one, and keep a

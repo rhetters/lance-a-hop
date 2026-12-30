@@ -15,9 +15,9 @@ export function mayGive(save) {
   return save.grail && BUILDINGS.every((b) => save.built.includes(b.id)) && HEROES.every((h) => save.recruited.includes(h.id));
 }
 
-// The step being filled, or null if there is none to give to.
+// The step being filled, or null once all are full.
 export function openStep({ step, needs }) {
-  return KINGDOM[step] && !KINGDOM[step].reserved ? { ...KINGDOM[step], needs: needs[step] } : null;
+  return KINGDOM[step] ? { ...KINGDOM[step], needs: needs[step] } : null;
 }
 
 const counted = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;

@@ -76,7 +76,7 @@ if (pretendKingdom) {
     tutored: true, grail: true, justWon: false, tier: TIERS.length - 1, built: BUILDINGS.map((b) => b.id), recruited: HEROES.map((h) => h.id), party: ['lance', 'arthur', 'merlin'], hero: 'lance',
     farthest: 399, best: 4120, sidesPlayed: Object.keys(SIDE_QUESTS), sideSeen: Object.keys(SIDE_QUESTS), runs: 40, gold: 320_000, wood: 32_000, stone: 32_000, prestige: 6_800, boardKey: '', boardName: [0, 1, 2], gifts: [],
   });
-  Object.assign(pretendKingdom, { filled: { gold: 41_200, wood: 4_350, stone: 3_900, prestige: 820 }, own: { gold: 6_300, wood: 700, stone: 640, prestige: 95 } });
+  Object.assign(pretendKingdom, { filled: { gold: 412_000, wood: 43_500, stone: 39_000, prestige: 8_200 }, own: { gold: 63_000, wood: 7_000, stone: 6_400, prestige: 950 } });
 }
 const canvas = document.getElementById('stage');
 const app = document.getElementById('app');

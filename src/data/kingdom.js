@@ -3,10 +3,9 @@
 // prestige. The amounts of each step stand to one another nearly as those do, so that all four fill at a like pace.
 // `until` is when the countdown of a step runs out, in UTC. What it opens does not come before then, and giving goes on after.
 export const KINGDOM = [
-  { opens: 'New Stage', art: 'grows-stage', until: Date.UTC(2027, 1, 1), needs: { gold: 50_000, wood: 5_000, stone: 5_000, prestige: 1_000 } },
-  { opens: 'New Person', art: 'grows-person', unknown: true, needs: { gold: 250_000, wood: 25_000, stone: 25_000, prestige: 5_000 } },
-  // `reserved` stands in the place of the four until the game is in the stores.
-  { opens: 'New Quest', art: 'grows-quest', needs: { gold: 1_000_000, wood: 100_000, stone: 100_000, prestige: 20_000 }, reserved: 'This is reserved for the official app, not testing.' },
+  { opens: 'New Daily', art: 'grows-daily', until: Date.UTC(2027, 1, 1), needs: { gold: 500_000, wood: 50_000, stone: 50_000, prestige: 10_000 } },
+  { opens: 'New Character', art: 'grows-person', unknown: true, needs: { gold: 2_500_000, wood: 250_000, stone: 250_000, prestige: 50_000 } },
+  { opens: 'New Quest', art: 'grows-quest', needs: { gold: 10_000_000, wood: 1_000_000, stone: 1_000_000, prestige: 200_000 } },
 ];
 
 // The least that one press gives.

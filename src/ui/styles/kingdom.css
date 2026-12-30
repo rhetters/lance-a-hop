@@ -99,6 +99,11 @@
 }
 
 /* The one whose bars are below. */
+/* One word to a line, so that the three stand level. */
+.grows button > span {
+  width: min-content;
+}
+
 .grows [aria-pressed='true'] span {
   color: #a8321f;
 }
@@ -360,12 +365,12 @@
   height: calc(28 * var(--k));
 }
 
-.reserved {
+.no-word {
   margin-top: calc(18 * var(--k));
   padding: calc(18 * var(--k)) calc(20 * var(--k)) calc(26 * var(--k));
 }
 
-.reserved p {
+.no-word p {
   margin: calc(10 * var(--k)) 0 0;
   font-family: var(--name);
   font-weight: 600;

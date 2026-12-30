@@ -163,8 +163,13 @@ def kingdom():
         out.paste(face, (0, 0), disc(size, 21 * size // 200))
         save(out.resize((200, 200), Image.LANCZOS), name, 90)
 
-    # A new stage: the road goes on into the light.
-    ringed(load_out('map').crop((250, 60, 640, 450)).resize((600, 600), Image.LANCZOS), 'grows-stage')
+    # A new Daily: the target from its button, without the plank.
+    face = rays(600, (255, 240, 180), (96, 158, 206), (255, 236, 170), 9)
+    target = load_out('daily-challenge')
+    target = trim(target.crop((0, 0, target.width, round(target.height * 0.78))))
+    target = target.resize((430, round(430 * target.height / target.width)), Image.LANCZOS)
+    face.alpha_composite(target, (85, 84))
+    ringed(face, 'grows-daily')
 
     # A new person: only their shape is known.
     face = rays(600, (255, 236, 160), (226, 138, 46), (255, 222, 120), 9)

@@ -17,6 +17,8 @@ const GROWN = 3400;
 
 const $ = (id) => document.getElementById(id);
 const count = (n) => n.toLocaleString('en-US');
+// Two large numbers do not fit beside one another.
+const goal = (n) => (n < 1e5 ? count(n) : n < 1e6 ? `${n / 1e3}K` : `${n / 1e6}M`);
 
 export function createKingdomPage(handlers, isCalm) {
   const page = $('kingdom');
@@ -35,6 +37,8 @@ export function createKingdomPage(handlers, isCalm) {
   let laid = 0;
   // The step whose bars are looked at. Only the one being filled can be given to.
   let shown = 0;
+  // Once all are full, the last one is looked at.
+  const atStep = () => Math.min(kingdom.step, KINGDOM.length - 1);
 
   function middle(node, u = 0.5) {
     const host = layer.getBoundingClientRect();
@@ -69,7 +73,7 @@ export function createKingdomPage(handlers, isCalm) {
     const { need, filled, own, bar } = row;
     bar.style.setProperty('--all', filled / need);
     bar.style.setProperty('--own', own / need);
-    row.total.textContent = `${count(filled)} / ${count(need)}`;
+    row.total.textContent = `${count(filled)} / ${goal(need)}`;
     row.mine.textContent = shown === kingdom.step || growing ? `You gave ${count(own)}` : '';
     row.node.classList.toggle('is-full', filled >= need);
   }
@@ -230,7 +234,7 @@ export function createKingdomPage(handlers, isCalm) {
     }
     setTimeout(() => {
       growing = false;
-      shown = kingdom.step;
+      shown = atStep();
       if (!page.hidden) lay();
     }, GROWN);
   }
@@ -262,13 +266,11 @@ export function createKingdomPage(handlers, isCalm) {
   }
 
   // Before the server has answered, and when it cannot be reached.
-  const told = () => make('div', 'card reserved', make('p', '', mode === 'asking' ? 'Word is sent to all the kingdom.' : 'The kingdom cannot be reached. Try again when you are online.'));
+  const told = () => make('div', 'card no-word', make('p', '', mode === 'asking' ? 'Word is sent to all the kingdom.' : 'The kingdom cannot be reached. Try again when you are online.'));
 
   const clockNow = () => (left(kingdom.step) ? `${left(kingdom.step)} left` : '');
 
   function word() {
-    const { reserved } = KINGDOM[shown];
-    if (reserved) return make('p', 'kingdom-word', reserved);
     if (shown < kingdom.step) return make('p', 'kingdom-word', 'You have all built this together.');
     if (shown > kingdom.step) return make('p', 'kingdom-word', `This opens when step ${shown} is full.`);
     const clock = clockNow() ? [make('b', 'kingdom-clock', clockNow())] : [];
@@ -310,7 +312,7 @@ export function createKingdomPage(handlers, isCalm) {
       kingdom = all;
       save = own;
       mode = how;
-      shown = Math.min(kingdom.step, KINGDOM.length - 1);
+      shown = atStep();
       growing = false;
       page.hidden = false;
       lay();
