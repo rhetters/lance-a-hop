@@ -5,9 +5,9 @@ A draft for the owner to approve. Nothing of it has been sent. Apple's limits we
 | Field | Limit | Draft |
 |---|---|---|
 | Name | 30 | Lance-a-Hop |
-| Subtitle | 30 | One thumb. One brave knight. |
-| Keywords | 100 | knight,castle,jump,hop,medieval,arcade,camelot,offline,grail,race,horse,quest,town,friends |
-| Promotional text | 170 | Hold to brace, let go to hop. Ride through ten painted lands to the Holy Grail, and build Camelot with the gold you bring home. |
+| Subtitle | 30 | Quest for the Holy Grail |
+| Keywords | 100 | knight,castle,jump,medieval,arcade,camelot,king,arthur,dragon,joust,race,kingdom,friends,offline |
+| Promotional text | 170 | Hear ye, hear ye! Knights wanted at Camelot. There is a dragon to slay, a city to save and a Holy Grail to find. No ads to bother you on the way. |
 | Category | | Games: Action, then Adventure |
 | Price | | Free, with gifts to the maker as in-app purchases. Set at Apple |
 | Countries | | All but the European Union, for now. Set at Apple |
@@ -16,21 +16,19 @@ A draft for the owner to approve. Nothing of it has been sent. Apple's limits we
 
 ## Description
 
-Hold your thumb down to brace. Let go to hop. That is all there is to learn, and it takes a while to master.
+It speaks to people, not to players who want a manual: the theme first, short, and nothing about how the game works, what is safe in it, or gifts (the owner, 2026-12-29).
 
-Guide Sir Lance-a-Hop along the platforms, through ten painted lands, from the Village to the Heavens, where the Holy Grail waits. Land in the middle again and again, and each hop pays more than the last.
+Hear ye, hear ye! Finally, a game with no ads!
 
-BUILD CAMELOT
-Bring home gold, wood and stone. Turn a small hamlet into a kingdom, and call new heroes to ride with you, from Sir Gala-hop to King Arthur.
+The Holy Grail is out there, and Camelot needs someone bold enough to go and get it. Lead the knights over rivers and mountains, through dark forests and a burning castle, all the way up to the heavens.
 
-THE DAILY
-Climb the tower, cross the drifting logs, remember the lantern path, throw at the targets or race a hungry horse. The course changes every three days.
+Ride out as Sir Lance-a-Hop. Call Sir Perci-vault, Guinevault and Mini Merlin to your side. Even King Arthur himself will join you, once you have earned it.
 
-RIDE WITH FRIENDS
-Share a code and play together, live. There is no chat, and no strangers can find you.
+Then come home and build Camelot, from a humble hamlet to a mighty kingdom. Win the joust. Save the city. Slay the dragon.
 
-FAIR AND QUIET
-No ads. Nothing to buy that helps you win. The quest plays without a connection. If you like the game, you can leave the maker a gift.
+Race your friends online, or play offline wherever you roam. Great for all ages.
+
+Your horse is saddled and the Grail is waiting. Hop to it!
 
 ## Answers for Apple
 
