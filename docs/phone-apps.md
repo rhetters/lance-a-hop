@@ -59,7 +59,7 @@ He is the only tester, in the group Ron, which gets every build by itself. A bui
 
 In Apple's account `com.lanceahop.game` is registered, with Associated Domains switched on for the links.
 
-The app is for iPhones only; an iPad runs it in a frame. `PrivacyInfo.xcprivacy` must agree with `server/pages/privacy.html`.
+The app is for iPhones only; an iPad runs it in a frame. Macs and the Vision Pro are switched off at Apple, since nobody has tried it there. `PrivacyInfo.xcprivacy` must agree with `server/pages/privacy.html`.
 
 ## One game, two stores
 
