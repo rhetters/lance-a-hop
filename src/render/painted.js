@@ -42,7 +42,7 @@ export function texture(name, onLoad) {
   return t;
 }
 
-const STARS = { starGold: '#FFC928', starLemon: '#FFDC4A', starAmber: '#FFB52E' };
+const STARS = { starGold: '#FFFFFF', starLemon: '#FFFBE0', starAmber: '#FFE9CC' };
 const platforms = new Map();
 
 // A round platform whose sheet has the top on the left half and the side on the right.
@@ -98,7 +98,7 @@ export function paintedPlatform(world, typeName, deep = false) {
   let entry = platforms.get(key);
   if (!entry) {
     const [sheet, side] = STAGES[world].sheets[typeName] || [];
-    entry = STARS[typeName] ? starPlatform(STARS[typeName]) : { geometry: roundGeometry(deep ? PILLAR : side || STRAIGHT), material: new THREE.MeshBasicMaterial({ map: texture(sheet), vertexColors: true }) };
+    entry = STARS[typeName] ? starPlatform(texture('space-star'), STARS[typeName]) : { geometry: roundGeometry(deep ? PILLAR : side || STRAIGHT), material: new THREE.MeshBasicMaterial({ map: texture(sheet), vertexColors: true }) };
     platforms.set(key, entry);
   }
   return entry;
@@ -188,6 +188,10 @@ export class Painted {
     this.ground.texture(stage.ground);
     for (const type of LANDS[world].types) paintedPlatform(world, type);
     if (stage.gate) paintedGate(world);
+    else {
+      paintedPlatform(world, 'brink');
+      texture('space-glow');
+    }
     const horn = TRUMPETERS[world];
     for (const name of [...stage.main.map((m) => m.name), ...stage.small, ...(stage.banks || []), ...(horn ? [horn.name] : [])]) this.look(name);
     for (const layer of horn?.layers || []) this.look(layer.name);

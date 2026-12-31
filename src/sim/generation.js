@@ -1,4 +1,5 @@
 import { GEN, JUMP, WORLD, ROYAL, PICKUP, QUEST } from '../data/config.js';
+import { BRINK, SPACE } from '../data/endless.js';
 import { LANDS } from '../data/worlds.js';
 import { mulberry32, hash2 } from './rng.js';
 
@@ -9,9 +10,9 @@ export const AXES = [
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// Past the Grail there is only space.
+// Past the Grail the Heavens go on to the brink, and after it there is only space.
 export function worldOf(index) {
-  if (index > QUEST.last) return WORLD.count;
+  if (index > QUEST.last) return index > BRINK ? SPACE : SPACE - 1;
   return Math.floor(index / WORLD.platformsPerWorld);
 }
 
@@ -86,7 +87,7 @@ export function createGenerator(seed) {
     const axis = pickAxis(n);
     if (prev) settleRoyal(prev, axis);
     let kind = 'normal';
-    if (n <= QUEST.last && n % WORLD.platformsPerWorld === 0) kind = 'gate';
+    if (n === BRINK || (n <= QUEST.last && n % WORLD.platformsPerWorld === 0)) kind = 'gate';
     else if (n < GEN.softEntryCount) kind = 'soft';
     else if (n >= nextBreather) kind = 'breather';
     else if (n >= nextLong && lastKind !== 'long') kind = 'long';

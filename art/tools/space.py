@@ -1,7 +1,7 @@
 """Paints what Endless Mode passes in space: the sky, the Moon, the planets and small drifting things.
 Run from the repo's root: python art/tools/space.py"""
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 OUT = 'src/assets/art/'
 rng = np.random.default_rng(520)
@@ -141,7 +141,113 @@ def twinkle():
     save('h-twinkle', mix([255, 214, 92], [255, 250, 226], np.clip((1 - d) * 2.4, 0, 1)), np.clip((1 - d) * 14, 0, 1))
 
 
+
+# The star the hero lands on, the same as in src/render/star.js: how far out its points and its dips are, and which way it is turned.
+OUTER, INNER, TURN = 1.26, 0.8, -np.pi / 4 + 0.2
+
+
+def star(k, n, far=1.3):
+    out = []
+    for i in range(10):
+        a = TURN + i * np.pi / 5
+        r = (INNER if i % 2 else OUTER) * k
+        out.append(((np.cos(a) * r / far + 1) * n / 2, (np.sin(a) * r / far + 1) * n / 2))
+    return out
+
+
+def carved():
+    """Top on the left half and one of its ten sides on the right, carved gold."""
+    n = 1024
+    brown, deep, pale = (128, 66, 14), (176, 104, 22), (255, 232, 132)
+    y, x = np.mgrid[0:n, 0:n]
+    d = np.hypot(x - n / 2, y - n / 2) / (n / 2)
+    grain = noise(n, 8)
+    col = mix([255, 214, 84], [236, 160, 36], np.clip(d * 1.05, 0, 1))
+    col = mix(col, [255, 226, 118], np.clip((grain - 0.5) * 1.6, 0, 0.5))
+    top = Image.fromarray(np.clip(col, 0, 255).astype('uint8'))
+    g = ImageDraw.Draw(top)
+
+    def line(k, wide, tint):
+        p = star(k, n)
+        g.line(p + p[:2], fill=tint, width=wide, joint='curve')
+
+    line(1.0, 40, deep)
+    line(0.955, 8, pale)
+    line(0.86, 11, brown)
+    line(0.835, 5, pale)
+    g.polygon(star(0.5, n), fill=(255, 224, 104))
+    line(0.5, 11, brown)
+    line(0.465, 5, (255, 246, 190))
+    for i in range(5):
+        a = TURN + i * 2 * np.pi / 5
+        for far, r, tint in [(0.76, 0.075, brown), (0.76, 0.05, (255, 238, 150))]:
+            pts = [((np.cos(a) * far + np.cos(a + t) * r * s + 0) / 1.3, (np.sin(a) * far + np.sin(a + t) * r * s) / 1.3) for t, s in ((0, 1.5), (np.pi / 2, 0.8), (np.pi, 1.5), (-np.pi / 2, 0.8))]
+            g.polygon([((u + 1) * n / 2, (v + 1) * n / 2) for u, v in pts], fill=tint)
+        for off in (-0.16, 0.16):
+            p, q = [((np.cos(a + np.pi / 5 + off) * r / 1.3 + 1) * n / 2, (np.sin(a + np.pi / 5 + off) * r / 1.3 + 1) * n / 2) for r in (0.46, 0.57)]
+            g.line([p, q], fill=deep, width=9)
+    top = np.asarray(top.filter(ImageFilter.GaussianBlur(1.2)), float)
+    top = mix(top, [255, 252, 222], np.exp(-(d / 0.2) ** 2) * 0.9)
+
+    side = Image.fromarray(np.clip(mix([240, 170, 46], [188, 108, 26], y / n) + (grain - 0.5)[..., None] * 34, 0, 255).astype('uint8'))
+    g = ImageDraw.Draw(side)
+    for y0, y1, tint in ((0, 60, pale), (60, 84, brown), (n - 110, n - 88, brown), (n - 88, n, deep)):
+        g.rectangle([0, y0, n, y1], fill=tint)
+    for tint, wide, off in ((brown, 44, 0), ((255, 214, 100), 16, -10)):
+        for mirror in (1, -1):
+            pts = []
+            for t in np.linspace(0, 1, 90):
+                a = t * 2.6 * np.pi
+                r = 178 * (1 - 0.86 * t)
+                pts.append((n / 2 + mirror * (250 - np.cos(a) * r), 470 + off + np.sin(a) * r * 1.15))
+            g.line([(n / 2, 740 + off)] + pts, fill=tint, width=wide, joint='curve')
+        g.ellipse([n / 2 - 34, 300 + off, n / 2 + 34, 368 + off], fill=tint)
+    side = np.asarray(side.filter(ImageFilter.GaussianBlur(2)), float)
+    save('space-star', np.asarray(Image.fromarray(np.clip(np.hstack([top, side]), 0, 255).astype('uint8')).resize((1024, 512), Image.LANCZOS), float))
+
+
+def glow():
+    n = 512
+    y, x = np.mgrid[0:n, 0:n]
+    u, v = (x - n / 2) / (n / 2), (y - n / 2) / (n / 2)
+    alpha = 0.62 * np.exp(-((np.hypot(u, v * 1.25)) / 0.52) ** 2) * np.clip((1 - np.hypot(u, v)) * 5, 0, 1)
+    col = np.full((n, n, 3), [255, 196, 84], float)
+    for cu, cv, r in [(-0.72, -0.4, 0.12), (0.7, -0.52, 0.15), (0.82, 0.2, 0.08), (-0.6, 0.55, 0.1), (0.42, 0.72, 0.13), (-0.3, -0.78, 0.07), (-0.85, 0.12, 0.06)]:
+        k = np.clip((1 - (np.abs(u - cu) / r) ** 0.55 - (np.abs(v - cv) / r) ** 0.55) * 5, 0, 1)
+        col, alpha = mix(col, [255, 246, 206], k), np.maximum(alpha, k)
+    save('space-glow', col, alpha)
+
+
+def port():
+    """Heaven's last platform: night-blue enamel in gold, round, with a star to stand on."""
+    n = 1024
+    y, x = np.mgrid[0:n, 0:n]
+    d = np.hypot(x - n / 2, y - n / 2) / (n / 2)
+    col = mix([52, 84, 150], [26, 40, 88], np.clip(d, 0, 1)) + (noise(n, 8) - 0.5)[..., None] * 26
+    for at, wide, tint in ((0.93, 0.075, [240, 190, 84]), (0.985, 0.02, [150, 92, 30]), (0.85, 0.012, [150, 92, 30]), (0.7, 0.012, [240, 206, 120])):
+        col = mix(col, tint, np.clip((wide - np.abs(d - at)) * 160, 0, 1))
+    top = Image.fromarray(np.clip(col, 0, 255).astype('uint8'))
+    g = ImageDraw.Draw(top)
+    g.polygon(star(0.56, n), fill=(255, 212, 92))
+    p = star(0.56, n)
+    g.line(p + p[:2], fill=(140, 82, 22), width=10, joint='curve')
+    for i in range(12):
+        a = i * np.pi / 6
+        cx, cy = n / 2 + np.cos(a) * n * 0.39, n / 2 + np.sin(a) * n * 0.39
+        g.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=(255, 240, 190))
+    top = top.filter(ImageFilter.GaussianBlur(1.2)).resize((512, 512), Image.LANCZOS)
+    stone = Image.open(OUT + 'sky-stone.webp').convert('RGB').crop((512, 0, 1024, 512))
+    s = np.asarray(stone, float)
+    grey = s.mean(axis=2, keepdims=True) / 255
+    y = np.mgrid[0:512, 0:512][0] / 512
+    side = mix(grey * np.array([120, 150, 226]) * 1.05, grey * np.array([255, 206, 110]) * 1.15, np.clip((0.16 - y) * 40, 0, 1))
+    save('space-port', np.hstack([np.asarray(top, float), side]))
+
+
 sky()
+carved()
+glow()
+port()
 ball('space-moon', moon)
 ball('space-mars', mars)
 ball('space-jupiter', jupiter)

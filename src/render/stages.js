@@ -168,7 +168,7 @@ export const STAGES = [
   },
   {
     // Endless Mode. Its platforms are not from sheets (star.js), and it has no gateway.
-    ground: 'g-space', sky: true, sheets: {},
+    ground: 'g-space', sky: true, sheets: { brink: ['space-port', hung] },
     main: [
       { name: 'h-asteroid', w: 1.3, far: 4.4, odds: 0.35 },
       { name: 'h-twinkle', w: 0.55, far: 3.6, odds: 1 },

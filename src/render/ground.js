@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CAMERA, QUEST, SCENE, WORLD } from '../data/config.js';
+import { BRINK } from '../data/endless.js';
 import { createGenerator } from '../sim/generation.js';
 import { STAGES } from './stages.js';
 
@@ -95,7 +96,7 @@ const FRAG = `
       // Out of the clouds and up among the stars, with nothing in between.
       vec3 cloud = land(uBefore, 0.0, q - uFocus * 0.6 + vec2(uTime * 0.12, 0.0));
       vec3 stars = land(uAfter, 0.0, (q - uFocus * 0.88) * 0.6);
-      col = mix(cloud, stars, smoothstep(-5.0, 7.0, s - uAt));
+      col = mix(cloud, stars, smoothstep(-1.6, 1.8, a));
       depth = 1.0;
     } else if (uSky > 0.5) {
       float broken = a + 0.1 * sin(l * 5.3 + 2.0 * sin(l * 1.7)) + 0.05 * sin(l * 13.0 + 1.0) + fine;
@@ -168,7 +169,7 @@ export class Ground {
     this.near = [];
     for (let k = 0; k < STAGES.length - 1; k++) {
       // Space begins well past the Grail, so that a quest never sees it.
-      const i = (k + 1) * n - (k ? 1 : 0) + (k === WORLD.count - 1 ? 8 : 0);
+      const i = (k + 1) * n - (k ? 1 : 0) + (k === WORLD.count - 1 ? BRINK - QUEST.last : 0);
       const around = [i - 2, i - 1, i, i + 1, i + 2, i + 3].map((j) => gen.get(j));
       const [p, q] = [around[2], around[3]];
       this.borders.push(onward(p.x + q.x, p.z + q.z) / 2);

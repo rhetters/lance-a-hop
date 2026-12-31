@@ -1,53 +1,67 @@
 import * as THREE from 'three';
 
-// The platforms of space: plump yellow stars. The points reach a little past the round that can be landed on, and the
-// dips between them stay close to it.
-const POINTS = 5;
+// The platforms of space: carved golden stars. What can be landed on is as round as everywhere: the points reach a little
+// past it, and the dips stay a little short of it. The same numbers are in art/tools/space.py, which paints the sheet.
+const OUTER = 1.26;
+const INNER = 0.8;
+const TURN = -Math.PI / 4 + 0.2;
+const FAR = 1.3;
 const DEEP = 0.62;
-const around = 80;
-const LIGHT = new THREE.Vector3(-0.62, 0.72, -0.2).normalize();
+const LIGHT = new THREE.Vector2(-0.8, -0.6);
 
-const edge = (a) => 1.04 + 0.13 * Math.cos(POINTS * (a - Math.PI / 4)) + 0.02 * Math.cos(2 * POINTS * (a - Math.PI / 4));
-// From the middle of the top, over the plump rim, to the middle below: how far out, and how low.
-const PROFILE = [[0, 0], [0.45, 0], [0.72, 0], [0.84, -0.02], [0.93, -0.08], [0.985, -0.18], [1, -0.3], [0.97, -0.42], [0.86, -0.53], [0.6, -DEEP], [0, -DEEP]];
-
-export function starPlatform(hex) {
+export function starPlatform(map, tint) {
   const pos = [];
-  const index = [];
-  for (const [r, y] of PROFILE) {
-    for (let i = 0; i < around; i++) {
-      const a = (i / around) * Math.PI * 2;
-      // Round in the middle, a star at the rim.
-      const out = r * (1 + (edge(a) - 1) * Math.min(1, r * r * 1.1));
-      pos.push(Math.cos(a) * out, y, Math.sin(a) * out);
-    }
-  }
-  for (let k = 0; k < PROFILE.length - 1; k++) {
-    for (let i = 0; i < around; i++) {
-      const [a, b] = [k * around + i, k * around + ((i + 1) % around)];
-      index.push(a, b, a + around, b, b + around, a + around);
-    }
+  const uv = [];
+  const col = [];
+  const put = (x, y, z, u, v, c) => {
+    pos.push(x, y, z);
+    uv.push(u, v);
+    col.push(c, c, c);
+  };
+  const corner = (i) => {
+    const a = TURN + (i * Math.PI) / 5;
+    const r = i % 2 ? INNER : OUTER;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  };
+  const top = (x, z) => put(x, 0, z, 0.25 + (x / FAR) * 0.249, 0.5 - (z / FAR) * 0.498, 1);
+  for (let i = 0; i < 10; i++) {
+    const [ax, az] = corner(i);
+    const [bx, bz] = corner(i + 1);
+    top(0, 0);
+    top(bx, bz);
+    top(ax, az);
+    // Each side is flat, and lit from the upper left of the screen like all that is painted.
+    const long = Math.hypot(bx - ax, bz - az);
+    const c = 0.8 + 0.26 * (((bz - az) / long) * LIGHT.x - ((bx - ax) / long) * LIGHT.y);
+    const [u0, u1] = [0.504, 0.996];
+    const at = (x, z, u, low) => put(x * (low ? 0.93 : 1), low ? -DEEP : 0, z * (low ? 0.93 : 1), u, low ? 0.004 : 0.996, c);
+    at(ax, az, u0);
+    at(bx, bz, u1);
+    at(bx, bz, u1, true);
+    at(ax, az, u0);
+    at(bx, bz, u1, true);
+    at(ax, az, u0, true);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  const base = new THREE.Color(hex);
-  const dark = base.clone().multiply(new THREE.Color('#C9743A'));
-  const pale = new THREE.Color('#FFF6C8');
-  const n = new THREE.Vector3();
-  const c = new THREE.Color();
-  const tint = [];
-  for (let i = 0; i < pos.length / 3; i++) {
-    n.fromBufferAttribute(g.attributes.normal, i);
-    const lit = Math.max(0, n.dot(LIGHT));
-    const r = Math.hypot(pos[i * 3], pos[i * 3 + 2]);
-    c.copy(dark).lerp(base, Math.min(1, 0.12 + lit * 1.35));
-    // A glow in the middle, where a landing is perfect.
-    if (pos[i * 3 + 1] > -0.05) c.lerp(pale, 0.75 * Math.max(0, 1 - r / 0.62) + 0.2 * Math.max(0, lit - 0.7));
-    tint.push(c.r, c.g, c.b);
-  }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.computeBoundingSphere();
-  return { geometry: g, material: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) };
+  return { geometry: g, material: new THREE.MeshBasicMaterial({ map, color: tint, vertexColors: true, side: THREE.DoubleSide }) };
+}
+
+// The light and the sparks round a star, on a sheet that stands behind it.
+const sheet = new THREE.PlaneGeometry(4.1, 4.1);
+let shine = null;
+export function starGlow(map, facing, away, size) {
+  shine ??= new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false });
+  const m = new THREE.Mesh(sheet, shine);
+  m.quaternion.copy(facing);
+  // A platform is only made wider or narrower, never higher, and this has to come out straight behind it.
+  m.position.copy(away).multiplyScalar(3);
+  m.position.x /= size;
+  m.position.z /= size;
+  m.position.y -= 0.25;
+  m.renderOrder = -1;
+  return m;
 }

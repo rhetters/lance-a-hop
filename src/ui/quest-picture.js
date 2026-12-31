@@ -52,7 +52,7 @@ export async function questPicture({ party, gold, hops, stage, grail }) {
   // All the words above, the party below them.
   write('Lance-a-Hop', W / 2, 168, 168, { fill: '#1d3049', edge: '#f3cf6d', wide: 0.09 });
   if (ribbon) g.drawImage(ribbon, 90, 205, 900, 220);
-  write(grail ? 'Found the Holy Grail' : `Reached the ${stage}`, W / 2, 312, 74, { font: 'Grenze', fill: '#4a2c17', wide: 0 });
+  write(grail ? 'Found the Holy Grail' : `Reached ${stage}`, W / 2, 312, 74, { font: 'Grenze', fill: '#4a2c17', wide: 0 });
   const size = 132;
   g.font = `700 ${size}px 'Grenze Gotisch'`;
   const shift = coin ? 62 : 0;

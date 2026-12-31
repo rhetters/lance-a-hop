@@ -14,8 +14,9 @@ import { Chasm } from './chasm.js';
 import { Gloom } from './gloom.js';
 import { Weather } from './weather.js';
 import { Grail } from './grail.js';
+import { starGlow } from './star.js';
 import { Space } from './space.js';
-import { SPACE } from '../data/endless.js';
+import { BRINK, SPACE } from '../data/endless.js';
 import { Splash } from './splash.js';
 import { Twisting } from './twisting.js';
 
@@ -143,6 +144,8 @@ export class GameRenderer {
     this.up = new THREE.Vector3(0, 1, 0).addScaledVector(this.knight.viewDir, -this.knight.viewDir.y).normalize();
     this.effects = new Effects(this.scene, this.knight.viewDir);
     this.splash = new Splash(this.scene, this.painted.facing, this.up);
+    // From the eye onward.
+    this.away = this.knight.viewDir.clone().negate();
     this.space = new Space(this.scene, this.painted.facing, this.knight.viewDir, texture);
     this.grail = new Grail(this.scene, this.painted.facing, this.knight.viewDir);
     this.interp = new THREE.Vector3();
@@ -220,7 +223,7 @@ export class GameRenderer {
       if (!this.byIndex.has(i)) {
         const slot = this.pool.find((q) => q.index < 0);
         if (!slot) break;
-        const entry = paintedPlatform(p.world, LANDS[p.world].types[p.type], overHole(sim.gen, p));
+        const entry = p.index === BRINK ? paintedPlatform(SPACE, 'brink') : paintedPlatform(p.world, LANDS[p.world].types[p.type], overHole(sim.gen, p));
         const m = slot.mesh;
         m.geometry = entry.geometry;
         m.material = entry.material;
@@ -231,6 +234,7 @@ export class GameRenderer {
         m.rotation.set(p.tiltX, 0, p.tiltZ);
         m.visible = true;
         if (p.kind === 'gate') m.add(paintedGate(p.world));
+        if (p.world === SPACE) m.add(starGlow(texture('space-glow'), this.painted.facing, this.away, slot.s));
         slot.index = i;
         slot.deep = overHole(sim.gen, p);
         slot.born = fresh || i <= sim.cur ? -1e9 : now;
@@ -318,7 +322,7 @@ export class GameRenderer {
   updatePalette(sim, dt) {
     const n = sim.cur;
     const w = worldOf(n);
-    const gate = w === SPACE ? QUEST.last + 1 : w * WORLD.platformsPerWorld;
+    const gate = w === SPACE ? BRINK + 1 : w * WORLD.platformsPerWorld;
     const from = Math.max(0, w - 1);
     const target = Math.min(1, (n - gate) / WORLD.crossFadePlatforms);
     if (this.lastWorld !== w || this.snap) {
@@ -532,6 +536,7 @@ export class GameRenderer {
     const block = this.byIndex.get(sim.cur);
     this.knight.yOffset = grounded && block ? block.y + block.low : 0;
     this.knight.gust = this.gust || 0;
+    this.knight.wear(sim.endless && sim.cur >= BRINK, dt);
     this.knight.update(sim, ip, dt, now);
     if (sim.fall?.drop && sim.fall.t >= sim.fall.hang && isDown(sim)) this.sink(sim.fall, ip.y);
     // A dark shape fades below a hero on the way to the river bed.

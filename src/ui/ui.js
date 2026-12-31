@@ -402,7 +402,7 @@ export function createUI(handlers) {
       sheetMode(!!found);
       if (!found) return;
       const { hops, gold, stage } = found;
-      $('return-line').textContent = `Your quest waits in the ${stage}, on platform ${hops}, with ${gold} gold.`;
+      $('return-line').textContent = `Your quest waits in ${stage}, on platform ${hops}, with ${gold} gold.`;
     },
 
     // At the Daily points are counted, not gold: no coins, and the purse is put away.

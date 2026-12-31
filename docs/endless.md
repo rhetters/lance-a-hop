@@ -5,7 +5,8 @@ Lines under "Advice" are Claude's, not yet decided.
 
 ## Before launch: Endless (built on 2026-12-31, on `painted-look`)
 
-To look at it: `?debug&world=10&last`, three hops from the Grail. Pictures: `art/tools/space.py`. Not built: friends together, a prize for the Moon.
+To look at it: `?debug&world=10&last`, three hops from the Grail. Numbers from 11 on begin a little before each new thing (`TRY` in `src/data/endless.js`): 11 the
+helmet and space, 12 shooting stars, 13 the comet, 14 the Moon, 15 to 19 the planets from Mars to Neptune. Pictures: `art/tools/space.py`. Not built: friends together, a prize for the Moon.
 The server takes 20,000 platforms in one ride. Telling 5,000 again took 15 ms on the owner's PC, and the free plan allows 10 ms, so very long rides may need the paid plan.
 
 - When the player finds the Holy Grail, a second button stands **below Return to the Kingdom: Continue in Endless**.
@@ -19,6 +20,7 @@ The server takes 20,000 platforms in one ride. Telling 5,000 again took 15 ms on
 ## Later: the Moon, the second quest
 
 - It begins on the Moon, with a whole new kingdom to build: a space elevator and more, all part of the play.
+- Its last stage has a song already, from the owner: `Moon final stage.mp3`, kept in `art/songs/`. It does not ship yet.
 - It ends with a **wheel of cheese** in place of the Grail, and has things of the Moon in it.
 - New players do not see the Moon quest until they have reached the Moon by the platforms.
 - A **trophies button** takes the place of showing the Grail and the cheese.
@@ -34,7 +36,7 @@ The server takes 20,000 platforms in one ride. Telling 5,000 again took 15 ms on
 
 ## What the game has now
 
-- A stage is 40 platforms and there are 10, so the Grail is on platform 399 (counted from 0). Space is 400 to 519, and the Moon is 520.
+- A stage is 40 platforms and there are 10, so the Grail is on platform 399 (counted from 0). The Heavens go on to 407, space begins at 408, and the Moon is 520.
 - The road is made as the player goes and forgotten behind them (`createGenerator`), so its length costs no memory.
 - What had to change: `worldOf` started again at the Village after the Heavens; the scene stopped drawing at `QUEST.last`; the server took 5,000 hops at most for one ride (`MAX_HOPS` in `server/board.js`) and 10 ms of work for each request on the free plan. Measure that with a very long ride.
 - The road gets no harder after `GEN.plateauIndex`. Look whether Endless needs more than that.

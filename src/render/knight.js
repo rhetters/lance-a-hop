@@ -1,3 +1,4 @@
+import { createHelmet } from './helmet.js';
 import * as THREE from 'three';
 import { POSE, JUMP, FALL, KNIGHT_SCALE } from '../data/config.js';
 import { HEROES } from '../data/heroes.js';
@@ -28,6 +29,9 @@ function easeOutBack(t, s = 1.6) {
   const u = t - 1;
   return 1 + u * u * ((s + 1) * u + s);
 }
+
+// Round the head of every hero.
+const HELMET = { x: -0.04, y: 0.7, r: 0.44 };
 
 const inAir = (sim) => sim.mode === 'flying' || sim.mode === 'joining';
 
@@ -69,7 +73,16 @@ export class Knight {
     this.facingAngle = 0;
     this.down = 0;
     this.yOffset = 0;
+    this.helmet = createHelmet();
+    this.worn = 0;
     this.setSkin(skin, HEROES[0].id);
+  }
+
+  // The helmet pops on, and is gone again with the next quest.
+  wear(on, dt) {
+    this.worn = on ? Math.min(1, this.worn + dt / 0.38) : 0;
+    this.helmet.visible = on;
+    this.helmet.scale.setScalar(HELMET.r * (this.worn < 1 ? Math.max(0.01, easeOutBack(this.worn, 2.4)) : 1));
   }
 
   mount(horse) {
@@ -83,6 +96,8 @@ export class Knight {
     this.skin = skin;
     this.id = id;
     this.body.clear();
+    this.body.add(this.helmet);
+    this.helmet.position.set(HELMET.x, HELMET.y, 0);
     this.lance.clear();
     this.weapon = weaponFor(id);
     this.rest.set(...this.weapon.rest).normalize();

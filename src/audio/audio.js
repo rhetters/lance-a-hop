@@ -1,6 +1,6 @@
 import { LANDS } from '../data/worlds.js';
 import { respectSilentSwitch, soundMayBeDeaf } from '../platform/app.js';
-import { FALL, WORLD } from '../data/config.js';
+import { FALL } from '../data/config.js';
 import { ONCE, Songs } from './songs.js';
 import { streakChord } from './tunes.js';
 import longFall from '../assets/sounds/long-fall.mp3';
@@ -41,6 +41,8 @@ export class Audio {
     this.sound = true;
     this.music = false;
     this.world = 0;
+    // A song of its own for a while on the road, or nothing.
+    this.passing = '';
     this.chargeOsc = null;
     this.loud = LOUDEST.all;
     this.musicLoud = LOUDEST.music;
@@ -184,7 +186,7 @@ export class Audio {
   }
 
   wantedSongs() {
-    const here = this.scene === 'stage' ? `music-stage-${String(Math.min(WORLD.count, this.world + 1)).padStart(2, '0')}` : `music-${this.scene}`;
+    const here = this.scene === 'stage' ? this.passing || `music-stage-${String(this.world + 1).padStart(2, '0')}` : `music-${this.scene}`;
     return this.encore ? [ONCE, here] : [here];
   }
 
@@ -200,6 +202,12 @@ export class Audio {
     this.world = w;
     this.pickSong(STAGE_FADE);
     if (this.drone) this.retuneDrone();
+  }
+
+  setPassing(name) {
+    if (name === this.passing) return;
+    this.passing = name;
+    this.pickSong(STAGE_FADE);
   }
 
   get ready() {

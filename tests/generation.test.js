@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGenerator, worldOf } from '../src/sim/generation.js';
 import { GEN, JUMP, WORLD } from '../src/data/config.js';
+import { BRINK } from '../src/data/endless.js';
 import { LANDS } from '../src/data/worlds.js';
 
 const SEEDS = Array.from({ length: 24 }, (_, i) => 1 + i * 7919);
@@ -77,7 +78,9 @@ test('worlds change every 40 platforms with a gate, and past the last there is o
   assert.equal(worldOf(0), 0);
   assert.equal(worldOf(39), 0);
   assert.equal(worldOf(40), 1);
-  assert.equal(worldOf(WORLD.platformsPerWorld * 10), 10);
+  assert.equal(worldOf(BRINK), 9);
+  assert.equal(worldOf(BRINK + 1), 10);
+  assert.equal(g.get(BRINK).kind, 'gate');
   assert.equal(worldOf(20_000), 10);
   for (let w = 1; w < 10; w++) assert.equal(g.get(w * 40).kind, 'gate');
   for (let n = 0; n < 500; n++) {

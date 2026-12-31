@@ -167,7 +167,8 @@ looked at. The first time, the panel tells how it works.
 
 ## Endless Mode
 
-At the Grail a second button, Continue in Endless, leads on into space with the same party. The quest is over and paid by then. The platforms are plump yellow
+At the Grail a second button, Continue in Endless, leads on into space with the same party. The quest is over and paid by then. The Heavens go on to the
+brink (`BRINK`), a blue and gold platform under a gateway, where the hero gets a glass helmet. After it there is only space, and the platforms are carved golden
 stars that give way more than others when landed on, only for show. The road has no end, passes the Moon and the planets, and gets no harder. Its board goes by the platforms
 reached. Numbers are in `src/data/endless.js`, the plan and what comes later in [`endless.md`](endless.md).
 
