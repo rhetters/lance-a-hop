@@ -126,7 +126,7 @@ export function createScroll(el, handlers, isCalm) {
     const { rank: at, name, hero, party, record, score, hops, me, friend } = shown;
     const { name: called, place } = nameOf(name);
     const who = make('span', 'champion', make('b', '', called), make('small', '', place));
-    const won = make('span', 'won-gold', make('b', '', ...(span === 'daily' ? [] : [tok('gold')]), String(score)), make('small', '', 'Platform', make('i', '', String(hops))));
+    const won = span === 'endless' ? make('span', 'won-gold', make('b', '', String(hops)), make('small', '', 'Platforms')) : make('span', 'won-gold', make('b', '', ...(span === 'daily' ? [] : [tok('gold')]), String(score)), make('small', '', 'Platform', make('i', '', String(hops))));
     const riders = band(party || [hero]);
     const shield = at ? [make('b', `rank rank-${Math.min(at, 4)}`, String(at))] : [];
     const row = make(record ? 'button' : 'div', at ? 'row' : 'row is-unranked', ...shield, riders, who, ...(score ? [won] : []));
@@ -140,7 +140,7 @@ export function createScroll(el, handlers, isCalm) {
   }
 
   async function board() {
-    const spans = make('div', 'spans', ...[['daily', 'Daily'], ['week', 'This week'], ['all', 'All time']].map(([id, label]) => {
+    const spans = make('div', 'spans', ...[['daily', 'Daily'], ['week', 'This week'], ['all', 'All time'], ['endless', 'Endless']].map(([id, label]) => {
       const b = leaf(label, () => {
         span = id;
         board();
@@ -186,7 +186,7 @@ export function createScroll(el, handlers, isCalm) {
       list.append(rider({ rank, ...row }));
     });
     // Below the last of them, how the player stands.
-    if (me && !top.some((row) => row.me)) foot.prepend(make('p', 'board-mine', `You are ${placed(me)}, with ${me.score} ${span === 'daily' ? 'points' : 'gold'}`));
+    if (me && !top.some((row) => row.me)) foot.prepend(make('p', 'board-mine', `You are ${placed(me)}, with ${me.score} ${{ daily: 'points', endless: 'platforms' }[span] || 'gold'}`));
   }
 
   // Names the server has just found free. `then` is what to go on with once there is a name.

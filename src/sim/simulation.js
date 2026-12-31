@@ -23,6 +23,9 @@ export function createSimulation(seed, startIndex = 0) {
     seed: 0,
     // Where the quest began: 0, or farther along by coach.
     start: 0,
+    // Whether the road goes on past the Grail, and the last platform there is.
+    endless: false,
+    last: QUEST.last,
     cur: 0,
     reached: 0,
     pos: { x: 0, y: 0, z: 0 },
@@ -71,7 +74,7 @@ export function createSimulation(seed, startIndex = 0) {
 
   function faceNext() {
     // Nothing lies past the Grail, so the hero turns to the one watching.
-    if (sim.cur >= QUEST.last) {
+    if (sim.cur >= sim.last) {
       sim.facing.x = -Math.SQRT1_2;
       sim.facing.z = Math.SQRT1_2;
       return;
@@ -139,10 +142,12 @@ export function createSimulation(seed, startIndex = 0) {
     return true;
   };
 
-  sim.reset = function reset(newSeed, start = 0) {
+  sim.reset = function reset(newSeed, start = 0, endless = false) {
     sim.seed = newSeed >>> 0;
     sim.gen = createGenerator(sim.seed);
     sim.start = start;
+    sim.endless = endless;
+    sim.last = endless ? Infinity : QUEST.last;
     sim.cur = start;
     sim.reached = start;
     const p = platform(start);
@@ -276,7 +281,7 @@ export function createSimulation(seed, startIndex = 0) {
     sim.pos.z = lp.z;
     sim.pos.y = 0;
     const candidates = [platform(sim.cur), platform(sim.cur + 1), platform(sim.cur + 2), platform(sim.cur + 3)]
-      .filter((p) => p.index <= QUEST.last);
+      .filter((p) => p.index <= sim.last);
     const forgiveness = sim.score.rallyLeft > 0 ? JUMP.edgeForgivenessRally : JUMP.edgeForgiveness;
     const res = resolveLanding(lp.x, lp.z, candidates, sim.cur, forgiveness);
     if (res.kind === 'fall') {
@@ -305,7 +310,7 @@ export function createSimulation(seed, startIndex = 0) {
     if (result.rallyStarted) emit('rallyStart');
     const w = worldOf(sim.cur);
     if (w !== prevWorld) emit('world', { world: w, index: sim.cur });
-    if (sim.cur === QUEST.last) {
+    if (sim.cur === sim.last) {
       const earned = sim.score.total;
       const flawless = sim.rider === 0 && sim.continued === 0;
       sim.score.total = Math.round((earned + QUEST.points) * (flawless ? QUEST.flawless : 1));
@@ -401,7 +406,7 @@ export function createSimulation(seed, startIndex = 0) {
   }
 
   function stand() {
-    if (!twistAt(platform(sim.cur)) && !twistAt(platform(Math.min(QUEST.last, sim.cur + 1)))) return;
+    if (!twistAt(platform(sim.cur)) && !twistAt(platform(Math.min(sim.last, sim.cur + 1)))) return;
     sim.ticks += 1;
     sway();
     const left = sim.timeLeft();

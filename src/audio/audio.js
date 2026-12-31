@@ -1,6 +1,6 @@
-import { WORLDS } from '../data/worlds.js';
+import { LANDS } from '../data/worlds.js';
 import { respectSilentSwitch, soundMayBeDeaf } from '../platform/app.js';
-import { FALL } from '../data/config.js';
+import { FALL, WORLD } from '../data/config.js';
 import { ONCE, Songs } from './songs.js';
 import { streakChord } from './tunes.js';
 import longFall from '../assets/sounds/long-fall.mp3';
@@ -184,7 +184,7 @@ export class Audio {
   }
 
   wantedSongs() {
-    const here = this.scene === 'stage' ? `music-stage-${String(this.world + 1).padStart(2, '0')}` : `music-${this.scene}`;
+    const here = this.scene === 'stage' ? `music-stage-${String(Math.min(WORLD.count, this.world + 1)).padStart(2, '0')}` : `music-${this.scene}`;
     return this.encore ? [ONCE, here] : [here];
   }
 
@@ -291,7 +291,7 @@ export class Audio {
 
   // Everything with a pitch keeps to the key of the song that is playing.
   key() {
-    return (this.music && this.songs?.tune) || { root: WORLDS[this.world].baseNote + 12, minor: true };
+    return (this.music && this.songs?.tune) || { root: LANDS[this.world].baseNote + 12, minor: true };
   }
 
   scaleNote(step) {
@@ -341,7 +341,7 @@ export class Audio {
     this.perfects = kind === 'perfect' ? this.perfects + 1 : 0;
     if (!this.ready) return;
     const t = this.ctx.currentTime;
-    const mat = WORLDS[this.world].landing;
+    const mat = LANDS[this.world].landing;
     if (mat === 'straw') {
       this.knock(t, 900, 0.7, 0.22, 0.09);
       this.thump(t, 90, 0.35, 0.12);
@@ -877,7 +877,7 @@ export class Audio {
   }
 
   retuneDrone() {
-    const base = mtof(WORLDS[this.world].baseNote - 12);
+    const base = mtof(LANDS[this.world].baseNote - 12);
     const t = this.ctx.currentTime;
     this.drone.a.frequency.setTargetAtTime(base, t, 0.6);
     this.drone.b.frequency.setTargetAtTime(base * 1.5 * 1.002, t, 0.6);
@@ -894,7 +894,7 @@ export class Audio {
       while (this.nextLute < ahead) {
         const move = [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)];
         this.luteDegree = Math.max(0, Math.min(7, this.luteDegree + move));
-        const base = WORLDS[this.world].baseNote;
+        const base = LANDS[this.world].baseNote;
         this.pluck(mtof(base + DORIAN[this.luteDegree]), this.nextLute, 0.07, 1.4, this.musicBus);
         this.nextLute += [1.2, 1.2, 0.6, 1.8][Math.floor(Math.random() * 4)];
       }

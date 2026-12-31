@@ -1,10 +1,10 @@
 import { FALL, WORLD } from '../data/config.js';
-import { WORLDS, isOpen } from '../data/worlds.js';
+import { LANDS, isOpen } from '../data/worlds.js';
 
 // Where the floor has fallen in. The drawing and the falls both work from these same lines, so
 // what looks like a hole always is one. A world open from end to end has no floor to break.
 export function isHoled(p) {
-  return isOpen(p) && WORLDS[p.world].open[0][0] > 0;
+  return isOpen(p) && LANDS[p.world].open[0][0] > 0;
 }
 
 // The break as line segments, platform to platform, each standing for everything within FALL.chasm.

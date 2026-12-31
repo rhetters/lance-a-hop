@@ -167,7 +167,9 @@ looked at. The first time, the panel tells how it works.
 
 ## Endless Mode
 
-Not built yet, and since 2026-12-30 not shown either: Apple turns down games that show what is not finished. Its button, a planet with rings behind clouds (the owner may take it to space), is kept in `art/paintings/endless-mode.webp`. It stood on the map beside the light at the end of the way.
+At the Grail a second button, Continue in Endless, leads on into space with the same party. The quest is over and paid by then. The platforms are plump yellow
+stars that give way more than others when landed on, only for show. The road has no end, passes the Moon and the planets, and gets no harder. Its board goes by the platforms
+reached. Numbers are in `src/data/endless.js`, the plan and what comes later in [`endless.md`](endless.md).
 
 ## Side quests
 

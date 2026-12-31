@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { WORLDS } from '../src/data/worlds.js';
+import { LANDS, WORLDS } from '../src/data/worlds.js';
 import { GATE, STAGES, kindOf, placeOf } from '../src/render/stages.js';
 import { holeGap, holeLines, isHoled, overHole } from '../src/sim/hole.js';
 import { songNames } from '../src/audio/tunes.js';
@@ -13,9 +13,9 @@ import { chargeForDistance } from '../src/sim/jump.js';
 const painted = (name) => existsSync(new URL(`../src/assets/art/${name}.webp`, import.meta.url));
 
 test('every stage is painted: ground, platforms, gateway and scenery', () => {
-  assert.equal(STAGES.length, WORLDS.length);
+  assert.equal(STAGES.length, LANDS.length);
   const used = new Set();
-  STAGES.forEach((stage, i) => {
+  STAGES.slice(0, WORLDS.length).forEach((stage, i) => {
     assert.deepEqual(Object.keys(stage.sheets).sort(), [...WORLDS[i].types].sort(), WORLDS[i].name);
     const sheets = Object.values(stage.sheets).map(([sheet]) => sheet);
     for (const sheet of sheets) {

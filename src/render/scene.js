@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CAMERA, GEN, SCENE, WORLD, SQUISH, PICKUP, QUEST, FALL } from '../data/config.js';
-import { WORLDS, inkFor, isOpen } from '../data/worlds.js';
+import { LANDS, inkFor, isOpen } from '../data/worlds.js';
 import { HEROES, gatherFrom, pickupKind } from '../data/heroes.js';
 import { worldOf } from '../sim/generation.js';
 import { Knight } from './knight.js';
@@ -8,12 +8,14 @@ import { Effects } from './effects.js';
 import { buildPickup } from './props.js';
 import { overHole } from '../sim/hole.js';
 import { isDown } from '../sim/simulation.js';
-import { Painted, paintedGate, paintedPlatform } from './painted.js';
+import { Painted, paintedGate, paintedPlatform, texture } from './painted.js';
 import { STAGES } from './stages.js';
 import { Chasm } from './chasm.js';
 import { Gloom } from './gloom.js';
 import { Weather } from './weather.js';
 import { Grail } from './grail.js';
+import { Space } from './space.js';
+import { SPACE } from '../data/endless.js';
 import { Splash } from './splash.js';
 import { Twisting } from './twisting.js';
 
@@ -67,7 +69,7 @@ export class GameRenderer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.scene = new THREE.Scene();
-    this.palettes = WORLDS.map((w) => ({
+    this.palettes = LANDS.map((w) => ({
       sky: new THREE.Color(w.sky),
       hazard: new THREE.Color(w.hazard),
       key: new THREE.Color(w.key),
@@ -141,6 +143,7 @@ export class GameRenderer {
     this.up = new THREE.Vector3(0, 1, 0).addScaledVector(this.knight.viewDir, -this.knight.viewDir.y).normalize();
     this.effects = new Effects(this.scene, this.knight.viewDir);
     this.splash = new Splash(this.scene, this.painted.facing, this.up);
+    this.space = new Space(this.scene, this.painted.facing, this.knight.viewDir, texture);
     this.grail = new Grail(this.scene, this.painted.facing, this.knight.viewDir);
     this.interp = new THREE.Vector3();
     this.tip = new THREE.Vector3();
@@ -200,7 +203,7 @@ export class GameRenderer {
 
   syncPlatforms(sim, now, dt) {
     const lo = Math.max(sim.gen.base, sim.cur - GEN.behind);
-    const hi = Math.min(QUEST.last, sim.cur + GEN.visibleAhead);
+    const hi = Math.min(sim.last, sim.cur + GEN.visibleAhead);
     const fresh = this.seed !== sim.seed;
     for (const slot of this.pool) {
       if (slot.index >= 0 && (slot.index < lo || slot.index > hi || this.seed !== sim.seed)) {
@@ -217,7 +220,7 @@ export class GameRenderer {
       if (!this.byIndex.has(i)) {
         const slot = this.pool.find((q) => q.index < 0);
         if (!slot) break;
-        const entry = paintedPlatform(p.world, WORLDS[p.world].types[p.type], overHole(sim.gen, p));
+        const entry = paintedPlatform(p.world, LANDS[p.world].types[p.type], overHole(sim.gen, p));
         const m = slot.mesh;
         m.geometry = entry.geometry;
         m.material = entry.material;
@@ -243,7 +246,7 @@ export class GameRenderer {
         const drop = u >= 1 ? 0 : (1 - easeOut(u)) * 1.6;
         this.twisting.move(sim, slot, p, dt, now, this.reduceMotion);
         slot.mesh.position.y = drop + slot.y + slot.low;
-        const bulge = 1 - slot.y * SQUISH.bulge;
+        const bulge = 1 - slot.y * SQUISH.bulge * (p.world === SPACE ? SQUISH.starBulge : 1);
         slot.mesh.scale.set(slot.s * bulge, 1, slot.s * bulge);
       }
       if (si < POOL && !isOpen(p) && !slot?.deep && !slot?.broken && !slot?.gone) {
@@ -259,7 +262,7 @@ export class GameRenderer {
     this._m.compose(this._p, this._q, this._s);
     for (; si < POOL; si++) this.shadows.setMatrixAt(si, this._m);
     this.shadows.instanceMatrix.needsUpdate = true;
-    this.painted.sync(sim, lo, Math.min(QUEST.last, hi + 3));
+    this.painted.sync(sim, lo, Math.min(sim.last, hi + 3));
     this.chasm.sync(sim, lo, hi, now);
     this.syncPickups(sim, lo, hi, now);
     this.painted.wash(sim, lo, hi, now);
@@ -315,8 +318,8 @@ export class GameRenderer {
   updatePalette(sim, dt) {
     const n = sim.cur;
     const w = worldOf(n);
-    const gate = Math.floor(n / WORLD.platformsPerWorld) * WORLD.platformsPerWorld;
-    const from = n < WORLD.platformsPerWorld ? w : (w + WORLD.count - 1) % WORLD.count;
+    const gate = w === SPACE ? QUEST.last + 1 : w * WORLD.platformsPerWorld;
+    const from = Math.max(0, w - 1);
     const target = Math.min(1, (n - gate) / WORLD.crossFadePlatforms);
     if (this.lastWorld !== w || this.snap) {
       if (this.snap) this.fadeT = target;
@@ -328,7 +331,7 @@ export class GameRenderer {
     const b = this.palettes[w];
     const t = n < WORLD.platformsPerWorld ? 1 : this.fadeT;
     this.applyPalette(a, b, t);
-    this.snowing = (WORLDS[from].snow ? 1 - t : 0) + (WORLDS[w].snow ? t : 0);
+    this.snowing = (LANDS[from].snow ? 1 - t : 0) + (LANDS[w].snow ? t : 0);
     return { world: t < 0.5 ? from : w, t };
   }
 
@@ -371,10 +374,10 @@ export class GameRenderer {
       case 'land': {
         const p = sim.gen.get(e.index);
         this.knight.onLand(e.kind === 'perfect');
-        this.effects.landing(e.x, e.z, WORLDS[p.world].landing);
+        this.effects.landing(e.x, e.z, LANDS[p.world].landing);
         if (e.kind === 'perfect') this.effects.perfect(p, '#FFFFFF');
         const slot = this.byIndex.get(e.index);
-        if (slot) slot.v -= e.kind === 'perfect' ? SQUISH.perfectImpulse : SQUISH.landImpulse;
+        if (slot) slot.v -= (e.kind === 'perfect' ? SQUISH.perfectImpulse : SQUISH.landImpulse) * (p.world === SPACE ? SQUISH.star : 1);
         break;
       }
       case 'strain':
@@ -400,7 +403,7 @@ export class GameRenderer {
       case 'joined': {
         const p = sim.gen.get(e.index);
         this.knight.onLand(false);
-        this.effects.landing(e.x, e.z, WORLDS[p.world].landing);
+        this.effects.landing(e.x, e.z, LANDS[p.world].landing);
         this.effects.perfect(p, '#FFD65A');
         const slot = this.byIndex.get(e.index);
         if (slot) slot.v -= SQUISH.perfectImpulse;
@@ -499,7 +502,7 @@ export class GameRenderer {
 
   followTarget(sim) {
     if (sim.mode === 'flying') return;
-    const next = sim.gen.get(Math.min(QUEST.last, sim.cur + 1));
+    const next = sim.gen.get(Math.min(sim.last, sim.cur + 1));
     const f = CAMERA.followFraction;
     // One hopping in from behind is met where they will stand.
     const at = sim.mode === 'joining' ? sim.gen.get(sim.cur) : sim.pos;
@@ -537,7 +540,7 @@ export class GameRenderer {
     this.trumpeters.update(sim.cur, dt, now, this.reduceMotion);
 
     let groundY = SCENE.hazardY;
-    for (let i = Math.max(sim.gen.base, sim.cur - 1); i <= Math.min(QUEST.last, sim.cur + 3); i++) {
+    for (let i = Math.max(sim.gen.base, sim.cur - 1); i <= Math.min(sim.last, sim.cur + 3); i++) {
       const p = sim.gen.get(i);
       if (this.byIndex.get(i)?.broken || this.byIndex.get(i)?.gone) continue;
       if (Math.hypot(ip.x - p.x, ip.z - p.z) < p.r * 0.98 && ip.y >= -0.05) groundY = 0;
@@ -568,12 +571,13 @@ export class GameRenderer {
     this.chasm.follow(this.focus);
     this.sun.position.copy(this.focus).addScaledVector(LIGHT_DIR, 20);
     this.sun.target.position.copy(this.focus);
-    const last = this.byIndex.has(QUEST.last) ? sim.gen.get(QUEST.last) : null;
+    const last = !sim.endless && this.byIndex.has(QUEST.last) ? sim.gen.get(QUEST.last) : null;
     this.grail.update(last, last ? this.topY(QUEST.last) : 0, dt, now, this.reduceMotion);
+    this.space.update(sim, this.focus, dt, now, this.reduceMotion);
     this.gust = this.weather.update(this.snowing, this.focus, this.knight.viewDir, dt, this.reduceMotion, this.renderer.getPixelRatio());
     this.knight.lanceTip(this.tip);
     this.splash.update(dt);
-    const next = sim.gen.get(Math.min(QUEST.last, sim.cur + 1));
+    const next = sim.gen.get(Math.min(sim.last, sim.cur + 1));
     const here = sim.gen.get(sim.cur);
     this.gloom.update(this.camera, this.knight.root.position, this.painted.ground.span(DARK), Math.hypot(next.x - here.x, next.z - here.z) + next.r, dt, now, this.reduceMotion);
     this.effects.update(dt, this.tip, sim.score.rallyLeft > 0 && sim.mode !== 'falling');

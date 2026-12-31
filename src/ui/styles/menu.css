@@ -399,6 +399,26 @@
   animation: won-home 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
 }
 
+/* Below the way home, which moves up for it with all that stands above. */
+.won-beyond.pay {
+  width: calc(212 * var(--k));
+  height: calc(44 * var(--k));
+  --k: calc(min(100vw - 14px, 440px, 52dvh) / 360);
+  position: absolute;
+  z-index: 7;
+  bottom: calc(env(safe-area-inset-bottom) + 2.5%);
+  left: 50%;
+  margin: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  animation: won-home 0.6s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.has-beyond .won-home { bottom: calc(env(safe-area-inset-bottom) + 2.5% + 62px); }
+.has-beyond .won { bottom: calc(env(safe-area-inset-bottom) + 11.5% + 62px); }
+.has-beyond .won-share { bottom: calc(env(safe-area-inset-bottom) + 11.5% + 190px); }
+
+.calm .won-beyond,
 .calm .won-share,
 .calm .won-home,
 .calm .won::before,

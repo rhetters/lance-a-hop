@@ -13,6 +13,8 @@ is, then wait for their word. Keep this page true: change it at the end of each 
 
 ## Next, one at a time
 
+**The owner wants to launch on 2027-01-01, or a little later so that Endless Mode is in it** ([`endless.md`](endless.md)). Follow "The order of work" in [`go-live.md`](go-live.md); it goes before the list below. Do not ask about the date again. Also settled: the testers' website closes at launch, because of the sound recordings; boards and kingdom both start at zero on launch day; the Paid Apps agreement, bank and tax form are active since 2026-12-29.
+
 1. A new TestFlight build, on the owner's yes. They look at the icon and try an invite link again (on build 3 it opened a web page). Never tell them to delete the app: their save would go.
 2. Apple's age rating questions, then the privacy answers, then the rest of [`go-live.md`](go-live.md), which has everything left before launch.
 3. The marketing plan. The owner wants Claude to do nearly all of it.

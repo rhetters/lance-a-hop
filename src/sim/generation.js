@@ -1,5 +1,5 @@
 import { GEN, JUMP, WORLD, ROYAL, PICKUP, QUEST } from '../data/config.js';
-import { WORLDS } from '../data/worlds.js';
+import { LANDS } from '../data/worlds.js';
 import { mulberry32, hash2 } from './rng.js';
 
 export const AXES = [
@@ -9,8 +9,10 @@ export const AXES = [
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+// Past the Grail there is only space.
 export function worldOf(index) {
-  return Math.floor(index / WORLD.platformsPerWorld) % WORLD.count;
+  if (index > QUEST.last) return WORLD.count;
+  return Math.floor(index / WORLD.platformsPerWorld);
 }
 
 export function createGenerator(seed) {
@@ -40,7 +42,7 @@ export function createGenerator(seed) {
 
   function pickType(n, world) {
     const h = mulberry32(hash2(seed, n * 7 + 3));
-    const count = WORLDS[world].types.length;
+    const count = LANDS[world].types.length;
     let t = Math.floor(h.next() * count);
     if (t === lastType && typeRun >= 2) t = (t + 1 + Math.floor(h.next() * (count - 1))) % count;
     typeRun = t === lastType ? typeRun + 1 : 1;
@@ -52,7 +54,7 @@ export function createGenerator(seed) {
   // out must run the same way so the hero passes between the posts both times.
   function settleRoyal(p, nextAxis) {
     const local = p.index % WORLD.platformsPerWorld;
-    const eligible = p.index >= nextRoyal && p.kind !== 'gate' && p.kind !== 'soft' && p.kind !== 'start'
+    const eligible = p.index < QUEST.last && p.index >= nextRoyal && p.kind !== 'gate' && p.kind !== 'soft' && p.kind !== 'start'
       && local >= 2 && local <= WORLD.platformsPerWorld - 2 && nextAxis === p.axis;
     if (eligible) {
       p.royal = true;
@@ -84,7 +86,7 @@ export function createGenerator(seed) {
     const axis = pickAxis(n);
     if (prev) settleRoyal(prev, axis);
     let kind = 'normal';
-    if (n % WORLD.platformsPerWorld === 0) kind = 'gate';
+    if (n <= QUEST.last && n % WORLD.platformsPerWorld === 0) kind = 'gate';
     else if (n < GEN.softEntryCount) kind = 'soft';
     else if (n >= nextBreather) kind = 'breather';
     else if (n >= nextLong && lastKind !== 'long') kind = 'long';

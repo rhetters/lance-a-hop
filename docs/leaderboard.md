@@ -118,6 +118,7 @@ From the root of the repo; `npx wrangler login` first if it asks (the owner clic
 - `npx wrangler deploy --config server/wrangler.toml` puts a changed server online.
 - `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --file server/schema.sql` adds tables that are new. It
   leaves those that are there alone. Run it before the server that needs them goes online. For the change of December 30, 2026, run `server/move-recent.sql` first, once.
+  For Endless Mode, run `server/move-endless.sql` the same way, once, before the server goes online.
   For the button Change name, run `server/move-named.sql` the same way, once, before the server goes online.
 - `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --command "SELECT COUNT(*) FROM riders"`
   asks the real database something. Players' lines live there: never drop or clear the table unasked.

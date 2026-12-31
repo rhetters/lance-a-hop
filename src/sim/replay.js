@@ -1,4 +1,5 @@
-import { JUMP, TICK } from '../data/config.js';
+import { JUMP, QUEST, TICK } from '../data/config.js';
+import { MOON } from '../data/endless.js';
 import { GROWTH } from '../data/heroes.js';
 import { createBrigade } from './bucket-brigade.js';
 import { createCourse } from './course.js';
@@ -88,6 +89,31 @@ export function replayQuest({ seed, start, free, holds, waits, crew }) {
   const tier = free ? 4 : party - 1;
   const seconds = holds.reduce((sum, h, i) => sum + Math.max(0, h) + 0.4 + waits[i] * TICK, 0);
   return { ...got, tier, score: sim.score.total, hops: sim.reached, farthest: sim.reached, streak: sim.score.topStreak, gold: sim.score.total, seconds, steady: steadiness(offs) };
+}
+
+// Endless Mode, from the Grail's platform on. Its gold and hops are counted apart, as no quest is that long.
+export function replayEndless({ seed, free, holds, waits, crew }) {
+  const sim = createSimulation(seed);
+  sim.reset(seed, QUEST.last, true);
+  const got = { perfects: 0, xp: {} };
+  const offs = [];
+  let now = 0;
+  const told = retell(sim, { party: crew[0][1].length, free, holds, waits }, (i) => {
+    while (now + 1 < crew.length && crew[now + 1][0] <= i) now += 1;
+    sim.drain((e) => {
+      if (e.type !== 'land' || !(e.points > 0)) return;
+      const { sx, sz } = sim.hop;
+      const { x, z } = sim.gen.get(sim.cur);
+      offs.push(holds[i] - chargeForDistance(Math.hypot(x - sx, z - sz)) * JUMP.chargeTime);
+      const id = crew[now][1][sim.rider];
+      got.xp[id] = (got.xp[id] || 0) + lesson(e.kind);
+      if (e.kind === 'perfect') got.perfects += 1;
+    });
+  });
+  if (!told) return null;
+  const seconds = holds.reduce((sum, h, i) => sum + Math.max(0, h) + 0.4 + waits[i] * TICK, 0);
+  const { reached } = sim;
+  return { ...got, streak: sim.score.topStreak, score: reached, hops: reached, endless: reached, moon: reached >= MOON ? 1 : 0, spaceGold: sim.score.total, spaceHops: reached - QUEST.last, seconds, steady: steadiness(offs) };
 }
 
 // A Daily: every hop as the ticks on which it was begun and made, and how long it was held.

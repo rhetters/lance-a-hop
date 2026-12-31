@@ -1,6 +1,6 @@
 import './ui/styles/index.css';
 import { QUEST, LESSON, TICK, WORLD } from './data/config.js';
-import { WORLDS } from './data/worlds.js';
+import { LANDS, WORLDS } from './data/worlds.js';
 import { TIDINGS } from './data/notices.js';
 import { SIDE_QUESTS } from './data/side-quests.js';
 import { BUILDINGS, HEROES, TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
@@ -10,6 +10,7 @@ import { createRoads } from './roads.js';
 import { courseOf, turnOf } from './sim/course.js';
 import { RULES, retell } from './sim/replay.js';
 import { createGenerator, worldOf } from './sim/generation.js';
+import { MOON, SIGHTS } from './data/endless.js';
 import { coachOff, coachStops, dailyOpen, farthestStage, freeContinues, newDaily, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, tradePlaces, upgradeTier } from './sim/progress.js';
 import { growth, learn } from './sim/levels.js';
 import { newKingdom } from './sim/kingdom.js';
@@ -133,6 +134,8 @@ function showPurse() {
 
 // The road under this quest, if it is one of the server's.
 let ticket = null;
+// The same road, kept from the Grail on for Endless Mode.
+let beyond = null;
 const roads = createRoads({ store, save });
 // The key a name is being taken with.
 let claiming = '';
@@ -145,7 +148,9 @@ function payGold() {
   store.road = null;
   if (sim.holds.length) {
     const { seed, start, free, holds, waits } = sim;
-    keepRide('quest', { seed, start, free, holds: holds.slice(), waits: waits.slice(), crew, ticket }, start ? 0 : sim.score.total);
+    if (sim.endless) keepRide('endless', { seed, free, holds: holds.slice(), waits: waits.slice(), crew, ticket }, 0);
+    else keepRide('quest', { seed, start, free, holds: holds.slice(), waits: waits.slice(), crew, ticket }, start ? 0 : sim.score.total);
+    beyond = ticket;
     ticket = null;
   }
   return sim.score.total;
@@ -307,6 +312,7 @@ function showRiders() {
 
 function signStage() {
   const w = worldOf(sim.cur);
+  if (sim.endless) return void ui.announce('Endless Mode', LANDS[WORLD.count].name);
   ui.announce(`Stage ${w + 1}`, WORLDS[w].name);
 }
 
@@ -398,6 +404,8 @@ const ui = createUI({
       return;
     }
     if (['asking', 'grail'].includes(sim.mode)) return;
+    // There is no map of what lies beyond.
+    if (sim.endless) return void pause();
     paused = true;
     sim.suspend();
     drainEvents();
@@ -607,6 +615,7 @@ const ui = createUI({
   onSideClose: () => ui.chooseSide(null),
   onAgain: () => restartRun(),
   onPrivacy: showPrivacy,
+  onBeyond: goBeyond,
   onHall() {
     restartRun();
     goScreen('menu');
@@ -713,7 +722,7 @@ const ui = createUI({
     buzz('perfect');
   },
   async onShare() {
-    const { stage, grail } = { stage: WORLDS[worldOf(sim.reached)].name, grail: sim.mode === 'grail' };
+    const { stage, grail } = { stage: LANDS[worldOf(sim.reached)].name, grail: sim.mode === 'grail' };
     const picture = await questPicture({ party: store.party, gold: sim.score.total, hops: sim.reached, stage, grail });
     await sharePicture(picture, 'lance-a-hop.png', grail ? 'I found the Holy Grail in Lance-a-Hop' : `I reached the ${stage} in Lance-a-Hop, with ${sim.score.total} gold`);
   },
@@ -905,17 +914,34 @@ function newRun(start = 0) {
   acc = 0;
 }
 
+// From the Grail on into space, with the same party. The quest is over and paid by now, so nothing of it can be lost.
+function goBeyond() {
+  if (sim.mode !== 'grail') return;
+  ui.hidePanels();
+  audio.setScene('stage');
+  ticket = beyond;
+  sim.reset(sim.seed, QUEST.last, true);
+  paid = false;
+  learnedBefore = { ...store.xp };
+  drainEvents();
+  applyParty();
+  showRiders();
+  signStage();
+  showPurse();
+  acc = 0;
+}
+
 // The quest as it stands, to be saved. The lists are the quest's own, so they grow with it.
 function roadNow() {
-  const { seed, start, party, free, holds, waits } = sim;
-  return { rules: RULES, seed, start, party, free, holds, waits, crew, learnedBefore, ticket };
+  const { seed, start, endless, party, free, holds, waits } = sim;
+  return { rules: RULES, seed, start, endless, party, free, holds, waits, crew, learnedBefore, ticket };
 }
 
 // The phone closed the game in the middle of a quest: puts it back as it was, and asks whether to ride on.
 function findRoad() {
   const { road } = store;
   if (!road) return;
-  sim.reset(road.seed, road.start);
+  sim.reset(road.seed, road.start, !!road.endless);
   const told = retell(sim, road);
   const seen = sim.events.splice(0);
   if (!told || ['results', 'grail'].includes(sim.mode)) {
@@ -937,7 +963,7 @@ function findRoad() {
   for (const e of seen) if (e.type === 'pickup' || e.type === 'arch') view.onEvent(e, sim);
   applyParty();
   paused = true;
-  ui.askToReturn({ hops: sim.reached, gold: sim.score.total, stage: WORLDS[worldOf(sim.cur)].name });
+  ui.askToReturn({ hops: sim.reached, gold: sim.score.total, stage: LANDS[worldOf(sim.cur)].name });
 }
 
 // From the first platform. A coach that never set off gives its fare back.
@@ -960,7 +986,7 @@ function teach() {
 
 function roadLesson() {
   // The first time in a stage where the platforms do something, for its first few hops.
-  const { twist } = WORLDS[worldOf(sim.cur)];
+  const { twist } = LANDS[worldOf(sim.cur)];
   const at = sim.cur % WORLD.platformsPerWorld;
   if (!twist || store.twistsTold.includes(twist) || at >= LESSON.twist) return '';
   // Of drifting only beside a cloud that does.
@@ -1027,7 +1053,8 @@ document.addEventListener('click', (e) => {
 }, true);
 
 function keepScore(e) {
-  const isBest = e.score > store.best;
+  // Endless Mode goes by the platforms, and its gold is no quest's.
+  const isBest = !sim.endless && e.score > store.best;
   if (isBest) store.best = e.score;
   if (e.topStreak > store.topStreak) store.topStreak = e.topStreak;
   return isBest;
@@ -1057,6 +1084,7 @@ async function sendAll() {
     saveRides(rides);
     if (!place) continue;
     if (beats?.week && screen === 'play') ui.toast(`You are ${placed(place)} this week`);
+    if (beats?.endless && screen === 'play') ui.toast(`You are ${placed(place)} in Endless Mode`);
     if (beats?.daily && screen === 'side') ui.toast(`You are ${placed(place)} in the Daily`);
   }
 }
@@ -1073,10 +1101,21 @@ function grow({ index, x, z, kind }) {
   view.levelUp(sim.gen.get(index));
 }
 
+// The farthest platform of this run, so that what the road passes is told of once.
+let seenTo = 0;
+function tellSight(index, from) {
+  const sight = SIGHTS.find(({ at }) => at > from && at <= index);
+  if (!sight) return;
+  audio.arrive();
+  ui.announce(`Platform ${sight.at}`, sight.name);
+}
+
 function handle(e) {
   view.onEvent(e, sim);
   // Ground once come to stays won, however the quest ends.
-  store.farthest = Math.max(store.farthest, sim.reached);
+  if (sim.endless && sim.started) store.endless = Math.max(store.endless, sim.reached);
+  if (store.endless >= MOON) store.moon = 1;
+  store.farthest = Math.max(store.farthest, Math.min(QUEST.last, sim.reached));
   if (!sim.start && !sim.rider && !sim.continued) store.clean = Math.max(store.clean, sim.reached);
   switch (e.type) {
     case 'runStart':
@@ -1099,6 +1138,8 @@ function handle(e) {
         store.perfects += 1;
         store.topStreak = Math.max(store.topStreak, sim.score.topStreak);
       }
+      if (sim.endless) tellSight(e.index, seenTo);
+      seenTo = Math.max(seenTo, e.index);
       if (e.points > 0) buzz(e.kind === 'perfect' ? 'perfect' : 'land');
       if (e.points > 0) {
         ui.earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
@@ -1106,6 +1147,7 @@ function handle(e) {
       }
       break;
     case 'world': {
+      if (sim.endless) break;
       const left = WORLDS[e.world - 1]?.twist;
       if (left && !store.twistsTold.includes(left)) store.twistsTold.push(left);
       audio.arrive();
@@ -1145,6 +1187,7 @@ function handle(e) {
       break;
     }
     case 'reset':
+      seenTo = e.index;
       audio.breakStreak();
       break;
     case 'fall':
@@ -1178,6 +1221,7 @@ function handle(e) {
       audio.setScene('grail');
       audio.triumph();
       ui.showGrail(e);
+      ui.offerBeyond();
       break;
     case 'results': {
       const isBest = keepScore(e);
@@ -1187,7 +1231,7 @@ function handle(e) {
       audio.setScene('results');
       audio.results(isBest && e.score > 0);
       ui.showResults({
-        world: `${e.world + 1}. ${WORLDS[e.world].name}`,
+        world: sim.endless ? 'Endless Mode' : `${e.world + 1}. ${WORLDS[e.world].name}`,
         hops: sim.reached,
         score: e.score,
         best: store.best,
