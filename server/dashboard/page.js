@@ -59,7 +59,7 @@ const WHY = {
   time: 'More riding than time', taken: 'Name already taken', rider: 'No proper key or name', proof: 'Not from the real app',
 };
 const PROOF = {
-  good: 'Proved by Apple', none: 'No proof, from web or Android', 'none.iphone': 'No proof, from an iPhone', unknown: 'Key not known to the server', wrong: 'Proof does not fit', old: 'Proof used before',
+  good: 'Proved by Apple', none: 'No proof, from Android', 'none.iphone': 'No proof, from an iPhone', unknown: 'Key not known to the server', wrong: 'Proof does not fit', old: 'Proof used before',
 };
 
 function alarms({ now, alarm, refused, rides }) {

@@ -3,7 +3,7 @@
 // prestige. The amounts of each step stand to one another nearly as those do, so that all four fill at a like pace.
 // `until` is when the countdown of a step runs out, in UTC. What it opens does not come before then, and giving goes on after.
 export const KINGDOM = [
-  { opens: 'New Daily', art: 'grows-daily', until: Date.UTC(2027, 1, 1), needs: { gold: 500_000, wood: 50_000, stone: 50_000, prestige: 10_000 } },
+  { opens: 'New Daily', art: 'grows-daily', until: Date.UTC(2027, 2, 1), needs: { gold: 500_000, wood: 50_000, stone: 50_000, prestige: 10_000 } },
   { opens: 'New Character', art: 'grows-person', unknown: true, needs: { gold: 2_500_000, wood: 250_000, stone: 250_000, prestige: 50_000 } },
   { opens: 'New Quest', art: 'grows-quest', needs: { gold: 10_000_000, wood: 1_000_000, stone: 1_000_000, prestige: 200_000 } },
 ];

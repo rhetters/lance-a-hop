@@ -4,9 +4,10 @@ import { quietly } from './history.js';
 import { SPANS, TOP, weekOf } from './ranks.js';
 import { RULES } from '../src/sim/replay.js';
 
-// All that a ride is told again from. Anything else a phone sends is not kept.
+// All that a ride is told again from. Anything else a phone sends is not kept, also not behind a hop.
 const PARTS = ['seed', 'start', 'free', 'holds', 'waits', 'crew', 'turn', 'hero', 'hops', 'ticks'];
-const only = (ride) => JSON.stringify(Object.fromEntries(PARTS.filter((part) => ride[part] !== undefined).map((part) => [part, ride[part]])));
+const LONG = { crew: 2, hops: 3 };
+const only = (ride) => JSON.stringify(Object.fromEntries(PARTS.filter((part) => ride[part] !== undefined).map((part) => [part, LONG[part] ? ride[part].map((one) => one.slice(0, LONG[part])) : ride[part]])));
 
 // Called when the ride is on the board already. What it pushes out of the top goes.
 export const keepJumps = (db, span, id, score, ride, now) => quietly(async () => {

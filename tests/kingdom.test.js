@@ -125,6 +125,10 @@ test('nonsense is refused, and leaving keeps the total but not whose it was', as
   assert.deepEqual([filled.gold, own.gold], [70, 0]);
 });
 
+test('the countdown of the first step ends with February 2027', () => {
+  assert.equal(new Date(KINGDOM[0].until).toISOString(), '2027-03-01T00:00:00.000Z');
+});
+
 test('a countdown is told in words, until it has run out', () => {
   const at = (days, hours, minutes) => timeLeft(((days * 24 + hours) * 60 + minutes) * 60_000, 0);
   assert.deepEqual([at(12, 3, 5), at(1, 1, 0), at(2, 0, 9), at(0, 5, 59), at(0, 0, 1), at(0, 0, 0), timeLeft(null, 0)], ['12 days 3 hours', '1 day 1 hour', '2 days', '5 hours', '1 minute', '', '']);

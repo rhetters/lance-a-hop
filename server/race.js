@@ -11,6 +11,8 @@ const MAX_WORDS = 90_000;
 const MAX_HOPS = 1500;
 // Nobody says this much in an hour. Whoever does is shown out.
 const MAX_SAID = 6000;
+// What is written down costs more: joining, choosing and beginning count as much as so many hops.
+const WRITTEN = 50;
 // Sockets, with room for some that come back before the old one is known to be gone.
 const MAX_SOCKETS = 12;
 // How far a player's own clock may be from this one, in seconds: the way there, and a phone that thinks a while.
@@ -76,12 +78,12 @@ export class Race {
   }
 
   async webSocketMessage(ws, words, now = Date.now()) {
-    const said = (this.said.get(ws) || 0) + 1;
-    this.said.set(ws, said);
     let message = null;
     try {
       if (typeof words === 'string' && words.length <= MAX_WORDS) message = JSON.parse(words);
     } catch { /* shown out below */ }
+    const said = (this.said.get(ws) || 0) + (['join', 'kind', 'go'].includes(message?.t) ? WRITTEN : 1);
+    this.said.set(ws, said);
     if (!message || typeof message !== 'object' || said > MAX_SAID) return void ws.close(1008, 'no');
     const { code, n } = ws.deserializeAttachment();
     if (message.t === 'join') return void (await this.join(ws, code, message, now));
