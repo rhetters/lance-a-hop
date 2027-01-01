@@ -133,6 +133,8 @@ export async function deposit({ standing, rows, from, body, layer, isCalm, onTak
     const old = make('b', 'old', number.textContent);
     old.addEventListener('animationend', () => old.remove());
     badge.append(old);
+    // Where the phone asks for less motion it does not fly off, and would lie over the new number.
+    if (!old.getAnimations().length) old.remove();
     const at = middle(badge.getBoundingClientRect());
     const burst = make('span', 'burst');
     burst.style.translate = `${at.x}px ${at.y}px`;

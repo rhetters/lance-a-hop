@@ -128,8 +128,9 @@ export function createSocial({ fill, rider, look, handlers, model, turn, choose,
     const remove = leaf('Remove', async () => {
       remove.disabled = true;
       const { error } = await handlers.onUnfriend(friend.pair);
-      if (error) said.textContent = AWAY;
-      else show();
+      if (!error) return void show();
+      said.textContent = AWAY;
+      remove.disabled = false;
     });
     fill(head('Remove friend'), said, make('div', 'spans', leaf('Keep', show), remove));
   }

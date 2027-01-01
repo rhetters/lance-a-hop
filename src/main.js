@@ -178,6 +178,8 @@ const badge = createBadge({ store, send: sendProof });
 function payGold() {
   if (paid) return 0;
   paid = true;
+  // A quest that was left counts as any other that has ended.
+  keepScore({ score: sim.score.total, topStreak: sim.score.topStreak });
   store.gold += sim.score.total;
   store.onRoad = 0;
   store.road = null;
@@ -696,11 +698,9 @@ const ui = createUI({
     if (sim.mode === 'asking') sim.askAgain();
     drainEvents();
   },
-  // It counts as any other that has ended.
   onForget() {
     ui.askToReturn(null);
     paused = false;
-    keepScore({ score: sim.score.total, topStreak: sim.score.topStreak });
     restartRun();
     goScreen('menu');
   },
@@ -1011,19 +1011,19 @@ function findRoad() {
   sim.reset(road.seed, road.start, !!road.endless);
   const told = retell(sim, road);
   const seen = sim.events.splice(0);
-  if (!told || ['results', 'grail'].includes(sim.mode)) {
-    // Nothing left to ride, but its gold is good.
+  crew = road.crew;
+  ticket = road.ticket ?? null;
+  if (!told) {
+    // It cannot be ridden on, but its gold is good.
     store.gold += store.onRoad;
     store.onRoad = 0;
     store.road = null;
-    save(store);
-    newRun();
-    return;
+    ticket = null;
+    paid = true;
   }
-  paid = false;
+  // Nothing left to ride. A new one pays out what this one made.
+  if (!told || ['results', 'grail'].includes(sim.mode)) return newRun();
   learnedBefore = { ...road.learnedBefore };
-  crew = road.crew;
-  ticket = road.ticket ?? null;
   store.road = roadNow();
   // What was passed before has been told of.
   seenTo = sim.reached;

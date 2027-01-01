@@ -250,7 +250,10 @@ export function createScroll(el, handlers, isCalm) {
       if (await handlers.onDropName()) {
         model.name = null;
         board();
-      } else word.textContent = 'The herald cannot be reached. Try again soon.';
+      } else {
+        word.textContent = AWAY;
+        remove.disabled = false;
+      }
     });
     const word = make('p', 'board-word', 'Your name, scores and friends will be taken off the leaderboard.');
     fill(ribbon('Remove your name', 'has-leaves is-wide'), word, make('div', 'spans', leaf('Keep it', board), remove));
