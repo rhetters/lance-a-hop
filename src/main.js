@@ -107,6 +107,8 @@ const DAILY_NEWS = {
 const DOOR_WAIT = 600;
 // And how long the leaderboard waits for the rides that go up before it.
 const RIDES_WAIT = 2500;
+// From how many platforms on a quest is not ended without asking.
+const FAR = 20;
 // A quest is written down at least every so many hops.
 const SAVE_EVERY = 10;
 // How long a lost picture may take to come back.
@@ -725,6 +727,8 @@ const ui = createUI({
     acc = 0;
     ui.showPause(false);
   },
+  // Counted from where it began, as the coach may have brought them.
+  isFar: () => screen === 'play' && sim.mode !== 'results' && sim.reached - sim.start >= FAR,
   onRestart() {
     paused = false;
     ui.showPause(false);

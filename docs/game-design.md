@@ -27,7 +27,7 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 - Leaving the app pauses the game. It comes back with the hero standing, never in mid-air.
 - **A quest cut short** by the phone closing the game waits. The next time, a sheet over the menu offers Ride on or End, and
   the quest goes on with its gold, streak and party as they were. It is told again from its holds, as on the leaderboard.
-  After an update that changes the rules it only pays its gold. Menu on the pause sheet still ends a quest.
+  After an update that changes the rules it only pays its gold. Menu and Begin anew on the pause sheet end a quest, and ask first once it has come `FAR` platforms (`src/main.js`).
 
 ## The road
 
