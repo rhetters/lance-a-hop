@@ -9,7 +9,7 @@ export const TIDINGS = [
 
 // What the page for gifts says, the owner's words too.
 // The sum goes up with what the game costs him.
-export const GIFT = 'One person makes this game. The tools and the app store cost about $75 a month. Every gift helps, and the game stays free for all.';
+export const GIFT = 'One person makes this game, and it will always be free. The tools and the app store cost about $75 a month. Every gift helps.';
 export const GIFT_BADGE = ['Unlocks your Contributor Badge', 'Displayed next to your name on the leaderboards'];
 export const GIFT_FREE = 'No pressure at all. Thank you for making the realm possible.';
 

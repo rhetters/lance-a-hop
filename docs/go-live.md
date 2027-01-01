@@ -72,7 +72,7 @@ The owner's own layouts, made with Gemini and liked on 2026-12-31: `docs/gift-mo
   the next name chosen sends the proof again and the server gives the badge back. It also serves whoever gives first and chooses a name later. One proof is good for one name at a time, so that it cannot be
   handed round, and Remove name sets it free. Say in the privacy text what is kept of it. Try: give, change, remove, choose again. A new phone without the old save is a case to look into.
 - **Settled by the owner:** about $75 a month, no list of bills, no "Most popular", and "Top Supporter" stays on the feast. The words, in the game's own way of writing:
-  - What it takes: "One person makes this game. The tools and the app store cost about $75 a month. Every gift helps, and the game stays free for all."
+  - What it takes: "One person makes this game, and it will always be free. The tools and the app store cost about $75 a month. Every gift helps."
   - The badge: "Unlocks your Contributor Badge", and under it "Displayed next to your name on the leaderboards".
   - A Crust, $1: "A warm thank you". A Pie, $4: "Helps with the upkeep". A Feast, $8: "Top Supporter".
   - Below the button: "No pressure at all. Thank you for making the realm possible."
