@@ -5,10 +5,12 @@ import { QUEST, ROADS, WORLD } from '../src/data/config.js';
 import { NOTE_MOST } from '../src/data/notices.js';
 import { isName, pickName } from '../src/data/names.js';
 import { courseOf, seedOf, turnOf } from '../src/sim/course.js';
+import { RES } from '../src/sim/kingdom.js';
 import { addTo, emptyTally, recordOfTally } from '../src/sim/record.js';
 import { RULES, replayCourse, replayEndless, replayQuest, replaySide } from '../src/sim/replay.js';
 import { MUST_PROVE, checkRide, newChallenge, takeKey } from './attest.js';
 import { HAS_BADGE, isPayment, takeProof } from './badge.js';
+import { mayAsk } from './brake.js';
 import { health } from './dashboard/health.js';
 import { takeError, tidyErrors } from './errors.js';
 import { DAY, count, dayOf, ofRide } from './history.js';
@@ -20,7 +22,9 @@ import { keepJumps, tidyJumps } from './tops.js';
 
 export { Race } from './race.js';
 
-const MAX_BODY = 1_000_000;
+// How much may be sent: a long ride, and anything else.
+const MAX_RIDE = 1_000_000;
+const MAX_BODY = 50_000;
 const MAX_HOPS = 5000;
 // Endless Mode is told again in one go too, so it has an end here: many hours of riding.
 const MAX_ENDLESS = 40_000;
@@ -48,6 +52,8 @@ const HAND = 5;
 const NOTES = 200;
 // Where the game's pages come from inside the iPhone app.
 const IPHONE = 'capacitor://localhost';
+// The testers' website. It is closed, but phones keep a copy of it.
+const CLOSED = 'https://rhetters.github.io';
 // How many names a player gets to choose from at a time.
 const OFFERED = 12;
 
@@ -58,6 +64,7 @@ const HEADERS = {
 };
 const reply = (data, status = 200) => Response.json(data, { status, headers: HEADERS });
 const refuse = (why) => reply({ error: why }, 400);
+const tooOften = () => reply({ error: 'full' }, 429);
 
 const isCount = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 const isList = (list, most, each) => Array.isArray(list) && list.length <= most && list.every(each);
@@ -334,7 +341,7 @@ const ROUTES = {
     if (!line) return refuse('taken');
     const had = await db.prepare('SELECT 1 AS n FROM gifts WHERE id = ? AND mark = ?').bind(id, mark).first();
     const took = await takeGift(db, id, JSON.parse(line.tally), { mark, step, gift });
-    if (took && !had) await count(db, now, { gifts: 1, ...Object.fromEntries(Object.entries(took).map(([res, n]) => [`gift.${res}`, n])) });
+    if (took && !had && RES.some((res) => took[res])) await count(db, now, { gifts: 1, ...Object.fromEntries(Object.entries(took).map(([res, n]) => [`gift.${res}`, n])) });
     return took ? reply({ took, kingdom: await kingdomFor(db, id) }) : refuse('step');
   },
 
@@ -373,9 +380,9 @@ const ROUTES = {
     return reply({ kept: true });
   },
 
-  // An error in the game. `from` only keeps one sender from posting too many, and is not kept.
-  async '/error'(body, db, _, now, { from }) {
-    const wrong = await takeError(db, body, from, now);
+  // An error in the game.
+  async '/error'(body, db, _, now) {
+    const wrong = await takeError(db, body, now);
     return wrong ? refuse(wrong) : reply({ kept: true });
   },
 
@@ -391,26 +398,42 @@ const ROUTES = {
   },
 };
 
+// What was sent, or null if it is longer than `most`. Read piece by piece, as it need not say beforehand how long it is.
+async function textOf(request, most) {
+  if (Number(request.headers.get('content-length')) > most) return null;
+  const decoder = new TextDecoder();
+  let [text, size] = ['', 0];
+  for await (const part of request.body ?? []) {
+    size += part.length;
+    if (size > most) return null;
+    text += decoder.decode(part, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
 // `outside` is what comes from elsewhere: the secrets in `env`, and for the tests another `fetch` and other `roots`.
 export async function handle(request, db, now = Date.now(), outside = {}) {
   if (request.method === 'OPTIONS') return new Response(null, { headers: HEADERS });
   const { pathname } = new URL(request.url);
   const route = Object.hasOwn(ROUTES, pathname) && ROUTES[pathname];
   if (!route || request.method !== 'POST') return reply({ error: 'nothing here' }, 404);
-  const text = await request.text();
+  // The address only keeps one sender from asking too often, and is not kept.
+  if (!mayAsk(pathname, request.headers.get('cf-connecting-ip'), now)) return tooOften();
+  const text = await textOf(request, pathname === '/ride' ? MAX_RIDE : MAX_BODY);
   let body = null;
   try {
-    if (text.length <= MAX_BODY) body = JSON.parse(text);
+    body = JSON.parse(text);
   } catch { /* refused below */ }
   if (!body || typeof body !== 'object') return refuse('body');
   return route(body, db, await idOf(body.key), now, {
-    ...outside, text, from: request.headers.get('cf-connecting-ip') || '', home: request.headers.get('origin') || '',
+    ...outside, text, home: request.headers.get('origin') || '',
   });
 }
 
 // Into a race. Only for codes that are open, so that nobody can make Cloudflare keep races that are not there.
 async function toRace(request, env, code) {
   if (request.headers.get('upgrade') !== 'websocket' || !isCode(code)) return refuse('race');
+  if (!mayAsk('join', request.headers.get('cf-connecting-ip'), Date.now())) return tooOften();
   const open = await env.DB.prepare('SELECT 1 AS n FROM races WHERE code = ? AND until > ?').bind(code, Date.now()).first();
   if (!open) return refuse('gone');
   return env.RACES.get(env.RACES.idFromName(code)).fetch(request);
@@ -433,6 +456,7 @@ export default {
   },
 
   fetch(request, env) {
+    if (request.headers.get('origin') === CLOSED) return reply({ error: 'closed' }, 410);
     const [, room, code] = new URL(request.url).pathname.split('/');
     if (room === 'health') return health(env.DB, code);
     return room === 'race' && code ? toRace(request, env, code) : handle(request, env.DB, Date.now(), { env });

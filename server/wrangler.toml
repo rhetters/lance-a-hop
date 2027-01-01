@@ -1,6 +1,8 @@
 name = "lance-a-hop-board"
 main = "board.js"
 compatibility_date = "2026-12-01"
+# No addresses for older versions of the server, which would still reach the database.
+preview_urls = false
 
 # The page behind links from friends, the help page, the privacy text, and what tells Android that the links belong to the app.
 [assets]

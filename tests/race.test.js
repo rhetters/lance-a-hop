@@ -267,6 +267,20 @@ test('the one who opens a race chooses what it is on, and anyone can choose what
   assert.equal(b.last('hop').i, 0);
 });
 
+test('nobody can have the server write for ever by choosing again and again', async () => {
+  const it = await room(1);
+  const host = await it.join(0);
+  let writes = 0;
+  const { put } = it.ctx.storage;
+  it.ctx.storage.put = async (...args) => {
+    writes += 1;
+    return put(...args);
+  };
+  for (let i = 0; i < 1000 && !host.closed; i++) await host.say({ t: 'kind', kind: i % 2 ? 'race' : 'quest' });
+  assert.ok(host.closed);
+  assert.ok(writes > 100 && writes < 130, `${writes} writes`);
+});
+
 test('the carrots stay on the track, and lie near and far and every way but back', () => {
   for (let seed = 1; seed <= 200; seed++) {
     const { list } = createCourse('race', seed * 7919);
