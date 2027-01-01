@@ -1217,6 +1217,14 @@ function handle(e) {
       ui.fly(e.material, view.project(e.x, view.topY(e.index) + 0.35, e.z), e.amount);
       break;
     }
+    case 'flag': {
+      store.prestige += e.amount;
+      store.flags += e.amount;
+      save(store);
+      audio.fanfare();
+      ui.fly('prestige', view.flagScreen(sim, e.index), e.amount);
+      break;
+    }
     case 'arch': {
       store.prestige += e.amount;
       store.flags += e.amount;

@@ -95,12 +95,13 @@ export function replayQuest({ seed, start, free, holds, waits, crew }) {
 export function replayEndless({ seed, free, holds, waits, crew }) {
   const sim = createSimulation(seed);
   sim.reset(seed, QUEST.last, true);
-  const got = { perfects: 0, xp: {} };
+  const got = { perfects: 0, flags: 0, xp: {} };
   const offs = [];
   let now = 0;
   const told = retell(sim, { party: crew[0][1].length, free, holds, waits }, (i) => {
     while (now + 1 < crew.length && crew[now + 1][0] <= i) now += 1;
     sim.drain((e) => {
+      if (e.type === 'flag') got.flags += e.amount;
       if (e.type !== 'land' || !(e.points > 0)) return;
       const { sx, sz } = sim.hop;
       const { x, z } = sim.gen.get(sim.cur);

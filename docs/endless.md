@@ -18,6 +18,7 @@ The server takes `MAX_ENDLESS` platforms in one ride. Telling 5,000 again took 1
 - On the map a planet opens Endless Mode for whoever has found the Grail. Until then it is grey and locked.
 - Whoever misses in space does not fall: the hero slowly spins and floats away.
 - The platforms are rocks between Mars and Jupiter, and ice in Saturn's rings and round Pluto (`STRETCHES`). Everywhere else they are stars.
+- **Prestige flags** stand on the outer corner of a platform every so often (`FLAGS`). Landing there plays the trumpet and the flag flies to its counter. Trumpeters in space may come later.
 - The Moon's song plays again at every planet and every later sight (`songAt`).
 - After Pluto come a star, a nebula, a black hole and Andromeda, and then space without end.
 - From there they **pass each planet**, with a massive stretch of space between one and the next. The planets are only to look at.

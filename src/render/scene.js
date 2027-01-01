@@ -15,6 +15,7 @@ import { Gloom } from './gloom.js';
 import { Weather } from './weather.js';
 import { Grail } from './grail.js';
 import { starGlow } from './star.js';
+import { Flags } from './flags.js';
 import { Space } from './space.js';
 import { BRINK, SPACE, inSpace, stretchOf } from '../data/endless.js';
 import { Splash } from './splash.js';
@@ -132,6 +133,7 @@ export class GameRenderer {
     this.twisting = new Twisting();
     this.painted = new Painted(this.scene, this.camOffset, this.renderer, blobTex);
     this.trumpeters = this.painted.trumpeters;
+    this.flags = new Flags(this.scene, texture('tok-prestige'), this.painted.facing);
     this.gather = gatherFrom([]);
     this.chasm = new Chasm(this.scene, this.camOffset.clone().normalize());
     this.gloom = new Gloom(this.scene);
@@ -273,6 +275,7 @@ export class GameRenderer {
     this.painted.sync(sim, lo, Math.min(sim.last, hi + 3));
     this.chasm.sync(sim, lo, hi, now);
     this.syncPickups(sim, lo, hi, now);
+    this.flags.sync(sim, hi, now, this.reduceMotion, (i) => this.topY(i), (i) => easeOut(this.byIndex.get(i)?.reveal ?? 1));
     this.painted.wash(sim, lo, hi, now);
   }
 
@@ -500,6 +503,12 @@ export class GameRenderer {
   hornScreen(index) {
     const at = this.trumpeters.bellAt(index, this._p);
     return at && { ...this.project(at.x, at.y, at.z), side: this.trumpeters.sideOf(index) };
+  }
+
+  // The middle of the flag on a platform.
+  flagScreen(sim, index) {
+    const { x, z } = this.flags.foot(sim, sim.gen.get(index));
+    return this.project(x, this.topY(index) + 0.5, z);
   }
 
   // The score's ink. Where there is no daylight it depends on what lies behind the score itself.

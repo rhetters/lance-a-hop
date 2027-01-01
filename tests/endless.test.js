@@ -6,7 +6,7 @@ import { RULES, replayEndless } from '../src/sim/replay.js';
 import { chargeForDistance } from '../src/sim/jump.js';
 import { mulberry32 } from '../src/sim/rng.js';
 import { JUMP, QUEST, TICK } from '../src/data/config.js';
-import { MOON, SIGHTS, STRETCHES, TOLD, TRY, songAt, stretchOf } from '../src/data/endless.js';
+import { BRINK, FLAGS, MOON, SIGHTS, STRETCHES, TOLD, TRY, songAt, stretchOf } from '../src/data/endless.js';
 import { STAGES } from '../src/render/stages.js';
 import { emptyTally } from '../src/sim/record.js';
 import { handle } from '../server/board.js';
@@ -32,6 +32,17 @@ function play(seed, hops, off = 0.12) {
   }
   return { sim, ride: { seed, free: 0, holds: sim.holds, waits: sim.waits, crew: [[0, ['lance']]] } };
 }
+
+test('flags stand along the road in space only, pay one prestige each, and count when told again', () => {
+  const { sim, ride } = play(9, 150);
+  const at = [];
+  const fresh = createSimulation(9);
+  for (let i = 0; i <= sim.reached; i++) if (fresh.gen.get(i).flag) at.push(i);
+  assert.ok(at.length > 8 && at[0] > BRINK);
+  at.slice(1).forEach((n, i) => assert.ok(n - at[i] >= FLAGS.every[0] && n - at[i] <= FLAGS.every[1]));
+  assert.equal(sim.haul.prestige, at.length);
+  assert.equal(replayEndless(ride).flags, at.length);
+});
 
 test('the road goes on past the Grail for thousands of platforms, and comes out the same when told again', () => {
   const { sim, ride } = play(11, 6000);
