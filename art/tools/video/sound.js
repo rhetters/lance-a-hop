@@ -1,5 +1,5 @@
 // Runs in a page of the dev server. Plays what the game asked its audio for, each at its moment, and gives back the sound.
-// Only what the code makes itself and the recorded coins and chains: the songs and the sounds from Pixabay stay out,
+// Only what the code makes itself and the recorded coins and chains: the game's songs and the sounds from Pixabay stay out,
 // as their pages are not known and a copyright check could not be answered (docs/marketing.md).
 window.makeSound = async (log, seconds) => {
   const { Songs } = await import('/src/audio/songs.js');
@@ -9,9 +9,8 @@ window.makeSound = async (log, seconds) => {
   Object.defineProperty(off, 'state', { get: () => 'running' });
   window.AudioContext = function () { return off; };
   const a = new Audio();
-  a.music = true;
+  a.music = false;
   a.begin();
-  a.musicBus.gain.value = 1.1;
   await new Promise((r) => setTimeout(r, 2500));
   for (const n of ['long-fall', 'big-bubble', 'tada', 'chime', 'gift']) delete a.samples[n];
   const due = new Map(), quantum = 128 / rate;

@@ -51,19 +51,30 @@ a pre-order everyone who likes a film before L is lost. The price is that the ga
 Until the + is there, every page has the plain link `https://apps.apple.com/app/id<APP>`. Look for the + from a day after the pre-order begins. Apple does not say
 whether pre-orders are enough for it; if not, it comes a day or so after L.
 
+## What a film says
+
+The words speak to the player's wish to be someone bold. They tell a story and never explain the screen: not "There is a dragon to slay", "A joust to win" (the owner, 2027-01-01).
+A great moment has no words: the dragon comes without warning, and nobody is told what it is. **The Grail is never seen**; the film fades to white before it.
+
 ## Sound in the films
 
-| Sound | May it be used? |
-|---|---|
-| What the game makes in code: lute, hooves, wood, trumpets, the dragon | Yes. It is ours |
-| Coins and chains (Sonniss GDC 2023) | Yes. The [licence that came with them](https://sonniss.com/gdc-bundle-license/) allows use in films and showing them in any medium, without naming anyone. Never as sounds by themselves |
-| The songs, and the five other sounds from Pixabay | **Left out.** The [licence](https://pixabay.com/service/terms/) allows it, but some songs there are [registered with YouTube's copyright check](https://pixabay.com/blog/posts/how-to-clear-a-youtube-content-id-claim-with-a-pix-190/), and the answer to a claim is the song's page or its certificate. We know neither, so a film could be silenced, or earn money for someone else, and we could not prove our right |
+The owner chose six songs on Pixabay. Its [licence](https://pixabay.com/service/terms/) allows all six in films. Four are registered with the copyright check of YouTube, as their pages say, so a film
+with one of them would be [claimed by itself](https://pixabay.com/blog/posts/how-to-clear-a-youtube-content-id-claim-with-a-pix-190/), and the owner would have to answer with the certificate from the song's page, on each site. Their pages were read on 2027-01-01.
 
-To use a song later, find its page on Pixabay, download the certificate if it has one, and write the page in `docs/art-and-sound.md`.
-The same copyright check may one day trouble players who film the game, which is one more reason to find the pages.
+| Song | Page on Pixabay | Registered |
+|---|---|---|
+| The Sun Explodes Behind the Hero, OpenMindAudio (made with AI) | [492714](https://pixabay.com/music/epic-classical-cinematic-the-sun-explodes-behind-the-hero-short-preview-492714/) | No. **Used** |
+| Devotion, raspberrymusic | [388145](https://pixabay.com/music/main-title-devotion-trailer-ident-cinematic-388145/) | No. **Used** |
+| Epic Trailer Music, ArctSound | [647919](https://pixabay.com/music/main-title-epic-trailer-music-647919/) | Yes |
+| Take The Crown, ArctSound | [197403](https://pixabay.com/music/main-title-take-the-crown-epic-cinematic-short-edition-197403/) | Yes |
+| Epic War Background Music, MaksymMalko | [561088](https://pixabay.com/music/military-historical-epic-war-background-music-561088/) | Yes |
+| Epic Trailer (Short Cut), NotProd | [391915](https://pixabay.com/music/main-title-epic-trailer-short-cut-391915/) | Yes |
+
+Under the song lie the game's own sounds: what it makes in code, and the coins and chains, whose [licence](https://sonniss.com/gdc-bundle-license/) allows use in films. The songs inside the game stay out, as their pages are
+not known and a claim could not be answered. A song that is not registered today can be registered later; the page and the day it was read are the answer then.
 
 ## Making the films
 
 `npm run dev -- --port 5199`, then `node art/tools/video/film.mjs <name>`. What each film shows is in `art/tools/video/films.mjs`. They go to
-`C:\Dev\lance-a-hop-marketing\videos`, outside the repo. The pictures for the pages are made by `python art/tools/store/pages.py`. Films made before L say
+`C:\Dev\lance-a-hop-marketing\videos`, outside the repo, and the songs lie beside them in `music`. Scenes change on the beats of the song (`SONGS`). The pictures for the pages are made by `python art/tools/store/pages.py`. Films made before L say
 "Soon on iPhone" at the end; on L the line changes in one place, `SOON`, and they are made again.

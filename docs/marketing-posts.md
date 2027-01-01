@@ -18,10 +18,10 @@ Do them in this order, one at a time. The owner types every password himself, an
 
 | Page | Words |
 |---|---|
-| YouTube | Hear ye, hear ye. The Holy Grail is out there, and Camelot needs someone bold enough to go and get it. Ride out with Sir Lance-a-Hop, over rivers and mountains, through dark forests and a burning castle. There is a dragon on the way. Soon on iPhone. |
-| Instagram | Knights wanted at Camelot. A dragon to slay, a city to save, a Holy Grail to find. Soon on iPhone. |
-| Facebook | Camelot needs you. There is a dragon to slay, a city to save and a Holy Grail to find. Soon on iPhone. |
-| TikTok | Small knight. Big dragon. Soon on iPhone. |
+| YouTube | Hear ye, hear ye. The Holy Grail is out there, and Camelot needs someone bold enough to go and get it. Ride out with Sir Lance-a-Hop, over rivers and mountains, through dark forests and a burning castle. What you will meet up there, nobody can say. Soon on iPhone. |
+| Instagram | Calling all knights, princes and princesses. Camelot needs you. Soon on iPhone. |
+| Facebook | Calling all knights, princes and princesses. Camelot needs you, and your horse is saddled. Soon on iPhone. |
+| TikTok | Small knight. Very long road. Soon on iPhone. |
 
 With the pre-order, "Soon on iPhone" becomes "Order it now on iPhone", and on launch day "Out now on iPhone".
 
@@ -29,7 +29,7 @@ With the pre-order, "Soon on iPhone" becomes "Order it now on iPhone", and on la
 
 | Name | What it shows | State |
 |---|---|---|
-| `quest` | Dragon, joust, city, three lands, the Grail. 24 s | Made, waits for the owner |
+| `quest` | The call to Camelot, heroes riding through the lands, a dragon out of nowhere, white. 22 s | Made with two songs, waits for the owner |
 | `dragon` | The fight | After the owner likes the first |
 | `joust` | Rival after rival in the grass | The same |
 | `lands` | One hop in each of the ten lands | The same |
@@ -43,19 +43,19 @@ The same film on all four pages on the same day. TikTok and Instagram get the fi
 
 | Day | Film | Words |
 |---|---|---|
-| L-28, pre-order begins | `quest` | Camelot needs you. There is a dragon to slay, a city to save and a Holy Grail to find. Your horse is saddled. |
+| L-28, pre-order begins | `quest` | Calling all knights, princes and princesses. Camelot needs you. Your horse is saddled. |
 | L-28 | `joust` | They said he was too short to joust. They are in the grass now. |
-| L-28 | `lands` | Ten lands lie between you and the Grail. Mind the marsh. |
+| L-28 | `lands` | Nobody has ever ridden this road to its end. Will you? |
 | L-25 | `fall` | Not every knight comes home with his dignity. |
-| L-21 | `dragon` | He guards nothing. He just does not like you. |
-| L-18 | `city` | Straw huts. Burning logs. One knight with good aim. |
+| L-21 | `dragon` | We were told the road was quiet. |
+| L-18 | `city` | When the fire comes, someone has to stand in front of it. |
 | L-14 | `camelot` | Every mighty kingdom was once three huts and a dream. |
 | L-11 | `joust` | Which of your friends would you like to see in the grass? Name them. |
 | L-7 | `quest` | One week, and the gates open. |
 | L-4 | `fall` | Three days of practice left. He needs all of them. |
 | L-1 | `lands` | Tomorrow we ride. |
 | **L** | `quest`, new ending | Hear ye, hear ye. The gates of Camelot are open. Lance-a-Hop is out now on iPhone, and it is free. |
-| L+1 | `dragon` | Day one. The dragon is still standing. Someone do something. |
+| L+1 | `dragon` | Some of you have met him by now. |
 | L+2 | `joust` | Race a friend to the Grail. Loser polishes the armor. |
 | L+4 | `fall` | We have all been this knight. How far did you ride? |
 | L+6 | `camelot` | Show us your Camelot. |
