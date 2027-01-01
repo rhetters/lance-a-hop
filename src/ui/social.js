@@ -3,6 +3,8 @@ import { nameOf } from '../data/names.js';
 import { leaf, make, ribbon } from './leaves.js';
 
 const AWAY = 'The herald cannot be reached. Try again soon.';
+// Where a phone has no share sheet of its own.
+export const LINK_COPIED = 'The link is copied. Paste it in a message to your friend.';
 
 // The page itself belongs to the scroll, which lends it what it needs.
 export function createSocial({ fill, rider, look, handlers, model, turn, choose, shut, open }) {
@@ -69,7 +71,7 @@ export function createSocial({ fill, rider, look, handlers, model, turn, choose,
     const after = word('It works once, and for 7 days.');
     const send = leaf('Send it', async () => {
       const how = await handlers.onSendInvite(code);
-      if (how) after.textContent = how === 'copied' ? 'The link is copied. Paste it in a message to your friend.' : 'Sent. You will be friends once they accept.';
+      if (how) after.textContent = how === 'copied' ? LINK_COPIED : 'Sent. You will be friends once they accept.';
     });
     fill(
       head('Invite a friend'), word('Send this to one friend, or read them the code.'), make('p', 'code', code), after,

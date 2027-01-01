@@ -248,7 +248,7 @@ Village, River, Fields, Ramparts, Forest, Marsh, Mine, Mountain, Cinder Keep, He
   - Whoever goes down with a platform has fallen as usual, and it is whole again for the next of the party.
   - Simulated: a good player still always finds the Grail, a middling one in 78 of 100 quests instead of 94. Watch the testers.
 - Scenery never stands in front of the top of a platform, and no gateway post crosses a hop.
-- A ribbon names each stage as the hero comes to it. The map, beside the pause shield, shows the way so far;
+- A ribbon names each stage as the hero comes to it. The same ribbon is for all short news, over a panel too: there is no other box for it. The map, beside the pause shield, shows the way so far;
   stages not yet reached show only a number. Setting foot in a stage for the first time puts a red count on the map,
   and a banner beside the hero there says it is unlocked.
 - The hop to the **Grail** is always a full charge from middle to middle. Landing there saves the best score at

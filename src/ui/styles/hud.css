@@ -212,7 +212,7 @@
 }
 
 .on-sheet .to-map,
-.on-sheet .stage-sign {
+.on-sheet .stage-sign:not(.is-over) {
   display: none;
 }
 
@@ -247,6 +247,18 @@
   line-height: 1;
   text-align: center;
   pointer-events: none;
+}
+
+/* For news that comes while a panel is open. */
+.stage-sign.is-over {
+  z-index: 8;
+}
+
+/* On a short phone the results reach up to where it hangs, so it goes above them. */
+@media (max-height: 760px) {
+  .on-play.on-over .stage-sign.is-over {
+    top: calc(env(safe-area-inset-top) + 4px);
+  }
 }
 
 /* Over the town, for what a new building brings. */
@@ -723,28 +735,4 @@
 
 .intro[data-how='now'] {
   color: #23761f;
-}
-
-.toast {
-  position: absolute;
-  z-index: 9;
-  top: calc(env(safe-area-inset-top) + 96px);
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 8px 14px 9px;
-  max-width: 86%;
-  border-radius: 10px;
-  background: var(--woad);
-  color: var(--linen);
-  font-weight: 700;
-  font-size: 17px;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: toast-in 170ms var(--settle);
-}
-
-@keyframes toast-in {
-  from { transform: translate(-50%, -8px); opacity: 0; }
-  to { transform: translate(-50%, 0); opacity: 1; }
 }
