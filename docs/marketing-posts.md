@@ -36,8 +36,7 @@ All end with the same card, and lie in `C:\Dev\lance-a-hop-marketing\videos`.
 | `camelot` | Every kingdom begins as a dream | 13 |
 | `fall` | A true knight never stumbles. He does | 13 |
 | `dragon` | They said the road was quiet | 15 |
-| `joust` | They laughed at the small one | 13 |
-| `city` | When the fire came, everyone ran. Almost everyone | 15 |
+| `legend` | Nobody is born a legend. It takes a fall or two, a little courage and a lot of heart. The joust and the city are scenes in it | 22 |
 
 ## The calendar
 
@@ -50,9 +49,8 @@ The same film on all four pages on the same day.
 | L | `camelot` | They will sing of your kingdom one day. Somebody has to build it first. |
 | L+1 | `fall` | We have all been this knight. |
 | L+2 | `dragon` | Some of you have met him by now. |
-| L+4 | `joust` | Which of your friends would you like to see in the grass? Name them. |
-| L+6 | `city` | When the fire comes, someone has to stand in front of it. |
-| L+9, L+13 | New ones, in the manner of the two most watched to the end | Written then, from what players say |
+| L+4 | `legend` | Every knight in the songs was once a nobody with a horse. |
+| L+7, L+11 | New ones, in the manner of the two most watched to the end | Written then, from what players say |
 
 On Facebook, add on L: "If you know someone who would ride along, send them this."
 
@@ -74,7 +72,7 @@ The big channels make lists and may not answer. Write to all on L, once the game
 | [Jake Miller](https://www.youtube.com/@Jake.Miller) | Hidden gems, and tired of what fills the charts | `quest` |
 | [MrMacRight](https://www.youtube.com/@MrMacRight) | New games for iPhone every month. Lately mostly paid ones, so a long shot | `dragon` |
 | [Android Tools](https://www.youtube.com/@ATYT) | Free games worth having, iPhone too | `dragon` |
-| [MOBO GAME ZONE](https://www.youtube.com/@mobogamezone629) | New and offline games | `joust` |
+| [MOBO GAME ZONE](https://www.youtube.com/@mobogamezone629) | New and offline games | `legend` |
 | [ECHO Gaming](https://www.youtube.com/@ECHO-Gaming) | Lists for iPhone and Android | `dragon` |
 | [CozyCEO](https://www.youtube.com/@UrCozyCEO) | Small, cozy games. Small channels answer most | `camelot` |
 | [The Offline Uncle](https://www.youtube.com/@TheOfflineUncle) | Small, games without a connection | `lands` |

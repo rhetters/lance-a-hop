@@ -32,10 +32,10 @@ body{width:432px;height:768px;overflow:hidden;position:relative;background:#fff}
 .b{position:absolute;inset:0;background:url(app-icon.jpg) 30% center/auto 100%;animation:z 6s linear both;transform-origin:40% 45%}@keyframes z{from{transform:scale(1)}to{transform:scale(1.07)}}
 .w{position:absolute;inset:0;background:#fff;animation:w .7s ease-out both}@keyframes w{to{opacity:0}}
 h1,p{position:absolute;left:0;right:0;text-align:center;font-family:T;font-weight:700;color:#fff3d0;-webkit-text-stroke:8px #2b1a0c;paint-order:stroke fill;text-shadow:0 4px 12px rgba(0,0,0,.4)}
-h1{top:84px;font-size:74px;line-height:1;animation:d .5s .1s cubic-bezier(.2,1.4,.4,1) both}p{top:160px;font-size:31px;animation:d .5s .5s ease-out both}p+p{top:556px;font-size:42px;line-height:1.05;animation:none}img{position:absolute;left:50%;top:572px;width:232px;margin-left:-116px}small{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:10px/1.3 sans-serif;color:#fff;text-shadow:0 1px 3px #000}
-@keyframes d{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}</style><div class=b></div><h1>${title}</h1><p>${line}</p>${existsSync(BADGE) ? '<img src=badge.svg>' : `<p>${when}</p>`}<small>App Store is a service mark of Apple Inc.</small><div class=w></div>`;
+h1{top:84px;font-size:74px;line-height:1;animation:d .5s .1s cubic-bezier(.2,1.4,.4,1) both}p{top:160px;font-size:31px;animation:d .5s .5s ease-out both}p+p{top:556px;font-size:42px;line-height:1.05;animation:none}img{position:absolute;z-index:1;left:50%;top:572px;width:232px;margin-left:-116px}small{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:10px/1.3 sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+@keyframes d{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}</style><div class=b></div><h1>${title}</h1><p>${line}</p>${existsSync(BADGE) ? '<img src=badge.svg>' : `<p>${when}</p>`}<small>Apple, the Apple logo and App Store are trademarks of Apple Inc.</small><div class=w></div>`;
 
-let port = 9360;
+let port = +process.env.PORT || 9360;
 // Every scene has a Chrome of its own, and LANES of them are filmed at once.
 const LANES = 5, waiting = []; let busy = 0;
 const lane = async (job) => { if (busy >= LANES) await new Promise((go) => waiting.push(go)); else busy++; try { return await job(); } finally { if (waiting.length) waiting.shift()(); else busy--; } };

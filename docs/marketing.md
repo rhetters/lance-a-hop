@@ -16,10 +16,10 @@ The same film goes on all four, with words of its own on each. Everything is rea
 
 | Page | What it is for | On L | The week after | Then |
 |---|---|---|---|---|
-| TikTok | Being found by strangers. The funny and the fierce | 3 films | 4 | 2 a week |
-| YouTube (Shorts) | Being found for longer, as people search there | 3 | 4 | 2 a week |
-| Instagram (Reels) | The look: the lands, Camelot | 3 | 4 | 2 a week |
-| Facebook | Friends, family and testers, who share it | 3 | 4 | 1 a week |
+| TikTok | Being found by strangers. The funny and the fierce | 3 films | 3 | 2 a week |
+| YouTube (Shorts) | Being found for longer, as people search there | 3 | 3 | 2 a week |
+| Instagram (Reels) | The look: the lands, Camelot | 3 | 3 | 2 a week |
+| Facebook | Friends, family and testers, who share it | 3 | 3 | 1 a week |
 
 Three films on the first day, so that no visitor finds an empty page. One sitting of half an hour covers two films on all four pages.
 
@@ -59,7 +59,7 @@ On L every page has the plain link `https://apps.apple.com/app/id<APP>`. `<APP>`
 ## What a film says
 
 The words speak to the player's wish to be someone bold. They tell a story and never explain the screen: not "There is a dragon to slay", "A joust to win" (the owner, 2027-01-01).
-A great moment has no words: the dragon comes without warning, and nobody is told what it is. **The Grail is never seen**; the film fades to white before it.
+A great moment has no words: the dragon comes without warning, and nobody is told what it is. The joust and the city are side quests: scenes in a greater tale, never what a film is about. **The Grail is never seen**; the film fades to white before it.
 
 ## Sound in the films
 
@@ -84,5 +84,5 @@ not known and a claim could not be answered. A song that is not registered today
 `C:\Dev\lance-a-hop-marketing\videos`, outside the repo, and the songs lie beside them in `music`. Scenes change on the beats of the song (`SONGS`). The pictures for the pages are made by `python art/tools/store/pages.py`.
 
 Each film ends with the same card, `CARD`. [Apple wants](https://developer.apple.com/app-store/marketing/guidelines/) its own black badge, "Download on the App Store", once in a video, not moved, turned or redrawn, and the small
-trademark line. The badge is Apple's file and goes to `art/store/app-store-badge.svg`; until it is there the card has the same words in our letters.
+trademark line. The badge is Apple's file, `art/store/app-store-badge.svg`, and is never changed.
 `node art/tools/video/film.mjs all --only=card` puts a new card on all films without filming the rest again.
