@@ -162,7 +162,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
   keep a share. Read both rules again before release.
 - **Children and friends.** Read in December 2026, to be read again before release. Friends and races were made to stay clear of the strict rules:
   names come from our lists, there is no chat, no search and no strangers, and nothing about a person is asked or kept.
-  What is typed into Send Feedback goes to the owner alone, and no player sees it. Declare it on both stores' data forms as other content by the user, not linked to them.
+  What is typed into Send Feedback goes to the owner alone, and no player sees it. Apple's form has it under Customer Support, not linked to them (`docs/store-page.md`). Google's is still to be filled in.
   - Apple: such names are not "user-generated content" (1.2), and there is no messaging to declare for the age rating. Do not choose the
     **Kids Category** (1.3): it forbids links out and purchases without a parental gate, and it cannot really be left again.
     An app with accounts must let them be deleted inside it (5.1.1): "Remove name" does that.
