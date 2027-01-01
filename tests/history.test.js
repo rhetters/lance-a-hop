@@ -23,7 +23,7 @@ test('a day is told in totals, without anybody in them', async () => {
   await ask('/leave', { key: KEYS[1] });
   const ends = {};
   for (const { hops } of [one, two]) ends[`end.quest.${hops}`] = (ends[`end.quest.${hops}`] || 0) + 1;
-  assert.deepEqual(await counts(ask.db), { new: 2, 'ride.quest': 2, rode: 1, ...ends, invites: 1, friends: 1, left: 1 });
+  assert.deepEqual(await counts(ask.db), { new: 2, 'ride.quest': 2, 'proof.none': 2, rode: 1, ...ends, invites: 1, friends: 1, left: 1 });
   assert.equal((await ask.db.prepare('SELECT last FROM riders').bind().first()).last, dayOf(NOW));
 });
 

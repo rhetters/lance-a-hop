@@ -1,7 +1,7 @@
 # The Contributor badge
 
-Whoever gives the maker a gift gets a badge beside their name on the boards. It gives nothing in play. The game's side is built;
-**the server's side is not**. This is all it takes to build it. Until then the server answers `/badge` with 404, the game keeps the
+Whoever gives the maker a gift gets a badge beside their name on the boards. It gives nothing in play. Both sides
+are built (`src/badge.js`, `server/badge.js`), the server's for Apple only. **The server is not online with it yet, and no real gift has tried it** ([`leaderboard.md`](leaderboard.md), "Going live"). Until then it answers `/badge` with 404, the game keeps the
 proof, and no badge shows.
 
 ## What the game does
@@ -29,7 +29,8 @@ proof, and no badge shows.
 | 200 `{ "badge": true }` | The store says that it was paid, and no other name has it. Also when this name has it already |
 | 400 `{ "error": "proof" }` | Not a proof, not of this game or this gift, not paid, or paid back |
 | 400 `{ "error": "used" }` | Another name has this proof |
-| 5xx | The store could not be asked. The game tries again at its next start |
+| 400 `{ "error": "rider" }` or `"taken"` | No proper key, name or hero; or the line had to be begun and the name is another player's |
+| 503 `{ "error": "store" }` | The store could not be asked, the server has no Apple key yet, or the proof is from Google. The game tries again at its next start |
 
 The game treats every answer but the first alike: it keeps the proof and shows nothing.
 
@@ -39,37 +40,40 @@ Read in the plugin in use, `@capgo/native-purchases` 9.0.1. `proofOf` in `src/pl
 
 **Apple: `jwsRepresentation`,** the transaction as signed by Apple (StoreKit 2): three parts in base64url with dots between them. The middle one is JSON with
 `transactionId`, `productId`, `bundleId`, `environment`, and `revocationDate` if it was paid back. The plugin also gives a `receipt`, the old
-kind; it is not used. There are two ways to check it:
+kind; it is not used. The server does both of these, by Apple's guides as read on 2027-01-01:
 
-1. Ask Apple: read `transactionId` from it and call Get Transaction Info of the App Store Server API
-   (`/inApps/v1/transactions/{transactionId}`), first at the production address and then at the sandbox. It also tells of money paid back since. It needs an In-App
-   Purchase key that the owner makes in App Store Connect. **Best.**
-2. Check the signature (ES256) and the chain of certificates in its header (`x5c`) up to Apple Root CA G3. No key needed, but it knows nothing of money paid back later.
-   Never believe the middle part without one of the two: anybody can write one.
+1. It checks the signature (ES256) and the certificates in the header (`x5c`) up to Apple Root CA G3, as of the day it was signed. So a made-up proof is refused without asking Apple, and nobody can
+   guess the number of another player's gift.
+2. It asks Apple, as money may have been paid back since: Get Transaction Info of the App Store Server API, `/inApps/v1/transactions/{transactionId}`, at `api.storekit.apple.com` or `api.storekit-sandbox.apple.com`. Which one,
+   the signed `environment` says. Trying the first and then the other would not do: developers report on Apple's forum that the first answers 401 until the app is out.
 
-Then `bundleId` must be `com.lanceahop.game` and `productId` the `gift`.
+Both times `bundleId` must be `com.lanceahop.game`, `productId` the `gift`, and there must be no `revocationDate`. Apple is asked once for each badge: a gift paid back later leaves the badge.
 
-**Google: `purchaseToken`.** Ask the Google Play Developer API, `purchases.products.get`, with the package `com.lanceahop.game`, the `gift` as product and the token.
+The server signs its question with the owner's In-App Purchase key, from the Worker secrets `APPLE_IAP_KEY` (what is in the `.p8` file), `APPLE_IAP_KEY_ID` and `APPLE_IAP_ISSUER`. How the owner makes it is in
+[`leaderboard.md`](leaderboard.md). Never put it into the repo or the chat.
+
+**Google: `purchaseToken`. To be built with the Android app;** until then the answer is 503, so the game keeps the proof and tries again. Ask the Google Play Developer API, `purchases.products.get`, with the package `com.lanceahop.game`, the `gift` as product and the token.
 `purchaseState` must be 0 (paid). The game has used the gift up by then so that it can be given again, so `consumptionState` 1 is right and no reason to
 refuse. It needs a service account that the owner lets into the Play Console.
 
-Look up both in the stores' own guides before building: the addresses above are from memory, only the plugin was read.
+Look this one up in Google's own guide first: it is from memory.
 
 **Pretend money counts too.** Gifts through TestFlight, and those of Apple's reviewers, come from the sandbox (`environment` is `Sandbox`; Google has `purchaseType` 0).
-A reviewer who gives one must see the badge come, as the page promises it. Mark such lines, so that they can be cleared before launch.
+A reviewer who gives one must see the badge come, as the page promises it. Such lines have `sandbox` 1, so that they can be cleared before launch
+("The fresh start" in [`leaderboard.md`](leaderboard.md)).
 
 ## One proof, one name
 
-- What makes a proof the same is Apple's `transactionId` or Google's token, not the whole text: Apple signs the same gift anew each time it is asked. Keep a hash of it with the store before it,
-  not the proof itself.
-- Keep it in a table of its own, with the hash as its key and the player's `id` beside it, so that two cannot take it at the same moment. Not in `riders`: `shown` in `server/board.js` sends all
+- What makes a proof the same is Apple's `transactionId` or Google's token, not the whole text: Apple signs the same gift anew each time it is asked. Only a hash of it, with the store before it, is
+  kept, not the proof itself.
+- It is in a table of its own, `badges`, one line to a player and each hash only once, so that two cannot take it at the same moment. Not in `riders`: `shown` in `server/board.js` sends all
   columns of a line to the other players.
 - A name that brings a second proof keeps the badge; the new one takes the place of the old, which is free again.
 - `/leave` deletes the player's row there, which sets the proof free. So does deleting a line by hand (`docs/leaderboard.md`).
 
 ## On the boards
 
-Each row in `top` of `/board` (all four boards) and in `friends` of `/friends` gets `badge: true` if that player has one. Leave it out or send `false` otherwise.
+Each row in `top` of `/board` (all four boards) and in `friends` of `/friends` gets `badge: true` if that player has one. Otherwise it is left out.
 
 ## To try
 
@@ -82,5 +86,3 @@ To look at it without a server: `npm run dev` and `?badge`, and `?badge&pay` for
   `ios/App/App/Info.plist` (iOS 18 and later). With it the game finds the newest old gift at its start and sends it, which is built and tested in `settle`, but not tried on a phone. The same key
   also saves the proof of a gift that was approved while the game was closed. But the old name still has the proof, so the server says `used`, unless the
   owner would rather let the newest name have it.
-- **The privacy text** (`server/pages/privacy.html`), when the server's side is built. To the list of what is kept: "if you gave a gift, a scrambled mark of it, so that it gives a badge to one name only". To
-  what others can see: "and whether you have the Contributor badge". Remove name deletes both. There and in `support.html`, Leave feedback is now called Send Feedback.
