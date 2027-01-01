@@ -119,7 +119,7 @@ let crew = [];
 // What the leaderboard has not had yet.
 const { rides, dropped } = loadRides();
 // What to say of rides that could not be counted, see `tellOld`.
-let oldWords = dropped ? OLD_RIDES : '';
+let oldWords = dropped ? OLD_RIDES : null;
 let oldTold = false;
 let doorOpen = false;
 // Until when the player is told that a finger need not slide.
@@ -1115,7 +1115,7 @@ function tellOld(words = oldWords) {
   oldWords = words;
   if (!words || oldTold || !store.boardKey || screen !== 'menu' || !doorOpen) return;
   oldTold = true;
-  ui.toast(words, 5000);
+  ui.announce(...words);
 }
 
 // One after the other, in the order they were ridden. Whoever comes while they are being sent waits for the same.

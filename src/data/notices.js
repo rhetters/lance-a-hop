@@ -21,9 +21,9 @@ export const GIFT_AWAY = 'The store cannot be reached. Try again soon.';
 export const REVIEW_LATER = 'Reviews open once the game is in the app stores. Thank you for asking.';
 
 // When rides could not be counted: in an old game after an update is out, and in the new one for those that still waited from before.
-// One line on the smallest phone, so 37 letters at most.
-export const OLD_GAME = 'A new version awaits. Please update.';
-export const OLD_RIDES = 'New rules. A waiting ride was let go.';
+// On the ribbon: the small line, and the large one of 13 letters at most.
+export const OLD_GAME = ['A new version awaits', 'Please Update'];
+export const OLD_RIDES = ['The rules have changed', 'Ride Again'];
 
 // The most letters that fit in a note to the maker. The server holds to it too.
 export const NOTE_MOST = 500;
