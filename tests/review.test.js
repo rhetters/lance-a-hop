@@ -23,7 +23,7 @@ const BANNED = [
 ];
 
 // The owner's own words.
-const OWNER = ['Claim a name and set your score!', 'Leaderboards Active!', 'Thank you for making the realm possible.', 'Be the first!', 'Thank you!', 'You found the Holy Grail!', 'Congratulations!', 'You did it, ${heroName}!'];
+const OWNER = ['Claim a name and set your score!', 'Leaderboards Active!', 'Be the first!', 'Thank you!', 'You found the Holy Grail!', 'Congratulations!', 'You did it, ${heroName}!'];
 const besides = (text) => OWNER.reduce((t, words) => t.replaceAll(words, ''), text);
 
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}\u{FE0F}]/u;

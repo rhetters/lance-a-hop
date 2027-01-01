@@ -34,8 +34,7 @@ export function respectSilentSwitch() {
   } catch { /* not supported */ }
 }
 
-// The iPhone app lets sound start without a tap. The first time the owner opened it nothing was heard until it was
-// opened again (2026-12-29). The likely cause is that early start, so the first tap starts the sound once more.
+// An iPhone may say that the sound runs when nothing is heard. What is done about it is in src/audio/waker.js.
 export const soundMayBeDeaf = onIPhone;
 
 // Keeps a copy of the whole game on the device. Only for the website: a store app carries its own.
