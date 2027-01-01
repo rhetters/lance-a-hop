@@ -1,0 +1,68 @@
+# Asks the leaderboard's server whether all is well. When it is not, a job fails and GitHub sends the owner an email.
+# The names of the jobs are what the email says. See docs/dashboard.md. A timer on GitHub only runs from `main`.
+name: Lance-a-Hop alarm
+
+on:
+  schedule:
+    # Every three hours. Once the repo is private each run costs a minute of the owner's plan.
+    - cron: '17 */3 * * *'
+  # A push to this branch sends a test alarm, and nothing else. It goes to whoever pushed.
+  push:
+    branches: [alarm-test]
+
+permissions: {}
+
+jobs:
+  look:
+    name: Look at the server
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      down: ${{ steps.ask.outputs.down }}
+      errors: ${{ steps.ask.outputs.errors }}
+      limit: ${{ steps.ask.outputs.limit }}
+    steps:
+      - id: ask
+        env:
+          SERVER: https://lance-a-hop-board.lance-a-hop.workers.dev/health
+        run: |
+          # Asks again a few times, so that one lost answer wakes nobody.
+          ask() { curl -fsS -o /dev/null -m 20 --retry 3 --retry-delay 20 --retry-all-errors "$1"; }
+          if ask "$SERVER"; then
+            ask "$SERVER/errors" || echo "errors=yes" >> "$GITHUB_OUTPUT"
+            ask "$SERVER/limit" || echo "limit=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "down=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+  down:
+    name: Server down
+    needs: look
+    if: needs.look.outputs.down
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+
+  errors:
+    name: Errors jumped
+    needs: look
+    if: needs.look.outputs.errors
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+
+  limit:
+    name: Daily limit near
+    needs: look
+    if: needs.look.outputs.limit
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+
+  test:
+    name: Only a test, all is well
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
