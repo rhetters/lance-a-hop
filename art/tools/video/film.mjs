@@ -1,22 +1,25 @@
 // Makes the upright videos for the pages, 1080 x 1920, from real play, one for each song of the film. `npm run dev -- --port 5199` must be running. From the repo root:
-//   node art/tools/video/film.mjs quest            one film of films.mjs, or several names
-//   node art/tools/video/film.mjs quest --only=0,4   films only these scenes again, and keeps the rest of the last time
+//   node art/tools/video/film.mjs quest            one film of films.mjs, or several names, or `all`
+//   node art/tools/video/film.mjs quest --only=0,card   films only these scenes again, and keeps the rest of the last time
 //   node art/tools/video/film.mjs quest --quick    the same at 10 pictures a second, to look at
 // Needs Chrome and ffmpeg (FFMPEG, or the path below). Songs and films lie in OUT, outside the repo.
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { S, browser, sleep } from '../store/cdp.mjs';
 import { openGame, setOut } from '../store/pilot.mjs';
 import { FILMS, SONGS } from './films.mjs';
 const run = promisify(execFile), FFMPEG = process.env.FFMPEG || 'C:/Dev/tools/ffmpeg/bin/ffmpeg.exe', OUT = process.env.OUT || 'C:/Dev/lance-a-hop-marketing';
-const names = process.argv.slice(2).filter((a) => !a.startsWith('--')), quick = process.argv.includes('--quick');
-const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',').map(Number);
+const asked = process.argv.slice(2).filter((a) => !a.startsWith('--')), names = asked[0] === 'all' ? Object.keys(FILMS) : asked, quick = process.argv.includes('--quick');
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');
 const FPS = quick ? 10 : 60, LOOK = { width: 432, height: 768, dpr: 2.5, early: readFileSync('art/tools/video/clock.js', 'utf8') };
 const SOUND = readFileSync('art/tools/video/sound.js', 'utf8'), FONT = readFileSync('src/assets/fonts/grenze-gotisch-latin-700-normal.woff2').toString('base64');
 const ZOOM = [1.25, 1.35, 50, 55];
 mkdirSync(`${OUT}/videos`, { recursive: true });
 copyFileSync('art/paintings/app-icon.jpg', `${S}/shots/app-icon.jpg`);
+// Apple's own badge, as Apple gives it: never drawn by us, turned or moved. Until it is there, plain words stand in its place.
+const BADGE = 'art/store/app-store-badge.svg';
+if (existsSync(BADGE)) copyFileSync(BADGE, `${S}/shots/badge.svg`);
 
 // The Grail is never shown: Camelot is without its beacon, and no film rides to the end.
 // The counters are only made clear, as the game still reads where they are. What flies to them would miss its place in a closer picture.
@@ -29,12 +32,15 @@ body{width:432px;height:768px;overflow:hidden;position:relative;background:#fff}
 .b{position:absolute;inset:0;background:url(app-icon.jpg) 30% center/auto 100%;animation:z 6s linear both;transform-origin:40% 45%}@keyframes z{from{transform:scale(1)}to{transform:scale(1.07)}}
 .w{position:absolute;inset:0;background:#fff;animation:w .7s ease-out both}@keyframes w{to{opacity:0}}
 h1,p{position:absolute;left:0;right:0;text-align:center;font-family:T;font-weight:700;color:#fff3d0;-webkit-text-stroke:8px #2b1a0c;paint-order:stroke fill;text-shadow:0 4px 12px rgba(0,0,0,.4)}
-h1{top:84px;font-size:74px;line-height:1;animation:d .5s .1s cubic-bezier(.2,1.4,.4,1) both}p{top:160px;font-size:31px;animation:d .5s .5s ease-out both}p+p{top:566px;font-size:42px;animation-delay:1.7s}
-@keyframes d{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}</style><div class=b></div><h1>${title}</h1><p>${line}</p><p>${when}</p><div class=w></div>`;
+h1{top:84px;font-size:74px;line-height:1;animation:d .5s .1s cubic-bezier(.2,1.4,.4,1) both}p{top:160px;font-size:31px;animation:d .5s .5s ease-out both}p+p{top:556px;font-size:42px;line-height:1.05;animation:none}img{position:absolute;left:50%;top:572px;width:232px;margin-left:-116px}small{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:10px/1.3 sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+@keyframes d{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}</style><div class=b></div><h1>${title}</h1><p>${line}</p>${existsSync(BADGE) ? '<img src=badge.svg>' : `<p>${when}</p>`}<small>App Store is a service mark of Apple Inc.</small><div class=w></div>`;
 
 let port = 9360;
-for (const name of names) {
-  const film = FILMS[name], dir = `${S}/film-${name}`, songs = film.songs.map((id) => ({ id, ...SONGS[id] })), logs = only ? JSON.parse(readFileSync(`${dir}/logs.json`, 'utf8')) : [];
+// Every scene has a Chrome of its own, and LANES of them are filmed at once.
+const LANES = 5, waiting = []; let busy = 0;
+const lane = async (job) => { if (busy >= LANES) await new Promise((go) => waiting.push(go)); else busy++; try { return await job(); } finally { if (waiting.length) waiting.shift()(); else busy--; } };
+await Promise.all(names.map(async (name) => {
+  const film = FILMS[name], dir = `${S}/film-${name}`, songs = Object.entries(film.songs).map(([id, m]) => ({ id, file: SONGS[id], ...m })), logs = only ? JSON.parse(readFileSync(`${dir}/logs.json`, 'utf8')) : [];
   if (!only) rmSync(dir, { recursive: true, force: true });
   for (const m of songs) rmSync(`${dir}/${m.id}`, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -49,7 +55,6 @@ for (const name of names) {
       writeFileSync(`${dir}/${i}-${n}.jpg`, Buffer.from(r.result.data, 'base64'));
     }
   };
-  // Every scene has a Chrome of its own, and four are filmed at once.
   const scene = async (s, i) => {
     const b = await browser(port++), t = await openGame(b, s.kind, s.arg, LOOK), [z0, z1, x, y] = s.zoom || ZOOM;
     await t.js(`const {Audio}=await import('/src/audio/audio.js'); let deep=0;
@@ -60,12 +65,12 @@ for (const name of names) {
       Object.assign(lah.store,{joustLearned:true,slideTold:true,twistsTold:Object.assign([],{includes:()=>true})});
       ${s.hero ? `lah.store.hero='${s.hero}'; lah.store.party=['${s.hero}'];` : `lah.store.party=['lance'];`}
       lah.view.renderer.setPixelRatio(${(LOOK.dpr * z1).toFixed(2)}); dispatchEvent(new Event('resize'));`);
-    if (s.kind === 'camelot') { await t.press('#to-village'); await sleep(2500); } else { await setOut(t, s.kind); await sleep(300); }
+    if (s.kind === 'camelot') { await t.js(`const {BUILDINGS}=await import('/src/data/heroes.js'); lah.store.tier=${s.arg}; lah.store.built=BUILDINGS.filter(b=>!b.grail&&b.tier<=${s.arg}).map(b=>b.id)`); await t.press('#to-village'); await sleep(2500); } else { await setOut(t, s.kind); await sleep(300); }
     await t.js(`film.hold(); for(let k=0;k<${Math.round((s.lead || 0) * 60)};k++){ film.step(1000/60); if(k%20===0) await 0; } film.log=[];`);
     const what = s.kind === 'camelot' ? '#village' : '#stage';
     await roll(t, i, (u, part) => {
       const show = s.same ? 1 : Math.min(1, u / 0.25);
-      return `{const q=(x)=>document.querySelector(x).style, w=q('#film-words'), c=q('${what}'); w.opacity=${show.toFixed(3)}; w.transform='scale(${(0.88 + 0.12 * show + 0.01 * u).toFixed(4)})';
+      return `window.miss=${s.miss !== undefined && u >= s.miss}; {const q=(x)=>document.querySelector(x).style, w=q('#film-words'), c=q('${what}'); w.opacity=${show.toFixed(3)}; w.transform='scale(${(0.88 + 0.12 * show + 0.01 * u).toFixed(4)})';
         c.transformOrigin='${x}% ${y}%'; c.transform='scale(${(z0 + (z1 - z0) * part).toFixed(4)})'; q('#film-white').opacity=${s.white ? Math.max(0, Math.min(1, (u - s.white) / 0.6)).toFixed(3) : 0};}`;
     });
     logs[i] = [[0, 'setWorld', [s.kind === 'road' ? s.arg - 1 : 0]], ...(await t.js('return film.log'))];
@@ -79,10 +84,10 @@ for (const name of names) {
     logs[i] = [];
     b.close();
   };
-  const shoots = [...film.scenes.map((s, i) => () => scene(s, i)), () => ending(film.scenes.length)].filter((f, i) => !only || only.includes(i));
-  await Promise.all([0, 1, 2, 3].map(async () => { while (shoots.length) await shoots.shift()(); }));
+  const shoots = [...film.scenes.map((s, i) => () => scene(s, i)), () => ending(film.scenes.length)].filter((f, i) => !only || only.includes(i === film.scenes.length ? 'card' : `${i}`));
+  await Promise.all(shoots.map(lane));
   writeFileSync(`${dir}/logs.json`, JSON.stringify(logs));
-  await Promise.all(songs.map(async ({ id, file, cuts }) => {
+  await Promise.all(songs.map(({ id, file, from, cuts }) => lane(async () => {
     const end = cuts.at(-1), log = logs.flatMap((l, i) => l.filter((e) => e[0] < cuts[i + 1] - cuts[i]).map(([at, k, a]) => [cuts[i] + at, k, a])).sort((p, q) => p[0] - q[0]);
     const b = await browser(port++), a = await b.tab('http://localhost:5199/src/audio/tunes.js'); await sleep(800);
     await a.js(SOUND); const sound = await a.js(`return makeSound(${JSON.stringify(log)}, ${end})`);
@@ -94,12 +99,12 @@ for (const name of names) {
       const i = cuts.findLastIndex((c) => Math.round(c * FPS) <= f);
       copyFileSync(`${dir}/${i}-${f - Math.round(cuts[i] * FPS)}.jpg`, `${dir}/${id}/${String(f).padStart(5, '0')}.jpg`);
     }
-    const out = `${OUT}/videos/${name}-${id}${quick ? '-quick' : ''}.mp4`;
+    const out = `${OUT}/videos/${name}${songs.length > 1 ? `-${id}` : ''}${quick ? '-quick' : ''}.mp4`;
     // The song leads, and the game's own sounds lie under it.
-    await run(FFMPEG, ['-y', '-v', 'error', '-framerate', `${FPS}`, '-i', `${dir}/${id}/%05d.jpg`, '-f', 's16le', '-ar', '48000', '-ac', '2', '-i', `${dir}/${id}.pcm`, '-i', `${OUT}/music/${file}`,
-      '-filter_complex', `[1:a]volume=0.3[g];[2:a]aresample=48000[m];[m][g]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5,atrim=0:${end},afade=t=out:st=${end - 0.4}:d=0.4,aresample=48000[a];[0:v]scale=1080:1920:in_range=pc:out_range=tv,format=yuv420p[v]`,
+    await run(FFMPEG, ['-y', '-v', 'error', '-framerate', `${FPS}`, '-i', `${dir}/${id}/%05d.jpg`, '-f', 's16le', '-ar', '48000', '-ac', '2', '-i', `${dir}/${id}.pcm`, '-ss', `${from}`, '-i', `${OUT}/music/${file}`,
+      '-filter_complex', `[1:a]volume=0.3[g];[2:a]aresample=48000,afade=t=in:d=0.08[m];[m][g]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5,atrim=0:${end},afade=t=out:st=${end - 0.4}:d=0.4,aresample=48000[a];[0:v]scale=1080:1920:in_range=pc:out_range=tv,format=yuv420p[v]`,
       '-map', '[v]', '-map', '[a]', '-t', `${end}`, '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out]);
     console.log(name, id, `${end} s`, out);
-  }));
-}
+  })));
+}));
 process.exit();

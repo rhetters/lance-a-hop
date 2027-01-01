@@ -6,7 +6,7 @@ const {JUMP,TICK}=C, V=Q.VILLAGE, B=Q.BRIGADE, K=Q.JOUST; let hold=0, wait=0, ta
 const step=()=>{ requestAnimationFrame(step); const now=performance.now(), dt=(now-prev)/1000; prev=now; const s=lah.sim, r=lah.side&&lah.side.run;
  if(window.stopPilot) return;
  try{
- if(window.kind==='road'){ if(s.mode==='idle'){ if((wait-=dt)<=0){const n=s.gen.get(s.cur+1); hold=J.chargeForDistance(Math.min(JUMP.Dmax,Math.hypot(n.x-s.pos.x,n.z-s.pos.z)))*JUMP.chargeTime; s.pressStart(0); wait=.12;} } else if(s.mode==='charging'&&s.holdTime+dt/2>=hold) s.pressEnd(0); return; }
+ if(window.kind==='road'){ if(s.mode==='idle'){ if((wait-=dt)<=0){const n=s.gen.get(s.cur+1); hold=J.chargeForDistance(Math.min(JUMP.Dmax,Math.hypot(n.x-s.pos.x,n.z-s.pos.z)))*JUMP.chargeTime*(window.miss?.5:1); s.pressStart(0); wait=.12;} } else if(s.mode==='charging'&&s.holdTime+dt/2>=hold) s.pressEnd(0); return; }
  if(!r) return;
  if(window.kind==='joust'){ const x=r.rival; if(x&&!x.past){const left=(x.d-r.d-K.mark)/x.pace; if(r.held===null&&left<1&&left>.2) r.press(0); else if(r.held!==null&&left<=dt/2) r.release(0);} }
  if(window.kind==='village'){ if(r.reach===null){ if(r.logs.some(l=>l.d<V.stand+V.far-1&&l.d>V.stand+.5)) r.press(0);} else if(r.target){const f=V.flight[0]+V.flight[1]*(r.reach/V.far); if(r.reach>=Math.min(V.far-.5,r.target.d-r.target.pace*f-V.stand)) r.release(0);} }

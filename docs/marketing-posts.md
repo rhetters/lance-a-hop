@@ -18,50 +18,43 @@ Do them in this order, one at a time. The owner types every password himself, an
 
 | Page | Words |
 |---|---|
-| YouTube | Hear ye, hear ye. The Holy Grail is out there, and Camelot needs someone bold enough to go and get it. Ride out with Sir Lance-a-Hop, over rivers and mountains, through dark forests and a burning castle. What you will meet up there, nobody can say. Soon on iPhone. |
-| Instagram | Calling all knights, princes and princesses. Camelot needs you. Soon on iPhone. |
-| Facebook | Calling all knights, princes and princesses. Camelot needs you, and your horse is saddled. Soon on iPhone. |
-| TikTok | Small knight. Very long road. Soon on iPhone. |
+| YouTube | Hear ye, hear ye. The Holy Grail is out there, and Camelot needs someone bold enough to go and get it. Ride out with Sir Lance-a-Hop, over rivers and mountains, through dark forests and a burning castle. What you will meet up there, nobody can say. On the App Store now. |
+| Instagram | Calling all knights, princes and princesses. Camelot needs you. On the App Store now. |
+| Facebook | Calling all knights, princes and princesses. Camelot needs you, and your horse is saddled. On the App Store now. |
+| TikTok | Small knight. Very long road. On the App Store now. |
 
-With the pre-order, "Soon on iPhone" becomes "Order it now on iPhone", and on launch day "Out now on iPhone".
+Write these words in on the day itself, or leave the last sentence out until then.
 
 ## The films
 
-| Name | What it shows | State |
+All end with the same card, and lie in `C:\Dev\lance-a-hop-marketing\videos`.
+
+| Name | The story it tells | Seconds |
 |---|---|---|
-| `quest` | The call to Camelot, heroes riding through the lands, a dragon out of nowhere, white. 22 s | Made with two songs, waits for the owner |
-| `dragon` | The fight | After the owner likes the first |
-| `joust` | Rival after rival in the grass | The same |
-| `lands` | One hop in each of the ten lands | The same |
-| `fall` | Lance falls, and falls again | The same |
-| `city` | Burning logs, straw huts | The same |
-| `camelot` | From hamlet to mighty kingdom | The same |
+| `quest` | The call to Camelot, heroes riding out, a dragon out of nowhere, white | 22 |
+| `lands` | Where does this road end? Nobody agrees | 23 |
+| `camelot` | Every kingdom begins as a dream | 13 |
+| `fall` | A true knight never stumbles. He does | 13 |
+| `dragon` | They said the road was quiet | 15 |
+| `joust` | They laughed at the small one | 13 |
+| `city` | When the fire came, everyone ran. Almost everyone | 15 |
 
 ## The calendar
 
-The same film on all four pages on the same day. TikTok and Instagram get the first line alone.
+The same film on all four pages on the same day.
 
 | Day | Film | Words |
 |---|---|---|
-| L-28, pre-order begins | `quest` | Calling all knights, princes and princesses. Camelot needs you. Your horse is saddled. |
-| L-28 | `joust` | They said he was too short to joust. They are in the grass now. |
-| L-28 | `lands` | Nobody has ever ridden this road to its end. Will you? |
-| L-25 | `fall` | Not every knight comes home with his dignity. |
-| L-21 | `dragon` | We were told the road was quiet. |
-| L-18 | `city` | When the fire comes, someone has to stand in front of it. |
-| L-14 | `camelot` | Every mighty kingdom was once three huts and a dream. |
-| L-11 | `joust` | Which of your friends would you like to see in the grass? Name them. |
-| L-7 | `quest` | One week, and the gates open. |
-| L-4 | `fall` | Three days of practice left. He needs all of them. |
-| L-1 | `lands` | Tomorrow we ride. |
-| **L** | `quest`, new ending | Hear ye, hear ye. The gates of Camelot are open. Lance-a-Hop is out now on iPhone, and it is free. |
-| L+1 | `dragon` | Some of you have met him by now. |
-| L+2 | `joust` | Race a friend to the Grail. Loser polishes the armor. |
-| L+4 | `fall` | We have all been this knight. How far did you ride? |
-| L+6 | `camelot` | Show us your Camelot. |
-| L+8, L+11, L+14 | The two films most watched to the end, and a new one | Written then, from what players say |
+| **L** | `quest`, pinned to the top | Hear ye, hear ye. Calling all knights, princes and princesses. Camelot needs you, and the gates are open. |
+| L | `lands` | Nobody has ever ridden this road to its end. Will you? |
+| L | `camelot` | They will sing of your kingdom one day. Somebody has to build it first. |
+| L+1 | `fall` | We have all been this knight. |
+| L+2 | `dragon` | Some of you have met him by now. |
+| L+4 | `joust` | Which of your friends would you like to see in the grass? Name them. |
+| L+6 | `city` | When the fire comes, someone has to stand in front of it. |
+| L+9, L+13 | New ones, in the manner of the two most watched to the end | Written then, from what players say |
 
-On Facebook, add on launch day: "If you know someone who would ride along, send them this."
+On Facebook, add on L: "If you know someone who would ride along, send them this."
 
 **Answers to have ready**
 
@@ -72,7 +65,7 @@ On Facebook, add on launch day: "If you know someone who would ride along, send 
 ## Creators and press
 
 Looked at on 2027-01-01. All the channels below had posted within the last month. Their addresses stand under "About" on each channel, which shows them only after signing in, so the owner takes them from there.
-The big channels make lists and may not answer. Write to all on one day, at L-14, and do not chase.
+The big channels make lists and may not answer. Write to all on L, once the game is in the store, and do not chase.
 
 | Who | Why | Clip |
 |---|---|---|
@@ -85,7 +78,7 @@ The big channels make lists and may not answer. Write to all on one day, at L-14
 | [ECHO Gaming](https://www.youtube.com/@ECHO-Gaming) | Lists for iPhone and Android | `dragon` |
 | [CozyCEO](https://www.youtube.com/@UrCozyCEO) | Small, cozy games. Small channels answer most | `camelot` |
 | [The Offline Uncle](https://www.youtube.com/@TheOfflineUncle) | Small, games without a connection | `lands` |
-| Pocket Gamer, news [at] pocketgamer.co.uk before L, reviews [at] pocketgamer.co.uk with a code | [They ask](https://www.pocketgamer.com/pages/contact-us/) for it before the game is out | `quest` |
+| Pocket Gamer, reviews [at] pocketgamer.co.uk | [They ask](https://www.pocketgamer.com/pages/contact-us/) for the game, a clip and pictures. They like a code before the game is out, so the day before is better still | `quest` |
 
 TouchArcade's site did not open that day; look again before writing. Reddit's r/iosgaming is said to let makers show their games on Saturdays; read its rules there first.
 
@@ -95,32 +88,30 @@ TouchArcade's site did not open that day; look again before writing. Reddit's r/
 >
 > Hello NAME,
 >
-> I saw your FILM and thought you might like this one. Lance-a-Hop is a free iPhone game about a small knight with a big plume who sets out for the Holy Grail. It comes out on DATE.
+> I saw your FILM and thought you might like this one. Lance-a-Hop is a free iPhone game about a small knight with a big plume who sets out for the Holy Grail. It came out today: STORE LINK.
 >
-> Here is a clip you may use as you like: LINK. I can let you play it before everyone else. Just say so.
+> Here is a clip you may use as you like: LINK.
 >
 > SIGNATURE
 
 **To a big channel**
 
-> Subject: Lance-a-Hop, free on iPhone on DATE
+> Subject: Lance-a-Hop, free on iPhone, out today
 >
 > Hello NAME,
 >
-> Knights, a dragon, a Holy Grail, and no ads on the way. Lance-a-Hop comes out on iPhone on DATE, free. If it fits one of your lists, here is a clip you may use: LINK. You can play it now if you like.
+> Knights, a dragon, a Holy Grail, and no ads on the way. Lance-a-Hop is out on iPhone today, free: STORE LINK. If it fits one of your lists, here is a clip you may use: LINK.
 >
 > SIGNATURE
 
 **To the press**
 
-> Subject: Lance-a-Hop, a free knight's quest for iPhone, out DATE
+> Subject: Lance-a-Hop, a free knight's quest for iPhone, out today
 >
 > Hello,
 >
-> Lance-a-Hop comes out on iPhone on DATE, free and without ads. Sir Lance-a-Hop rides through ten lands to find the Holy Grail, comes home to build Camelot, and meets a dragon. Friends can race each other, and it plays offline too.
+> Lance-a-Hop is out on iPhone today, free and without ads: STORE LINK. Sir Lance-a-Hop rides through ten lands to find the Holy Grail, comes home to build Camelot, and meets a dragon. Friends can race each other, and it plays offline too.
 >
-> A clip: LINK. Pictures: LINK. A way to play it today: CODE.
+> A clip: LINK. Pictures: LINK.
 >
 > SIGNATURE
-
-To let them play before launch, Apple's TestFlight is the way; it needs an invitation by the owner.

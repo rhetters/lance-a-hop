@@ -1,43 +1,52 @@
-# Marketing before launch
+# Marketing
 
 The plan. The words, the calendar and whom to write to are in `docs/marketing-posts.md`. Apple's pages and the licences were read on 2027-01-01.
 **L** is launch day. Nothing is posted, sent or put at Apple without the owner's yes.
 
+**Everything comes out together** (the owner, 2027-01-01): the game, the four pages and the films, on one day. There are no weeks of teasing, no pre-order and no "soon".
+
 ## Who it is for
 
 People with an iPhone who like a quick game and a good tale: knights, castles, a dragon, a bit of silliness. Grown-ups first, as they hold
-the phone and the account; families come along by themselves. Not for sale yet in the European Union and mainland China, so some who ask will have to wait.
+the phone and the account; families come along by themselves. The game is not in the European Union and mainland China yet, so some who ask will have to wait.
 
 ## The four pages
 
 The same film goes on all four, with words of its own on each. Everything is real play.
 
-| Page | What it is for | How often before L | Launch week | The two weeks after |
+| Page | What it is for | On L | The week after | Then |
 |---|---|---|---|---|
-| TikTok | Being found by strangers. The funny and the fierce: falls, the dragon | 2 a week | 5 | 3 a week |
-| YouTube (Shorts) | Being found for longer, as people search there | 2 a week | 5 | 3 a week |
-| Instagram (Reels) | The look: the lands, Camelot | 2 a week | 5 | 3 a week |
-| Facebook | Friends, family and testers, who share it | 2 a week | 5 | 2 a week |
+| TikTok | Being found by strangers. The funny and the fierce | 3 films | 4 | 2 a week |
+| YouTube (Shorts) | Being found for longer, as people search there | 3 | 4 | 2 a week |
+| Instagram (Reels) | The look: the lands, Camelot | 3 | 4 | 2 a week |
+| Facebook | Friends, family and testers, who share it | 3 | 4 | 1 a week |
 
-Three films go up on the first day, so that no visitor finds an empty page. One sitting of half an hour covers two films on all four pages.
-This is a guess until the owner has said how much time there is; with less, leave out Facebook's second film first.
+Three films on the first day, so that no visitor finds an empty page. One sitting of half an hour covers two films on all four pages.
 
 After two weeks look at two numbers for each film: how many watched to the end, and how many came to the store by that page's link.
 Make more of the best one, and drop the page that brings nobody.
 
+## The day itself
+
+1. Some days before: open the four accounts, with pictures and words but no films. Ready the films as drafts where the site allows it.
+2. Apple has passed the game, and it waits for the button. Press it in the morning. It can take up to a day until everyone sees it in the store.
+3. Look it up in the App Store on a phone. **Only when it is there** do the films go up, as every one of them ends with "Download on the App Store".
+4. Put the store's link on each page, post the three films, then send the letters.
+
 ## What Apple offers
 
-| | What Apple says | What it does to the launch date |
+| | What Apple says | With everything on one day |
 |---|---|---|
-| **Asking to be featured** | In App Store Connect, under Nominations. At least 3 weeks ahead by the [help page](https://developer.apple.com/help/app-store-connect/manage-featuring-nominations/nominate-your-app-for-featuring/), 2 by [another page](https://developer.apple.com/app-store/getting-featured/), and up to 3 months for the widest chance. Free, and no promise | L is at least 3 weeks after asking. It can run while the last work is done |
-| **Pre-order** | For free games too. The game must have [passed Apple's review first](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/publish-for-pre-order/), and L is then 2 to 180 days away. It can be released early. It must be [complete, and not change much](https://developer.apple.com/app-store/review/guidelines/) before L (2.3.11) | The game must be finished earlier, by as long as the pre-order runs. A small fix in between is fine |
-| **A link for each page** | [Campaign links](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/) show what each link brought, once 5 people have come by it. They can be made only when Apple has numbers for the game | None, but they cannot be ready on the first day |
+| **Asking to be featured** | In App Store Connect, under Nominations. At least 3 weeks ahead by the [help page](https://developer.apple.com/help/app-store-connect/manage-featuring-nominations/nominate-your-app-for-featuring/), 2 by [another page](https://developer.apple.com/app-store/getting-featured/), and up to 3 months for the widest chance. Free, and no promise | It would hold L back by three weeks. It is open to big updates too |
+| **Pre-order** | Only after [Apple's review](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/publish-for-pre-order/), then 2 to 180 days until L | Not used |
+| **A link for each page** | [Campaign links](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/) show what each link brought, once 5 people have come by it. They can be made only when Apple has numbers for the game | Does not hold L back, but the links come a day or so after it |
 
-**Recommendation: a pre-order of four weeks.** Finish the game, have it reviewed, and choose L four weeks after it passes. Ask to be featured as
-soon as L is known, before sending it for review if possible. The films then lead somewhere from the first day: one press, and the game comes by itself at L. Without
-a pre-order everyone who likes a film before L is lost. The price is that the game must be finished four weeks sooner.
+**Recommendation: do not wait for Apple.** Launch when the game is ready, and ask to be featured with the first big update, three weeks or more before it.
 
 ## The links
+
+On L every page has the plain link `https://apps.apple.com/app/id<APP>`. `<APP>` is the game's number at Apple. A day or two later, as soon as the + stands beside Campaigns
+(App Store Connect, the game, Analytics, Acquisition), make the first campaign link, take `<PROVIDER>` from it, and change the link on each page once:
 
 | Page | Link |
 |---|---|
@@ -46,10 +55,6 @@ a pre-order everyone who likes a film before L is lost. The price is that the ga
 | Instagram | the same with `ct=instagram` |
 | Facebook | the same with `ct=facebook` |
 | Creators and press | the same with `ct=press` |
-
-`<APP>` is the game's number at Apple. `<PROVIDER>` comes with the first campaign link (App Store Connect, the game, Analytics, Acquisition, Campaigns, +).
-Until the + is there, every page has the plain link `https://apps.apple.com/app/id<APP>`. Look for the + from a day after the pre-order begins. Apple does not say
-whether pre-orders are enough for it; if not, it comes a day or so after L.
 
 ## What a film says
 
@@ -76,5 +81,8 @@ not known and a claim could not be answered. A song that is not registered today
 ## Making the films
 
 `npm run dev -- --port 5199`, then `node art/tools/video/film.mjs <name>`. What each film shows is in `art/tools/video/films.mjs`. They go to
-`C:\Dev\lance-a-hop-marketing\videos`, outside the repo, and the songs lie beside them in `music`. Scenes change on the beats of the song (`SONGS`). The pictures for the pages are made by `python art/tools/store/pages.py`. Films made before L say
-"Soon on iPhone" at the end; on L the line changes in one place, `SOON`, and they are made again.
+`C:\Dev\lance-a-hop-marketing\videos`, outside the repo, and the songs lie beside them in `music`. Scenes change on the beats of the song (`SONGS`). The pictures for the pages are made by `python art/tools/store/pages.py`.
+
+Each film ends with the same card, `CARD`. [Apple wants](https://developer.apple.com/app-store/marketing/guidelines/) its own black badge, "Download on the App Store", once in a video, not moved, turned or redrawn, and the small
+trademark line. The badge is Apple's file and goes to `art/store/app-store-badge.svg`; until it is there the card has the same words in our letters.
+`node art/tools/video/film.mjs all --only=card` puts a new card on all films without filming the rest again.
