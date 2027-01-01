@@ -178,8 +178,9 @@ From the root of the repo; `npx wrangler login` first if it asks (the owner clic
 
 ## Going live with the changes of January 2027
 
-For everything since the last deploy: Endless Mode, what is recorded, App Attest and the badge. From then on the testers' website is turned away. `RULES` is the same as before (8), so the game in TestFlight goes on. Each step needs the one before. Nothing of it has been done yet.
-Steps 3 to 6 need the owner's yes.
+For everything since the last deploy: Endless Mode, what is recorded, App Attest and the badge. From then on the testers' website is turned away. `RULES` is the same as before (8), so the game in TestFlight goes on. Each step needs the one before.
+Steps 1 to 4 are done (2027-01-01): the secrets are in, and the live database is copied and moved. The server from before is still online and works on it. Left are steps 5 and 6.
+The version to go back to is `c111bbf6-ed4c-47b4-afe1-4c0a179517a8`, and the time just before the move was 2027-01-01T18:26:25Z.
 
 **1. The owner makes the key for the badge.** With it our server may ask Apple whether a gift was paid. The badge waits without it, and all else works, so this can also come later.
 

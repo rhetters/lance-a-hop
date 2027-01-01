@@ -7,7 +7,7 @@ is, then wait for their word. Keep this page true: change it at the end of each 
 
 - **Finished on `painted-look` only, not online and not on the phone:** error reports, App Attest, the Contributor badge and the new gift page, the daily history, the
   closed door for the website's rides, the new privacy page, the Kingdom's first date at the end of February, the blue box gone, the owner's dashboard and its alarm.
-- **Online:** the leaderboard's server as it was before all that. `main` has Endless Mode but none of the above. The testers' website is closed, and a push to `main` publishes nothing
+- **Online:** the leaderboard's server as it was before all that. Its database is already moved for the new one, and the gift key is in. `main` has Endless Mode but none of the above. The testers' website is closed, and a push to `main` publishes nothing
   once `painted-look` is merged there. Before that, leave the workflow "Test and deploy" switched off.
 - **On the owner's iPhone:** TestFlight build 3, of December 29, without Endless Mode and without the new icon.
 - **At Apple:** the words, pictures, age rating, notes for the reviewers, the three gifts with their pictures, App Attest, and release by hand. Missing: the privacy answers, the build, and the gifts added
@@ -18,13 +18,12 @@ is, then wait for their word. Keep this page true: change it at the end of each 
 
 Each step needs the owner's yes. The launch is as soon as Apple has said yes and the pages for the films are ready; do not ask about the date again.
 
-1. **The gift key and the secrets.** The owner makes the key at Apple and gives it to the server: steps 1 and 2 of "Going live with the changes of January 2027" in [`leaderboard.md`](leaderboard.md).
-2. **The server online:** steps 3 to 6 there, with a copy of the database first. The privacy page goes online with it.
-3. **A TestFlight build:** `git push origin HEAD:testflight`. If the Swift or the signing fails, mend it and send again.
-4. **The owner's checks on the iPhone,** updating and never deleting the app, as their save would go: the save is whole, the icon, Endless Mode, an invite link (on build 3 it opened a web page), a gift and its
+1. **The server online:** steps 5 and 6 of "Going live with the changes of January 2027" in [`leaderboard.md`](leaderboard.md). The privacy page goes online with it.
+2. **A TestFlight build:** `git push origin HEAD:testflight`. If the Swift or the signing fails, mend it and send again.
+3. **The owner's checks on the iPhone,** updating and never deleting the app, as their save would go: the save is whole, the icon, Endless Mode, an invite link (on build 3 it opened a web page), a gift and its
    badge. Claude looks on the server for `attest.good` and `proof.good`.
-5. **At Apple:** the privacy answers and the gifts added to the version, as in "Left to do" of [`store-page.md`](store-page.md).
-6. **Send for review.**
+4. **At Apple:** the privacy answers and the gifts added to the version, as in "Left to do" of [`store-page.md`](store-page.md).
+5. **Send for review.**
 
 While Apple looks: the dashboard and alarm online ([`dashboard.md`](dashboard.md)), Cloudflare's paid plan if the owner wants it, the four pages ([`marketing-posts.md`](marketing-posts.md)). Then [`launch-day.md`](launch-day.md), step by step.
 All that is open is in [`go-live.md`](go-live.md). After launch the new Daily comes first: it is due by the end of February.
