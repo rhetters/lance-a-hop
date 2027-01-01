@@ -35,6 +35,8 @@ export function createMap(el, handlers) {
   $('daily-wants').append(gem(DAILY.level));
 
   $('map-endless').addEventListener('click', (e) => {
+    // In the middle of a ride it is only part of the map.
+    if (!coach) return;
     e.stopPropagation();
     if (coach.endlessOpen) return void handlers.onEndless();
     tell('Endless Mode', 'Find the Holy Grail', tok('grail'));
@@ -57,7 +59,14 @@ export function createMap(el, handlers) {
   }
 
   // The stone of every stage the purse is enough for is golden. `opened` is a stage to tell the player they have unlocked.
-  function draw({ stage, stops, heroId, farthest, names, opened }, pick) {
+  function draw({ stage, stops, heroId, farthest, names, opened, beyond }, pick) {
+    $('map-endless').querySelector('img')?.remove();
+    if (beyond) {
+      const img = document.createElement('img');
+      img.src = art(`hero-${heroId}`);
+      img.alt = '';
+      $('map-endless').append(img);
+    }
     $('map-land').style.backgroundImage = `url("${art('map')}")`;
     $('map-spots').replaceChildren(...SPOTS.map(([x, y], i) => {
       const at = document.createElement(pick ? 'button' : 'div');
@@ -148,12 +157,13 @@ export function createMap(el, handlers) {
       coach = null;
       open(!!model);
       if (!model) return;
-      $('map-title').textContent = `Stage ${model.stage + 1} \u00b7 ${model.name}`;
-      $('map-line').replaceChildren(model.line, tok(model.goal));
+      $('map-title').textContent = model.beyond ? model.name : `Stage ${model.stage + 1} \u00b7 ${model.name}`;
+      $('map-line').replaceChildren(model.line, ...(model.goal ? [tok(model.goal)] : []));
       $('map-deal').textContent = '';
       $('map-close').hidden = true;
       $('map-daily').hidden = true;
-      $('map-endless').hidden = true;
+      $('map-endless').hidden = !model.beyond;
+      $('map-endless').classList.remove('is-locked');
       go.textContent = 'Resume';
       go.disabled = false;
       go.style.visibility = '';

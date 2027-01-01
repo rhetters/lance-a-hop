@@ -269,6 +269,17 @@
   white-space: nowrap;
 }
 
+.to-endless img {
+  position: absolute;
+  bottom: 4%;
+  left: -14%;
+  height: 108%;
+  max-width: none;
+  translate: -50% 0;
+  filter: drop-shadow(0 0 5px #fff2a8) drop-shadow(0 2px 2px rgba(40, 20, 0, 0.5));
+  animation: hover 1.5s ease-in-out infinite;
+}
+
 .spot img {
   position: absolute;
   bottom: calc(var(--wide) * -0.012);

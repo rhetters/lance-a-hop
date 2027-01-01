@@ -23,6 +23,13 @@ The server takes `MAX_ENDLESS` platforms in one ride. Telling 5,000 again took 1
 - From there they **pass each planet**, with a massive stretch of space between one and the next. The planets are only to look at.
 - **Who has reached the Moon is kept from the first day**, so that the Moon quest is open to them at once when it comes.
 
+## Later: a larger map
+
+Asked for by the owner on 2026-12-31. The map ends at the Grail. In Endless Mode the hero only stands by the planet in its corner, and the board tells the platform and what comes next.
+
+- A map of space: the brink, the Moon, the belts, each planet and the far sights (`TOLD`), with the hero where the ride is and what has been reached marked.
+- Room for what is added after that, such as the Moon quest's own map.
+
 ## Later: the Moon, the second quest
 
 - It begins on the Moon, with a whole new kingdom to build: a space elevator and more, all part of the play.

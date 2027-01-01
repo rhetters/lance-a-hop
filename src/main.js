@@ -418,14 +418,28 @@ const ui = createUI({
       return;
     }
     if (['asking', 'grail'].includes(sim.mode)) return;
-    // There is no map of what lies beyond.
-    if (sim.endless) return void pause();
     paused = true;
     sim.suspend();
     drainEvents();
     // A fall that was still going on may just have ended the run.
     if (['asking', 'results'].includes(sim.mode)) {
       paused = false;
+      return;
+    }
+    if (sim.endless) {
+      // Space has no stones on the map yet, so the hero waits by the planet.
+      const ahead = TOLD.find(({ at }) => at > sim.cur);
+      ui.showMap({
+        beyond: true,
+        stage: WORLDS.length,
+        stops: coachStops(store),
+        name: 'Endless Mode',
+        line: ahead ? `Platform ${sim.cur}. Next: ${ahead.name}` : `Platform ${sim.cur}`,
+        heroId: store.party[sim.rider],
+        farthest: farthestStage(store),
+        opened: 0,
+        names: WORLDS.map((w) => w.name),
+      });
       return;
     }
     const stage = worldOf(sim.cur);
