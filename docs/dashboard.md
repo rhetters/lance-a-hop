@@ -2,7 +2,7 @@
 
 A page that only the owner can open: is anything wrong, do players come back, where do rides end, what do they write. And an alarm to his phone.
 
-**State:** built and tried on a computer with made-up numbers on 2027-01-01. Not online. The reading of Cloudflare's daily limits, its sign-in and the alarm service have not been tried for real yet.
+**State:** online since 2027-01-01. The owner has signed in on his phone and seen the real numbers; without a sign-in there is only Cloudflare's. **The alarm to his phone is not set up:** he put it off on 2027-01-01, to be asked again just before the launch. The public server already has all it needs for it.
 
 ## How it is made
 
@@ -24,8 +24,8 @@ and either can be put online or taken back alone.
 
 ## The sign-in
 
-Cloudflare Access stands before the page and asks who it is: a code sent by mail, or the owner's Cloudflare account. No password is kept or made here. It is free for up to 50 people, for any mail address. Cloudflare asks for a
-payment card when it is switched on, also for the free plan, and does not charge it.
+Cloudflare Access stands before the page and asks for the owner's Cloudflare account; only members of that account get through. It asks again after 24 hours. No password is kept or made here. It is the plan Zero Trust Free, for up to 50 people. Cloudflare wanted
+a payment card or PayPal for it, at $0 a month, and the right to charge for use beyond the free limits.
 
 Access sends its signed word along, and `gate.js` checks it again: the signature, for which page, how old, and that the address is the owner's. If the settings at Cloudflare were ever wrong, or a secret is missing, there is only "Not found".
 A stranger who finds the address sees Cloudflare's sign-in, which shows the name given to the page there. So give it a name that says nothing, and keep the address out of this repo, which is public.
@@ -34,19 +34,20 @@ There is no script in the page, and the browser is told to run none. So what pla
 
 ## Putting it online
 
-After the changes to the leaderboard's server are online (`docs/leaderboard.md`). Only at the owner's word. `NAME` is a name for it that says nothing; keep it out of the repo.
+Done once; this is for a change to it, or to make it anew. Only at the owner's word. `NAME` is a name for it that says nothing. Keep it out of the repo: it is in the owner's list at Cloudflare, under **Workers & Pages**, beside the leaderboard's.
+
+**A change:** `npx wrangler deploy --config server/dashboard/wrangler.toml --name NAME`. Never without `--name`, which would make a second one. The secrets and the sign-in stay. `health.js` belongs to the public server too, so a change there also needs `npx wrangler deploy --config server/wrangler.toml`.
+
+**Anew:**
 
 1. The tables: `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --file server/dashboard/tables.sql`.
-2. The dashboard: `npx wrangler deploy --config server/dashboard/wrangler.toml --name NAME`. Everyone gets "Not found" until step 4 is done.
-3. The owner, at Cloudflare: **Workers & Pages**, the new one, **Access**, **Protect this Worker behind Access**, **All traffic**, with a policy that allows only his own address. If Zero Trust is not on yet, Cloudflare first leads
-   through that: the Free plan. It then shows the team domain and the AUD tag.
-4. The secrets, each with `npx wrangler secret put WORD --config server/dashboard/wrangler.toml --name NAME`. The owner types them himself:
-   - `TEAM`, the team domain, as in `something.cloudflareaccess.com`, without https
-   - `AUDIENCE`, the AUD tag
-   - `OWNER`, the address he signs in with
+2. The dashboard, as above. Everyone gets "Not found" until step 4 is done.
+3. At Cloudflare: **Workers & Pages**, the new one, **Security**, **Enable access**, **All traffic**, with the ready-made policy **Cloudflare account**. If Zero Trust is not on yet, the owner goes through that first, with the card.
+4. The five secrets, which `npx wrangler secret bulk --config server/dashboard/wrangler.toml --name NAME` takes as JSON. The owner enters his address and the token himself:
+   - `TEAM`, the team domain, as in `something.cloudflareaccess.com`, without https, and `AUDIENCE`, the AUD tag. Both are in the address that the page sends a stranger to, the second as `kid`
+   - `OWNER`, the address of his Cloudflare account
    - `ACCOUNT`, the account ID, and `USAGE_TOKEN`, an API token that may do nothing but **Account Analytics: Read**. Without these two the daily limit is shown as not measured, and its alarm stays on.
-5. Check: signed in, the page comes. In a private window, only the sign-in. Then the public server, for `/health`: `npx wrangler deploy --config server/wrangler.toml`.
-6. The alarm, as below.
+5. Check: signed in, the page comes. In a private window, only the sign-in.
 
 On the paid plan, change `LIMITS` in `alarm.js`: that plan counts by the month.
 
@@ -64,7 +65,7 @@ of the kind HTTP, named as they should read on the phone:
 Each answers `well`, or an error that sets off the alarm. They say no more than that, as anybody can ask them. The last two also go off when the timer has not run for an hour. What "jumped" and "near" mean is in `alarm.js`.
 Errors can be sent by anyone, so somebody could set that alarm off to annoy.
 
-The other way looked at was ntfy, which sends a message from our own server to an app. It cannot tell that the server is down, so it would need a second service anyway. UptimeRobot calls its free plan one for personal projects; read its terms when opening the account.
+The other way looked at was ntfy, which sends a message from our own server to an app. It cannot tell that the server is down, so it would need a second service anyway. UptimeRobot's free plan may be used for any project and needs no card (read on 2027-01-01).
 
 ## What the numbers mean
 
