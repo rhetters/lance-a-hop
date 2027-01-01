@@ -13,7 +13,7 @@ Keep this table true. It is the first thing the next session reads.
 |---|---|---|---|---|
 | YouTube | youtube.com/@lanceahop | Yes, 2027-01-01. Set as not made for kids, by the owner | Yes, without the App Store sentence | No |
 | Instagram | instagram.com/lanceahop | Yes, 2027-01-01 | Yes, without the App Store sentence | No. The link can only be set in the phone app |
-| TikTok | tiktok.com/@lanceahop | No | No | No |
+| TikTok | tiktok.com/@lanceahop | Yes, 2027-01-01 | Yes, without the App Store sentence. The name shown is lanceahop; change it to Lance-a-Hop on 2027-01-08 or later, TikTok allows it every 7 days | No |
 | Facebook | facebook.com/lanceahop | Yes, 2027-01-01. Run from the owner's own account: switch to the page before doing anything | Yes, without the App Store sentence | No |
 
 - **Campaign now running:** none. The next is *The gates open*, on launch day.
@@ -25,7 +25,7 @@ Keep this table true. It is the first thing the next session reads.
 - Say yes before anything is public. He sees a whole week in one message, with film and words, and one yes covers exactly that week.
 - Facebook lets only a person open a page. It hangs on his own account, and visitors do not see whose it is.
 
-TikTok wants new accounts to go on in its phone app (seen 2027-01-01); after that, try the browser again.
+TikTok signs in here by a code that the owner scans with his phone (tiktok.com/login/qrcode). Films can then be uploaded from the computer. What is saved there can take a minute to show.
 Sign in once in the browser inside the Claude app and the sites stay open there for the next session.
 
 ## Opening a page
