@@ -7,7 +7,7 @@ game is being built, and closes once the apps are out. The owner said to start o
 
 1. **Leaderboard.** Done (`docs/leaderboard.md`).
 2. **A gift to the maker.** Built, and wanted by the owner in the first release. In the apps it is paid through the stores (`src/platform/shop.js`, with the
-   plugin `@capgo/native-purchases`); on the website Pay says that it is not ready yet, and `?debug&pay` on the dev server shows a pretend shop.
+   plugin `@capgo/native-purchases`); on the website Give Gift says that it is not ready yet, and `?debug&pay` on the dev server shows a pretend shop.
    Not yet tried with a real store: that needs the developer accounts. In each store make three one-time products that can be bought
    again, called `gift_crust` ($1), `gift_pie` ($4) and `gift_feast` ($8). Apple has all three, with their prices, since 2026-12-29, and the owner gave one on his iPhone with TestFlight's pretend money. Until all three can be bought, the page says that the store cannot be reached. Apple also wants a picture of
    the gift page with each of them, and the first three go to its review together with the app.
@@ -110,7 +110,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
   keep a share. Read both rules again before release.
 - **Children and friends.** Read in December 2026, to be read again before release. Friends and races were made to stay clear of the strict rules:
   names come from our lists, there is no chat, no search and no strangers, and nothing about a person is asked or kept.
-  What is typed into Leave feedback goes to the owner alone, and no player sees it. Declare it on both stores' data forms as other content by the user, not linked to them.
+  What is typed into Send Feedback goes to the owner alone, and no player sees it. Declare it on both stores' data forms as other content by the user, not linked to them.
   - Apple: such names are not "user-generated content" (1.2), and there is no messaging to declare for the age rating. Do not choose the
     **Kids Category** (1.3): it forbids links out and purchases without a parental gate, and it cannot really be left again.
     An app with accounts must let them be deleted inside it (5.1.1): "Remove name" does that.

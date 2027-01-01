@@ -8,16 +8,19 @@ export const TIDINGS = [
 ];
 
 // What the page for gifts says, the owner's words too.
-export const GIFT = 'This game is free, and awesome! If you enjoy it, you can give a gift.';
+// The sum goes up with what the game costs him.
+export const GIFT = 'One person makes this game. The tools and the app store cost about $75 a month. Every gift helps, and the game stays free for all.';
+export const GIFT_BADGE = ['Unlocks your Contributor Badge', 'Displayed next to your name on the leaderboards'];
+export const GIFT_FREE = 'No pressure at all. Thank you for making the realm possible.';
 
-// What Pay says until there is a way to pay.
+// What Give Gift says until there is a way to pay.
 export const GIFT_LATER = "Yeah.. this isn't implemented yet, but you have a good heart. Thank you!";
 
 // What it says when the store takes its time with a payment, and when it cannot be reached.
 export const GIFT_SLOW = 'Your gift is on its way. Thank you!';
 export const GIFT_AWAY = 'The store cannot be reached. Try again soon.';
 
-// What Leave review says where there is no store to go to.
+// What Rate Game says where there is no store to go to.
 export const REVIEW_LATER = 'Reviews open once the game is in the app stores. Thank you for asking.';
 
 // The most letters that fit in a note to the maker. The server holds to it too.
@@ -25,4 +28,8 @@ export const NOTE_MOST = 500;
 
 // What a gift is called, from the least to the most. The `id` is its name in both stores, and never changes. The owner's prices are $1, $4 and
 // $8; they are entered in the stores, which turn them into each country's money.
-export const TIPS = [{ id: 'gift_crust', name: 'A crust', art: 'crust' }, { id: 'gift_pie', name: 'A pie', art: 'pie' }, { id: 'gift_feast', name: 'A feast', art: 'feast' }];
+export const TIPS = [
+  { id: 'gift_crust', name: 'A Crust', art: 'crust', line: 'A warm thank you' },
+  { id: 'gift_pie', name: 'A Pie', art: 'pie', line: 'Helps with the upkeep' },
+  { id: 'gift_feast', name: 'A Feast', art: 'feast', line: 'Top Supporter' },
+];

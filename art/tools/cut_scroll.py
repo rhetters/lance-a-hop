@@ -131,11 +131,10 @@ def scroll():
     save(cut(board, (276, 482, 848, 612), one=True), 'ribbon-cups', 480)
     save(cut(none, (366, 1539, 966, 1622), one=True), 'ribbon-long', 480)
     save(lift(tidings, (373, 530, 422, 578)), 'leaf')
-    # The feet of the ribbon above hang down into both.
-    for name, img, box, own in (('line', tidings, (424, 592, 808, 626), (130, 250)), ('line-heart', gift, (325, 650, 800, 694), (160, 320))):
-        a = np.asarray(lift(img, box)).copy()
-        a[:22, :own[0], 3] = a[:22, own[1]:, 3] = 0
-        save(Image.fromarray(a), name)
+    # The feet of the ribbon above hang down into it.
+    a = np.asarray(lift(tidings, (424, 592, 808, 626))).copy()
+    a[:22, :130, 3] = a[:22, 250:, 3] = 0
+    save(Image.fromarray(a), 'line')
     a = np.asarray(lift(board, (176, 1586, 386, 1610), 40, 10)).copy()
     a[:9, :185, 3] = a[15:, :185, 3] = 0
     save(Image.fromarray(a), 'line-end')
@@ -174,7 +173,6 @@ def scroll():
     save(mirrored(gift, 187, 426, 1390, 1547), 'card-gold')
     for name, box in {'crust': (212, 1244, 400, 1386), 'pie': (474, 1258, 652, 1390), 'feast': (720, 1238, 914, 1390)}.items():
         save(cut(gift, box, 175 if name != 'crust' else 160), f'gift-{name}')
-    save(cut(gift, (472, 908, 654, 1028), 200), 'gift-hands')
 
 
 if __name__ == '__main__':

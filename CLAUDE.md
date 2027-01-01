@@ -35,6 +35,7 @@ src/side-quest.js     the same for the side quests; side-games.js lists them
 src/tutorial.js       How to Play, run as a side quest
 src/race.js           the same for a race among friends (docs/races.md)
 src/kingdom.js        gifts to Expand the Kingdom, between the page and the server
+src/badge.js          the badge for a gift to the maker, the same way (docs/badge.md)
 src/roads.js          the roads for quests that the leaderboard's server hands out
 src/data/             numbers, prices, heroes, buildings, stages, notices. Most changes start here
 src/sim/              the rules. No screen, no sound; runs in tests
@@ -59,7 +60,7 @@ docs/                 the guides listed in README.md
   `&trumpet` a hop before its first trumpeter, `&gate` at its first platform (alone, a quest from the very start), `&world=10&last` three hops from the Grail, `&world=11` and up Endless Mode (`docs/endless.md`), `&seed=42` fixes the road, and
   `&deeds` gives a new profile fifteen achievements that wait to pay in (use a private window). `?sides` is a newcomer with a full purse, for whom
   the side quests open one after another, and saves nothing. `?kingdom` shows a finished Camelot
-  with Expand the Kingdom and pretend totals, and saves nothing.
+  with Expand the Kingdom and pretend totals, and saves nothing. `?badge` shows a board with the Contributor badge, and with `&pay` the gift page with a pretend shop, and saves nothing.
 - Pictures in `src/assets/art` are mostly made by scripts. Change the script or the painting, not the output.
 
 ## Keeping it tidy

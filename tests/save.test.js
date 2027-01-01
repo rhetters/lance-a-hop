@@ -118,3 +118,18 @@ test('gifts the server has not counted yet wait in the save, and broken ones are
   const gift = { mark: 'a'.repeat(32), step: 0, sent: true, gold: 5, wood: 0, stone: 0, prestige: 0 };
   assert.deepEqual(loadFrom({ gifts: [gift, null, { ...gift, gold: -1 }] }).gifts, [gift]);
 });
+
+test('the proof of a gift outlives the name and a new start, and the badge goes with the name', () => {
+  const giftProof = { store: 'google', gift: 'gift_pie', proof: 'tok' };
+  const named = loadFrom({ boardKey: 'k', boardName: [0, 1, 2], giftProof, badge: true });
+  assert.deepEqual([named.giftProof, named.badge], [giftProof, true]);
+  resetProgress(named);
+  assert.deepEqual([named.giftProof, named.badge], [giftProof, true]);
+  const nameless = loadFrom({ giftProof, badge: true });
+  assert.deepEqual([nameless.giftProof, nameless.badge], [giftProof, false]);
+});
+
+test('a save from before the badge, or with a broken proof, has none', () => {
+  assert.deepEqual([loadFrom({ runs: 3 }).giftProof, loadFrom({ runs: 3 }).badge], [null, false]);
+  assert.equal(loadFrom({ giftProof: { store: 'apple', proof: 5 } }).giftProof, null);
+});

@@ -1,5 +1,5 @@
 // The Hear ye scroll on the menu: tidings, achievements, the leaderboard, and gifts, with a place to tell the maker something.
-import { GIFT, GIFT_AWAY, GIFT_LATER, GIFT_SLOW, REVIEW_LATER, TIDINGS, TIPS } from '../data/notices.js';
+import { GIFT, GIFT_AWAY, GIFT_BADGE, GIFT_FREE, GIFT_LATER, GIFT_SLOW, REVIEW_LATER, TIDINGS, TIPS } from '../data/notices.js';
 import { nameOf } from '../data/names.js';
 import { placed } from '../sim/news.js';
 import { timeLeft } from '../sim/kingdom.js';
@@ -9,7 +9,7 @@ import { deedsDone, standing } from '../sim/record.js';
 import { worldOf } from '../sim/generation.js';
 import { createStanding, deposit } from './deposit.js';
 import { shower, sparkle } from './grail-banner.js';
-import { leaf, make, marked, pic, ribbon } from './leaves.js';
+import { contributor, leaf, make, marked, pic, ribbon, titled } from './leaves.js';
 import { levelMark, tok } from './parts.js';
 import { createNote } from './note.js';
 import { createSocial } from './social.js';
@@ -105,10 +105,10 @@ export function createScroll(el, handlers, isCalm) {
 
   // Another player, or oneself as others see it.
   // `back` is where it was opened from, and `more` stands at the foot.
-  function look({ name, hero, party, record }, back = board, ...more) {
+  function look({ name, hero, party, record, badge }, back = board, ...more) {
     const { name: called, place } = nameOf(name);
     fill(
-      make('div', 'spans', leaf('Back', back)), band(party || [hero]), make('p', 'board-name', make('b', '', called), place),
+      make('div', 'spans', leaf('Back', back)), band(party || [hero]), make('p', 'board-name', titled(called, badge), place),
       createStanding(standing(record).points).node, counts(record, false), deedList(record, false), ...more,
     );
   }
@@ -123,9 +123,9 @@ export function createScroll(el, handlers, isCalm) {
   }
 
   function rider(shown, open = () => look(shown)) {
-    const { rank: at, name, hero, party, record, score, hops, me, friend } = shown;
+    const { rank: at, name, hero, party, record, score, hops, me, friend, badge } = shown;
     const { name: called, place } = nameOf(name);
-    const who = make('span', 'champion', make('b', '', called), make('small', '', place));
+    const who = make('span', 'champion', titled(called, badge), make('small', '', place));
     const won = span === 'endless' ? make('span', 'won-gold', make('b', '', String(hops)), make('small', '', 'Platforms')) : make('span', 'won-gold', make('b', '', ...(span === 'daily' ? [] : [tok('gold')]), String(score)), make('small', '', 'Platform', make('i', '', String(hops))));
     const riders = band(party || [hero]);
     const shield = at ? [make('b', `rank rank-${Math.min(at, 4)}`, String(at))] : [];
@@ -153,8 +153,9 @@ export function createScroll(el, handlers, isCalm) {
     fill(ribbon('Leaderboard', 'has-cups'), spans, list, foot);
     if (model.name) {
       const { name, place } = nameOf(model.name);
-      const banner = ribbon(`You are ${name}`, 'is-long is-name');
+      const banner = ribbon(`You are ${name}`, `is-long is-name${model.badge() ? ' has-badge' : ''}`);
       banner.append(make('small', '', place));
+      if (model.badge()) banner.append(contributor('large'));
       foot.append(banner, make('div', 'spans', leaf('Change name', () => chooseName()), leaf('Remove name', leave)));
     } else foot.append(make('p', 'not-here', 'Your name is not here yet'), marked(leaf('Choose a name', () => chooseName())));
     if (model.name) {
@@ -259,7 +260,7 @@ export function createScroll(el, handlers, isCalm) {
     const row = make('div', 'tips');
     const word = make('p', '', GIFT);
     let picked = 0;
-    const pay = leaf('Pay', async () => {
+    const pay = leaf('Give Gift', async () => {
       pay.disabled = true;
       const how = model.shop.closed ? 'given' : await model.shop.give(picked);
       pay.disabled = false;
@@ -270,22 +271,28 @@ export function createScroll(el, handlers, isCalm) {
       word.style.minHeight = `${word.offsetHeight}px`;
       word.classList.add('is-thanks');
       word.replaceChildren(...(model.shop.closed ? [GIFT_LATER] : ['You have a good heart.', make('br', ''), 'Thank you!']));
-    }, 'plate pay');
+    }, 'plate pay give');
+    pay.prepend(pic('scroll-heart-coin'));
     pay.disabled = true;
     const sparks = make('span', 'pay-sparks');
     sparkle(sparks, 22, 0);
     pay.append(sparks);
-    const review = leaf('Leave review', () => {
+    const review = leaf('Rate Game', () => {
       if (!handlers.onReview()) word.textContent = REVIEW_LATER;
     });
     review.append(make('span', 'stars', ...[1, 2, 3, 4, 5].map(() => make('i'))));
-    const tell = make('div', 'spans tell', review, leaf('Leave feedback', note.open));
-    fill(ribbon('Give a Gift', 'has-leaves is-wide'), make('i', 'line has-heart'), make('div', 'card gift', word, pic('scroll-gift-hands')), row, pay, tell);
+    const feedback = leaf('Send Feedback', note.open);
+    feedback.prepend(pic('scroll-quill'));
+    const [unlocks, where] = GIFT_BADGE;
+    const badge = make('div', 'card unlocks', make('b', '', unlocks), make('div', '', contributor('large'), make('span', '', where)));
+    const foot = make('div', 'gift-foot', pay, make('em', '', GIFT_FREE));
+    fill(ribbon('Give a Gift', 'has-leaves is-wide'), make('i', 'line over-gift'), make('div', 'gift', make('h4', '', 'What it takes'), word), badge, row, foot, make('div', 'spans tell', review, feedback));
     const mine = turn;
     const prices = await model.shop.prices();
     if (mine !== turn) return;
     if (!prices) {
-      pay.remove();
+      foot.remove();
+      row.remove();
       word.textContent = GIFT_AWAY;
       return;
     }
@@ -297,7 +304,7 @@ export function createScroll(el, handlers, isCalm) {
     };
     TIPS.forEach((tip, i) => {
       const card = leaf(tip.name, () => pick(i), 'tip');
-      card.append(pic(`scroll-gift-${tip.art}`), make('b', '', prices[i]));
+      card.append(pic(`scroll-gift-${tip.art}`), make('b', '', prices[i]), make('small', '', tip.line));
       row.append(card);
     });
     pick(0);
