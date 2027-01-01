@@ -213,16 +213,16 @@ const ROUTES = {
 
   // A ride that is over. Its score, and all else that counts, is worked out here from how it was played.
   async '/ride'({ name, rules, kind, ride }, db, id, now) {
-    const turnAway = async (reason, told = { error: reason }) => {
+    const turnAway = async (reason, told = reason) => {
       await count(db, now, { [`refused.${reason}`]: 1 });
-      return reply(told, 400);
+      return refuse(told);
     };
     if (!id || !isName(name)) return turnAway('rider');
     const told = rules === RULES && !!ride && Object.hasOwn(KINDS, kind) && KINDS[kind](ride, now);
     if (!told) {
       const why = whyNot(rules, kind, ride, now);
-      // With the server's own rules, so that the game knows which of the two is behind: it keeps the ride for a server that is.
-      return turnAway(why, ['rules', 'newer'].includes(why) ? { error: 'rules', rules: RULES } : { error: 'run' });
+      // The game keeps a ride that is `newer` until the server has caught up.
+      return turnAway(why, ['rules', 'newer'].includes(why) ? why : 'run');
     }
     const before = await lineOf(db, id, name, told.riders[0], now);
     if (!before) return turnAway('taken');

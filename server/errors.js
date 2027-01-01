@@ -1,7 +1,7 @@
 // Errors in the game, as its phones tell of them: equal ones are one line a day, with how often. Nobody's name or key is asked for.
 import { DAY, dayOf } from './history.js';
 
-const LONGEST = { version: 20, platform: 10, device: 120, what: 200, place: 400 };
+const LONGEST = { version: 20, platform: 10, device: 60, what: 200, place: 400 };
 // How many one sender may post in a day, how many different ones are kept, and how many are counted in all, so that nobody can fill the
 // database or use up its writes.
 const FROM_ONE = 20;
