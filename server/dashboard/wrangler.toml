@@ -1,0 +1,17 @@
+# The owner's dashboard: a server of its own beside the leaderboard's, so that nothing on the public one can show or change what is here.
+# How to put it online, and the secrets it needs, is in docs/dashboard.md.
+name = "lance-a-hop-dashboard"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# Looks for trouble, and tells one top ride again for the page.
+[triggers]
+crons = ["*/15 * * * *"]
+
+# The same as in ../wrangler.toml.
+[[d1_databases]]
+binding = "DB"
+database_name = "lance-a-hop-board"
+database_id = "5dc657f9-020f-48d0-b790-dff5b97c5a90"

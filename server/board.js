@@ -7,6 +7,7 @@ import { isName, pickName } from '../src/data/names.js';
 import { courseOf, seedOf, turnOf } from '../src/sim/course.js';
 import { addTo, emptyTally, recordOfTally } from '../src/sim/record.js';
 import { RULES, replayCourse, replayEndless, replayQuest, replaySide } from '../src/sim/replay.js';
+import { health } from './dashboard/health.js';
 import { takeError, tidyErrors } from './errors.js';
 import { DAY, count, dayOf, ofRide } from './history.js';
 import { isGift, isMark, kingdomFor, takeGift } from './kingdom.js';
@@ -392,6 +393,7 @@ export default {
 
   fetch(request, env) {
     const [, room, code] = new URL(request.url).pathname.split('/');
+    if (room === 'health') return health(env.DB, code);
     return room === 'race' && code ? toRace(request, env, code) : handle(request, env.DB);
   },
 };
