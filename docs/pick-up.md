@@ -6,7 +6,7 @@ is, then wait for their word. Keep this page true: change it at the end of each 
 ## State
 
 - **Finished on `painted-look`, not on the phone:** the game's side of error reports, App Attest and the Contributor badge, the new gift page, the Kingdom's first date at the end of February, the blue box gone, the owner's dashboard and its alarm.
-- **Online:** the new leaderboard's server with all that it needs for these, the gift key, the daily history and the new privacy page, since 2027-01-01. The dashboard and its alarm are not. `main` has Endless Mode but none of the above. The testers' website is closed, and a push to `main` publishes nothing
+- **Online:** the new leaderboard's server with all that it needs for these, the gift key, the daily history and the new privacy page, since 2027-01-01. So is the owner's dashboard, behind his sign-in. Its alarm is not: he put it off until just before the launch. `main` has Endless Mode but none of the above. The testers' website is closed, and a push to `main` publishes nothing
   once `painted-look` is merged there. Before that, leave the workflow "Test and deploy" switched off.
 - **On the owner's iPhone:** TestFlight build 3, of December 29, without Endless Mode and without the new icon.
 - **At Apple:** the words, pictures, age rating, notes for the reviewers, the three gifts with their pictures, App Attest, and release by hand. Missing: the privacy answers, the build, and the gifts added
@@ -23,7 +23,7 @@ Each step needs the owner's yes. The launch is as soon as Apple has said yes and
 3. **At Apple:** the privacy answers and the gifts added to the version, as in "Left to do" of [`store-page.md`](store-page.md).
 4. **Send for review.**
 
-While Apple looks: the dashboard and alarm online ([`dashboard.md`](dashboard.md)), Cloudflare's paid plan if the owner wants it, the four pages ([`marketing-posts.md`](marketing-posts.md)). Then [`launch-day.md`](launch-day.md), step by step.
+While Apple looks: ask the owner again about the alarm ([`dashboard.md`](dashboard.md)), Cloudflare's paid plan if the owner wants it, the four pages ([`marketing-posts.md`](marketing-posts.md)). Then [`launch-day.md`](launch-day.md), step by step.
 All that is open is in [`go-live.md`](go-live.md). After launch the new Daily comes first: it is due by the end of February.
 
 ## How to do the usual things

@@ -33,7 +33,8 @@ What is not recorded before launch is lost, so the server goes online first. Wha
 - [x] The privacy text says all of it. It goes online with the server.
 - [ ] Decide whether players without a name are counted too, as plain totals only. They are not now, and the privacy text says that we get none of it, so the first minutes of most players stay unseen.
 - [x] **The dashboard**, for the owner only, is built ([`dashboard.md`](dashboard.md)).
-- [ ] The dashboard online, with the owner's sign-in at Cloudflare. Set `LAUNCH` in `server/dashboard/success.js` on launch day.
+- [x] The dashboard online, with the owner's sign-in at Cloudflare.
+- [ ] Set `LAUNCH` in `server/dashboard/success.js` on launch day.
 - [x] Apple's numbers can be fetched. At first the owner looks in App Store Connect once a week.
 
 ## The gift page and the badge
@@ -51,11 +52,11 @@ What is not recorded before launch is lost, so the server goes online first. Wha
 - [x] **Copies of the database,** and one put back into a test database on this computer. Not tried on Cloudflare itself.
 - [x] **Load** is worked out: the free plan carries about 1,300 players a day.
 - [ ] Decide on Cloudflare's paid plan, $5 a month. Advice: yes, from launch day.
-- [ ] **The alarm** to the owner's phone when the server is down, errors jump or the daily limit comes near. Built; the owner still has to open the account for it ([`dashboard.md`](dashboard.md)).
+- [ ] **The alarm** to the owner's phone when the server is down, errors jump or the daily limit comes near. Built, and the server's side is online. The owner put it off on 2027-01-01: ask him again just before the launch. It needs his account at UptimeRobot and its app ([`dashboard.md`](dashboard.md)).
 - [x] **When the server is down** the game still plays, and nothing earned is lost. Tried in a browser.
 - [x] **A way back** from a bad server update is written down. The old server was tried on the new database, the undoing itself at Cloudflare was not.
 - [x] A security review of the server.
-- [ ] The dashboard's sign-in tried for real, also from a private window.
+- [x] The dashboard's sign-in tried for real: the owner on his phone, and a stranger, who gets only the sign-in.
 - [ ] **Only the real app may send rides:** Apple's App Attest is built on both sides and switched on at Apple. Open until a real iPhone shows `proof.good`. The server only counts at first; turning rides away comes later.
 - [x] **Odd rides** are flagged on the dashboard, and the owner can **take a score off the boards** there.
 
