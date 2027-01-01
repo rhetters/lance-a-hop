@@ -271,12 +271,6 @@
   background: url('../../assets/art/scroll-line.webp') center / contain no-repeat;
 }
 
-.scroll .line.has-heart {
-  width: calc(230 * var(--k));
-  height: calc(22 * var(--k));
-  background-image: url('../../assets/art/scroll-line-heart.webp');
-}
-
 .card {
   background: linear-gradient(#f5e1b9, #f5e1b9) center / calc(100% - 24px) calc(100% - 24px) no-repeat;
   border-image: url('../../assets/art/scroll-card.webp') 60 fill / calc(30 * var(--k));

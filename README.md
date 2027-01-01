@@ -31,6 +31,7 @@ Every push to `main` is tested, built and put live by `.github/workflows/deploy.
 | [`docs/architecture.md`](docs/architecture.md) | How the code fits together, and where to make a change |
 | [`docs/art-and-sound.md`](docs/art-and-sound.md) | Where every picture, model and sound comes from, how to remake it, licences |
 | [`docs/leaderboard.md`](docs/leaderboard.md) | How the leaderboard and its server work, and how to put it online |
+| [`docs/badge.md`](docs/badge.md) | The badge for a gift to the maker: what the game sends and what the server owes it |
 | [`docs/phone-apps.md`](docs/phone-apps.md) | The way to Google Play and the App Store |
 | [`docs/store-page.md`](docs/store-page.md) | The words and answers for the App Store page |
 | [`docs/go-live.md`](docs/go-live.md) | What is left to do before launch, and the marketing |

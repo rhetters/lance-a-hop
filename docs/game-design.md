@@ -283,7 +283,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 - The game opens on the menu, laid out after the owner's picture (`art/paintings/menu-mock-2.jpg`): the painted valley with the
   party on the stumps, and the player's level under them. The notice board behind them on the left opens the
-  leaderboard. At the top, beside Social, is Give a Gift, with Leave review and Leave feedback on its page. A soft light comes up behind it for a moment about three times a minute, and no oftener, so that it never nags. On the right, beneath the painted town and never over it, hangs Expand the Kingdom once that is open. The Grail, once found, shines above
+  leaderboard. At the top, beside Social, is Give a Gift, with Rate Game and Send Feedback on its page. A soft light comes up behind it for a moment about three times a minute, and no oftener, so that it never nags. On the right, beneath the painted town and never over it, hangs Expand the Kingdom once that is open. The Grail, once found, shines above
   the leaderboard. At the foot are People, Quest with Side Quests hanging under it from two chains, and the town, with the Hear ye signpost in the grass
   over it (`art/paintings/menu-mock-3.png`). All of it, words and red counts too,
   goes with the width of the screen (`--px`), so that it looks the same on every phone; a taller one has more sky and grass. Music
@@ -321,7 +321,8 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
   place there cannot be bought.
 - **Hear ye**, the parchment on the signpost on the menu, holds
   tidings (what is new, in the owner's words), the **Achievements** (deeds in the code), the **Leaderboard** (the Daily, this week and all time, by most gold in one go), whose tab has a red 1 until it has been opened and a name chosen,
-  and a page for a **gift** to the maker. Its wood, paper, ribbons and shields are cut from
+  and a page for a **gift** to the maker: what the game costs a month, the badge, three gifts side by side, and Give Gift, which shines more the larger the gift. It is laid out after the
+  owner's pictures (`docs/gift-mockup.jpg`, `docs/badge-mockup.jpg`), and the badge and the plates are cut from them by `art/tools/cut_badge.py`. The scroll's wood, paper, ribbons and shields are cut from
   the owner's templates by `art/tools/cut_scroll.py`, and stretch to fit the phone.
 - **A red count tells of the page its button opens**, and of nothing else, and makes the button pulse (`src/sim/news.js`). Hear ye has a 1 until
   the newest tidings are read, the leaderboard's board until a name is chosen, and the player's level counts the new achievements until their page is opened. The tabs of
@@ -378,5 +379,5 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 
 ## Not in the game
 
-No ads, no energy, no timers to wait for, no rewards for coming back every day, no chests, nothing sold that changes play. A gift to the maker gives nothing but
-thanks. Players never type anything others can see.
+No ads, no energy, no timers to wait for, no rewards for coming back every day, no chests, nothing sold that changes play. A gift to the maker gives thanks
+and the Contributor badge, a shield with a heart by the name on the boards (`docs/badge.md`), and nothing in play. Players never type anything others can see.

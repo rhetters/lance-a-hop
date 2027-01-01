@@ -158,3 +158,18 @@ test('rides wait over a restart, and those from older rules are dropped and told
   assert.deepEqual(loadRides(), { rides: [mine], dropped: 1 });
   assert.deepEqual(loadRides(), { rides: [mine], dropped: 0 });
 }));
+
+test('the proof of a gift outlives the name and a new start, and the badge goes with the name', () => {
+  const giftProof = { store: 'google', gift: 'gift_pie', proof: 'tok' };
+  const named = loadFrom({ boardKey: 'k', boardName: [0, 1, 2], giftProof, badge: true });
+  assert.deepEqual([named.giftProof, named.badge], [giftProof, true]);
+  resetProgress(named);
+  assert.deepEqual([named.giftProof, named.badge], [giftProof, true]);
+  const nameless = loadFrom({ giftProof, badge: true });
+  assert.deepEqual([nameless.giftProof, nameless.badge], [giftProof, false]);
+});
+
+test('a save from before the badge, or with a broken proof, has none', () => {
+  assert.deepEqual([loadFrom({ runs: 3 }).giftProof, loadFrom({ runs: 3 }).badge], [null, false]);
+  assert.equal(loadFrom({ giftProof: { store: 'apple', proof: 5 } }).giftProof, null);
+});

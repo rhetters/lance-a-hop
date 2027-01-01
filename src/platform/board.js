@@ -39,6 +39,8 @@ export const readInvite = (code, key) => ask('/invited', { code, key });
 export const takeInvite = ({ boardKey, boardName, hero }, code) => ask('/accept', { key: boardKey, name: boardName, hero, code });
 export const endFriendship = (key, pair) => ask('/unfriend', { key, pair });
 export const leaveBoard = (key) => ask('/leave', { key });
+// What the phone's store gave out for a gift, in return for the Contributor badge (docs/badge.md).
+export const sendProof = ({ boardKey, boardName, hero, giftProof }) => ask('/badge', { key: boardKey, name: boardName, hero, ...giftProof });
 // A note to the maker. Nothing goes along that tells who wrote it, only which kind of device.
 export const sendNote = (words) => ask('/note', { words, home: Capacitor.getPlatform() });
 export const readKingdom = (key) => ask('/kingdom', { key });

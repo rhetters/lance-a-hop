@@ -107,6 +107,10 @@ const DEFAULTS = {
   // The leaderboard: a secret only this device knows, and the name picked.
   boardKey: '',
   boardName: null,
+  // What the phone's store gave out for the newest gift to the maker: `{ store, gift, proof }`. It outlives the name.
+  giftProof: null,
+  // Whether the server has given this name the Contributor badge.
+  badge: false,
   // The friends the player has seen on their list.
   friendsSeen: [],
   // Roads from the server that have not been ridden yet (`src/roads.js`).
@@ -122,6 +126,8 @@ const isRoad = (r) => !!r && r.rules === RULES && [r.seed, r.start, r.party, r.f
 const isTicket = (t) => Number.isInteger(t?.seed) && Number.isInteger(t.at) && typeof t.sign === 'string';
 
 const isGift = (g) => !!g && typeof g.mark === 'string' && ['step', ...RES].every((k) => Number.isInteger(g[k]) && g[k] >= 0);
+
+const isProof = (p) => ['apple', 'google'].includes(p?.store) && [p.gift, p.proof].every((v) => typeof v === 'string' && v);
 
 function clean(data) {
   const out = { ...DEFAULTS, ...data };
@@ -142,6 +148,8 @@ function clean(data) {
   out.roads = Array.isArray(out.roads) ? out.roads.filter(isTicket).map((t) => ({ ...t })) : [];
   out.justWon = out.justWon === true;
   if (!isName(out.boardName) || !out.boardKey) Object.assign(out, { boardKey: '', boardName: null });
+  out.giftProof = isProof(out.giftProof) ? { ...out.giftProof } : null;
+  out.badge = out.badge === true && !!out.boardName;
   out.boardSeen = out.boardSeen === true || !!out.boardName;
   out.courses = Array.isArray(out.courses) ? out.courses.slice() : [];
   out.daily = Number.isInteger(out.daily?.turn) && Number.isInteger(out.daily.best) ? { turn: out.daily.turn, best: out.daily.best } : { ...DEFAULTS.daily };
@@ -262,7 +270,7 @@ export function saveRides(rides) {
 }
 
 export function resetProgress(data) {
-  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, buzz: data.buzz, tutored: data.tutored, slideTold: data.slideTold, twistsTold: data.twistsTold, boardKey: data.boardKey, boardName: data.boardName, boardSeen: data.boardSeen, friendsSeen: data.friendsSeen, heard: data.heard, dailyTold: data.dailyTold };
+  const keep = { sound: data.sound, music: data.music, soundLevel: data.soundLevel, musicLevel: data.musicLevel, fullMusic: data.fullMusic, motion: data.motion, buzz: data.buzz, tutored: data.tutored, slideTold: data.slideTold, twistsTold: data.twistsTold, boardKey: data.boardKey, boardName: data.boardName, giftProof: data.giftProof, badge: data.badge, boardSeen: data.boardSeen, friendsSeen: data.friendsSeen, heard: data.heard, dailyTold: data.dailyTold };
   Object.assign(data, clean(keep));
   save(data);
   return data;

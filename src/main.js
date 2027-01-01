@@ -23,11 +23,13 @@ import { createUI } from './ui/ui.js';
 import { createSideQuest } from './side-quest.js';
 import { createRace } from './race.js';
 import { createKingdom } from './kingdom.js';
+import { createBadge } from './badge.js';
+import { pretendBoard } from './pretend-board.js';
 import { farthestPaid, grownModel, menuModel, newStops, peopleModel, purseShown, sidesModel, signs, villageModel } from './ui/models.js';
 import { hasMap } from './ui/map-spots.js';
 import { bindInput } from './platform/input.js';
 import { keepOffline, onAwayAndBack, onBackButton, showPrivacy } from './platform/app.js';
-import { askNames, claimName, endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendNote, sendRide, takeInvite } from './platform/board.js';
+import { askNames, claimName, endFriendship, leaveBoard, newInvite, newKey, readBoard, readFriends, readInvite, sendNote, sendProof, sendRide, takeInvite } from './platform/board.js';
 import { buzz, buzzSoon, canBuzz, setBuzz } from './platform/buzz.js';
 import { codeInLink, shareInvite, sharePicture, shareRace } from './platform/share.js';
 import { questPicture } from './ui/quest-picture.js';
@@ -80,6 +82,9 @@ if (pretendKingdom) {
   });
   Object.assign(pretendKingdom, { filled: { gold: 412_000, wood: 43_500, stone: 39_000, prestige: 8_200 }, own: { gold: 63_000, wood: 7_000, stone: 6_400, prestige: 950 } });
 }
+// A leaderboard with the Contributor badge on it, to look at.
+const shownBoard = import.meta.env.DEV && params.has('badge') ? pretendBoard(store) : null;
+if (shownBoard) keepNothing();
 const canvas = document.getElementById('stage');
 const app = document.getElementById('app');
 const firstSeed = debugSeed || freshSeed();
@@ -145,6 +150,7 @@ let beyond = null;
 const roads = createRoads({ store, save });
 // The key a name is being taken with.
 let claiming = '';
+const badge = createBadge({ store, send: sendProof });
 
 function payGold() {
   if (paid) return 0;
@@ -597,6 +603,7 @@ const ui = createUI({
   onAccept: (code) => takeInvite(store, code),
   onUnfriend: (pair) => endFriendship(store.boardKey, pair),
   async onBoard(span, friends) {
+    if (shownBoard) return shownBoard;
     store.boardSeen = true;
     save(store);
     // What has just been ridden is on its way there.
@@ -616,6 +623,7 @@ const ui = createUI({
       store.boardName = has;
       save(store);
       await sendRides();
+      await badge.offer();
     }
     return { name: has, wait, wrong: error && (['taken', 'wait'].includes(why) ? why : 'away') };
   },
@@ -625,6 +633,7 @@ const ui = createUI({
     if (error) return false;
     store.boardKey = '';
     store.boardName = null;
+    store.badge = false;
     store.friendsSeen = [];
     save(store);
     tellFriends(0);
@@ -906,7 +915,7 @@ function answerLink(link) {
 
 function openScroll(at) {
   sendRides();
-  ui.showNotice({ shop, name: store.boardName, record: recordOf(store), party: store.party, seen: store.deedsSeen.slice(), course: courseOf(turnOf(Date.now())).name, invited: at === 'social' ? invited : '' }, at);
+  ui.showNotice({ shop, name: store.boardName, badge: () => store.badge, record: recordOf(store), party: store.party, seen: store.deedsSeen.slice(), course: courseOf(turnOf(Date.now())).name, invited: at === 'social' ? invited : '' }, at);
   if (at === 'social') {
     invited = '';
     tellFriends();
@@ -1443,7 +1452,9 @@ if (DEBUG) window.lah = { sim, view, store, get side() { return side; } };
 findRoad();
 openDoor();
 sendRides().then(() => kingdom.send()).then(() => showPurse());
+shop.listen(badge.keep);
 shop.settle();
+badge.offer();
 roads.fill();
 drainEvents();
 requestAnimationFrame((t) => {
