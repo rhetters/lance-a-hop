@@ -140,7 +140,7 @@ export function createScroll(el, handlers, isCalm) {
   }
 
   async function board() {
-    const spans = make('div', 'spans', ...[['daily', 'Daily'], ['week', 'This week'], ['all', 'All time'], ['endless', 'Endless']].map(([id, label]) => {
+    const spans = make('div', 'spans is-boards', ...[['daily', 'Daily\nChallenge'], ['week', 'This\nWeek'], ['all', 'All\nTime'], ['endless', 'Endless\nMode']].map(([id, label]) => {
       const b = leaf(label, () => {
         span = id;
         board();

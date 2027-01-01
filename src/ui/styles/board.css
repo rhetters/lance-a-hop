@@ -539,6 +539,17 @@
   box-shadow: 0 -5px 5px -3px rgba(80, 45, 15, 0.45);
 }
 
+/* The four boards side by side. Two lines each, so that every name is whole and stays inside its plate. */
+.scroll .spans.is-boards .plate {
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(52 * var(--k));
+  padding: 0;
+  font-size: calc(13.2 * var(--k));
+  line-height: 1.05;
+  white-space: pre;
+}
+
 .board-foot.is-held .spans {
   margin-block: 0;
 }
