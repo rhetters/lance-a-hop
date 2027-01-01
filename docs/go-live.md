@@ -62,6 +62,12 @@ The owner's own layouts, made with Gemini and liked on 2026-12-31: `docs/gift-mo
 - [ ] **Badge:** a shield with a heart by the name on every board, and the large one with Contributor on the player's own ribbon. The owner's change: no "Supporter" key at the top of the board.
 - [ ] The badge is given by the server, after it has checked with the store that the gift was paid. It gives nothing in play. Rewrite the line on gifts in `game-design.md` when it is built.
 - [ ] The four board buttons stay, though the picture leaves them out. Words without exclamation marks or em dashes.
+- [ ] **The buttons,** as in `docs/gift-mockup.jpg`:
+  - Pay becomes **Give Gift**: a wide golden plate with pointed ends, a heart and a coin before the words.
+  - Leave review becomes **Rate Game**, with the five gold stars beneath the words. Leave feedback becomes **Send Feedback**, with a quill before it. Both are dark wood plates with pointed ends, side by side.
+  - **The animation of Pay stays, on Give Gift (the owner's word):** it grows with the gift picked. $1: still. $4: brighter, with a glint that runs over it and a soft glow. $8: the brightest, a faster glint, it
+    swells and glows, sparks rise from it, and a shower of them flies out as it is picked. It is `data-gift` and `.pay-sparks` in `gift.css` and `pick` in `scroll.js`: keep them and change only the plate under them.
+  - The sound of a gift given and the thanks after it stay too.
 - [ ] **The badge is never lost with the name.** The game keeps the store's proof of the gift in the save, apart from the name. Changing the name leaves the badge alone. After Remove name,
   the next name chosen sends the proof again and the server gives the badge back. It also serves whoever gives first and chooses a name later. One proof is good for one name at a time, so that it cannot be
   handed round, and Remove name sets it free. Say in the privacy text what is kept of it. Try: give, change, remove, choose again. A new phone without the old save is a case to look into.
