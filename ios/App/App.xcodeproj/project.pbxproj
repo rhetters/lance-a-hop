@@ -17,6 +17,7 @@
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		A1B0C0DE2F00000100000004 /* TapsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B0C0DE2F00000100000005 /* TapsPlugin.swift */; };
+		A1B0C0DE2F00000100000006 /* AttestPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B0C0DE2F00000100000007 /* AttestPlugin.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
 		A1B0C0DE2F00000100000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B0C0DE2F00000100000002 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -33,6 +34,7 @@
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		A1B0C0DE2F00000100000005 /* TapsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapsPlugin.swift; sourceTree = "<group>"; };
+		A1B0C0DE2F00000100000007 /* AttestPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttestPlugin.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		A1B0C0DE2F00000100000003 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		A1B0C0DE2F00000100000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -75,6 +77,7 @@
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				9575E848302683D5004C1ED7 /* SceneDelegate.swift */,
 				A1B0C0DE2F00000100000005 /* TapsPlugin.swift */,
+				A1B0C0DE2F00000100000007 /* AttestPlugin.swift */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
@@ -172,6 +175,7 @@
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 				A1B0C0DE2F00000100000004 /* TapsPlugin.swift in Sources */,
+				A1B0C0DE2F00000100000006 /* AttestPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

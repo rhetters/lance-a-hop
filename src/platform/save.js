@@ -241,12 +241,16 @@ export function save(data) {
   put(KEY, data);
 }
 
+// Those from other rules cannot be counted any more. `dropped` says how many there were, once: they are gone from the save after this.
 export function loadRides() {
   try {
-    const rides = JSON.parse(window.localStorage.getItem(RIDES));
-    return Array.isArray(rides) ? rides.filter((r) => r?.rules === RULES) : [];
+    const all = JSON.parse(window.localStorage.getItem(RIDES));
+    if (!Array.isArray(all)) return { rides: [], dropped: 0 };
+    const rides = all.filter((r) => r?.rules === RULES);
+    if (rides.length < all.length) saveRides(rides);
+    return { rides, dropped: all.length - rides.length };
   } catch {
-    return [];
+    return { rides: [], dropped: 0 };
   }
 }
 
