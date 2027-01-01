@@ -1,6 +1,6 @@
 import './ui/styles/index.css';
 import { QUEST, LESSON, TICK, WORLD } from './data/config.js';
-import { WORLDS } from './data/worlds.js';
+import { LANDS, WORLDS } from './data/worlds.js';
 import { TIDINGS } from './data/notices.js';
 import { SIDE_QUESTS } from './data/side-quests.js';
 import { BUILDINGS, HEROES, TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
@@ -10,6 +10,7 @@ import { createRoads } from './roads.js';
 import { courseOf, turnOf } from './sim/course.js';
 import { RULES, retell } from './sim/replay.js';
 import { createGenerator, worldOf } from './sim/generation.js';
+import { BRINK, MOON, TOLD, TRY, inSpace, songAt, stretchOf } from './data/endless.js';
 import { coachOff, coachStops, dailyOpen, farthestStage, freeContinues, newDaily, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, tradePlaces, upgradeTier } from './sim/progress.js';
 import { growth, learn } from './sim/levels.js';
 import { newKingdom } from './sim/kingdom.js';
@@ -39,7 +40,7 @@ const params = new URLSearchParams(location.search);
 // Only on the local dev server, never in the built game.
 const DEBUG = import.meta.env.DEV && params.has('debug');
 // A stage is begun a little way in, unless none was asked for.
-const debugStart = DEBUG && ['world', 'gate', 'last'].some((k) => params.has(k)) ? Math.max(0, Math.min(9, parseInt(params.get('world') || '1', 10) - 1)) * 40 + (params.has('gate') ? 0 : params.has('last') ? 36 : 6) : 0;
+const debugStart = DEBUG && ['world', 'gate', 'last'].some((k) => params.has(k)) ? params.get('world') > 10 ? TRY[Math.min(TRY.length, params.get('world') - 10) - 1] : Math.max(0, Math.min(9, parseInt(params.get('world') || '1', 10) - 1)) * 40 + (params.has('gate') ? 0 : params.has('last') ? 36 : 6) : 0;
 // With `trumpet`, a hop before the first trumpeter of the stage.
 function debugFrom(seed) {
   if (!DEBUG || !params.has('trumpet')) return debugStart;
@@ -82,6 +83,7 @@ const canvas = document.getElementById('stage');
 const app = document.getElementById('app');
 const firstSeed = debugSeed || freshSeed();
 const sim = createSimulation(firstSeed, debugFrom(firstSeed));
+if (sim.start >= QUEST.last) sim.reset(firstSeed, sim.start, true);
 const view = new GameRenderer(canvas);
 const audio = new Audio();
 audio.setLevels(store);
@@ -133,6 +135,8 @@ function showPurse() {
 
 // The road under this quest, if it is one of the server's.
 let ticket = null;
+// The same road, kept from the Grail on for Endless Mode.
+let beyond = null;
 const roads = createRoads({ store, save });
 // The key a name is being taken with.
 let claiming = '';
@@ -145,7 +149,9 @@ function payGold() {
   store.road = null;
   if (sim.holds.length) {
     const { seed, start, free, holds, waits } = sim;
-    keepRide('quest', { seed, start, free, holds: holds.slice(), waits: waits.slice(), crew, ticket }, start ? 0 : sim.score.total);
+    if (sim.endless) keepRide('endless', { seed, free, holds: holds.slice(), waits: waits.slice(), crew, ticket }, 0);
+    else keepRide('quest', { seed, start, free, holds: holds.slice(), waits: waits.slice(), crew, ticket }, start ? 0 : sim.score.total);
+    beyond = ticket;
     ticket = null;
   }
   return sim.score.total;
@@ -268,6 +274,13 @@ function setOut(stage) {
   goScreen('play');
 }
 
+// From the Grail's platform on, for whoever has found the Grail before.
+function setOutBeyond() {
+  audio.cue('tucket');
+  newRun(QUEST.last);
+  goScreen('play');
+}
+
 // To a friend, or somewhere new that friends can come to, for whatever the player chooses.
 function goRace(code) {
   if (!code) return void ui.chooseRace({ heroId: store.party[0], pick: (kind) => enterRace('', kind) });
@@ -305,8 +318,12 @@ function showRiders() {
   ui.setRiders(store.party, sim.rider, store.party.map((id) => growth(store.xp[id])));
 }
 
+// Where a platform is, in the middle of a sentence.
+const placeOf = (index) => `${index > BRINK ? '' : 'the '}${LANDS[worldOf(index)].name}`;
+
 function signStage() {
   const w = worldOf(sim.cur);
+  if (sim.endless) return void ui.announce(`Stage ${w + 1}`, LANDS[w].name);
   ui.announce(`Stage ${w + 1}`, WORLDS[w].name);
 }
 
@@ -351,7 +368,7 @@ function syncOptions() {
 
 // The map to begin a quest from, with `stage` picked.
 function openCoach(stage) {
-  ui.showCoach({ stops: coachStops(store), off: coachOff(store), stage, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage(), dailyOpen: dailyOpen(store), newDaily: newDaily(store, Date.now()) });
+  ui.showCoach({ stops: coachStops(store), off: coachOff(store), stage, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage(), dailyOpen: dailyOpen(store), newDaily: newDaily(store, Date.now()), endlessOpen: store.grail });
   store.coachSeen = Math.max(store.coachSeen, farthestPaid(store));
   save(store);
 }
@@ -398,6 +415,8 @@ const ui = createUI({
       return;
     }
     if (['asking', 'grail'].includes(sim.mode)) return;
+    // There is no map of what lies beyond.
+    if (sim.endless) return void pause();
     paused = true;
     sim.suspend();
     drainEvents();
@@ -509,6 +528,10 @@ const ui = createUI({
     if (screen === 'side') ui.markSide(sideMarks(store, Date.now(), socialNews()));
     if (screen === 'menu') ui.renderMenu(menuModel(store));
   },
+  onEndless() {
+    ui.showMap(null);
+    setOutBeyond();
+  },
   // The first time, the panel tells what a Daily is.
   onDaily() {
     ui.showMap(null);
@@ -605,8 +628,9 @@ const ui = createUI({
   },
   onSideBack: () => side.quit(),
   onSideClose: () => ui.chooseSide(null),
-  onAgain: () => restartRun(),
+  onAgain: () => (sim.endless ? newRun(QUEST.last) : restartRun()),
   onPrivacy: showPrivacy,
+  onBeyond: goBeyond,
   onHall() {
     restartRun();
     goScreen('menu');
@@ -653,6 +677,7 @@ const ui = createUI({
     paused = false;
     ui.showPause(false);
     if (screen === 'side') side.begin();
+    else if (sim.endless) newRun(QUEST.last);
     else restartRun();
   },
   onLeave() {
@@ -713,9 +738,9 @@ const ui = createUI({
     buzz('perfect');
   },
   async onShare() {
-    const { stage, grail } = { stage: WORLDS[worldOf(sim.reached)].name, grail: sim.mode === 'grail' };
+    const { stage, grail } = { stage: placeOf(sim.reached), grail: sim.mode === 'grail' };
     const picture = await questPicture({ party: store.party, gold: sim.score.total, hops: sim.reached, stage, grail });
-    await sharePicture(picture, 'lance-a-hop.png', grail ? 'I found the Holy Grail in Lance-a-Hop' : `I reached the ${stage} in Lance-a-Hop, with ${sim.score.total} gold`);
+    await sharePicture(picture, 'lance-a-hop.png', grail ? 'I found the Holy Grail in Lance-a-Hop' : `I reached ${stage} in Lance-a-Hop, with ${sim.score.total} gold`);
   },
   onMotion() {
     store.motion = !store.motion;
@@ -894,7 +919,8 @@ function newRun(start = 0) {
   // A road that nobody has set foot on yet is still good.
   const road = ticket ? { ticket, seed: ticket.seed } : roads.next();
   ticket = road.ticket;
-  sim.reset(road.seed, start || (DEBUG ? debugFrom(road.seed) : 0));
+  const from = start || (DEBUG ? debugFrom(road.seed) : 0);
+  sim.reset(road.seed, from, from >= QUEST.last);
   paid = false;
   learnedBefore = { ...store.xp };
   drainEvents();
@@ -905,17 +931,34 @@ function newRun(start = 0) {
   acc = 0;
 }
 
+// From the Grail on into space, with the same party. The quest is over and paid by now, so nothing of it can be lost.
+function goBeyond() {
+  if (sim.mode !== 'grail') return;
+  ui.hidePanels();
+  audio.setScene('stage');
+  ticket = beyond;
+  sim.reset(sim.seed, QUEST.last, true);
+  paid = false;
+  learnedBefore = { ...store.xp };
+  drainEvents();
+  applyParty();
+  showRiders();
+  signStage();
+  showPurse();
+  acc = 0;
+}
+
 // The quest as it stands, to be saved. The lists are the quest's own, so they grow with it.
 function roadNow() {
-  const { seed, start, party, free, holds, waits } = sim;
-  return { rules: RULES, seed, start, party, free, holds, waits, crew, learnedBefore, ticket };
+  const { seed, start, endless, party, free, holds, waits } = sim;
+  return { rules: RULES, seed, start, endless, party, free, holds, waits, crew, learnedBefore, ticket };
 }
 
 // The phone closed the game in the middle of a quest: puts it back as it was, and asks whether to ride on.
 function findRoad() {
   const { road } = store;
   if (!road) return;
-  sim.reset(road.seed, road.start);
+  sim.reset(road.seed, road.start, !!road.endless);
   const told = retell(sim, road);
   const seen = sim.events.splice(0);
   if (!told || ['results', 'grail'].includes(sim.mode)) {
@@ -937,7 +980,7 @@ function findRoad() {
   for (const e of seen) if (e.type === 'pickup' || e.type === 'arch') view.onEvent(e, sim);
   applyParty();
   paused = true;
-  ui.askToReturn({ hops: sim.reached, gold: sim.score.total, stage: WORLDS[worldOf(sim.cur)].name });
+  ui.askToReturn({ hops: sim.reached, gold: sim.score.total, stage: placeOf(sim.cur) });
 }
 
 // From the first platform. A coach that never set off gives its fare back.
@@ -960,7 +1003,7 @@ function teach() {
 
 function roadLesson() {
   // The first time in a stage where the platforms do something, for its first few hops.
-  const { twist } = WORLDS[worldOf(sim.cur)];
+  const { twist } = LANDS[worldOf(sim.cur)];
   const at = sim.cur % WORLD.platformsPerWorld;
   if (!twist || store.twistsTold.includes(twist) || at >= LESSON.twist) return '';
   // Of drifting only beside a cloud that does.
@@ -1027,7 +1070,8 @@ document.addEventListener('click', (e) => {
 }, true);
 
 function keepScore(e) {
-  const isBest = e.score > store.best;
+  // Endless Mode goes by the platforms, and its gold is no quest's.
+  const isBest = !sim.endless && e.score > store.best;
   if (isBest) store.best = e.score;
   if (e.topStreak > store.topStreak) store.topStreak = e.topStreak;
   return isBest;
@@ -1057,6 +1101,7 @@ async function sendAll() {
     saveRides(rides);
     if (!place) continue;
     if (beats?.week && screen === 'play') ui.toast(`You are ${placed(place)} this week`);
+    if (beats?.endless && screen === 'play') ui.toast(`You are ${placed(place)} in Endless Mode`);
     if (beats?.daily && screen === 'side') ui.toast(`You are ${placed(place)} in the Daily`);
   }
 }
@@ -1073,10 +1118,26 @@ function grow({ index, x, z, kind }) {
   view.levelUp(sim.gen.get(index));
 }
 
+// The farthest platform of this run, so that what the road passes is told of once.
+let seenTo = 0;
+function tellSight(index, from) {
+  // On with the helmet.
+  if (from < BRINK && index >= BRINK) {
+    audio.bloop();
+    ui.announce(`Stage ${WORLD.count + 1}`, LANDS[WORLD.count].name);
+  }
+  const sight = TOLD.find(({ at }) => at > from && at <= index);
+  if (!sight) return;
+  audio.arrive();
+  ui.announce(`Platform ${sight.at}`, sight.name);
+}
+
 function handle(e) {
   view.onEvent(e, sim);
   // Ground once come to stays won, however the quest ends.
-  store.farthest = Math.max(store.farthest, sim.reached);
+  if (sim.endless && sim.started) store.endless = Math.max(store.endless, sim.reached);
+  if (store.endless >= MOON) store.moon = 1;
+  store.farthest = Math.max(store.farthest, Math.min(QUEST.last, sim.reached));
   if (!sim.start && !sim.rider && !sim.continued) store.clean = Math.max(store.clean, sim.reached);
   switch (e.type) {
     case 'runStart':
@@ -1094,11 +1155,13 @@ function handle(e) {
       audio.chargeStop();
       break;
     case 'land':
-      audio.land(e.kind);
+      audio.land(e.kind, true, stretchOf(e.index)?.landing);
       if (e.kind === 'perfect') {
         store.perfects += 1;
         store.topStreak = Math.max(store.topStreak, sim.score.topStreak);
       }
+      if (sim.endless) tellSight(e.index, seenTo);
+      seenTo = Math.max(seenTo, e.index);
       if (e.points > 0) buzz(e.kind === 'perfect' ? 'perfect' : 'land');
       if (e.points > 0) {
         ui.earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
@@ -1106,6 +1169,7 @@ function handle(e) {
       }
       break;
     case 'world': {
+      if (sim.endless) break;
       const left = WORLDS[e.world - 1]?.twist;
       if (left && !store.twistsTold.includes(left)) store.twistsTold.push(left);
       audio.arrive();
@@ -1145,6 +1209,7 @@ function handle(e) {
       break;
     }
     case 'reset':
+      seenTo = e.index;
       audio.breakStreak();
       break;
     case 'fall':
@@ -1152,7 +1217,8 @@ function handle(e) {
       audio.breakStreak();
       buzz('fall');
       if (e.kind === 'edge') audio.bump();
-      if (e.drop) audio.plunge(e.hang);
+      if (inSpace(sim)) audio.adrift();
+      else if (e.drop) audio.plunge(e.hang);
       break;
     case 'splash': {
       if (e.wet) audio.sink();
@@ -1178,6 +1244,7 @@ function handle(e) {
       audio.setScene('grail');
       audio.triumph();
       ui.showGrail(e);
+      ui.offerBeyond();
       break;
     case 'results': {
       const isBest = keepScore(e);
@@ -1187,7 +1254,7 @@ function handle(e) {
       audio.setScene('results');
       audio.results(isBest && e.score > 0);
       ui.showResults({
-        world: `${e.world + 1}. ${WORLDS[e.world].name}`,
+        world: sim.endless ? 'Endless Mode' : `${e.world + 1}. ${WORLDS[e.world].name}`,
         hops: sim.reached,
         score: e.score,
         best: store.best,
@@ -1262,6 +1329,7 @@ function draw(now) {
     audio.setWorld(w);
     lastAudioWorld = w;
   }
+  audio.setPassing(sim.endless ? songAt(sim.cur) : '');
   audio.update(screen === 'side' ? side.charge() : sim.charge);
   if (DEBUG) ui.debug(`${frameMs.toFixed(1)} ms  seed ${sim.seed}  n ${sim.cur}`);
 }

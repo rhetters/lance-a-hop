@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CAMERA, FALL, QUEST, SCENE } from '../data/config.js';
+import { CAMERA, FALL, QUEST, SCENE, WORLD } from '../data/config.js';
 import { mulberry32, hash2 } from '../sim/rng.js';
 import { worldOf } from '../sim/generation.js';
 import { isHoled } from '../sim/hole.js';
-import { WORLDS } from '../data/worlds.js';
+import { LANDS } from '../data/worlds.js';
 import { art } from '../assets/art.js';
+import { STRETCHES } from '../data/endless.js';
+import { boulderPlatform } from './boulder.js';
+import { starPlatform } from './star.js';
 import { Ground, across, onward } from './ground.js';
 import { TRUMPETERS, Trumpeters } from './trumpeters.js';
 import { AFLOAT, BOTTOM, GATE, STAGES, kindOf, placeOf } from './stages.js';
@@ -41,6 +44,15 @@ export function texture(name, onLoad) {
   return t;
 }
 
+const STARS = { starGold: '#FFFFFF', starLemon: '#FFFBE0', starAmber: '#FFE9CC' };
+const BOULDERS = {
+  rockGrey: { sheet: 'space-rock', tint: '#FFFFFF', turn: 0.4 },
+  rockRed: { sheet: 'space-rock', tint: '#FFDCC4', turn: 2.1 },
+  rockPale: { sheet: 'space-rock', tint: '#F4F0FF', turn: 4.4 },
+  iceBlue: { sheet: 'space-ice', tint: '#FFFFFF', turn: 1, icy: true },
+  iceWhite: { sheet: 'space-ice', tint: '#F4F8FF', turn: 3.2, icy: true },
+  iceGreen: { sheet: 'space-ice', tint: '#E0FFF6', turn: 5.1, icy: true },
+};
 const platforms = new Map();
 
 // A round platform whose sheet has the top on the left half and the side on the right.
@@ -95,8 +107,11 @@ export function paintedPlatform(world, typeName, deep = false) {
   const key = deep ? `${typeName} deep` : typeName;
   let entry = platforms.get(key);
   if (!entry) {
-    const [sheet, side] = STAGES[world].sheets[typeName];
-    entry = { geometry: roundGeometry(deep ? PILLAR : side || STRAIGHT), material: new THREE.MeshBasicMaterial({ map: texture(sheet), vertexColors: true }) };
+    const [sheet, side] = STAGES[world].sheets[typeName] || [];
+    const boulder = BOULDERS[typeName];
+    if (STARS[typeName]) entry = starPlatform(texture('space-star'), STARS[typeName]);
+    else if (boulder) entry = boulderPlatform(texture(boulder.sheet), boulder);
+    else entry = { geometry: roundGeometry(deep ? PILLAR : side || STRAIGHT), material: new THREE.MeshBasicMaterial({ map: texture(sheet), vertexColors: true }) };
     platforms.set(key, entry);
   }
   return entry;
@@ -184,10 +199,16 @@ export class Painted {
     this.ready.add(world);
     const stage = STAGES[world];
     this.ground.texture(stage.ground);
-    for (const type of WORLDS[world].types) paintedPlatform(world, type);
-    paintedGate(world);
-    for (const name of [...stage.main.map((m) => m.name), ...stage.small, ...(stage.banks || []), TRUMPETERS[world].name]) this.look(name);
-    for (const layer of TRUMPETERS[world].layers || []) this.look(layer.name);
+    for (const type of LANDS[world].types) paintedPlatform(world, type);
+    if (stage.gate) paintedGate(world);
+    else {
+      paintedPlatform(world, 'brink');
+      for (const look of STRETCHES.flatMap((s) => s.looks)) paintedPlatform(world, look);
+      texture('space-glow');
+    }
+    const horn = TRUMPETERS[world];
+    for (const name of [...stage.main.map((m) => m.name), ...stage.small, ...(stage.banks || []), ...(horn ? [horn.name] : [])]) this.look(name);
+    for (const layer of horn?.layers || []) this.look(layer.name);
   }
 
   look(name) {
@@ -231,7 +252,7 @@ export class Painted {
 
   // What a spot is made of, for the dust and the sound. Beside water it is the turf of the bank.
   groundAt(x, z) {
-    const kind = WORLDS[this.ground.at(x, z).stage].hazardKind;
+    const kind = LANDS[this.ground.at(x, z).stage].hazardKind;
     return kind === 'water' || kind === 'moat' ? 'grass' : kind;
   }
 
@@ -318,7 +339,7 @@ export class Painted {
     }
     const world = worldOf(sim.cur);
     this.prepare(world);
-    this.prepare(world + 1);
+    if (world + 1 < WORLD.count || sim.mode === 'grail') this.prepare(world + 1);
     this.ground.show(sim.cur);
     // They have their places first.
     this.trumpeters.sync(sim, lo, Math.min(QUEST.last, hi + 6));
@@ -369,7 +390,7 @@ export class Painted {
       z = p.z + Math.sin(a) * far;
       const at = this.ground.at(x, z);
       clear = at.stage === stage && at.room > 0.6 + w * 0.5;
-      for (let j = Math.max(sim.gen.base, index - 4); j <= Math.min(QUEST.last, index + 6) && clear; j++) {
+      for (let j = Math.max(sim.gen.base, index - 4); j <= Math.min(sim.last, index + 6) && clear; j++) {
         const q = sim.gen.get(j);
         const room = isHoled(q) ? FALL.chasm + 0.5 + w * 0.5 : q.r + 0.5 + w * 0.7;
         if (Math.hypot(q.x - x, q.z - z) < room || this.hides(q, x, z, w, h)) clear = false;

@@ -56,7 +56,7 @@ docs/                 the guides listed in README.md
 - `npm test`, then `npm run build`. Both take seconds, and the deploy runs them again.
 - Then look at it in a browser at phone size (375 x 812, and 320 x 568 for tight layouts). Tests do not see looks.
 - On the dev server, `?debug` shows frame time and opens `window.lah`; with it, `&world=7` starts in stage 7,
-  `&trumpet` a hop before its first trumpeter, `&gate` at its first platform (alone, a quest from the very start), `&world=10&last` three hops from the Grail, `&seed=42` fixes the road, and
+  `&trumpet` a hop before its first trumpeter, `&gate` at its first platform (alone, a quest from the very start), `&world=10&last` three hops from the Grail, `&world=11` and up Endless Mode (`docs/endless.md`), `&seed=42` fixes the road, and
   `&deeds` gives a new profile fifteen achievements that wait to pay in (use a private window). `?sides` is a newcomer with a full purse, for whom
   the side quests open one after another, and saves nothing. `?kingdom` shows a finished Camelot
   with Expand the Kingdom and pretend totals, and saves nothing.

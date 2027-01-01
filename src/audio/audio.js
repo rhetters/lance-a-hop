@@ -1,4 +1,4 @@
-import { WORLDS } from '../data/worlds.js';
+import { LANDS } from '../data/worlds.js';
 import { respectSilentSwitch, soundMayBeDeaf } from '../platform/app.js';
 import { FALL } from '../data/config.js';
 import { ONCE, Songs } from './songs.js';
@@ -41,6 +41,8 @@ export class Audio {
     this.sound = true;
     this.music = false;
     this.world = 0;
+    // A song of its own for a while on the road, or nothing.
+    this.passing = '';
     this.chargeOsc = null;
     this.loud = LOUDEST.all;
     this.musicLoud = LOUDEST.music;
@@ -184,7 +186,7 @@ export class Audio {
   }
 
   wantedSongs() {
-    const here = this.scene === 'stage' ? `music-stage-${String(this.world + 1).padStart(2, '0')}` : `music-${this.scene}`;
+    const here = this.scene === 'stage' ? this.passing || `music-stage-${String(this.world + 1).padStart(2, '0')}` : `music-${this.scene}`;
     return this.encore ? [ONCE, here] : [here];
   }
 
@@ -200,6 +202,12 @@ export class Audio {
     this.world = w;
     this.pickSong(STAGE_FADE);
     if (this.drone) this.retuneDrone();
+  }
+
+  setPassing(name) {
+    if (name === this.passing) return;
+    this.passing = name;
+    this.pickSong(STAGE_FADE);
   }
 
   get ready() {
@@ -291,7 +299,7 @@ export class Audio {
 
   // Everything with a pitch keeps to the key of the song that is playing.
   key() {
-    return (this.music && this.songs?.tune) || { root: WORLDS[this.world].baseNote + 12, minor: true };
+    return (this.music && this.songs?.tune) || { root: LANDS[this.world].baseNote + 12, minor: true };
   }
 
   scaleNote(step) {
@@ -337,11 +345,11 @@ export class Audio {
   }
 
   // Where a landing wins gold it sounds as coins. Everywhere else trumpets tell of a perfect one.
-  land(kind, gold = true) {
+  land(kind, gold = true, ground = LANDS[this.world].landing) {
     this.perfects = kind === 'perfect' ? this.perfects + 1 : 0;
     if (!this.ready) return;
     const t = this.ctx.currentTime;
-    const mat = WORLDS[this.world].landing;
+    const mat = ground;
     if (mat === 'straw') {
       this.knock(t, 900, 0.7, 0.22, 0.09);
       this.thump(t, 90, 0.35, 0.12);
@@ -617,6 +625,33 @@ export class Audio {
     this.sample('long-fall', t + FALL.plunge + 0.36, 0.9, rate, thud);
   }
 
+  // Off into space: two soft voices that sink a little, waver and are gone.
+  adrift() {
+    if (!this.ready) return;
+    const c = this.ctx;
+    const t = c.currentTime;
+    for (const [from, to, loud, wait] of [[440, 247, 0.16, 0], [659, 370, 0.09, 0.18]]) {
+      const o = c.createOscillator();
+      const waver = c.createOscillator();
+      const depth = c.createGain();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(from, t + wait);
+      o.frequency.exponentialRampToValueAtTime(to, t + wait + 2.2);
+      waver.frequency.value = 3.2;
+      depth.gain.value = 7;
+      waver.connect(depth).connect(o.frequency);
+      g.gain.setValueAtTime(0, t + wait);
+      g.gain.linearRampToValueAtTime(loud, t + wait + 0.12);
+      g.gain.exponentialRampToValueAtTime(0.001, t + wait + 2.4);
+      o.connect(g).connect(this.sfx);
+      for (const v of [o, waver]) {
+        v.start(t + wait);
+        v.stop(t + wait + 2.5);
+      }
+    }
+  }
+
   // One of the recorded sounds, or a stretch of it. Slower is also lower. `fade` is how long it
   // takes to die away to nothing.
   sample(name, when, gain, rate = 1, [from, to] = [0], fade = 0) {
@@ -877,7 +912,7 @@ export class Audio {
   }
 
   retuneDrone() {
-    const base = mtof(WORLDS[this.world].baseNote - 12);
+    const base = mtof(LANDS[this.world].baseNote - 12);
     const t = this.ctx.currentTime;
     this.drone.a.frequency.setTargetAtTime(base, t, 0.6);
     this.drone.b.frequency.setTargetAtTime(base * 1.5 * 1.002, t, 0.6);
@@ -894,7 +929,7 @@ export class Audio {
       while (this.nextLute < ahead) {
         const move = [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)];
         this.luteDegree = Math.max(0, Math.min(7, this.luteDegree + move));
-        const base = WORLDS[this.world].baseNote;
+        const base = LANDS[this.world].baseNote;
         this.pluck(mtof(base + DORIAN[this.luteDegree]), this.nextLute, 0.07, 1.4, this.musicBus);
         this.nextLute += [1.2, 1.2, 0.6, 1.8][Math.floor(Math.random() * 4)];
       }

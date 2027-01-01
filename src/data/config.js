@@ -213,4 +213,7 @@ export const SQUISH = {
   landImpulse: 1.5,
   perfectImpulse: 2.0,
   bulge: 0.3,
+  // The stars of Endless Mode give way more, and bulge more as they do. Only for show, like all of this.
+  star: 1.8,
+  starBulge: 2.4,
 };

@@ -1,7 +1,7 @@
 // What makes four of the later stages play differently. The hop itself never changes, only the platforms.
 // Everything follows from how long the hero has stood on this one, so a quest can be told again from that.
 import { TWIST, WORLD, JUMP, QUEST } from '../data/config.js';
-import { WORLDS } from '../data/worlds.js';
+import { LANDS } from '../data/worlds.js';
 import { AXES } from './generation.js';
 import { hash2, mulberry32 } from './rng.js';
 
@@ -9,8 +9,8 @@ const roll = (seed, n) => mulberry32(hash2(seed ^ 0x51ed270b, n)).next();
 
 // The twist at a platform, or nothing. The first few of a stage are always as they were, to look about.
 export function twistAt(p) {
-  const { twist } = WORLDS[p.world];
-  return twist && p.index % WORLD.platformsPerWorld >= TWIST.calm && p.index !== QUEST.last ? twist : null;
+  const { twist } = LANDS[p.world];
+  return twist && p.index % WORLD.platformsPerWorld >= TWIST.calm && p.index < QUEST.last ? twist : null;
 }
 
 export const isThin = (gen, p) => twistAt(p) === 'ice' && roll(gen.seed, p.index) < TWIST.ice.odds;

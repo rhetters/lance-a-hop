@@ -11,6 +11,8 @@ export const TUNES = {
   'music-stage-07': { level: 4.3, root: 66, minor: true },
   'music-stage-08': { level: 2.4, root: 62, minor: true },
   'music-stage-09-10': { level: 1.6, root: 63, minor: true },
+  'music-stage-11': { level: 0.68, root: 67, minor: false },
+  'music-moon': { level: 0.87, root: 59, minor: false },
   'music-grail': { level: 0.8, root: 63, minor: false },
 };
 

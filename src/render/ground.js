@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { CAMERA, SCENE, WORLD } from '../data/config.js';
+import { CAMERA, QUEST, SCENE, WORLD } from '../data/config.js';
+import { BRINK } from '../data/endless.js';
 import { createGenerator } from '../sim/generation.js';
 import { STAGES } from './stages.js';
 
@@ -30,6 +31,7 @@ const FRAG = `
   uniform vec3 uWetBefore;
   uniform vec3 uWetAfter;
   uniform float uSky;
+  uniform float uDeep;
   uniform float uAt;
   uniform float uTime;
   uniform vec2 uFocus;
@@ -90,6 +92,12 @@ const FRAG = `
       } else {
         col = land(uAfter, uTurned.y, q);
       }
+    } else if (uDeep > 0.5) {
+      // Out of the clouds and up among the stars, with nothing in between.
+      vec3 cloud = land(uBefore, 0.0, q - uFocus * 0.6 + vec2(uTime * 0.12, 0.0));
+      vec3 stars = land(uAfter, 0.0, (q - uFocus * 0.88) * 0.6);
+      col = mix(cloud, stars, smoothstep(-1.6, 1.8, a));
+      depth = 1.0;
     } else if (uSky > 0.5) {
       float broken = a + 0.1 * sin(l * 5.3 + 2.0 * sin(l * 1.7)) + 0.05 * sin(l * 13.0 + 1.0) + fine;
       if (broken < 0.0) {
@@ -131,6 +139,7 @@ export class Ground {
       uWetBefore: { value: new THREE.Vector3() },
       uWetAfter: { value: new THREE.Vector3() },
       uSky: { value: 0 },
+      uDeep: { value: 0 },
       uAt: { value: 1e6 },
       uTime: { value: 0 },
       uFocus: { value: new THREE.Vector2() },
@@ -159,7 +168,8 @@ export class Ground {
     this.borders = [];
     this.near = [];
     for (let k = 0; k < STAGES.length - 1; k++) {
-      const i = (k + 1) * n - (k ? 1 : 0);
+      // Space begins well past the Grail, so that a quest never sees it.
+      const i = (k + 1) * n - (k ? 1 : 0) + (k === WORLD.count - 1 ? BRINK - QUEST.last : 0);
       const around = [i - 2, i - 1, i, i + 1, i + 2, i + 3].map((j) => gen.get(j));
       const [p, q] = [around[2], around[3]];
       this.borders.push(onward(p.x + q.x, p.z + q.z) / 2);
@@ -194,7 +204,7 @@ export class Ground {
 
   // How far out over the open sky a spot is.
   sky(x, z) {
-    return onward(x, z) - this.bank(across(x, z)) - this.borders[this.borders.length - 1];
+    return onward(x, z) - this.bank(across(x, z)) - this.borders[STAGES.findIndex((stage) => stage.sky) - 1];
   }
 
   // Where a stage begins and ends, going up the screen.
@@ -205,7 +215,7 @@ export class Ground {
   // Shows the border nearest to platform `index`.
   show(index) {
     const n = WORLD.platformsPerWorld;
-    const k = Math.max(0, Math.min(STAGES.length - 2, Math.floor(index / n - 0.5)));
+    const k = Math.max(0, Math.min(STAGES.length - 2, Math.floor(index / n - 0.5) - (index === QUEST.last ? 1 : 0)));
     const u = this.uniforms;
     u.uAt.value = this.borders[k];
     if (k === this.shown) return;
@@ -217,6 +227,7 @@ export class Ground {
     u.uWetBefore.value.fromArray(a.wet || DRY);
     u.uWetAfter.value.fromArray(b.wet || DRY);
     u.uSky.value = b.sky ? 1 : 0;
+    u.uDeep.value = a.sky ? 1 : 0;
   }
 
   update(focus, now) {

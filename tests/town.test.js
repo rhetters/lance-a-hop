@@ -14,7 +14,7 @@ test('royal arches are straight through, never on a gate, and keep their cadence
   for (const seed of [3, 41, 977, 123457]) {
     const g = createGenerator(seed);
     const arches = [];
-    for (let n = 0; n < 3000; n++) {
+    for (let n = 0; n < 440; n++) {
       const p = g.get(n);
       if (!p.royal) continue;
       arches.push(n);
@@ -25,7 +25,7 @@ test('royal arches are straight through, never on a gate, and keep their cadence
       assert.equal(p.pickup, false);
       g.release(n - 4);
     }
-    assert.ok(arches.length > 100, `seed ${seed}: ${arches.length} arches`);
+    assert.ok(arches.length > 25 && arches.at(-1) < QUEST.last, `seed ${seed}: ${arches.length} arches`);
     for (let i = 1; i < arches.length; i++) assert.ok(arches[i] - arches[i - 1] >= ROYAL.every[0]);
   }
 });

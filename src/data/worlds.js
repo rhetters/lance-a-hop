@@ -67,10 +67,19 @@ export const WORLDS = [
   },
 ];
 
+// Endless Mode's one stage, after the last of the quest's.
+export const LANDS = [...WORLDS, {
+  name: 'Space',
+  sky: '#141B33', hazard: '#1B2340',
+  types: ['starGold', 'starLemon', 'starAmber'],
+  hazardKind: 'cloud', landing: 'straw', key: '#FFF1C9', baseNote: 57,
+  open: [[0, 39]],
+}];
+
 // Nothing but air under this platform: a miss here goes all the way down.
 export function isOpen(p) {
   const at = p.index % WORLD.platformsPerWorld;
-  return (WORLDS[p.world].open || []).some(([from, to]) => at >= from && at <= to);
+  return (LANDS[p.world].open || []).some(([from, to]) => at >= from && at <= to);
 }
 
 function channel(v) {
@@ -85,5 +94,5 @@ function luminance(hex) {
 
 // HUD ink follows the sky so the score stays legible in dark worlds.
 export function inkFor(world) {
-  return luminance(WORLDS[world].sky) < 0.2 ? '#F2ECE2' : '#1E2A33';
+  return luminance(LANDS[world].sky) < 0.2 ? '#F2ECE2' : '#1E2A33';
 }

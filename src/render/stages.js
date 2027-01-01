@@ -166,13 +166,26 @@ export const STAGES = [
     usual: [1.1, 1.7],
     banks: ['c-ash', 'h-cloud2', 'c-slag', 'h-cloud'],
   },
+  {
+    // Endless Mode. Its platforms are not from sheets (star.js), and it has no gateway.
+    ground: 'g-space', sky: true, sheets: { brink: ['space-port', hung] },
+    main: [
+      { name: 'h-asteroid', w: 1.3, far: 4.4, odds: 0.35 },
+      { name: 'h-twinkle', w: 0.55, far: 3.6, odds: 1 },
+    ],
+    small: ['h-twinkle', 'h-asteroid', 'h-twinkle'],
+    skip: { 'h-asteroid': 0.6, 'h-twinkle': 0.35 },
+    size: { 'h-asteroid': [0.5, 0.9] },
+    usual: [0.25, 0.45],
+    banks: ['h-cloud2', 'h-cloud'],
+  },
 ];
 
 // Pictures that belong on the water, or in the air. Everything else needs dry ground.
 export const placeOf = (name) => (name[0] === 'w' ? 'wet' : name[0] === 'h' ? 'air' : 'dry');
 export const kindOf = (stage) => (STAGES[stage].wet ? 'wet' : STAGES[stage].sky ? 'air' : 'dry');
 // How much each bobs about.
-export const AFLOAT = { 'w-boat': 1, 'w-duck': 1.6, 'w-pads': 0.4, 'h-cloud': 1.4, 'h-cloud2': 2, 'h-chapel': 1.2, 'h-garden': 1.5 };
+export const AFLOAT = { 'w-boat': 1, 'w-duck': 1.6, 'w-pads': 0.4, 'h-cloud': 1.4, 'h-cloud2': 2, 'h-chapel': 1.2, 'h-garden': 1.5, 'h-asteroid': 1.6, 'h-twinkle': 0.8 };
 export const BOTTOM = FOOT;
 // A gateway faces the eye, with a post to the left and to the right of its platform. Every hop goes
 // up the screen to one side or the other, so whichever way the path turns, it runs between them.

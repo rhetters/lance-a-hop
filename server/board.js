@@ -6,7 +6,7 @@ import { NOTE_MOST } from '../src/data/notices.js';
 import { isName, pickName } from '../src/data/names.js';
 import { courseOf, seedOf, turnOf } from '../src/sim/course.js';
 import { addTo, emptyTally, recordOfTally } from '../src/sim/record.js';
-import { RULES, replayCourse, replayQuest, replaySide } from '../src/sim/replay.js';
+import { RULES, replayCourse, replayEndless, replayQuest, replaySide } from '../src/sim/replay.js';
 import { isGift, isMark, kingdomFor, takeGift } from './kingdom.js';
 import { SPANS, numbered, placeOf, spreadAll, weekOf } from './ranks.js';
 import { friendsOf, idOf, isCode, isHero, newCode } from './riders.js';
@@ -15,8 +15,10 @@ import { isOurRoad, newRoads } from './roads.js';
 export { Race } from './race.js';
 
 const TOP = 50;
-const MAX_BODY = 120_000;
+const MAX_BODY = 1_000_000;
 const MAX_HOPS = 5000;
+// Endless Mode is told again in one go too, so it has an end here: many hours of riding.
+const MAX_ENDLESS = 40_000;
 const MAX_TICKS = 60 * 60 * 30;
 const HOUR = 3600 * 1000;
 const WEEK = 7 * 24 * HOUR;
@@ -83,6 +85,14 @@ const KINDS = {
     const told = fine && replayQuest(r);
     return told && { ...told, start, mark: `q${seed}.${start}`, riders: crew.at(-1)[1] };
   },
+  endless(r) {
+    const { seed, free, holds, waits, crew } = r;
+    const fine = isSeed(seed) && isCount(free, 0, 2)
+      && isList(holds, MAX_ENDLESS, Number.isFinite) && holds.length > 0 && isList(waits, MAX_ENDLESS, (w) => isCount(w, 0, 1e8)) && waits.length === holds.length
+      && isCrew(crew, holds.length);
+    const told = fine && replayEndless(r);
+    return told && { ...told, mark: `e${seed}`, riders: crew.at(-1)[1] };
+  },
   daily(r, now) {
     const { turn, hero, hops, ticks } = r;
     const open = turn === turnOf(now) || turn === turnOf(now - LATE);
@@ -130,6 +140,13 @@ async function rankDaily(db, id, { score, hops, riders, turn }, now) {
     await db.prepare('INSERT OR REPLACE INTO dailies (turn, id, hero, score, hops) VALUES (?, ?, ?, ?, ?)').bind(turn, id, riders[0], score, hops).run();
   }
   return { beats: { daily }, place: daily ? await placeOf(db, id, 'daily', now) : null };
+}
+
+// Endless goes by the platforms reached, not by the gold.
+async function rankEndless(db, id, { hops, riders }, before, now) {
+  const endless = hops > (before.endless || 0);
+  if (endless) await db.prepare('UPDATE riders SET endless = ?, endless_party = ? WHERE id = ?').bind(hops, JSON.stringify(riders), id).run();
+  return { beats: { endless }, place: endless ? await placeOf(db, id, 'endless', now) : null };
 }
 
 const ROUTES = {
@@ -186,10 +203,10 @@ const ROUTES = {
     if (!id || !isName(name)) return refuse('rider');
     const told = rules === RULES && !!ride && Object.hasOwn(KINDS, kind) && KINDS[kind](ride, now);
     if (!told) return refuse('run');
-    // On a road of the phone's own a quest counts for levels and achievements, but not on the board.
-    const ranked = kind === 'daily' || (kind === 'quest' && !told.start && (told.steady === null || told.steady >= HAND) && (await isOurRoad(db, ride, told.seconds, now)));
     const before = await lineOf(db, id, name, told.riders[0], now);
     if (!before) return refuse('taken');
+    // On a road of the phone's own a quest counts for levels and achievements, but not on the board.
+    const ranked = kind === 'daily' || (((kind === 'quest' && !told.start) || (kind === 'endless' && JSON.parse(before.tally).grails > 0)) && (told.steady === null || told.steady >= HAND) && (await isOurRoad(db, ride, told.seconds, now)));
     const ridden = before.ridden + told.seconds;
     if (ridden > (now - before.since) / 1000 + BEFORE) return refuse('time');
     const recent = JSON.parse(before.recent);
@@ -203,7 +220,7 @@ const ROUTES = {
       .bind(JSON.stringify(addTo(tally, told)), ridden, JSON.stringify(recent.slice(-RECENT)), id, before.ridden).first();
     if (!done) return reply({ error: 'busy' }, 503);
     if (!ranked) return reply({ kept: true });
-    const { beats, place } = await (kind === 'daily' ? rankDaily(db, id, told, now) : rankQuest(db, id, told, before, now));
+    const { beats, place } = await (kind === 'daily' ? rankDaily(db, id, told, now) : kind === 'endless' ? rankEndless(db, id, told, before, now) : rankQuest(db, id, told, before, now));
     return reply({ score: told.score, beats, place });
   },
 

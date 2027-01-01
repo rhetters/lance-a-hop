@@ -74,8 +74,8 @@ export function withGifts(told, gifts) {
 // The most that someone can have earned, going by the rides the server has told again. It never sees what they own.
 export function mostEarned(tally) {
   // A tally from before something was counted does not have it.
-  const { runs = 0, farthest = 0, gold = 0, flags = 0 } = tally;
-  const goods = runs * farthest * EARNED.each;
-  const seen = { gold: runs * gold, wood: goods, stone: goods, prestige: flags };
+  const { runs = 0, farthest = 0, gold = 0, flags = 0, spaceGold = 0, spaceHops = 0 } = tally;
+  const goods = (runs * farthest + spaceHops) * EARNED.each;
+  const seen = { gold: runs * gold + spaceGold, wood: goods, stone: goods, prestige: flags };
   return each((res) => Math.round(seen[res] * EARNED.times) + (tally.grails ? EARNED.spare[res] : 0));
 }

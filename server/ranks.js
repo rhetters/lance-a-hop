@@ -11,6 +11,7 @@ export const weekOf = (now) => Math.floor((now + 3 * 24 * HOUR) / (7 * 24 * HOUR
 export const SPANS = {
   all: { table: 'riders r', from: 'riders r', id: 'r.id', score: 'r.best', hops: 'r.hops', party: 'r.party', where: 'r.best > 0 AND ? = 0', turn: () => 0 },
   week: { table: 'riders r', from: 'riders r', id: 'r.id', score: 'r.week_best', hops: 'r.week_hops', party: 'r.week_party', where: 'r.week = ? AND r.week_best > 0', turn: weekOf },
+  endless: { table: 'riders r', from: 'riders r', id: 'r.id', score: 'r.endless', hops: 'r.endless', party: 'r.endless_party', where: 'r.endless > 0 AND ? = 0', turn: () => 0 },
   daily: { table: 'dailies d', from: 'dailies d JOIN riders r ON r.id = d.id', id: 'd.id', score: 'd.score', hops: 'd.hops', party: 'json_array(d.hero)', where: 'd.turn = ? AND d.score > 0', turn: turnOf },
 };
 

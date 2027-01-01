@@ -58,6 +58,7 @@ export function createUI(handlers) {
     found: $('found'),
     won: $('won'),
     wonHome: $('won-home'),
+    wonBeyond: $('won-beyond'),
     questNote: $('quest-note'),
     villageSparks: $('village-sparks'),
     land: $('land'),
@@ -157,6 +158,7 @@ export function createUI(handlers) {
   on('again', () => handlers.onAgain());
   on('to-hall', () => handlers.onHall());
   on('won-home', () => handlers.onHall());
+  on('won-beyond', () => handlers.onBeyond());
   on('go-on', () => handlers.onGoOn());
   on('give-up', () => handlers.onGiveUp());
   on('return-go', () => handlers.onReturn());
@@ -400,7 +402,7 @@ export function createUI(handlers) {
       sheetMode(!!found);
       if (!found) return;
       const { hops, gold, stage } = found;
-      $('return-line').textContent = `Your quest waits in the ${stage}, on platform ${hops}, with ${gold} gold.`;
+      $('return-line').textContent = `Your quest waits in ${stage}, on platform ${hops}, with ${gold} gold.`;
     },
 
     // At the Daily points are counted, not gold: no coins, and the purse is put away.
@@ -776,8 +778,14 @@ export function createUI(handlers) {
       clearTimeout(homeTimer);
       homeTimer = setTimeout(() => {
         show(el.wonHome, true);
+        show(el.wonBeyond, el.app.classList.contains('has-beyond'));
         show($('won-share'), true);
       }, HOME_AFTER + (flawless ? 2000 : 0));
+    },
+
+    // Called with the Grail: the way on is shown below the way home.
+    offerBeyond() {
+      el.app.classList.add('has-beyond');
     },
 
     showPause(value) {
@@ -800,6 +808,8 @@ export function createUI(handlers) {
       show(el.won, false);
       clearTimeout(homeTimer);
       show(el.wonHome, false);
+      show(el.wonBeyond, false);
+      el.app.classList.remove('has-beyond');
       show($('won-share'), false);
       show(el.results, false);
       show(el.settings, false);

@@ -4,16 +4,16 @@ import { DEEDS, RANK } from '../data/deeds.js';
 import { BUILDINGS, HEROES } from '../data/heroes.js';
 import { growth } from './levels.js';
 
-const ADDED = ['grails', 'cleanGrails', 'loneGrails', 'perfects', 'flags', 'runs'];
-const MOST = ['farthest', 'clean', 'streak', 'gold', 'village', 'joust', 'brigade', 'dragon', 'slain', 'tier'];
+const ADDED = ['grails', 'cleanGrails', 'loneGrails', 'perfects', 'flags', 'runs', 'spaceGold', 'spaceHops'];
+const MOST = ['farthest', 'clean', 'streak', 'gold', 'village', 'joust', 'brigade', 'dragon', 'slain', 'tier', 'endless', 'moon'];
 
 // What the server knows of someone who has not sent anything yet.
 export const emptyTally = () => ({ ...Object.fromEntries([...ADDED, ...MOST].map((k) => [k, 0])), courses: [], xp: {} });
 
 // Adds what came of one quest.
 export function addTo(tally, got) {
-  for (const k of ADDED) tally[k] += got[k] || 0;
   // A tally from before something was counted does not have it.
+  for (const k of ADDED) tally[k] = (tally[k] || 0) + (got[k] || 0);
   for (const k of MOST) tally[k] = Math.max(tally[k] || 0, got[k] || 0);
   for (const [id, xp] of Object.entries(got.xp || {})) tally.xp[id] = (tally.xp[id] || 0) + xp;
   if (got.course && !tally.courses.includes(got.course)) tally.courses.push(got.course);

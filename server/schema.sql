@@ -21,10 +21,14 @@ CREATE TABLE IF NOT EXISTS riders (
   -- Marks of the last rides, as a list, so that none counts twice.
   recent TEXT NOT NULL DEFAULT '[]',
   -- When the name was last changed, in milliseconds. 0 while it is still the first.
-  named INTEGER NOT NULL DEFAULT 0
+  named INTEGER NOT NULL DEFAULT 0,
+  -- The farthest platform reached in Endless Mode, and who rode there.
+  endless INTEGER NOT NULL DEFAULT 0,
+  endless_party TEXT
 );
 CREATE INDEX IF NOT EXISTS by_best ON riders (best DESC);
 CREATE INDEX IF NOT EXISTS by_week ON riders (week, week_best DESC);
+CREATE INDEX IF NOT EXISTS by_endless ON riders (endless DESC);
 CREATE INDEX IF NOT EXISTS by_name ON riders (name);
 
 -- For each board, which score is how far down, as a list of [percent, score]. Made anew twice a day, while more are on it than get a
