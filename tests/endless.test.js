@@ -6,7 +6,7 @@ import { RULES, replayEndless } from '../src/sim/replay.js';
 import { chargeForDistance } from '../src/sim/jump.js';
 import { mulberry32 } from '../src/sim/rng.js';
 import { JUMP, QUEST, TICK } from '../src/data/config.js';
-import { MOON, SIGHTS } from '../src/data/endless.js';
+import { MOON, SIGHTS, STRETCHES, TOLD, TRY, songAt, stretchOf } from '../src/data/endless.js';
 import { STAGES } from '../src/render/stages.js';
 import { emptyTally } from '../src/sim/record.js';
 import { handle } from '../server/board.js';
@@ -54,6 +54,17 @@ test('the Moon is three stages past the Grail, and every sight is painted', () =
   SIGHTS.forEach((s, i) => assert.ok(!i || s.at > SIGHTS[i - 1].at));
   const names = [...SIGHTS.map((s) => s.art), STAGES[10].ground, ...STAGES[10].main.map((m) => m.name), ...STAGES[10].small, ...STAGES[10].banks];
   for (const name of names) assert.ok(existsSync(new URL(`../src/assets/art/${name}.webp`, import.meta.url)), name);
+});
+
+test('rocks and ice take the place of the stars for a stretch, and every number to try begins before something new', () => {
+  const { at, to } = STRETCHES[0];
+  assert.ok(at > SIGHTS[1].at && to < SIGHTS[2].at, 'between Mars and Jupiter');
+  assert.deepEqual([at - 1, at, to, to + 1].map((n) => !!stretchOf(n)), [false, true, true, false]);
+  for (const s of STRETCHES) assert.equal(s.looks.length, 3);
+  assert.equal(TRY.length, 3 + TOLD.length);
+  TRY.forEach((n, i) => assert.ok(!i || n > TRY[i - 1]));
+  for (const s of SIGHTS) assert.equal(songAt(s.at), 'music-moon');
+  assert.equal(songAt(SIGHTS[1].at + 100), '');
 });
 
 test('the board of Endless Mode takes only those who found the Grail, and goes by platforms', async () => {

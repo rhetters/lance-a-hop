@@ -18,7 +18,7 @@ const TOP = 50;
 const MAX_BODY = 1_000_000;
 const MAX_HOPS = 5000;
 // Endless Mode is told again in one go too, so it has an end here: many hours of riding.
-const MAX_ENDLESS = 20_000;
+const MAX_ENDLESS = 40_000;
 const MAX_TICKS = 60 * 60 * 30;
 const HOUR = 3600 * 1000;
 const WEEK = 7 * 24 * HOUR;

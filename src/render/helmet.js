@@ -27,6 +27,7 @@ export function createHelmet() {
     new THREE.SphereGeometry(1, 36, 24),
     new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false }),
   );
+  glass.material.userData.clear = true;
   glass.renderOrder = 6;
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.085, 10, 36).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#E9B44A' }));
   collar.position.y = -0.76;

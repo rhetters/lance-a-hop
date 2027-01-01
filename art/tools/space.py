@@ -244,6 +244,151 @@ def port():
     save('space-port', np.hstack([np.asarray(top, float), side]))
 
 
+def craters(col, n, many, dark, pale, keep=0.0):
+    """Hollows with a light lip, that go on over the edges of the sheet."""
+    y, x = np.mgrid[0:n, 0:n] / n
+    for _ in range(many):
+        cx, cy, r = rng.random(), rng.random(), rng.choice([0.03, 0.05, 0.085])
+        if np.hypot(cx - 0.5, cy - 0.5) < keep + r:
+            continue
+        dx, dy = (x - cx + 0.5) % 1 - 0.5, y - cy
+        e = np.hypot(dx, dy) / r
+        col = mix(col, dark, np.clip((1 - e) * 4, 0, 0.6))
+        col = mix(col, pale, np.exp(-((e - 1.06) / 0.14) ** 2) * (dx + dy > 0) * 0.75)
+    return col
+
+
+def rim(col, d, edge, pale):
+    col = mix(col, pale, np.exp(-((d - 0.9) / 0.03) ** 2) * 0.8)
+    return mix(col, edge, np.clip((d - 0.945) * 30, 0, 0.9))
+
+
+def boulders():
+    """Platforms of the Asteroid Belt: the top on the left, worn smooth where one lands, and the side on the right."""
+    n = 512
+    y, x = np.mgrid[0:n, 0:n]
+    d = np.hypot(x - n / 2, y - n / 2) / (n / 2)
+    a, b = noise(n, 5), noise(n, 9)
+    top = mix([202, 180, 156], [158, 134, 118], np.clip((a - 0.36) * 2.6, 0, 1)) + (b - 0.5)[..., None] * 46
+    top = craters(top, n, 20, [110, 90, 84], [238, 220, 194], 0.27)
+    top = mix(top, [226, 206, 178], np.clip((0.4 - d) * 9, 0, 0.75))
+    top = mix(top, [112, 88, 78], np.exp(-((d - 0.42) / 0.022) ** 2) * 0.8)
+    top = mix(top, [244, 228, 200], np.exp(-((d - 0.465) / 0.018) ** 2) * 0.7)
+    top = mix(top, [250, 238, 212], np.exp(-(d / 0.13) ** 2) * 0.7)
+    top = rim(top, d, [92, 70, 62], [246, 230, 204])
+    side = mix([178, 152, 132], [110, 88, 84], np.clip((a - 0.3) * 1.8 + y / n * 0.35, 0, 1)) + (b - 0.5)[..., None] * 50
+    side = craters(side, n, 26, [78, 60, 60], [206, 182, 158])
+    save('space-rock', np.hstack([top, side]))
+
+
+def ices():
+    """Balls of ice, for the rings of Saturn and the far belt."""
+    n = 512
+    y, x = np.mgrid[0:n, 0:n]
+    d = np.hypot(x - n / 2, y - n / 2) / (n / 2)
+    a, b = noise(n, 4), noise(n, 7)
+    crack = np.exp(-(np.abs(a - 0.5) / 0.008) ** 1.2) * 0.75 + np.exp(-(np.abs(b - 0.47) / 0.006) ** 1.2) * 0.4
+    top = mix([226, 246, 255], [158, 208, 238], np.clip((noise(n, 3) - 0.32) * 2.2, 0, 1))
+    top = mix(top, [104, 164, 212], np.clip(crack, 0, 0.7))
+    top = mix(top, [240, 251, 255], np.clip((0.4 - d) * 9, 0, 0.8))
+    ang = np.arctan2(y - n / 2, x - n / 2)
+    arms = np.exp(-(d * np.sin(((ang * 3 / np.pi + 0.5) % 1 - 0.5) * np.pi / 3) / 0.016) ** 2) * (d < 0.34)
+    top = mix(top, [96, 164, 218], arms * 0.85)
+    top = mix(top, [92, 154, 206], np.exp(-((d - 0.42) / 0.02) ** 2) * 0.75)
+    top = rim(top, d, [70, 122, 176], [255, 255, 255])
+    side = mix([196, 232, 250], [78, 134, 192], np.clip(y / n * 1.05 + (a - 0.5) * 0.5, 0, 1))
+    side = mix(side, [236, 250, 255], np.clip(crack, 0, 0.75))
+    side = mix(side, [252, 255, 255], np.clip(0.16 + (b - 0.5) * 0.25 - y / n, 0, 0.1) * 9)
+    save('space-ice', np.hstack([top, side]))
+
+
+def pluto(u, v, lat, here, z):
+    col = mix([218, 188, 154], [156, 112, 86], np.clip((here - 0.4) * 2.8, 0, 1))
+    col = mix(col, [116, 72, 58], np.clip((v - 0.35 + (here - 0.5)) * 2.4, 0, 0.7) * np.clip((0.1 - u) * 3, 0, 1))
+    p, q = (u - 0.16) / 0.42 + (here - 0.5) * 0.06, -(v - 0.16) / 0.42
+    heart = (p * p + q * q - 1) ** 3 - p * p * q ** 3
+    return mix(col, [250, 238, 216], np.clip(-heart * 400, 0, 0.92))
+
+
+def field(n=768):
+    y, x = np.mgrid[0:n, 0:n]
+    u, v = (x - n / 2) / (n / 2), (y - n / 2) / (n / 2)
+    return u, v, np.hypot(u, v), np.clip((1 - np.hypot(u, v)) * 4, 0, 1)
+
+
+def nearest():
+    """A small red star, and its light."""
+    n = 768
+    u, v, d, edge = field(n)
+    ang = np.arctan2(v, u)
+    ray = 0.5 + 0.28 * np.sin(ang * 9 + 1) * np.sin(ang * 4) + 0.22 * np.sin(ang * 17)
+    alpha = np.clip(0.75 * np.exp(-((d - 0.4) / (0.16 + 0.1 * ray)) ** 2) * (d > 0.4), 0, 1) * edge
+    col = np.full((n, n, 3), [255, 128, 62], float)
+    here = noise(n, 9)
+    body = mix([255, 214, 128], [240, 104, 50], np.clip((d / 0.42) ** 2.2 * 0.8 + (here - 0.5) * 1.3, 0, 1))
+    k = np.clip((0.42 - d) * 90, 0, 1)
+    save('space-nearest', mix(col, body, k), np.maximum(alpha, k))
+
+
+def spots(col, alpha, many, far):
+    n = len(alpha)
+    y, x = np.mgrid[0:n, 0:n]
+    for _ in range(many):
+        a, r = rng.random() * 6.28, rng.random() ** 0.7 * far * n / 2
+        e = np.hypot(x - n / 2 - np.cos(a) * r, y - n / 2 - np.sin(a) * r) / rng.choice([1.6, 2.4, 4.2], p=[0.55, 0.33, 0.12])
+        k = np.exp(-e ** 2)
+        col, alpha = mix(col, [255, 250, 232], k), np.maximum(alpha, k)
+    return col, alpha
+
+
+def nebula():
+    """The Orion Nebula: rose and teal clouds with young stars in the middle."""
+    n = 768
+    u, v, d, edge = field(n)
+    a, b, c = noise(n, 3, 5), noise(n, 4, 5), noise(n, 5, 5)
+    shape = np.clip(1.15 - np.hypot(u * 1.05, v * 1.3) + (a - 0.5) * 1.5, 0, 1)
+    col = mix([86, 70, 168], [236, 104, 142], np.clip((b - 0.3) * 2.4, 0, 1))
+    col = mix(col, [96, 206, 208], np.clip((c - 0.5) * 3.4, 0, 0.8))
+    col = mix(col, [255, 226, 190], np.exp(-((u + 0.06) ** 2 + (v - 0.02) ** 2) / 0.07) * 0.85)
+    col = mix(col, [52, 34, 84], np.clip((0.43 - a) * 5, 0, 0.6))
+    save('space-nebula', *spots(col, shape ** 1.3 * 0.85 * edge, 46, 0.7))
+
+
+def hole():
+    """A black hole in a ring of glowing dust, its far side bent up over the top."""
+    n = 768
+    u, v, d, edge = field(n)
+    t = -0.22
+    p, q = u * np.cos(t) - v * np.sin(t), u * np.sin(t) + v * np.cos(t)
+    here = noise(n, 6)
+    e = np.hypot(p, q / 0.2)
+    disk = np.clip((e - 0.42) * 12, 0, 1) * np.clip((0.95 - e) * 3.2, 0, 1) * (0.78 + 0.22 * np.sin(e * 70 + here * 8))
+    halo = np.exp(-((d - 0.345) / 0.05) ** 2)
+    glow = 0.4 * np.exp(-((d - 0.3) / 0.28) ** 2)
+    col = mix([255, 120, 44], [255, 236, 176], np.clip(1.25 - e + (here - 0.5) * 0.5 - p * 0.35, 0, 1))
+    around = mix([255, 146, 60], [255, 240, 196], halo)
+    shade = np.clip((0.31 - d) * 60, 0, 1)
+    front = disk * ((q > 0) | (d > 0.31))
+    out = mix(mix(around, [6, 5, 14], shade), col, front)
+    save('space-hole', out, np.clip(np.maximum(np.maximum(halo, glow), np.maximum(shade, front)), 0, 1) * edge)
+
+
+def andromeda():
+    """The nearest great galaxy, seen from the side."""
+    n = 768
+    u, v, d, edge = field(n)
+    t = 0.5
+    p, q = u * np.cos(t) - v * np.sin(t), (u * np.sin(t) + v * np.cos(t)) / 0.36
+    e, ang = np.hypot(p, q), np.arctan2(q, p)
+    here = noise(n, 7)
+    arm = 0.5 + 0.5 * np.cos(2 * ang - 9 * np.log(e + 0.12) + (here - 0.5) * 2)
+    light = np.exp(-(e / 0.5) ** 2) * (0.35 + 0.75 * arm) * (0.7 + 0.6 * here)
+    core = np.exp(-(p ** 2 + (q * 0.55) ** 2) / 0.022)
+    col = mix([116, 132, 226], [232, 170, 206], np.clip(arm * 0.9 - e * 0.5, 0, 1))
+    col = mix(col, [255, 236, 190], np.clip(core + np.exp(-(e / 0.26) ** 2) * 0.7, 0, 1))
+    save('space-andromeda', *spots(col, np.clip(light * 1.15 + core, 0, 1) * edge, 30, 0.6))
+
+
 sky()
 carved()
 glow()
@@ -256,3 +401,10 @@ ball('space-uranus', banded([[160, 220, 218], [138, 204, 208], [176, 230, 224]],
 ball('space-neptune', banded([[70, 118, 200], [54, 92, 176], [92, 146, 216], [60, 104, 188]], 0.6, 1.6))
 rock()
 twinkle()
+boulders()
+ices()
+ball('space-pluto', pluto)
+nearest()
+nebula()
+hole()
+andromeda()

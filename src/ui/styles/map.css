@@ -361,7 +361,8 @@ button.spot::after {
   aspect-ratio: 360 / 423;
 }
 
-.to-daily .painted {
+.to-daily .painted,
+.to-endless .painted {
   position: absolute;
   inset: 0;
   background: url('../../assets/art/daily-challenge.webp') center / 100% 100% no-repeat;
@@ -397,7 +398,8 @@ button.spot::after {
   right: 4px;
 }
 
-.to-daily .lock {
+.to-daily .lock,
+.to-endless .lock {
   display: none;
 }
 
@@ -406,12 +408,14 @@ button.spot::after {
   filter: grayscale(0.9) brightness(0.8) drop-shadow(0 3px 3px rgba(40, 20, 0, 0.5));
 }
 
-.to-daily.is-locked span {
+.to-daily.is-locked span,
+.to-endless.is-locked span {
   color: #e9e4da;
 }
 
 /* The little ribbon that says when something opens. */
-.to-daily em {
+.to-daily em,
+.to-endless small {
   position: absolute;
   display: grid;
   place-content: center;
@@ -461,6 +465,57 @@ button.spot::after {
   margin: -0.45em 0;
 }
 
+/* For what comes after the Grail: between its light, the purse, and the towers of Cinder Keep, and clear of all three. */
+.to-endless {
+  position: absolute;
+  top: 1.5%;
+  left: 68%;
+  width: 20%;
+  container-type: inline-size;
+  aspect-ratio: 468 / 330;
+}
+
+.to-endless .painted {
+  background-image: url('../../assets/art/endless-mode.webp');
+}
+
+.to-endless.is-locked .painted {
+  filter: grayscale(0.95) brightness(0.86) drop-shadow(0 3px 3px rgba(40, 20, 0, 0.5));
+}
+
+.to-endless.is-locked .lock {
+  display: block;
+  inset: 45% auto auto 50%;
+  width: 14cqw;
+  height: 18cqw;
+  translate: -50% 0;
+}
+
+.to-endless span {
+  position: absolute;
+  inset: 69% 6% 2%;
+  display: grid;
+  place-content: center;
+  color: #ffeab8;
+  font-family: var(--name);
+  font-weight: 700;
+  font-size: 13.4cqw;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px #2a1a10, 0 0 2px #2a1a10;
+}
+
+.to-endless small {
+  inset: 95% -5% auto;
+  height: 25cqw;
+  padding-bottom: 3cqw;
+  font-size: 13.4cqw;
+}
+
+.to-endless:not(.is-locked) small {
+  display: none;
+}
+
 .to-daily.is-locked .lock {
   display: block;
   inset: 17% auto auto 50%;
@@ -469,7 +524,8 @@ button.spot::after {
   translate: -50% 0;
 }
 
-.to-daily:active {
+.to-daily:active,
+.to-endless:active {
   transform: translateY(2px) scale(0.98);
 }
 

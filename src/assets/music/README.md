@@ -19,7 +19,7 @@ built-in music plays instead. `.mp3`, `.ogg` and `.m4a` all work.
 | `music-stage-09.mp3` | Cinder Keep |
 | `music-stage-10.mp3` | Heavens |
 | `music-stage-11.mp3` | Space, in Endless Mode |
-| `music-moon.mp3` | While the Moon is near, in Endless Mode |
+| `music-moon.mp3` | While the Moon, a planet or another great sight is near, in Endless Mode |
 | `music-sidequests.mp3` | The side quests |
 | `music-results.mp3` | After a fall |
 | `music-grail.mp3` | Once, from reaching the Holy Grail to the end of the song, on every screen |

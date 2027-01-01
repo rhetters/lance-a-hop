@@ -10,7 +10,7 @@ import { createRoads } from './roads.js';
 import { courseOf, turnOf } from './sim/course.js';
 import { RULES, retell } from './sim/replay.js';
 import { createGenerator, worldOf } from './sim/generation.js';
-import { BRINK, MOON, MOONLIT, SIGHTS, TRY } from './data/endless.js';
+import { BRINK, MOON, TOLD, TRY, inSpace, songAt, stretchOf } from './data/endless.js';
 import { coachOff, coachStops, dailyOpen, farthestStage, freeContinues, newDaily, openSides, payFare, returnFare, trade, build, recruit, joinParty, leaveParty, lead as rideFirst, swapIn, tradePlaces, upgradeTier } from './sim/progress.js';
 import { growth, learn } from './sim/levels.js';
 import { newKingdom } from './sim/kingdom.js';
@@ -274,6 +274,13 @@ function setOut(stage) {
   goScreen('play');
 }
 
+// From the Grail's platform on, for whoever has found the Grail before.
+function setOutBeyond() {
+  audio.cue('tucket');
+  newRun(QUEST.last);
+  goScreen('play');
+}
+
 // To a friend, or somewhere new that friends can come to, for whatever the player chooses.
 function goRace(code) {
   if (!code) return void ui.chooseRace({ heroId: store.party[0], pick: (kind) => enterRace('', kind) });
@@ -361,7 +368,7 @@ function syncOptions() {
 
 // The map to begin a quest from, with `stage` picked.
 function openCoach(stage) {
-  ui.showCoach({ stops: coachStops(store), off: coachOff(store), stage, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage(), dailyOpen: dailyOpen(store), newDaily: newDaily(store, Date.now()) });
+  ui.showCoach({ stops: coachStops(store), off: coachOff(store), stage, heroId: store.hero, names: WORLDS.map((w) => w.name), opened: tellStage(), dailyOpen: dailyOpen(store), newDaily: newDaily(store, Date.now()), endlessOpen: store.grail });
   store.coachSeen = Math.max(store.coachSeen, farthestPaid(store));
   save(store);
 }
@@ -521,6 +528,10 @@ const ui = createUI({
     if (screen === 'side') ui.markSide(sideMarks(store, Date.now(), socialNews()));
     if (screen === 'menu') ui.renderMenu(menuModel(store));
   },
+  onEndless() {
+    ui.showMap(null);
+    setOutBeyond();
+  },
   // The first time, the panel tells what a Daily is.
   onDaily() {
     ui.showMap(null);
@@ -617,7 +628,7 @@ const ui = createUI({
   },
   onSideBack: () => side.quit(),
   onSideClose: () => ui.chooseSide(null),
-  onAgain: () => restartRun(),
+  onAgain: () => (sim.endless ? newRun(QUEST.last) : restartRun()),
   onPrivacy: showPrivacy,
   onBeyond: goBeyond,
   onHall() {
@@ -666,6 +677,7 @@ const ui = createUI({
     paused = false;
     ui.showPause(false);
     if (screen === 'side') side.begin();
+    else if (sim.endless) newRun(QUEST.last);
     else restartRun();
   },
   onLeave() {
@@ -1114,7 +1126,7 @@ function tellSight(index, from) {
     audio.bloop();
     ui.announce(`Stage ${WORLD.count + 1}`, LANDS[WORLD.count].name);
   }
-  const sight = SIGHTS.find(({ at }) => at > from && at <= index);
+  const sight = TOLD.find(({ at }) => at > from && at <= index);
   if (!sight) return;
   audio.arrive();
   ui.announce(`Platform ${sight.at}`, sight.name);
@@ -1143,7 +1155,7 @@ function handle(e) {
       audio.chargeStop();
       break;
     case 'land':
-      audio.land(e.kind);
+      audio.land(e.kind, true, stretchOf(e.index)?.landing);
       if (e.kind === 'perfect') {
         store.perfects += 1;
         store.topStreak = Math.max(store.topStreak, sim.score.topStreak);
@@ -1205,7 +1217,8 @@ function handle(e) {
       audio.breakStreak();
       buzz('fall');
       if (e.kind === 'edge') audio.bump();
-      if (e.drop) audio.plunge(e.hang);
+      if (inSpace(sim)) audio.adrift();
+      else if (e.drop) audio.plunge(e.hang);
       break;
     case 'splash': {
       if (e.wet) audio.sink();
@@ -1316,7 +1329,7 @@ function draw(now) {
     audio.setWorld(w);
     lastAudioWorld = w;
   }
-  audio.setPassing(sim.endless && sim.cur >= MOONLIT[0] && sim.cur < MOONLIT[1] ? 'music-moon' : '');
+  audio.setPassing(sim.endless ? songAt(sim.cur) : '');
   audio.update(screen === 'side' ? side.charge() : sim.charge);
   if (DEBUG) ui.debug(`${frameMs.toFixed(1)} ms  seed ${sim.seed}  n ${sim.cur}`);
 }

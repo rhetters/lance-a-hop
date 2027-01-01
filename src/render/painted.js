@@ -6,6 +6,8 @@ import { worldOf } from '../sim/generation.js';
 import { isHoled } from '../sim/hole.js';
 import { LANDS } from '../data/worlds.js';
 import { art } from '../assets/art.js';
+import { STRETCHES } from '../data/endless.js';
+import { boulderPlatform } from './boulder.js';
 import { starPlatform } from './star.js';
 import { Ground, across, onward } from './ground.js';
 import { TRUMPETERS, Trumpeters } from './trumpeters.js';
@@ -43,6 +45,14 @@ export function texture(name, onLoad) {
 }
 
 const STARS = { starGold: '#FFFFFF', starLemon: '#FFFBE0', starAmber: '#FFE9CC' };
+const BOULDERS = {
+  rockGrey: { sheet: 'space-rock', tint: '#FFFFFF', turn: 0.4 },
+  rockRed: { sheet: 'space-rock', tint: '#FFDCC4', turn: 2.1 },
+  rockPale: { sheet: 'space-rock', tint: '#F4F0FF', turn: 4.4 },
+  iceBlue: { sheet: 'space-ice', tint: '#FFFFFF', turn: 1, icy: true },
+  iceWhite: { sheet: 'space-ice', tint: '#F4F8FF', turn: 3.2, icy: true },
+  iceGreen: { sheet: 'space-ice', tint: '#E0FFF6', turn: 5.1, icy: true },
+};
 const platforms = new Map();
 
 // A round platform whose sheet has the top on the left half and the side on the right.
@@ -98,7 +108,10 @@ export function paintedPlatform(world, typeName, deep = false) {
   let entry = platforms.get(key);
   if (!entry) {
     const [sheet, side] = STAGES[world].sheets[typeName] || [];
-    entry = STARS[typeName] ? starPlatform(texture('space-star'), STARS[typeName]) : { geometry: roundGeometry(deep ? PILLAR : side || STRAIGHT), material: new THREE.MeshBasicMaterial({ map: texture(sheet), vertexColors: true }) };
+    const boulder = BOULDERS[typeName];
+    if (STARS[typeName]) entry = starPlatform(texture('space-star'), STARS[typeName]);
+    else if (boulder) entry = boulderPlatform(texture(boulder.sheet), boulder);
+    else entry = { geometry: roundGeometry(deep ? PILLAR : side || STRAIGHT), material: new THREE.MeshBasicMaterial({ map: texture(sheet), vertexColors: true }) };
     platforms.set(key, entry);
   }
   return entry;
@@ -190,6 +203,7 @@ export class Painted {
     if (stage.gate) paintedGate(world);
     else {
       paintedPlatform(world, 'brink');
+      for (const look of STRETCHES.flatMap((s) => s.looks)) paintedPlatform(world, look);
       texture('space-glow');
     }
     const horn = TRUMPETERS[world];

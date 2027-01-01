@@ -345,11 +345,11 @@ export class Audio {
   }
 
   // Where a landing wins gold it sounds as coins. Everywhere else trumpets tell of a perfect one.
-  land(kind, gold = true) {
+  land(kind, gold = true, ground = LANDS[this.world].landing) {
     this.perfects = kind === 'perfect' ? this.perfects + 1 : 0;
     if (!this.ready) return;
     const t = this.ctx.currentTime;
-    const mat = LANDS[this.world].landing;
+    const mat = ground;
     if (mat === 'straw') {
       this.knock(t, 900, 0.7, 0.22, 0.09);
       this.thump(t, 90, 0.35, 0.12);
@@ -623,6 +623,33 @@ export class Audio {
     const { rate, whistle, thud } = LONG_FALL;
     this.sample('long-fall', t, 0.95, rate, whistle, FALL.plunge);
     this.sample('long-fall', t + FALL.plunge + 0.36, 0.9, rate, thud);
+  }
+
+  // Off into space: two soft voices that sink a little, waver and are gone.
+  adrift() {
+    if (!this.ready) return;
+    const c = this.ctx;
+    const t = c.currentTime;
+    for (const [from, to, loud, wait] of [[440, 247, 0.16, 0], [659, 370, 0.09, 0.18]]) {
+      const o = c.createOscillator();
+      const waver = c.createOscillator();
+      const depth = c.createGain();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(from, t + wait);
+      o.frequency.exponentialRampToValueAtTime(to, t + wait + 2.2);
+      waver.frequency.value = 3.2;
+      depth.gain.value = 7;
+      waver.connect(depth).connect(o.frequency);
+      g.gain.setValueAtTime(0, t + wait);
+      g.gain.linearRampToValueAtTime(loud, t + wait + 0.12);
+      g.gain.exponentialRampToValueAtTime(0.001, t + wait + 2.4);
+      o.connect(g).connect(this.sfx);
+      for (const v of [o, waver]) {
+        v.start(t + wait);
+        v.stop(t + wait + 2.5);
+      }
+    }
   }
 
   // One of the recorded sounds, or a stretch of it. Slower is also lower. `fade` is how long it

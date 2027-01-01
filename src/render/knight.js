@@ -72,6 +72,8 @@ export class Knight {
     this.riding = false;
     this.facingAngle = 0;
     this.down = 0;
+    // For how long the hero has been floating away in space.
+    this.afloat = 0;
     this.yOffset = 0;
     this.helmet = createHelmet();
     this.worn = 0;
@@ -147,11 +149,12 @@ export class Knight {
     this.root.rotation.set(0, this.facingAngle, 0);
   }
 
-  update(sim, pos, dt, now) {
+  update(sim, pos, dt, now, weightless = false) {
     this.root.position.copy(pos);
     this.root.position.y += this.yOffset;
     this.root.scale.setScalar(KNIGHT_SCALE);
     const fall = isDown(sim) ? sim.fall : null;
+    this.afloat = fall && weightless ? this.afloat + dt : 0;
     const toward = fall && fall.t >= fall.hang ? fall.face : sim.facing;
     const target = Math.atan2(-toward.z, toward.x);
     let diff = target - this.facingAngle;
@@ -207,7 +210,8 @@ export class Knight {
     }
     if (this.horse) this.gallop(sim);
     if (sim.mode === 'grail') this.rejoice(sim.modeTime);
-    if (fall && fall.drop && fall.t >= fall.hang) this.poseDrop(fall, -pos.y);
+    if (fall && weightless) this.poseAdrift(fall);
+    else if (fall && fall.drop && fall.t >= fall.hang) this.poseDrop(fall, -pos.y);
     else {
       this.fade(1);
       if (fall) this.poseFall(fall, dt);
@@ -238,6 +242,27 @@ export class Knight {
     this.body.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
   }
 
+  // Without weight nobody falls: a slow turn, and away, smaller and smaller. It goes by its own clock, so it does not stop
+  // while the player is asked whether to ride on.
+  poseAdrift(fall) {
+    const t = this.afloat;
+    const off = 0.5 * (1 - Math.exp(-t * 2.5)) + 0.12 * t;
+    const size = KNIGHT_SCALE / (1 + 0.1 * t);
+    const middle = this.tmpDir.copy(fall.start).setY(0.5 * KNIGHT_SCALE);
+    middle.x += fall.face.x * off;
+    middle.z += fall.face.z * off;
+    // Up the picture, and nearer to the eye than any platform that is passed.
+    const rise = 0.5 * (t - (1 - Math.exp(-t * 1.6)) / 1.6);
+    middle.y += rise * this.viewDir.y ** -1 * 0.6;
+    middle.addScaledVector(this.viewDir, 6);
+    const turn = 0.9 * (t - (1 - Math.exp(-t * 2)) / 2);
+    this.root.quaternion.setFromAxisAngle(this.viewDir, -turn).multiply(this.tmpQuat.setFromAxisAngle(Y_AXIS, this.facingAngle + 0.2 * t));
+    this.root.scale.setScalar(size);
+    this.body.rotation.z = 0;
+    this.root.position.set(0, -0.5 * size, 0).applyQuaternion(this.root.quaternion).add(middle);
+    this.fade(1);
+  }
+
   // A long way down: tips flat on the front or the back and stays so, smaller and smaller.
   poseDrop(fall, depth) {
     this.body.rotation.z = 0;
@@ -258,7 +283,8 @@ export class Knight {
   fade(a) {
     this.root.traverse((o) => {
       if (!o.isMesh || o.material.opacity === a) return;
-      o.material.transparent = a < 1;
+      // Glass is seen through even when nothing fades.
+      o.material.transparent = a < 1 || !!o.material.userData.clear;
       o.material.opacity = a;
     });
   }
@@ -326,7 +352,7 @@ export class Knight {
   updateCloth(sim, dt, now) {
     if (this.pennon) wavePennon(this.pennon, now);
     if (!this.model) return;
-    const air = inAir(sim) || (sim.mode === 'falling' && sim.fall.drop) ? 1 : 0.8 * (this.gust || 0);
+    const air = this.afloat ? 0.55 : inAir(sim) || (sim.mode === 'falling' && sim.fall.drop) ? 1 : 0.8 * (this.gust || 0);
     const land = this.landT < 0.5 ? Math.exp(-this.landT * 9) * Math.cos(this.landT * 30) : 0;
     const { uTime, uAir, uLand, uArm, uOut } = this.model.sway;
     uTime.value = now % 600;
@@ -388,6 +414,9 @@ export class Knight {
     } else if (this.strikeT < STRIKE.till && !isDown(sim)) {
       d.set(1, Math.tan(strike), aside).normalize();
       rate = 34;
+    } else if (this.afloat) {
+      d.set(0.5, 1, 0.35).normalize();
+      rate = 2;
     } else if (sim.fall && isDown(sim)) {
       // On the back it still points at the sky. On the face it drops flat beside the hero.
       if (sim.fall.t < sim.fall.hang) d.set(-0.12, 1, 0.3).normalize();

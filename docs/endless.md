@@ -6,14 +6,20 @@ Lines under "Advice" are Claude's, not yet decided.
 ## Before launch: Endless (built on 2026-12-31, on `painted-look`)
 
 To look at it: `?debug&world=10&last`, three hops from the Grail. Numbers from 11 on begin a little before each new thing (`TRY` in `src/data/endless.js`): 11 the
-helmet and space, 12 shooting stars, 13 the comet, 14 the Moon, 15 to 19 the planets from Mars to Neptune. Pictures: `art/tools/space.py`. Not built: friends together, a prize for the Moon.
-The server takes 20,000 platforms in one ride. Telling 5,000 again took 15 ms on the owner's PC, and the free plan allows 10 ms, so very long rides may need the paid plan.
+helmet and space, 12 shooting stars, 13 the comet, 14 the Moon, 15 Mars, 16 the Asteroid Belt, 17 Jupiter, 18 Saturn, 19 Uranus, 20 Neptune, 21 the
+Ice Belt, 22 Pluto, 23 the Nearest Star, 24 the Orion Nebula, 25 a Black Hole, 26 Andromeda. Pictures: `art/tools/space.py`. Not built: friends together, a prize for the Moon.
+The server takes `MAX_ENDLESS` platforms in one ride. Telling 5,000 again took 15 ms on the owner's PC, and the free plan allows 10 ms, so very long rides may need the paid plan.
 
 - When the player finds the Holy Grail, a second button stands **below Return to the Kingdom: Continue in Endless**.
 - The road goes on from the Grail **into space**. Space is the one new stage, and it must carry a very large number of platforms.
 - Every 40 platforms (the size of a stage) one more **quiet** thing comes into the sky: shooting stars, cosmic dust and the like.
 - After 120 platforms, three stages of space, the player **reaches the Moon**.
 - Until the Moon quest is out, the road leaves the Moon and goes back into space.
+- On the map a planet opens Endless Mode for whoever has found the Grail. Until then it is grey and locked.
+- Whoever misses in space does not fall: the hero slowly spins and floats away.
+- The platforms are rocks between Mars and Jupiter, and ice in Saturn's rings and round Pluto (`STRETCHES`). Everywhere else they are stars.
+- The Moon's song plays again at every planet and every later sight (`songAt`).
+- After Pluto come a star, a nebula, a black hole and Andromeda, and then space without end.
 - From there they **pass each planet**, with a massive stretch of space between one and the next. The planets are only to look at.
 - **Who has reached the Moon is kept from the first day**, so that the Moon quest is open to them at once when it comes.
 
@@ -40,7 +46,7 @@ The server takes 20,000 platforms in one ride. Telling 5,000 again took 15 ms on
 - The road is made as the player goes and forgotten behind them (`createGenerator`), so its length costs no memory.
 - What had to change: `worldOf` started again at the Village after the Heavens; the scene stopped drawing at `QUEST.last`; the server took 5,000 hops at most for one ride (`MAX_HOPS` in `server/board.js`) and 10 ms of work for each request on the free plan. Measure that with a very long ride.
 - The road gets no harder after `GEN.plateauIndex`. Look whether Endless needs more than that.
-- The old button picture is `art/paintings/endless-mode.webp`, a planet with rings.
+- The map button is `src/assets/art/endless-mode.webp`, a planet with rings.
 - Raise `RULES` if any ride comes out differently.
 
 ## Advice
@@ -48,7 +54,6 @@ The server takes 20,000 platforms in one ride. Telling 5,000 again took 15 ms on
 - **The Grail's gold and score are settled first,** 1.5 and all, before Endless begins. Nobody can lose them by going on.
 - **Alone at launch,** not in races or quests with friends.
 - **One space stage and a list of sights** (`from` which platform, what, how often). A new planet or sight is then one line and one picture.
-- **Where the planets are,** as a first try: Mars 1,000, Jupiter 2,000, Saturn 3,500, Uranus 5,500, Neptune 8,000. After that the quiet sights come and go by chance, without end.
 - **Reached the Moon** is a mark of its own, in the save and in the server's tally, not worked out from another number later.
 - **A break in a long ride:** a call or a closed app must not lose it. Look at what happens now.
 - Nothing in the game says "coming soon". Apple turns down what is not finished.

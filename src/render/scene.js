@@ -16,7 +16,7 @@ import { Weather } from './weather.js';
 import { Grail } from './grail.js';
 import { starGlow } from './star.js';
 import { Space } from './space.js';
-import { BRINK, SPACE } from '../data/endless.js';
+import { BRINK, SPACE, inSpace, stretchOf } from '../data/endless.js';
 import { Splash } from './splash.js';
 import { Twisting } from './twisting.js';
 
@@ -27,6 +27,7 @@ const DARK = STAGES.findIndex((s) => s.dark);
 const SHADOW_DIR = new THREE.Vector3(0.7, 0, 1.3).normalize();
 const LIGHT_DIR = new THREE.Vector3(-0.7, 2.6, -1.3).normalize();
 const WHITE = new THREE.Color(1, 1, 1);
+const isStar = (p) => p.world === SPACE && !stretchOf(p.index);
 
 function makeBlobTexture() {
   const c = document.createElement('canvas');
@@ -223,18 +224,21 @@ export class GameRenderer {
       if (!this.byIndex.has(i)) {
         const slot = this.pool.find((q) => q.index < 0);
         if (!slot) break;
-        const entry = p.index === BRINK ? paintedPlatform(SPACE, 'brink') : paintedPlatform(p.world, LANDS[p.world].types[p.type], overHole(sim.gen, p));
+        const { types } = LANDS[p.world];
+        const entry = p.index === BRINK ? paintedPlatform(SPACE, 'brink') : paintedPlatform(p.world, (stretchOf(i)?.looks || types)[p.type], overHole(sim.gen, p));
         const m = slot.mesh;
         m.geometry = entry.geometry;
         m.material = entry.material;
         m.position.set(p.x, 0, p.z);
         slot.s = p.r * p.sizeJitter;
-        m.scale.set(slot.s, 1, slot.s);
+        // Rocks and balls of ice keep their shape at any size.
+        slot.tall = stretchOf(i) ? slot.s : 1;
+        m.scale.set(slot.s, slot.tall, slot.s);
         // Shade is painted on, so these never turn.
         m.rotation.set(p.tiltX, 0, p.tiltZ);
         m.visible = true;
         if (p.kind === 'gate') m.add(paintedGate(p.world));
-        if (p.world === SPACE) m.add(starGlow(texture('space-glow'), this.painted.facing, this.away, slot.s));
+        if (isStar(p)) m.add(starGlow(texture('space-glow'), this.painted.facing, this.away, slot.s));
         slot.index = i;
         slot.deep = overHole(sim.gen, p);
         slot.born = fresh || i <= sim.cur ? -1e9 : now;
@@ -250,8 +254,8 @@ export class GameRenderer {
         const drop = u >= 1 ? 0 : (1 - easeOut(u)) * 1.6;
         this.twisting.move(sim, slot, p, dt, now, this.reduceMotion);
         slot.mesh.position.y = drop + slot.y + slot.low;
-        const bulge = 1 - slot.y * SQUISH.bulge * (p.world === SPACE ? SQUISH.starBulge : 1);
-        slot.mesh.scale.set(slot.s * bulge, 1, slot.s * bulge);
+        const bulge = 1 - slot.y * SQUISH.bulge * (isStar(p) ? SQUISH.starBulge : 1);
+        slot.mesh.scale.set(slot.s * bulge, slot.tall, slot.s * bulge);
       }
       if (si < POOL && !isOpen(p) && !slot?.deep && !slot?.broken && !slot?.gone) {
         const len = p.r * 2.4;
@@ -378,10 +382,10 @@ export class GameRenderer {
       case 'land': {
         const p = sim.gen.get(e.index);
         this.knight.onLand(e.kind === 'perfect');
-        this.effects.landing(e.x, e.z, LANDS[p.world].landing);
+        this.effects.landing(e.x, e.z, stretchOf(e.index)?.landing || LANDS[p.world].landing);
         if (e.kind === 'perfect') this.effects.perfect(p, '#FFFFFF');
         const slot = this.byIndex.get(e.index);
-        if (slot) slot.v -= (e.kind === 'perfect' ? SQUISH.perfectImpulse : SQUISH.landImpulse) * (p.world === SPACE ? SQUISH.star : 1);
+        if (slot) slot.v -= (e.kind === 'perfect' ? SQUISH.perfectImpulse : SQUISH.landImpulse) * (isStar(p) ? SQUISH.star : 1);
         break;
       }
       case 'strain':
@@ -407,7 +411,7 @@ export class GameRenderer {
       case 'joined': {
         const p = sim.gen.get(e.index);
         this.knight.onLand(false);
-        this.effects.landing(e.x, e.z, LANDS[p.world].landing);
+        this.effects.landing(e.x, e.z, stretchOf(e.index)?.landing || LANDS[p.world].landing);
         this.effects.perfect(p, '#FFD65A');
         const slot = this.byIndex.get(e.index);
         if (slot) slot.v -= SQUISH.perfectImpulse;
@@ -537,8 +541,8 @@ export class GameRenderer {
     this.knight.yOffset = grounded && block ? block.y + block.low : 0;
     this.knight.gust = this.gust || 0;
     this.knight.wear(sim.endless && sim.cur >= BRINK, dt);
-    this.knight.update(sim, ip, dt, now);
-    if (sim.fall?.drop && sim.fall.t >= sim.fall.hang && isDown(sim)) this.sink(sim.fall, ip.y);
+    this.knight.update(sim, ip, dt, now, inSpace(sim));
+    if (!inSpace(sim) && sim.fall?.drop && sim.fall.t >= sim.fall.hang && isDown(sim)) this.sink(sim.fall, ip.y);
     // A dark shape fades below a hero on the way to the river bed.
     const under = sim.fall?.wet ? sim.fall.t - sim.fall.thud : -1;
     this.knight.setRally(sim.score.rallyLeft > 0 ? 1 : 0, dt);
