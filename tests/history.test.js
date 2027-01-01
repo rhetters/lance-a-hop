@@ -52,14 +52,13 @@ test('who comes back after 1, 7 and 30 days is noted once, under the week they w
   assert.deepEqual(await backs(40), [`back.7.${week}`, `back.30.${week}`]);
 });
 
-test('rides that are turned away are counted by why, and old rules are told so', async () => {
+test('rides that are turned away are counted by why, and a game with other rules is told which the server has', async () => {
   const ask = server();
   const good = play(3, 1, 0, 10);
   const send = (more) => ask('/ride', ride(KEYS[0], good, more));
   await send();
   assert.equal((await send()).error, 'twice');
-  assert.equal((await send({ rules: RULES - 1 })).error, 'rules');
-  assert.equal((await send({ rules: RULES + 1 })).error, 'run');
+  for (const rules of [RULES - 1, RULES + 1]) assert.deepEqual(await send({ rules }), { status: 400, error: 'rules', rules: RULES });
   assert.equal((await send({ ride: null })).error, 'run');
   assert.equal((await send({ kind: 'daily', ride: { turn: turnOf(NOW) - 2 } })).error, 'run');
   assert.equal((await send({ key: 'x' })).error, 'rider');

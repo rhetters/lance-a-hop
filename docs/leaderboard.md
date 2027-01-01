@@ -121,7 +121,7 @@ The same server counts what all players give (`server/kingdom.js`; what the play
 ## Changing the rules
 
 The server runs a copy of `src/sim` and `src/data`. **After changing anything there, deploy the server again.** If old rides
-would now come out differently, also raise `RULES` in `src/sim/replay.js`; rides from the old rules are then turned away, with `rules` as the reason. Put
+would now come out differently, also raise `RULES` in `src/sim/replay.js`; rides from the old rules are then turned away, with `rules` as the reason and the server's own number, so that the game can tell which of the two is behind. Put
 the server online just before the game.
 
 ## The fresh start on launch day

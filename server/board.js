@@ -111,7 +111,7 @@ const KINDS = {
 
 const isOpen = (turn, now) => turn === turnOf(now) || turn === turnOf(now - LATE);
 
-// Why a ride could not be told again. A game from before the rules changed is told so, and only the history hears the rest.
+// Why a ride could not be told again. Only when it is for other rules is the game told so, and the history hears the rest.
 function whyNot(rules, kind, ride, now) {
   if (Number.isInteger(rules) && rules !== RULES) return rules < RULES ? 'rules' : 'newer';
   return kind === 'daily' && Number.isInteger(ride?.turn) && !isOpen(ride.turn, now) ? 'closed' : 'impossible';
@@ -213,15 +213,16 @@ const ROUTES = {
 
   // A ride that is over. Its score, and all else that counts, is worked out here from how it was played.
   async '/ride'({ name, rules, kind, ride }, db, id, now) {
-    const turnAway = async (reason, told = reason) => {
+    const turnAway = async (reason, told = { error: reason }) => {
       await count(db, now, { [`refused.${reason}`]: 1 });
-      return refuse(told);
+      return reply(told, 400);
     };
     if (!id || !isName(name)) return turnAway('rider');
     const told = rules === RULES && !!ride && Object.hasOwn(KINDS, kind) && KINDS[kind](ride, now);
     if (!told) {
       const why = whyNot(rules, kind, ride, now);
-      return turnAway(why, why === 'rules' ? why : 'run');
+      // With the server's own rules, so that the game knows which of the two is behind: it keeps the ride for a server that is.
+      return turnAway(why, ['rules', 'newer'].includes(why) ? { error: 'rules', rules: RULES } : { error: 'run' });
     }
     const before = await lineOf(db, id, name, told.riders[0], now);
     if (!before) return turnAway('taken');
