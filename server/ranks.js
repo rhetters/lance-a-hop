@@ -3,6 +3,8 @@
 import { turnOf } from '../src/sim/course.js';
 
 export const RANKED = 200;
+// How many lines the board shows.
+export const TOP = 50;
 const HOUR = 3600 * 1000;
 // Weeks turn over at midnight before Monday, UTC. The first of January 1970 was a Thursday.
 export const weekOf = (now) => Math.floor((now + 3 * 24 * HOUR) / (7 * 24 * HOUR));
