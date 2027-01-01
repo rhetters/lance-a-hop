@@ -11,7 +11,7 @@ Keep this table true. It is the first thing the next session reads.
 
 | Page | Address | Open | Pictures and words | Link to the store |
 |---|---|---|---|---|
-| YouTube | youtube.com/@lanceahop | No | No | No |
+| YouTube | youtube.com/@lanceahop | Yes, 2027-01-01. Set as not made for kids, by the owner | Yes, without the App Store sentence | No |
 | Instagram | instagram.com/lanceahop | No | No | No |
 | TikTok | tiktok.com/@lanceahop | No | No | No |
 | Facebook | facebook.com/lanceahop | No | No | No |
@@ -59,7 +59,7 @@ One at a time. Each has a time, one thought, and a sign that it worked.
 
 ## What a film or post never does
 
-- Explain the screen, teach the game or list what it has. Show the Grail, or say what the dragon is. Make a side quest the main thing.
+- Explain the screen, teach the game or list what it has. Show the Grail in play (a painting, such as the headers, may have it), or say what the dragon is. Make a side quest the main thing.
 - Show what lies beyond the Grail. That is for those who get there.
 - Ask for money, or promise a date. Use a song that stands as registered in `docs/marketing.md`, or one from inside the game.
 - Buy followers, views or comments, or praise the game under another name.
