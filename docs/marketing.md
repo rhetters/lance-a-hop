@@ -59,7 +59,7 @@ On L every page has the plain link `https://apps.apple.com/app/id<APP>`. `<APP>`
 ## What a film says
 
 The words speak to the player's wish to be someone bold. They tell a story and never explain the screen: not "There is a dragon to slay", "A joust to win" (the owner, 2027-01-01).
-A great moment has no words: the dragon comes without warning, and nobody is told what it is. The joust and the city are side quests: scenes in a greater tale, never what a film is about. **The Grail is never seen**; the film fades to white before it.
+A great moment has no words: the dragon comes without warning, and nobody is told what it is. The joust and the city are side quests: scenes in a greater tale, never what a film is about. **The Grail is never seen in play** (the painted headers may have it); the film fades to white before it.
 
 ## Sound in the films
 
