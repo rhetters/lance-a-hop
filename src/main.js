@@ -107,10 +107,16 @@ const DAILY_NEWS = {
 const DOOR_WAIT = 600;
 // And how long the leaderboard waits for the rides that go up before it.
 const RIDES_WAIT = 2500;
+// A quest is written down at least every so many hops.
+const SAVE_EVERY = 10;
+// How long a lost picture may take to come back.
+const DARK_WAIT = 5000;
 
 let screen = 'menu';
 let cameFrom = 'menu';
 let paused = false;
+// While the phone has taken the graphics away.
+let dark = false;
 let warmFrames = 3;
 let acc = 0;
 let last = performance.now();
@@ -1019,6 +1025,8 @@ function findRoad() {
   crew = road.crew;
   ticket = road.ticket ?? null;
   store.road = roadNow();
+  // What was passed before has been told of.
+  seenTo = sim.reached;
   // The picture starts from here, and does not show again what has been gathered.
   view.onEvent({ type: 'reset' }, sim);
   for (const e of seen) if (e.type === 'pickup' || e.type === 'arch') view.onEvent(e, sim);
@@ -1064,7 +1072,7 @@ bindInput(canvas, {
   down() {
     buzzSoon();
     if (screen === 'side') side.down();
-    if (paused || screen !== 'play') return;
+    if (paused || dark || screen !== 'play') return;
     if (sim.pressStart(lead())) audio.chargeStart();
   },
   move(far) {
@@ -1200,6 +1208,11 @@ function handle(e) {
         ui.earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
         grow(e);
       }
+      // A phone does not always say that it is about to close the game.
+      if (sim.holds.length % SAVE_EVERY === 0) {
+        store.onRoad = sim.score.total;
+        save(store);
+      }
       break;
     case 'world': {
       if (sim.endless) break;
@@ -1332,7 +1345,7 @@ function draw(now) {
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
   frameMs += (now - last - frameMs) * 0.1;
   last = now;
-  if (!paused) {
+  if (!paused && !dark) {
     acc += dt;
     let steps = 0;
     while (acc >= TICK && steps < 8) {
@@ -1406,25 +1419,37 @@ onAwayAndBack({
     audio.chargeStop();
     if (screen === 'side' && side.pause(true)) ui.showPause(true);
     // Where platforms give way, the time only runs again when the player says so.
-    if (screen === 'play' && !paused && sim.timeLeft() < Infinity) pause();
+    if (screen === 'play' && !paused && sim.mode !== 'results' && sim.timeLeft() < Infinity) pause();
     audio.suspend();
   },
   back() {
     audio.resume();
+    if (dark) waitForLight();
     if (screen === 'menu') lookForFriends();
     last = performance.now();
     acc = 0;
   },
 });
 
+// Some phones never give the graphics back. The game then starts again, and asks whether to ride on.
+let darkTimer = 0;
+function waitForLight() {
+  clearTimeout(darkTimer);
+  darkTimer = setTimeout(() => {
+    if (dark && !document.hidden) location.reload();
+  }, DARK_WAIT);
+}
+
+// Apart from `paused`, as the game may be paused before, or while it waits.
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
-  paused = true;
+  dark = true;
   sim.suspend();
   drainEvents();
+  waitForLight();
 });
 canvas.addEventListener('webglcontextrestored', () => {
-  paused = false;
+  dark = false;
   last = performance.now();
   acc = 0;
   resize();
