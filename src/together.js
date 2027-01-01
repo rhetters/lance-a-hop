@@ -12,7 +12,7 @@ import { createSharedQuest, shareOf } from './sim/shared-quest.js';
 
 const gained = ({ gold, prestige }) => `${gold} gold${prestige ? ` and ${prestige} ${prestige > 1 ? 'flags' : 'flag'}` : ''}`;
 
-// `gain` puts a share into the purse, `rose` tells of a hero's new level, and `hearRoad` is what only happens on the road.
+// `gain` puts a share into the purse, `rose` tells of a hero's new level at a place on the screen, and `hearRoad` is what only happens on the road.
 export function createTogether({ view, store, audio, ui, gain, rose, hearRoad }) {
   let run = null;
   let field = null;
@@ -67,7 +67,7 @@ export function createTogether({ view, store, audio, ui, gain, rose, hearRoad })
     hearRoad(e);
     if (e.type === 'land' && e.points > 0) {
       ui().earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
-      if (run.mine && learn(store, riderOf(me).hero, e.kind === 'perfect')) rose(riderOf(me).hero, run.sim.gen.get(e.index));
+      if (run.mine && learn(store, riderOf(me).hero, e.kind === 'perfect')) rose(riderOf(me).hero, run.sim.gen.get(e.index), view.project(e.x, -2, e.z));
     }
     if (e.type === 'relay') {
       field.hero = heroOf(run.rider);

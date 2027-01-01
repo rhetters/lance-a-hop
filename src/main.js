@@ -4,7 +4,7 @@ import { QUEST, LESSON, TICK, WORLD } from './data/config.js';
 import { LANDS, WORLDS } from './data/worlds.js';
 import { OLD_GAME, OLD_RIDES, TIDINGS } from './data/notices.js';
 import { SIDE_QUESTS } from './data/side-quests.js';
-import { BUILDINGS, HEROES, TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
+import { BUILDINGS, HEROES, TIERS, heroById, gatherFrom } from './data/heroes.js';
 import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
 import { createRoads } from './roads.js';
@@ -238,11 +238,11 @@ const race = createRace({
     save(store);
     showPurse();
   },
-  rose(id, platform) {
+  rose(id, platform, at) {
     save(store);
     audio.levelUp();
     view.levelUp(platform);
-    ui.toast(`${heroById(id).name} is now level ${growth(store.xp[id]).level}`);
+    ui.grow(-1, growth(store.xp[id]), at);
   },
 });
 // Whichever of the two is on.
@@ -541,10 +541,7 @@ const ui = createUI({
   onRaceGo: () => race.begin(),
   onRaceChange: () => race.change(),
   onRaceLeave: () => race.quit(),
-  async onRaceCall() {
-    const how = await shareRace(race.code());
-    if (how === 'copied') ui.toast('The link is copied');
-  },
+  onRaceCall: () => shareRace(race.code()),
   // Some of what it told of has now been seen.
   onNoticeClosed() {
     audio.gift(false);
@@ -824,7 +821,6 @@ const ui = createUI({
     else audio.raise();
     applyGather();
     showPurse();
-    ui.toast(`The ${buildingById(id).name} is built`);
     ui.renderVillage(villageModel(store), id);
     tellSides(before);
   },
@@ -858,7 +854,6 @@ const ui = createUI({
     audio.raise();
     applyParty();
     showPurse();
-    ui.toast(`Camelot is now a ${TIERS[store.tier].name}`);
     ui.renderVillage(villageModel(store), 'townHall');
     tellSides(before);
   },
@@ -1136,9 +1131,9 @@ async function sendAll() {
     if (rides[0] === next) rides.shift();
     saveRides(rides);
     if (!place) continue;
-    if (beats?.week && screen === 'play') ui.toast(`You are ${placed(place)} this week`);
-    if (beats?.endless && screen === 'play') ui.toast(`You are ${placed(place)} in Endless Mode`);
-    if (beats?.daily && screen === 'side') ui.toast(`You are ${placed(place)} in the Daily`);
+    if (beats?.week && screen === 'play') ui.tellPlace('Your place this week', placed(place));
+    if (beats?.endless && screen === 'play') ui.tellPlace('Your place in Endless', placed(place));
+    if (beats?.daily && screen === 'side') ui.tellPlace('Your place in the Daily', placed(place));
   }
 }
 

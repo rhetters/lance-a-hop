@@ -15,6 +15,7 @@ import { createRaceMenu } from './race-menu.js';
 import { createRacePanel } from './race-panel.js';
 import { createTownPage } from './town-page.js';
 import { createScroll } from './scroll.js';
+import { LINK_COPIED } from './social.js';
 import { createKingdomPage } from './kingdom-page.js';
 import { countSum } from './side-sum.js';
 
@@ -45,7 +46,6 @@ export function createUI(handlers) {
     scoreCoin: $('score-coin'),
     riders: $('riders'),
     intro: $('intro'),
-    toast: $('toast'),
     flyers: $('flyers'),
     purse: {
       gold: $('purse-gold'),
@@ -109,7 +109,6 @@ export function createUI(handlers) {
   let signTimer = 0;
   let newsTimer = 0;
   let news = [];
-  let toastTimer = 0;
   let homeTimer = 0;
   let askTimer = 0;
   let showing = 0;
@@ -131,7 +130,11 @@ export function createUI(handlers) {
   on('race-leave', () => handlers.onRaceLeave());
   on('race-go', () => handlers.onRaceGo());
   on('race-next', () => handlers.onRaceChange());
-  on('race-call', () => handlers.onRaceCall());
+  on('race-call', async () => {
+    if ((await handlers.onRaceCall()) !== 'copied') return;
+    $('race-line').textContent = LINK_COPIED;
+    show($('race-line'), true);
+  });
   on('notice-back', () => {
     show(el.notice, false);
     handlers.onNoticeClosed();
@@ -492,8 +495,9 @@ export function createUI(handlers) {
       mark($('side-back').querySelector('small'), menu);
     },
 
-    // A ribbon for each stage as the hero comes to it.
-    announce(words, name) {
+    // A ribbon for each stage as the hero comes to it. A panel hides it, unless it is `over` the panel.
+    announce(words, name, over = false) {
+      el.stageSign.classList.toggle('is-over', over);
       el.stageSign.querySelector('small').textContent = words;
       el.stageSign.querySelector('span').textContent = name;
       show(el.stageSign, true);
@@ -507,20 +511,23 @@ export function createUI(handlers) {
       this.tellLater("You've unlocked", name);
     },
 
-    // One after another. Over a panel there is no room for the ribbon.
-    tellLater(words, name) {
+    // Where a ride stands on the leaderboard. At once, if no ribbon is being read.
+    tellPlace(words, place) {
+      this.tellLater(words, place[0].toUpperCase() + place.slice(1), el.stageSign.hidden ? 0 : 2800);
+    },
+
+    // One after another.
+    tellLater(words, name, wait = 2800) {
       news.push([words, name]);
       if (news.length > 1) return;
       const next = () => {
-        const [what, who] = news[0];
-        if (el.app.classList.contains('on-sheet')) this.toast(`${what}: ${who}`);
-        else this.announce(what, who);
+        this.announce(...news[0], true);
         newsTimer = setTimeout(() => {
           news.shift();
           if (news.length) next();
         }, 2900);
       };
-      newsTimer = setTimeout(next, 2800);
+      newsTimer = setTimeout(next, wait);
     },
 
     showMap: map.show,
@@ -630,16 +637,6 @@ export function createUI(handlers) {
     setPurse: coins.setPurse,
     fly: coins.fly,
     blow: coins.blow,
-
-    toast(text) {
-      el.toast.textContent = text;
-      show(el.toast, true);
-      el.toast.style.animation = 'none';
-      void el.toast.offsetWidth;
-      el.toast.style.animation = '';
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => show(el.toast, false), 1900);
-    },
 
     renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, level, levels, tutored, kingdom: gives, noSides }) {
       show($('to-kingdom'), gives);
