@@ -62,7 +62,12 @@ The owner's own layouts, made with Gemini and liked on 2026-12-31: `docs/gift-mo
 - [ ] **Badge:** a shield with a heart by the name on every board, and the large one with Contributor on the player's own ribbon. The owner's change: no "Supporter" key at the top of the board.
 - [ ] The badge is given by the server, after it has checked with the store that the gift was paid. It gives nothing in play. Rewrite the line on gifts in `game-design.md` when it is built.
 - [ ] The four board buttons stay, though the picture leaves them out. Words without exclamation marks or em dashes.
-- [ ] To settle with the owner: the true monthly sum and what it is for, and "Most popular", which cannot be said before it is so.
+- **Settled by the owner:** about $75 a month, no list of bills, no "Most popular", and "Top Supporter" stays on the feast. The words, in the game's own way of writing:
+  - What it takes: "One person makes this game. The tools and the app store cost about $75 a month. Every gift helps, and the game stays free for all."
+  - The badge: "Any gift earns the Contributor badge. It stands by your name on the leaderboard."
+  - A Crust, $1: "A warm thank you". A Pie, $4: "Helps with the upkeep". A Feast, $8: "Top Supporter".
+  - Below the button: "No pressure at all. Thank you for making the realm possible."
+  - If the server moves to a paid plan, the sum goes up with it.
 
 ## Safe for strangers
 
