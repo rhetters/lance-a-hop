@@ -14,7 +14,7 @@ Keep this table true. It is the first thing the next session reads.
 | YouTube | youtube.com/@lanceahop | Yes, 2027-01-01. Set as not made for kids, by the owner | Yes, without the App Store sentence | No |
 | Instagram | instagram.com/lanceahop | Yes, 2027-01-01 | Yes, without the App Store sentence | No. The link can only be set in the phone app |
 | TikTok | tiktok.com/@lanceahop | No | No | No |
-| Facebook | facebook.com/lanceahop | No | No | No |
+| Facebook | facebook.com/lanceahop | Yes, 2027-01-01. Run from the owner's own account: switch to the page before doing anything | Yes, without the App Store sentence | No |
 
 - **Campaign now running:** none. The next is *The gates open*, on launch day.
 - **Films ready:** `quest`, `lands`, `camelot`, `fall`, `dragon`, `legend`, all approved.
