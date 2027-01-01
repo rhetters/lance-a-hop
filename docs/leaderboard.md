@@ -2,7 +2,7 @@
 
 One board for everyone, on the "Leaderboard" page of the Hear ye scroll: the Daily, this week, and all time.
 
-**State:** the server is online since 2026-12-24, on the owner's free Cloudflare account.
+**State:** the server is online since 2026-12-24, on the owner's free Cloudflare account. Last deployed on 2027-01-01, with Endless Mode, what is recorded, App Attest and the badge.
 
 ## How it works
 
@@ -178,9 +178,10 @@ From the root of the repo; `npx wrangler login` first if it asks (the owner clic
 
 ## Going live with the changes of January 2027
 
-For everything since the last deploy: Endless Mode, what is recorded, App Attest and the badge. From then on the testers' website is turned away. `RULES` is the same as before (8), so the game in TestFlight goes on. Each step needs the one before.
-Steps 1 to 4 are done (2027-01-01): the secrets are in, and the live database is copied and moved. The server from before is still online and works on it. Left are steps 5 and 6.
-The version to go back to is `c111bbf6-ed4c-47b4-afe1-4c0a179517a8`, and the time just before the move was 2027-01-01T18:26:25Z.
+For Endless Mode, what is recorded, App Attest and the badge. The testers' website is turned away since. `RULES` is the same as before (8), so the game in TestFlight goes on. Each step needs the one before.
+All is done since 2027-01-01 but the last point of step 6, which needs the next TestFlight build. Online is version `3270cfb6-e2b3-49e3-b8a5-745ec9c03fe5`.
+The version to go back to is `c111bbf6-ed4c-47b4-afe1-4c0a179517a8`, and the time just before the database was moved was 2027-01-01T18:26:25Z. The history of that day also holds the checks:
+3 names taken and removed, 1 quest, and 4 rides refused on purpose or by a fault in the check.
 
 **1. The owner makes the key for the badge.** With it our server may ask Apple whether a gift was paid. The badge waits without it, and all else works, so this can also come later.
 
@@ -265,7 +266,8 @@ A player without a name costs 2 to 5 requests. The friends page asks again every
 App Attest adds 2 requests and about 7 rows written once for each new iPhone. A gift adds 1 request, one question to Apple and about 3 rows, and as long as the badge has not come, 1 request at each start of the game.
 
 The free plan also allows 10 ms of work for a request, which a very long ride can pass. Measured on the PC on 2027-01-01, in Node: checking a ride's signature 0.2 ms, and 1 ms for the longest there can be; taking in a new iPhone 1.1 ms; a badge 1.6 ms,
-not counting the wait for Apple, which Cloudflare does not count either. Cloudflare's own computers were not measured.
+not counting the wait for Apple, which Cloudflare does not count either. On Cloudflare itself, by `npx wrangler tail` on the same day with one player: mostly 1 to 5 ms, but 17 ms for twelve roads
+and 11 ms for a quest of 6 landings and for a name. Cloudflare let these through. Long quests and signed rides were not measured there.
 
 **Recommended: the paid plan from launch day, $5 a month.** One good day, such as being featured, would otherwise stop the board, friends and the kingdom just when most people look. It holds 10 million requests and 50 million rows written a month, about
 8,000 players every day, and beyond that costs about 40 cents a month for each 1,000 more, and about $2.60 past 22,000. It also keeps 30 days to go back to instead of 7. The owner switches it on in Cloudflare.
