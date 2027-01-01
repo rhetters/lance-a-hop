@@ -40,15 +40,16 @@ export const KEYS = ['a', 'b', 'c'].map((c) => c.repeat(32));
 export const NOW = Date.UTC(2026, 11, 24);
 export const DAY = 24 * 3600 * 1000;
 
-export function server() {
+// `outside` is as in `handle`. A body that is a text already is sent as it is.
+export function server(outside) {
   const db = localDatabase();
   // Every quest is on a road the server handed out the day before, unless it says otherwise.
-  const ask = async (path, body, now = NOW) => {
+  const ask = async (path, body, now = NOW, headers = {}) => {
     if (path === '/ride' && body.kind === 'quest' && Number.isInteger(body.ride?.seed) && body.ride.ticket === undefined) {
       const { at, sign } = await roadOf(db, body.ride.seed, now - DAY);
       body = { ...body, ride: { ...body.ride, ticket: { at, sign } } };
     }
-    const res = await handle(new Request(`http://x${path}`, { method: 'POST', body: JSON.stringify(body) }), db, now);
+    const res = await handle(new Request(`http://x${path}`, { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) }), db, now, outside);
     return { status: res.status, ...(await res.json()) };
   };
   return Object.assign(ask, { db });

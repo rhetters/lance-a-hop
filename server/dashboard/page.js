@@ -58,7 +58,9 @@ const WHY = {
   rules: 'Old version of the game', newer: 'Game newer than the server, sent again later', impossible: 'Could not have been ridden', closed: 'Daily already over', twice: 'Sent twice',
   time: 'More riding than time', taken: 'Name already taken', rider: 'No proper key or name', proof: 'Not from the real app',
 };
-const PROOF = { good: 'Proved by Apple', none: 'Without proof', 'none.iphone': 'Without proof, from an iPhone' };
+const PROOF = {
+  good: 'Proved by Apple', none: 'No proof, from web or Android', 'none.iphone': 'No proof, from an iPhone', unknown: 'Key not known to the server', wrong: 'Proof does not fit', old: 'Proof used before',
+};
 
 function alarms({ now, alarm, refused, rides }) {
   const fresh = alarm && now - alarm.at < STALE;

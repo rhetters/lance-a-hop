@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS gifts (
   PRIMARY KEY (id, mark)
 ) WITHOUT ROWID;
 
--- What players wrote to the maker with Leave feedback, when, in milliseconds, and on which kind of device. Not who.
+-- What players wrote to the maker with Send Feedback, when, in milliseconds, and on which kind of device. Not who.
 CREATE TABLE IF NOT EXISTS notes (
   one INTEGER PRIMARY KEY,
   at INTEGER NOT NULL,
@@ -143,4 +143,28 @@ CREATE TABLE IF NOT EXISTS errors (
   place TEXT NOT NULL,
   n INTEGER NOT NULL DEFAULT 1,
   PRIMARY KEY (day, version, platform, device, what, place)
+) WITHOUT ROWID;
+
+-- Who has the Contributor badge (docs/badge.md). `proof` is a hash of the store's number for the gift, so that it gives a badge to one
+-- player only. `sandbox` is 1 for pretend money: testers and Apple's reviewers.
+CREATE TABLE IF NOT EXISTS badges (
+  id TEXT PRIMARY KEY,
+  proof TEXT NOT NULL UNIQUE,
+  sandbox INTEGER NOT NULL
+) WITHOUT ROWID;
+
+-- App Attest (docs/phone-apps.md): the public half of the key each iPhone signs its rides with, and how often it has signed.
+CREATE TABLE IF NOT EXISTS attests (
+  key TEXT PRIMARY KEY,
+  id TEXT NOT NULL,
+  point TEXT NOT NULL,
+  counter INTEGER NOT NULL
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS by_signer ON attests (id);
+
+-- What a phone was given to have signed by Apple. Each works once, and until `until`, in milliseconds.
+CREATE TABLE IF NOT EXISTS challenges (
+  id TEXT PRIMARY KEY,
+  challenge TEXT NOT NULL,
+  until INTEGER NOT NULL
 ) WITHOUT ROWID;

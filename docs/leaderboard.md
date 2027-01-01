@@ -31,8 +31,8 @@ road of the phone's own, when it has run out of others, counts for levels and ac
 half of them were within so many thousandths of a second. The very best hands may get to about 13, and below 5 (`HAND` in `server/board.js`) it is a program. The quest then counts for
 levels only, and nothing is said. The number of each player's best quest is kept in `riders.steady`, to look at when a score seems too good, and to set the limit by.
 
-**What this does not stop:** a program made to be as unsteady as a hand. It then lands no better than a very good player, but it never tires. Next would be to ask Apple and
-Google whether a ride comes from the real app, which needs the store accounts. Endless needs that most of all. The Daily is not looked at for steadiness.
+**What this does not stop:** a program made to be as unsteady as a hand. It then lands no better than a very good player, but it never tires. Against that the server checks whether a ride comes from the real
+app on a real iPhone (`server/attest.js`, [`phone-apps.md`](phone-apps.md)). For now it only counts, and turns nobody away. Endless needs it most of all. The Daily is not looked at for steadiness.
 
 **Where a player stands** (`server/ranks.js`): the first 200 have a number, and all others are told their share, as in the top 12%. Counting everyone ahead would read the
 whole board for every ride. Twice a day a timer reads the boards through once and notes which score is how far down (`spreads`), and clears old Dailies, codes and races.
@@ -58,7 +58,8 @@ A test in `tests/board.test.js` fails if any other question reads through a whol
 - **Friends on the board** have a green rim. Friends only shows them and the player, each with the rank they have among all.
 - **Offline, or without a name,** the last 20 rides wait on the phone (`lance-a-hop.rides`), always with the best quest among them.
 - **What is kept:** a hash of a random secret made on the device, the picked name, who was in the party, scores, platforms, the
-  counts, who their friends are, when the name was taken, the last day a ride came in, how long was ridden, and the jumps of a ride at the top of a board. No email, address or account. A player who loses their save
+  counts, who their friends are, when the name was taken, the last day a ride came in, how long was ridden, the jumps of a ride at the top of a board, the public half of the key with which an iPhone signs rides, and a hash of the gift that
+  gave the badge ([`badge.md`](badge.md)). No email, address or account. A player who loses their save
   starts a new line.
 - **Feedback** (`/note`): what a player types on the page Give a Gift, up to `NOTE_MOST` letters, with the time and iPhone, Android or web. Not who wrote it, so it
   cannot be found again to delete it for them; the game asks to leave out private things. At most `NOTES` a day are taken in from all together. Only the owner reads them.
@@ -76,6 +77,9 @@ It names nobody, and stays when a name is removed. A ride counts on the day it r
 | `end.quest.37` | Quests that ended, or were left, at platform 37. The same for `coach`, `daily` and `endless`, the last in tens and from 1000 on in hundreds |
 | `off.hand`, `off.road` | Taken, but kept off the board: too steady for a hand; or on a road of the phone's own, or Endless before the server has seen a Grail |
 | `refused.…` | Turned away: `rules` (from before the rules changed), `newer` (the game is ahead of the server), `impossible`, `closed` (a Daily that is over), `twice`, `time`, `taken` (the name), `rider` (no proper key or name) |
+| `proof.good`, `proof.none.iphone`, `proof.none`, `proof.unknown`, `proof.wrong`, `proof.old` | How each ride was signed, also those turned away: well; not at all, from the iPhone app; not at all, from the web or Android; with a key the server does not have; the signature does not fit; the counter did not go up |
+| `attest.good`, `attest.…` | New keys of iPhones taken in, or refused, by reason (`takeKey` in `server/attest.js`) |
+| `badge.good`, `badge.sandbox`, `badge.proof`, `badge.used`, `badge.taken` | Badges given for real money, for pretend money; proofs refused as no good or as another name's; the name was another player's |
 | `gifts`, `gift.gold`, `gift.wood` and so on | Gifts to the kingdom, and how much of each was taken |
 | `invites`, `friends` | Codes made, and friendships made. Each friendship uses up one code, so this is also how many were used |
 | `back.1.2973`, `back.7.…`, `back.30.…` | Players who rode again 1, 7 or 30 days or more after the day they took their name, each noted once. The last number is the week they were new in |
@@ -109,12 +113,15 @@ The same server counts what all players give (`server/kingdom.js`; what the play
 | `server/ranks.js` | The boards, and where a player stands on them |
 | `server/roads.js` | The roads it hands out, and knows again |
 | `server/kingdom.js` | The gifts to the kingdom |
+| `server/attest.js`, `server/badge.js` | Whether a ride comes from the real app, and the Contributor badge |
+| `server/certificates.js` | Reads and checks Apple's certificates, for both |
 | `server/history.js`, `server/tops.js`, `server/errors.js` | What is recorded, as told above |
 | `server/schema.sql` | Its tables (Cloudflare D1): players, the Daily, friends and their codes |
 | `server/pages/` | The page behind links from friends, the help page, and the privacy text. Put online together with the server |
 | `server/local.js` | The database for the tests. `npm run board`, beside `npm run dev`, runs the whole server on this computer with a board of its own (`.wrangler`) |
 | `src/platform/board.js` | The game's side |
 | `src/ui/scroll.js`, `src/ui/social.js` | The pages of the board and of friends |
+| `tests/attest-server.test.js`, `tests/badge-server.test.js` | Good, forged and repeated proofs, from a pretend Apple (`tests/apple.js`), and Apple's own example |
 | `tests/history.test.js` | What is recorded, and that it goes when it should |
 | `tests/board.test.js` | Plays quests, courses and a side quest tick by tick, checks that the replay agrees, and tries to cheat |
 
@@ -130,8 +137,9 @@ The owner wants the boards and the kingdom cleared of the testers when the game 
 undone, so ask for a yes on the day itself, and keep a copy first, as told below.
 
 1. Deploy the server with the rules of the version that launches.
-2. Empty `riders`, `dailies`, `spreads`, `friends`, `invites`, `races`, `gifts`, `kingdom`, `days`, `jumps` and `errors`. Keep `secret`, which signs the
+2. Empty `riders`, `dailies`, `spreads`, `friends`, `invites`, `races`, `gifts`, `kingdom`, `days`, `jumps`, `errors`, `attests`, `challenges` and `badges`. Keep `secret`, which signs the
    roads phones already have, and `notes`, the feedback.
+   All badges until then are from pretend money. To clear only those at another time: `DELETE FROM badges WHERE sandbox = 1`. Such a phone still shows its own player the large badge.
 3. Look at the boards and the kingdom in the game: all empty, at step 1.
 
 A tester's phone keeps its own game, name and purse. It comes back on the board with its next ride, at zero, and may only give what
@@ -140,16 +148,13 @@ it has ridden for since. Their friends are gone and must be invited again.
 ## Looking after the server
 
 To take a player off at the owner's word: find the line by its name, which is three or four numbers (`nameOf` in `src/data/names.js`), make sure there is only one, and keep a
-copy. Then delete the `id` from `riders`, `dailies`, `friends` (also as `friend`), `invites`, `races`, `gifts` and `jumps`, as `/leave` does.
+copy. Then delete the `id` from `riders`, `dailies`, `friends` (also as `friend`), `invites`, `races`, `gifts`, `jumps`, `badges`, `attests` and `challenges`, as `/leave` does.
 
 From the root of the repo; `npx wrangler login` first if it asks (the owner clicks Allow):
 
 - `npx wrangler deploy --config server/wrangler.toml` puts a changed server online.
 - `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --file server/schema.sql` adds tables that are new. It
-  leaves those that are there alone. Run it before the server that needs them goes online. For the change of December 30, 2026, run `server/move-recent.sql` first, once.
-  For Endless Mode, run `server/move-endless.sql` the same way, once, before the server goes online.
-  For the button Change name, run `server/move-named.sql` the same way, once, before the server goes online.
-  For what is recorded since January 2027, run `server/move-records.sql` the same way, once, and then `schema.sql`, before the server goes online.
+  leaves those that are there alone. Run it before the server that needs them goes online. New columns come from the files `server/move-….sql`, each once: see below.
 - `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --command "SELECT COUNT(*) FROM riders"`
   asks the real database something. Players' lines live there: never drop or clear the table unasked.
 - `npx wrangler d1 execute lance-a-hop-board --remote --config server/wrangler.toml --command "SELECT one, datetime(at / 1000, 'unixepoch') AS day, home, words FROM notes ORDER BY one DESC LIMIT 100"`
@@ -160,6 +165,58 @@ From the root of the repo; `npx wrangler login` first if it asks (the owner clic
   `SELECT (day + 3) / 7 AS week, SUM(json_extract(counts, '$.new')) AS new FROM days GROUP BY 1`,
   `SELECT key, SUM(value) AS players FROM days, json_each(counts) WHERE key LIKE 'back.%' GROUP BY key`.
 - The errors of the last week: `SELECT what, place, version, platform, device, SUM(n) AS n FROM errors WHERE day > unixepoch() / 86400 - 7 GROUP BY 1, 2, 3, 4, 5 ORDER BY n DESC LIMIT 50`.
+
+## Going live with the changes of January 2027
+
+For everything since the last deploy: Endless Mode, what is recorded, App Attest and the badge. `RULES` is the same as before (8), so the testers' game goes on. Each step needs the one before. Nothing of it has been done yet.
+Steps 3 to 6 need the owner's yes.
+
+**1. The owner makes the key for the badge.** With it our server may ask Apple whether a gift was paid. The badge waits without it, and all else works, so this can also come later.
+
+1. Sign in at appstoreconnect.apple.com. Open **Users and Access**, then the tab **Integrations**. On the left, under Keys, choose **In-App Purchase**.
+2. Press **Generate In-App Purchase Key** (or the plus sign), name it `Lance-a-Hop server`, and press Generate.
+3. Press **Download Key**. Apple gives the file only once. Keep it somewhere safe and private, never in the game's folder, and do not send it to anybody, also not to Claude.
+4. Leave the page open. The next step needs the **Key ID** beside the key and the **Issuer ID** at the top.
+
+**2. The owner gives the key to the server,** in their own terminal, opened in `C:\Dev\lance-a-hop`. One line at a time. The first reads the file without showing it; put the file's real name in. The other two ask for a value: paste it and press Enter.
+
+```powershell
+Get-Content "$HOME\Downloads\SubscriptionKey_XXXXXXXXXX.p8" | npx wrangler secret put APPLE_IAP_KEY --config server/wrangler.toml
+```
+```powershell
+npx wrangler secret put APPLE_IAP_KEY_ID --config server/wrangler.toml
+```
+```powershell
+npx wrangler secret put APPLE_IAP_ISSUER --config server/wrangler.toml
+```
+
+`npx wrangler secret list --config server/wrangler.toml` then shows three names, and no values.
+
+**3. Make a copy of the database,** as told under "Copies, and ways back". Write down the time as well, for the quick way back. Note how many lines `riders` has.
+
+**4. Move the database.** First see which columns it has: `--command "SELECT name FROM pragma_table_info('riders')"`. Then run with `--file`, in this order, only those whose column is missing. A file that has been run stops with "duplicate column", and changes nothing.
+
+| File | Needed if this column is missing |
+|---|---|
+| `server/move-recent.sql` | `recent` |
+| `server/move-named.sql` | `named` |
+| `server/move-endless.sql` | `endless` |
+| `server/move-records.sql` | `last` |
+| `server/schema.sql` | Always, and last. Makes the new tables `days`, `jumps`, `errors`, `badges`, `attests` and `challenges` |
+
+Count `riders` again: as many as before, and a few more if somebody joined.
+
+**5. Put the server online:** note the version that is online (`npx wrangler deployments list --config server/wrangler.toml`), then `npm test`, then `npx wrangler deploy --config server/wrangler.toml`.
+
+**6. Look.**
+
+- In the game: the board, friends, the kingdom, and a short quest that comes in. The pages `/privacy` and `/support` on the server.
+- `SELECT counts FROM days ORDER BY day DESC LIMIT 1` shows `ride.quest` and `proof.none`. `npx wrangler tail` shows no errors.
+- With the next TestFlight build, a ride from the owner's iPhone: `attest.good` and `proof.good`. Then a gift with pretend money: the badge, and `badge.sandbox`. If none comes, `npx wrangler tail` while the game starts again shows why:
+  "Apple said 401" means that the key, the Key ID or the Issuer ID is wrong.
+
+**To undo it:** `npx wrangler rollback <the version noted in step 5>`. The database may stay as it is, as the server from before does not mind what was added. If lines are lost or wrong, put the database back as told below. To
+take the key back, press Revoke beside it in App Store Connect: badges given stay, new ones wait.
 
 ## Copies, and ways back
 
@@ -185,16 +242,19 @@ If the update had raised `RULES`, games with the new rules are refused by the ol
 
 ## How many players it can carry
 
-Counted from the code and measured on a local database on 2027-01-01, against Cloudflare's pages of that day. A player with a name who rides 20 times in 3 visits:
+Counted from the code on 2027-01-01, in part measured on a local database, against Cloudflare's pages of that day. A player with a name who rides 20 times in 3 visits:
 
 | | One player, a day | Free plan, a day | Enough for |
 |---|---|---|---|
 | Requests | about 40: 20 rides, 3 for roads, 8 looks for friends from the menu, 3 boards, 6 on the pages of friends and the kingdom | 100,000 | 2,500 players a day |
-| Rows written | about 55: 2 for a ride, 4 more when it is a best, and 4 more again when it is in the top | 100,000 | 1,800 players a day |
-| Rows read | up to about 2,500, when the boards are full (worked out, not measured) | 5 million | 2,000 players a day |
+| Rows written | about 75: 3 for a ride, one of them for the counter of its signature, 4 more when it is a best, and 4 more again when it is in the top | 100,000 | 1,300 players a day |
+| Rows read | up to about 2,700, when the boards are full (worked out, not measured) | 5 million | 1,850 players a day |
 
 A player without a name costs 2 to 5 requests. The friends page asks again every half minute while open, so a big evening of races costs more. Past a limit the board stops until midnight UTC, the phones keep their last 20 rides, and the game goes on.
-The free plan also allows 10 ms of work for a request, which a very long ride can pass.
+App Attest adds 2 requests and about 7 rows written once for each new iPhone. A gift adds 1 request, one question to Apple and about 3 rows, and as long as the badge has not come, 1 request at each start of the game.
+
+The free plan also allows 10 ms of work for a request, which a very long ride can pass. Measured on the PC on 2027-01-01, in Node: checking a ride's signature 0.2 ms, and 1 ms for the longest there can be; taking in a new iPhone 1.1 ms; a badge 1.6 ms,
+not counting the wait for Apple, which Cloudflare does not count either. Cloudflare's own computers were not measured.
 
 **Recommended: the paid plan from launch day, $5 a month.** One good day, such as being featured, would otherwise stop the board, friends and the kingdom just when most people look. It holds 10 million requests and 50 million rows written a month, about
-8,000 players every day, and beyond that costs about 40 cents a month for each 1,000 more, and about $2 past 30,000. It also keeps 30 days to go back to instead of 7. The owner switches it on in Cloudflare.
+8,000 players every day, and beyond that costs about 40 cents a month for each 1,000 more, and about $2.60 past 22,000. It also keeps 30 days to go back to instead of 7. The owner switches it on in Cloudflare.

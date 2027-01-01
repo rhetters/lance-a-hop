@@ -71,37 +71,42 @@ are sent. `PrivacyInfo.xcprivacy` declares them as diagnostic data that is not l
 
 On an iPhone the app signs each ride with a key that only the real app on a real iPhone can have (Apple's App Attest, read on 2027-01-01). `src/platform/attest.js` decides,
 `ios/App/App/AttestPlugin.swift` asks Apple. It is our own small plugin, as four calls to Apple need no package. **Not yet
-compiled or tried:** the PC cannot, a virtual iPhone has no App Attest, and so only a TestFlight build on a real phone shows it. The server's side is not built yet.
+compiled or tried:** the PC cannot, a virtual iPhone has no App Attest, and so only a TestFlight build on a real phone shows it. The server's side is `server/attest.js`. It is tested with a pretend Apple
+and with the example in Apple's own guide, and is not online yet.
 
-Where it fails or is not supported, and on Android and the web, the ride goes without a proof. So the server first only counts. In Apple's account App Attest
+Where it fails or is not supported, and on Android and the web, the ride goes without a proof. So the server first only counts (`proof.…` in [`leaderboard.md`](leaderboard.md)). In Apple's account App Attest
 must be switched on for `com.lanceahop.game`, as `App.entitlements` asks for it. Otherwise signing the build may stop.
 
-### What the server has to do
+### What the server does
 
 All are `POST` with a JSON text as the body, answered like the other routes: 200, or 400 with `{ error }`. `key` is the player's secret key, as everywhere. All binary is in standard base64 with padding.
 
-**`/challenge`** `{ key }` gives `{ challenge }`: a random text of the server's, at least 16 bytes' worth, good once, for this player, for some minutes. While the route is missing
+**`/challenge`** `{ key }` gives `{ challenge }`: a random text of the server's, at least 16 bytes' worth, good once, for this player, for ten minutes. A player has one at a time. Without a line on the board it is refused; the first ride makes the line. While the route is missing
 (404) the app makes no key and asks again after ten minutes at the earliest.
 
-**`/attest`** `{ key, id, challenge, attestation }` gives `{ ok: true }`. Any other answer makes the app throw the key away and try with a new one another time. Check, by Apple's guide "Validating apps that connect to your server":
+**`/attest`** `{ key, id, challenge, attestation }` gives `{ ok: true }`. Any other answer makes the app throw the key away and try with a new one another time. It checks, by Apple's guide "Validating apps that connect to your server", read on 2027-01-01:
 
 1. The challenge was given to this player, is not too old and has not been used. It is used up now.
 2. `attestation` is CBOR `{ fmt: 'apple-appattest', attStmt: { x5c, receipt }, authData }`. The certificates in `x5c` lead up to Apple's App Attestation Root CA, which is kept in the server's code, and are in date.
 3. `clientDataHash` = SHA-256 of the challenge's UTF-8 text, as it was sent and not decoded. SHA-256 of `authData` followed by `clientDataHash` equals the octet string in the first certificate's extension `1.2.840.113635.100.8.2`.
 4. SHA-256 of that certificate's public key (uncompressed point, 65 bytes) equals `id` decoded from base64, and so does the `credentialId` in `authData`.
 5. The first 32 bytes of `authData` are SHA-256 of `H23FM98YH6.com.lanceahop.game` (the owner makes sure on Apple's page that this is the App ID prefix). The counter is 0. The `aaguid` is `appattest` and seven zero bytes. TestFlight and the store both use this one.
-6. No other player has this `id`. Then keep `id`, whose it is, the public key and the counter 0. A player may have several, one to a phone. `/leave` deletes them, and the privacy text has to name them.
+6. Behind the key in `authData` newer iPhones say where the app is from, `apple_validation_category_01`: 2 is TestFlight, 4 the App Store. Any other is refused. One that says nothing is taken.
+7. No other player has this `id`. Then the server keeps `id`, whose it is, the public key and the counter 0 (`attests`). A player may have several, one to a phone. `/leave` deletes them. Apple's `receipt`, with which one can ask how many keys a phone has made, is not kept.
 
 **`/ride`** is as before, with one more field at the very end of the text: `"proof":{"id":"...","assertion":"..."}`. There is no challenge: the counter keeps a ride from being sent twice, and the player's key is part of what is signed.
 
-1. Take the body as text, before reading the JSON. What was signed is all up to the **last** `,"proof":`, and a `}` behind it, as UTF-8. Do not write the JSON anew.
+1. Take the body as text, before reading the JSON. What was signed is all up to the **last** `,"proof":`, and a `}` behind it, as UTF-8. The JSON is not written anew. Nothing but the proof may stand behind it, or another ride could be put there.
 2. The key with this `id` is this player's. If the server does not know it, add `attest: true` to the answer, whichever it is, and the app makes a new one.
-3. `assertion` is CBOR `{ signature, authenticatorData }`. `nonce` = SHA-256 of `authenticatorData` followed by SHA-256 of the signed text. The signature is ECDSA P-256 with SHA-256 over `nonce` (so the nonce is hashed once more; make sure of it with a real one). It is DER, which
+3. `assertion` is CBOR `{ signature, authenticatorData }`. `nonce` = SHA-256 of `authenticatorData` followed by SHA-256 of the signed text. The signature is ECDSA P-256 with SHA-256 over `nonce` (so the nonce is hashed once more; **only a real iPhone can show that this is right**: if it is not, every ride counts as `proof.wrong`). It is DER, which
    WebCrypto does not take: turn it into the 64 bytes `r` and `s` first.
 4. The first 32 bytes of `authenticatorData` are the same App ID hash as above. The counter (bytes 34 to 37, the highest first) is higher than the one kept. Keep the new one, in the same step as the check. Gaps are normal.
 
-Count by reason: no proof, unknown key, wrong signature, old counter. A ride without a proof is never refused until real phones are seen to pass, and even then a few will
+Each ride is counted by the day: good, no proof, unknown key, wrong signature, old counter. None is refused for it until real phones are seen to pass, and even then a few will
 lack it: Apple was not to be reached, or it took longer than the eight seconds the app waits.
+
+**To turn such rides away later,** set `MUST_PROVE` in `server/attest.js` to true. Two things come first. Android has no proof and would be shut out. And the game drops a ride that is refused, also an honest one whose
+key the server has lost: in `sendRide` of `src/platform/board.js`, the line for `newer` must then keep those refused with `proof` as well.
 
 ### Rides from older rules
 
