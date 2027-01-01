@@ -10,7 +10,7 @@ export const HOME = import.meta.env.DEV ? `http://${window.location.hostname}:87
 export const newKey = () => [...window.crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 // Gives the answer, or an `error`: `refused` when asking again is no use, `away` when it may be later, `missing` with it when the server does not know of
-// such a thing. A refusal says `why`, and
+// such a thing, and `broke` when it was there but failed. A refusal says `why`, and
 // whatever else the server had to say.
 const ask = (path, body) => send(path, JSON.stringify(body));
 
@@ -18,7 +18,7 @@ async function send(path, body) {
   try {
     const res = await fetch(HOME + path, { method: 'POST', body, signal: AbortSignal.timeout(8000) });
     if (res.ok) return await res.json();
-    if (res.status !== 400) return { error: 'away', missing: res.status === 404 };
+    if (res.status !== 400) return { error: 'away', missing: res.status === 404, broke: res.status >= 500 };
     const { error: why, ...more } = await res.json();
     return { ...more, error: 'refused', why };
   } catch {

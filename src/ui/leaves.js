@@ -44,3 +44,13 @@ export function marked(button, n = 1) {
   button.append(make('small', '', String(n)));
   return button;
 }
+
+// Says so above `list` if `answer` takes longer than most do, and gives the answer.
+export async function patient(list, answer) {
+  const word = make('p', 'board-word', 'One moment.');
+  const timer = setTimeout(() => list.before(word), 700);
+  const got = await answer;
+  clearTimeout(timer);
+  word.remove();
+  return got;
+}

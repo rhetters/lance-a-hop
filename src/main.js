@@ -7,6 +7,7 @@ import { SIDE_QUESTS } from './data/side-quests.js';
 import { BUILDINGS, HEROES, TIERS, heroById, gatherFrom } from './data/heroes.js';
 import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
+import { createPost } from './rides.js';
 import { createRoads } from './roads.js';
 import { courseOf, turnOf } from './sim/course.js';
 import { RULES, retell } from './sim/replay.js';
@@ -104,6 +105,8 @@ const DAILY_NEWS = {
 
 // How long the music may take to start by itself, in milliseconds.
 const DOOR_WAIT = 600;
+// And how long the leaderboard waits for the rides that go up before it.
+const RIDES_WAIT = 2500;
 
 let screen = 'menu';
 let cameFrom = 'menu';
@@ -142,6 +145,20 @@ function applyParty() {
 function showPurse() {
   ui.setPurse(store, purseShown(store));
 }
+
+const sendRides = createPost({
+  store,
+  rides,
+  send: sendRide,
+  keep: saveRides,
+  told({ old, beats, place }) {
+    if (old) tellOld(OLD_GAME);
+    if (!place) return;
+    if (beats?.week && screen === 'play') ui.tellPlace('Your place this week', placed(place));
+    if (beats?.endless && screen === 'play') ui.tellPlace('Your place in Endless', placed(place));
+    if (beats?.daily && screen === 'side') ui.tellPlace('Your place in the Daily', placed(place));
+  },
+});
 
 // The road under this quest, if it is one of the server's.
 let ticket = null;
@@ -603,8 +620,8 @@ const ui = createUI({
     if (shownBoard) return shownBoard;
     store.boardSeen = true;
     save(store);
-    // What has just been ridden is on its way there.
-    await sendRides();
+    // What has just been ridden is on its way there. A poor connection does not hold up the page for it.
+    await Promise.race([sendRides(), new Promise((done) => setTimeout(done, RIDES_WAIT))]);
     return readBoard(span, store.boardKey || undefined, friends);
   },
   onNames: () => askNames(store.boardKey || undefined),
@@ -1120,30 +1137,6 @@ function tellOld(words = oldWords) {
   if (!words || oldTold || !store.boardKey || screen !== 'menu' || !doorOpen) return;
   oldTold = true;
   ui.announce(...words);
-}
-
-// One after the other, in the order they were ridden. Whoever comes while they are being sent waits for the same.
-let sending = null;
-function sendRides() {
-  sending ||= sendAll().finally(() => {
-    sending = null;
-  });
-  return sending;
-}
-
-async function sendAll() {
-  while (rides.length && store.boardKey) {
-    const [next] = rides;
-    const { error, old, beats, place } = await sendRide(store, next);
-    if (error === 'away') return;
-    if (old) tellOld(OLD_GAME);
-    if (rides[0] === next) rides.shift();
-    saveRides(rides);
-    if (!place) continue;
-    if (beats?.week && screen === 'play') ui.tellPlace('Your place this week', placed(place));
-    if (beats?.endless && screen === 'play') ui.tellPlace('Your place in Endless', placed(place));
-    if (beats?.daily && screen === 'side') ui.tellPlace('Your place in the Daily', placed(place));
-  }
 }
 
 // Whoever made the landing learns from it.

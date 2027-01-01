@@ -1,6 +1,6 @@
 // The Friends pages of the scroll: who they are, how to ask someone, and how to answer.
 import { nameOf } from '../data/names.js';
-import { leaf, make, ribbon } from './leaves.js';
+import { leaf, make, patient, ribbon } from './leaves.js';
 
 const AWAY = 'The herald cannot be reached. Try again soon.';
 // Where a phone has no share sheet of its own.
@@ -51,7 +51,7 @@ export function createSocial({ fill, rider, look, handlers, model, turn, choose,
     }
     foot.append(leaf('Invite a friend', invite), make('br', ''), leaf('I have a code', type));
     const mine = turn();
-    const { error, friends, fresh } = await handlers.onFriends();
+    const { error, friends, fresh } = await patient(list, handlers.onFriends());
     if (mine !== turn()) return;
     if (error) return void list.before(word(AWAY));
     if (!friends.length) list.before(word('No friends here yet. Invite one, and you will see each other here and on the leaderboard.'));
