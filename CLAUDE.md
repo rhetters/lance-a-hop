@@ -1,7 +1,7 @@
 # Lance-a-Hop: working here
 
-A free iPhone and Android game in the making (three.js, plain JavaScript, Vite). Until the apps are out it is
-hosted on the web for the owner's testers only. All code,
+A free iPhone and Android game in the making (three.js, plain JavaScript, Vite). It is tried on this computer and through
+TestFlight; the testers' website was closed on 2027-01-01. All code,
 docs and most assets are made by AI. **The owner dictates and does not write code**: decide the technical
 questions yourself, keep replies short and plain, and ask only about taste, money or going live.
 
@@ -9,22 +9,20 @@ questions yourself, keep replies short and plain, and ask only about taste, mone
 
 ## Rules that must hold
 
-1. **`main` is live.** A push to it reaches the testers in a minute or two. Work on another branch, and merge or
-   push to `main` only when the owner says so.
+1. **Merge or push to `main` only when the owner says so.** Work on another branch. Nothing is published from `main`, but the
+   leaderboard's server is live: a deploy of it reaches every player at once.
 2. **Never change how the jumping feels** unasked: `JUMP`, `GEN`, `SCORE`, `RALLY`, `CAMERA` and `POSE` in
    `src/data/config.js`, and `src/sim/jump.js`.
 3. **Players' saves must keep working.** The key `lance-a-hop.v2` and the meaning of its fields stay. A new
    field gets a default in `src/platform/save.js`; an old one is converted in `clean()` there.
-4. **Songs keep their web addresses** (`SONG_FILES` in `vite.config.js`). Phones run a saved copy of the
-   game for one visit after an update, and it still asks for the old ones.
-5. **The game is whole without a connection**, songs and leaderboard aside. Nothing is loaded from another site.
-6. **Anything that depends on the device goes in `src/platform/`**, nowhere else. See `docs/phone-apps.md`.
-7. **The store apps** are begun, and how to build them is in that document. Never upload one, or choose a price or an account setting, unasked.
-8. **A change to the rules (`src/sim`, `config.js`) must also be deployed to the leaderboard's server**
+4. **The game is whole without a connection**, songs and leaderboard aside. Nothing is loaded from another site.
+5. **Anything that depends on the device goes in `src/platform/`**, nowhere else. See `docs/phone-apps.md`.
+6. **The store apps** are begun, and how to build them is in that document. Never upload one, or choose a price or an account setting, unasked.
+7. **A change to the rules (`src/sim`, `config.js`) must also be deployed to the leaderboard's server**
    (`docs/leaderboard.md`).
-9. **Words in the game** are short and easy to read, with a touch of the medieval but no thou, thy or -eth, and with no exclamation marks, emoji or em
+8. **Words in the game** are short and easy to read, with a touch of the medieval but no thou, thy or -eth, and with no exclamation marks, emoji or em
    dashes (`docs/game-design.md`). `tests/review.test.js` checks all of `src/`, comments too.
-10. **The coin and chain recordings may ship inside the game but not be handed out as sounds** (`docs/art-and-sound.md`).
+9. **The coin and chain recordings may ship inside the game but not be handed out as sounds** (`docs/art-and-sound.md`).
 
 ## Folders
 
@@ -54,7 +52,7 @@ docs/                 the guides listed in README.md
 
 ## Checking a change
 
-- `npm test`, then `npm run build`. Both take seconds, and the deploy runs them again.
+- `npm test`, then `npm run build`. Both take seconds.
 - Then look at it in a browser at phone size (375 x 812, and 320 x 568 for tight layouts). Tests do not see looks.
 - On the dev server, `?debug` shows frame time and opens `window.lah`; with it, `&world=7` starts in stage 7,
   `&trumpet` a hop before its first trumpeter, `&gate` at its first platform (alone, a quest from the very start), `&world=10&last` three hops from the Grail, `&world=11` and up Endless Mode (`docs/endless.md`), `&seed=42` fixes the road, and
