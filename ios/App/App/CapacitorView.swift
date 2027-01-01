@@ -13,5 +13,6 @@ public struct CapacitorView: UIViewControllerRepresentable {
 class GameViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TapsPlugin())
+        bridge?.registerPluginInstance(AttestPlugin())
     }
 }

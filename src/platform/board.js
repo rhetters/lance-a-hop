@@ -1,5 +1,7 @@
 // Talks to the leaderboard's server. Without a connection every call simply fails and the game goes on.
 import { Capacitor } from '@capacitor/core';
+import { RULES } from '../sim/replay.js';
+import { proverFor, withProof } from './attest.js';
 
 // Where the server lives. On the dev server it is the one that `npm run board` starts, so trying things
 // out never touches the real board.
@@ -8,13 +10,16 @@ export const HOME = import.meta.env.DEV ? `http://${window.location.hostname}:87
 
 export const newKey = () => [...window.crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-// Gives the answer, or an `error`: `refused` when asking again is no use, `away` when it may be later. A refusal says `why`, and
+// Gives the answer, or an `error`: `refused` when asking again is no use, `away` when it may be later, `missing` with it when the server does not know of
+// such a thing. A refusal says `why`, and
 // whatever else the server had to say.
-async function ask(path, body) {
+const ask = (path, body) => send(path, JSON.stringify(body));
+
+async function send(path, body) {
   try {
-    const res = await fetch(HOME + path, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(8000) });
+    const res = await fetch(HOME + path, { method: 'POST', body, signal: AbortSignal.timeout(8000) });
     if (res.ok) return await res.json();
-    if (res.status !== 400) return { error: 'away' };
+    if (res.status !== 400) return { error: 'away', missing: res.status === 404 };
     const { error: why, ...more } = await res.json();
     return { ...more, error: 'refused', why };
   } catch {
@@ -39,4 +44,15 @@ export const leaveBoard = (key) => ask('/leave', { key });
 export const sendNote = (words) => ask('/note', { words, home: Capacitor.getPlatform() });
 export const readKingdom = (key) => ask('/kingdom', { key });
 export const sendGift = ({ boardKey, boardName, hero }, { mark, step, gold, wood, stone, prestige }) => ask('/gift', { key: boardKey, name: boardName, hero, mark, step, gift: { gold, wood, stone, prestige } });
-export const sendRide = ({ boardKey, boardName }, { rules, kind, ride }) => ask('/ride', { key: boardKey, name: boardName, rules, kind, ride });
+
+const prover = proverFor(ask);
+
+// `old` in the answer says that the ride was refused because the game has been updated since.
+export async function sendRide({ boardKey, boardName }, { rules, kind, ride }) {
+  const text = JSON.stringify({ key: boardKey, name: boardName, rules, kind, ride });
+  const answer = await send('/ride', withProof(text, await prover.prove(text, boardKey)));
+  if (answer.attest) await prover.forget();
+  if (answer.why !== 'rules') return answer;
+  // A server that has not been updated yet takes it later.
+  return answer.rules < RULES ? { error: 'away' } : { ...answer, old: true };
+}

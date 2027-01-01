@@ -1,7 +1,8 @@
+import './platform/errors.js';
 import './ui/styles/index.css';
 import { QUEST, LESSON, TICK, WORLD } from './data/config.js';
 import { LANDS, WORLDS } from './data/worlds.js';
-import { TIDINGS } from './data/notices.js';
+import { OLD_GAME, OLD_RIDES, TIDINGS } from './data/notices.js';
 import { SIDE_QUESTS } from './data/side-quests.js';
 import { BUILDINGS, HEROES, TIERS, heroById, buildingById, gatherFrom } from './data/heroes.js';
 import { createSimulation, isDown } from './sim/simulation.js';
@@ -116,7 +117,11 @@ let paid = false;
 // Who rode in this quest, in order, and from which hop on.
 let crew = [];
 // What the leaderboard has not had yet.
-const rides = loadRides();
+const { rides, dropped } = loadRides();
+// What to say of rides that could not be counted, see `tellOld`.
+let oldWords = dropped ? OLD_RIDES : '';
+let oldTold = false;
+let doorOpen = false;
 // Until when the player is told that a finger need not slide.
 let slideUntil = 0;
 
@@ -348,6 +353,7 @@ function goScreen(name) {
   if (name === 'menu') {
     ui.renderMenu(menuModel(store));
     lookForFriends();
+    tellOld();
   }
   if (name === 'people') ui.renderPeople(peopleModel(store));
   if (name === 'village') ui.renderVillage(villageModel(store));
@@ -1068,10 +1074,14 @@ async function openDoor() {
   const came = codeInLink(answerLink);
   if (silent || (await audio.tryNow(DOOR_WAIT))) {
     ui.enter();
+    doorOpen = true;
+    tellOld();
     answerLink(came);
   } else {
     ui.askToEnter(() => {
       audio.unlock();
+      doorOpen = true;
+      tellOld();
       answerLink(came);
     });
   }
@@ -1100,6 +1110,14 @@ function keepRide(kind, ride, score) {
   saveRides(rides);
 }
 
+// Once each time the game runs, and not over a ride. Whoever has no name on the leaderboard had nothing to lose there.
+function tellOld(words = oldWords) {
+  oldWords = words;
+  if (!words || oldTold || !store.boardKey || screen !== 'menu' || !doorOpen) return;
+  oldTold = true;
+  ui.toast(words, 5000);
+}
+
 // One after the other, in the order they were ridden. Whoever comes while they are being sent waits for the same.
 let sending = null;
 function sendRides() {
@@ -1112,8 +1130,9 @@ function sendRides() {
 async function sendAll() {
   while (rides.length && store.boardKey) {
     const [next] = rides;
-    const { error, beats, place } = await sendRide(store, next);
+    const { error, old, beats, place } = await sendRide(store, next);
     if (error === 'away') return;
+    if (old) tellOld(OLD_GAME);
     if (rides[0] === next) rides.shift();
     saveRides(rides);
     if (!place) continue;

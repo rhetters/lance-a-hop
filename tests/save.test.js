@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { load, resetProgress } from '../src/platform/save.js';
+import { load, loadRides, resetProgress, save, saveRides } from '../src/platform/save.js';
 import { openSides } from '../src/sim/progress.js';
 import { RULES } from '../src/sim/replay.js';
 
@@ -118,3 +118,43 @@ test('gifts the server has not counted yet wait in the save, and broken ones are
   const gift = { mark: 'a'.repeat(32), step: 0, sent: true, gold: 5, wood: 0, stone: 0, prestige: 0 };
   assert.deepEqual(loadFrom({ gifts: [gift, null, { ...gift, gold: -1 }] }).gifts, [gift]);
 });
+
+// Written by the game's own save code as it was in git on 2026-12-24 (7b707ee) and in the first build on TestFlight (c03b623).
+const FIRST = {"best":1880,"topStreak":9,"farthest":212,"runs":31,"sound":false,"music":true,"soundLevel":1,"musicLevel":0.3,"fullMusic":true,"motion":true,"learned":3,"gold":1450,"onRoad":0,"wood":120,"stone":85,"prestige":40,"tier":3,"built":["woodworks","tiltyard","stoneworks"],"recruited":["lance","galahop","percivault"],"hero":"galahop","party":["galahop","lance"],"grail":false,"justWon":false,"boardKey":"0123456789abcdef0123456789abcdef","boardName":[1,2,3],"unsent":null};
+const TESTFLIGHT = {"best":1880,"topStreak":9,"villageBest":105,"joustBest":44,"brigadeBest":0,"dragonBest":0,"dragonSlain":0,"farthest":212,"runs":31,"clean":51,"grails":0,"cleanGrails":0,"loneGrails":0,"perfects":77,"flags":60,"courses":[],"daily":{"turn":-1,"best":0},"shared":{"seed":0,"gold":0,"prestige":0},"dailySeen":-1,"dailyTold":false,"deedsSeen":["x"],"sound":false,"music":true,"soundLevel":1,"musicLevel":0.3,"fullMusic":true,"motion":true,"buzz":true,"tutored":true,"slideTold":false,"twistsTold":["drift"],"gold":1450,"onRoad":0,"road":null,"fare":0,"coachSeen":5,"stageSeen":5,"sideSeen":[],"sidesPlayed":["brigade","village"],"wood":120,"stone":85,"prestige":40,"tier":3,"built":["woodworks","tiltyard","stoneworks"],"recruited":["lance","galahop","percivault"],"hero":"galahop","party":["galahop","lance"],"xp":{"lance":900,"galahop":400},"joustLearned":false,"places":0,"grail":false,"justWon":false,"heard":"y","boardSeen":true,"boardKey":"0123456789abcdef0123456789abcdef","boardName":[1,2,3],"friendsSeen":["a1"],"roads":[],"gifts":[]};
+
+test('a save from an older version opens whole, and again once the new one has written it', () => {
+  for (const old of [FIRST, TESTFLIGHT]) {
+    const now = loadFrom(old);
+    for (const [k, v] of Object.entries(old)) {
+      if (['learned', 'unsent', 'joustLearned'].includes(k)) continue;
+      // Of each hero now, those without any too.
+      if (k === 'xp') for (const id of Object.keys(v)) assert.equal(now.xp[id], v[id]);
+      // A free place may be taken by one more.
+      else if (k === 'party') assert.deepEqual(now[k].slice(0, v.length), v);
+      else assert.deepEqual(now[k], v, k);
+    }
+    assert.equal(now.tutored, true);
+    for (const [k, v] of Object.entries(loadFrom(null))) assert.equal(typeof now[k], typeof v, k);
+    assert.deepEqual(loadFrom(now), now);
+  }
+});
+
+// A phone's storage, as long as `during` runs.
+function withStorage(during) {
+  const kept = new Map();
+  globalThis.window = { localStorage: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) } };
+  try {
+    return during();
+  } finally {
+    delete globalThis.window;
+  }
+}
+
+test('rides wait over a restart, and those from older rules are dropped and told of once', () => withStorage(() => {
+  save(load());
+  const mine = { rules: RULES, kind: 'quest', ride: {}, score: 9 };
+  saveRides([{ ...mine, rules: RULES - 1 }, mine]);
+  assert.deepEqual(loadRides(), { rides: [mine], dropped: 1 });
+  assert.deepEqual(loadRides(), { rides: [mine], dropped: 0 });
+}));

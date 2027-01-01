@@ -6,5 +6,7 @@
 	<array>
 		<string>applinks:lance-a-hop-board.lance-a-hop.workers.dev</string>
 	</array>
+	<key>com.apple.developer.devicecheck.appattest-environment</key>
+	<string>production</string>
 </dict>
 </plist>

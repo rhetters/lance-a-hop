@@ -631,14 +631,14 @@ export function createUI(handlers) {
     fly: coins.fly,
     blow: coins.blow,
 
-    toast(text) {
+    toast(text, ms = 1900) {
       el.toast.textContent = text;
       show(el.toast, true);
       el.toast.style.animation = 'none';
       void el.toast.offsetWidth;
       el.toast.style.animation = '';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => show(el.toast, false), 1900);
+      toastTimer = setTimeout(() => show(el.toast, false), ms);
     },
 
     renderMenu({ party, heroName, best, grail, justWon, calls, evening, signs, news, level, levels, tutored, kingdom: gives, noSides }) {
