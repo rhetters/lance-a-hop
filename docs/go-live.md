@@ -54,6 +54,16 @@ The server keeps totals and no history, so what is not recorded before launch is
   Layout: `docs/dashboard-mockup.jpg` (the owner's, its numbers are made up). Change in it: rides are Quest, Daily and side quests; feedback has no names; days, not hours; no Viral Factor; refused rides by real reason.
 - [ ] Apple's numbers (page views, downloads, crashes, gifts) beside it. Find out whether they can be fetched, or are typed in once a week.
 
+## The gift page and the badge
+
+The owner's own layouts, made with Gemini and liked on 2026-12-31: `docs/gift-mockup.jpg` and `docs/badge-mockup.jpg`. Not built yet.
+
+- [ ] **Gift page:** the monthly cost in a few words, the badge, the three gifts side by side, one Give button, then Rate Game and Send Feedback.
+- [ ] **Badge:** a shield with a heart by the name on every board, and the large one with Contributor on the player's own ribbon. The owner's change: no "Supporter" key at the top of the board.
+- [ ] The badge is given by the server, after it has checked with the store that the gift was paid. It gives nothing in play. Rewrite the line on gifts in `game-design.md` when it is built.
+- [ ] The four board buttons stay, though the picture leaves them out. Words without exclamation marks or em dashes.
+- [ ] To settle with the owner: the true monthly sum and what it is for, and "Most popular", which cannot be said before it is so.
+
 ## Safe for strangers
 
 - [ ] **Old versions keep working.** When `RULES` goes up, rides from the old rules are turned away. In the store, Apple's review and slow updaters leave many on the old version for days. Let the
