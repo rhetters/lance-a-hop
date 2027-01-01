@@ -7,6 +7,7 @@ import { SIDE_QUESTS } from './data/side-quests.js';
 import { BUILDINGS, HEROES, TIERS, heroById, gatherFrom } from './data/heroes.js';
 import { createSimulation, isDown } from './sim/simulation.js';
 import { freshSeed } from './sim/rng.js';
+import { createPost } from './rides.js';
 import { createRoads } from './roads.js';
 import { courseOf, turnOf } from './sim/course.js';
 import { RULES, retell } from './sim/replay.js';
@@ -104,10 +105,20 @@ const DAILY_NEWS = {
 
 // How long the music may take to start by itself, in milliseconds.
 const DOOR_WAIT = 600;
+// And how long the leaderboard waits for the rides that go up before it.
+const RIDES_WAIT = 2500;
+// From how many platforms on a quest is not ended without asking.
+const FAR = 20;
+// A quest is written down at least every so many hops.
+const SAVE_EVERY = 10;
+// How long a lost picture may take to come back.
+const DARK_WAIT = 5000;
 
 let screen = 'menu';
 let cameFrom = 'menu';
 let paused = false;
+// While the phone has taken the graphics away.
+let dark = false;
 let warmFrames = 3;
 let acc = 0;
 let last = performance.now();
@@ -143,6 +154,20 @@ function showPurse() {
   ui.setPurse(store, purseShown(store));
 }
 
+const sendRides = createPost({
+  store,
+  rides,
+  send: sendRide,
+  keep: saveRides,
+  told({ old, beats, place }) {
+    if (old) tellOld(OLD_GAME);
+    if (!place) return;
+    if (beats?.week && screen === 'play') ui.tellPlace('Your place this week', placed(place));
+    if (beats?.endless && screen === 'play') ui.tellPlace('Your place in Endless', placed(place));
+    if (beats?.daily && screen === 'side') ui.tellPlace('Your place in the Daily', placed(place));
+  },
+});
+
 // The road under this quest, if it is one of the server's.
 let ticket = null;
 // The same road, kept from the Grail on for Endless Mode.
@@ -155,6 +180,8 @@ const badge = createBadge({ store, send: sendProof });
 function payGold() {
   if (paid) return 0;
   paid = true;
+  // A quest that was left counts as any other that has ended.
+  keepScore({ score: sim.score.total, topStreak: sim.score.topStreak });
   store.gold += sim.score.total;
   store.onRoad = 0;
   store.road = null;
@@ -220,7 +247,7 @@ const sides = createSideQuest({
       backToRoad();
     }
     goScreen('menu');
-    if (opened) ui.announce("You've unlocked", SIDE_QUESTS[opened].name);
+    if (opened) ui.tellNow("You've unlocked", SIDE_QUESTS[opened].name);
     opened = '';
   },
 });
@@ -603,8 +630,8 @@ const ui = createUI({
     if (shownBoard) return shownBoard;
     store.boardSeen = true;
     save(store);
-    // What has just been ridden is on its way there.
-    await sendRides();
+    // What has just been ridden is on its way there. A poor connection does not hold up the page for it.
+    await Promise.race([sendRides(), new Promise((done) => setTimeout(done, RIDES_WAIT))]);
     return readBoard(span, store.boardKey || undefined, friends);
   },
   onNames: () => askNames(store.boardKey || undefined),
@@ -673,11 +700,9 @@ const ui = createUI({
     if (sim.mode === 'asking') sim.askAgain();
     drainEvents();
   },
-  // It counts as any other that has ended.
   onForget() {
     ui.askToReturn(null);
     paused = false;
-    keepScore({ score: sim.score.total, topStreak: sim.score.topStreak });
     restartRun();
     goScreen('menu');
   },
@@ -702,6 +727,8 @@ const ui = createUI({
     acc = 0;
     ui.showPause(false);
   },
+  // Counted from where it began, as the coach may have brought them.
+  isFar: () => screen === 'play' && sim.mode !== 'results' && sim.reached - sim.start >= FAR,
   onRestart() {
     paused = false;
     ui.showPause(false);
@@ -988,20 +1015,22 @@ function findRoad() {
   sim.reset(road.seed, road.start, !!road.endless);
   const told = retell(sim, road);
   const seen = sim.events.splice(0);
-  if (!told || ['results', 'grail'].includes(sim.mode)) {
-    // Nothing left to ride, but its gold is good.
+  crew = road.crew;
+  ticket = road.ticket ?? null;
+  if (!told) {
+    // It cannot be ridden on, but its gold is good.
     store.gold += store.onRoad;
     store.onRoad = 0;
     store.road = null;
-    save(store);
-    newRun();
-    return;
+    ticket = null;
+    paid = true;
   }
-  paid = false;
+  // Nothing left to ride. A new one pays out what this one made.
+  if (!told || ['results', 'grail'].includes(sim.mode)) return newRun();
   learnedBefore = { ...road.learnedBefore };
-  crew = road.crew;
-  ticket = road.ticket ?? null;
   store.road = roadNow();
+  // What was passed before has been told of.
+  seenTo = sim.reached;
   // The picture starts from here, and does not show again what has been gathered.
   view.onEvent({ type: 'reset' }, sim);
   for (const e of seen) if (e.type === 'pickup' || e.type === 'arch') view.onEvent(e, sim);
@@ -1047,7 +1076,7 @@ bindInput(canvas, {
   down() {
     buzzSoon();
     if (screen === 'side') side.down();
-    if (paused || screen !== 'play') return;
+    if (paused || dark || screen !== 'play') return;
     if (sim.pressStart(lead())) audio.chargeStart();
   },
   move(far) {
@@ -1119,31 +1148,7 @@ function tellOld(words = oldWords) {
   oldWords = words;
   if (!words || oldTold || !store.boardKey || screen !== 'menu' || !doorOpen) return;
   oldTold = true;
-  ui.announce(...words);
-}
-
-// One after the other, in the order they were ridden. Whoever comes while they are being sent waits for the same.
-let sending = null;
-function sendRides() {
-  sending ||= sendAll().finally(() => {
-    sending = null;
-  });
-  return sending;
-}
-
-async function sendAll() {
-  while (rides.length && store.boardKey) {
-    const [next] = rides;
-    const { error, old, beats, place } = await sendRide(store, next);
-    if (error === 'away') return;
-    if (old) tellOld(OLD_GAME);
-    if (rides[0] === next) rides.shift();
-    saveRides(rides);
-    if (!place) continue;
-    if (beats?.week && screen === 'play') ui.tellPlace('Your place this week', placed(place));
-    if (beats?.endless && screen === 'play') ui.tellPlace('Your place in Endless', placed(place));
-    if (beats?.daily && screen === 'side') ui.tellPlace('Your place in the Daily', placed(place));
-  }
+  ui.tellNow(...words);
 }
 
 // Whoever made the landing learns from it.
@@ -1206,6 +1211,11 @@ function handle(e) {
       if (e.points > 0) {
         ui.earn(view.project(e.x, 1.1, e.z), e.points, e.kind === 'perfect');
         grow(e);
+      }
+      // A phone does not always say that it is about to close the game.
+      if (sim.holds.length % SAVE_EVERY === 0) {
+        store.onRoad = sim.score.total;
+        save(store);
       }
       break;
     case 'world': {
@@ -1339,7 +1349,7 @@ function draw(now) {
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
   frameMs += (now - last - frameMs) * 0.1;
   last = now;
-  if (!paused) {
+  if (!paused && !dark) {
     acc += dt;
     let steps = 0;
     while (acc >= TICK && steps < 8) {
@@ -1413,25 +1423,37 @@ onAwayAndBack({
     audio.chargeStop();
     if (screen === 'side' && side.pause(true)) ui.showPause(true);
     // Where platforms give way, the time only runs again when the player says so.
-    if (screen === 'play' && !paused && sim.timeLeft() < Infinity) pause();
+    if (screen === 'play' && !paused && sim.mode !== 'results' && sim.timeLeft() < Infinity) pause();
     audio.suspend();
   },
   back() {
     audio.resume();
+    if (dark) waitForLight();
     if (screen === 'menu') lookForFriends();
     last = performance.now();
     acc = 0;
   },
 });
 
+// Some phones never give the graphics back. The game then starts again, and asks whether to ride on.
+let darkTimer = 0;
+function waitForLight() {
+  clearTimeout(darkTimer);
+  darkTimer = setTimeout(() => {
+    if (dark && !document.hidden) location.reload();
+  }, DARK_WAIT);
+}
+
+// Apart from `paused`, as the game may be paused before, or while it waits.
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
-  paused = true;
+  dark = true;
   sim.suspend();
   drainEvents();
+  waitForLight();
 });
 canvas.addEventListener('webglcontextrestored', () => {
-  paused = false;
+  dark = false;
   last = performance.now();
   acc = 0;
   resize();

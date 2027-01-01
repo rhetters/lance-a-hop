@@ -9,7 +9,7 @@ import { deedsDone, standing } from '../sim/record.js';
 import { worldOf } from '../sim/generation.js';
 import { createStanding, deposit } from './deposit.js';
 import { shower, sparkle } from './grail-banner.js';
-import { contributor, leaf, make, marked, pic, ribbon, titled } from './leaves.js';
+import { contributor, leaf, make, marked, patient, pic, ribbon, titled } from './leaves.js';
 import { levelMark, tok } from './parts.js';
 import { createNote } from './note.js';
 import { createSocial } from './social.js';
@@ -170,7 +170,7 @@ export function createScroll(el, handlers, isCalm) {
     const mine = turn;
     const answer = handlers.onBoard(span, friendsOnly && !!model.name);
     count(handlers.onNews());
-    const { error, top, me } = await answer;
+    const { error, top, me } = await patient(list, answer);
     if (mine !== turn) return;
     if (error) return void list.before(make('p', 'board-word', AWAY));
     if (friendsOnly && model.name && !top.some((row) => row.friend)) {
@@ -250,7 +250,10 @@ export function createScroll(el, handlers, isCalm) {
       if (await handlers.onDropName()) {
         model.name = null;
         board();
-      } else word.textContent = 'The herald cannot be reached. Try again soon.';
+      } else {
+        word.textContent = AWAY;
+        remove.disabled = false;
+      }
     });
     const word = make('p', 'board-word', 'Your name, scores and friends will be taken off the leaderboard.');
     fill(ribbon('Remove your name', 'has-leaves is-wide'), word, make('div', 'spans', leaf('Keep it', board), remove));

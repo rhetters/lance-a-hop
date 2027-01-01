@@ -249,9 +249,9 @@
   pointer-events: none;
 }
 
-/* For news that comes while a panel is open. */
+/* For news that comes while a panel, the map or the scroll is open. */
 .stage-sign.is-over {
-  z-index: 8;
+  z-index: 11;
 }
 
 /* On a short phone the results reach up to where it hangs, so it goes above them. */

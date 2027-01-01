@@ -3,8 +3,14 @@ export function bindInput(el, { down, up, cancel, move }) {
   let active = null;
   let from = null;
   el.addEventListener('pointerdown', (e) => {
-    if (active !== null) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (active !== null) {
+      // The first finger on the screen means that the one before is long gone, even if the phone never said so, as when
+      // a call came in between.
+      if (!e.isPrimary || e.pointerId === active) return;
+      active = null;
+      cancel(e);
+    }
     active = e.pointerId;
     from = e;
     try {

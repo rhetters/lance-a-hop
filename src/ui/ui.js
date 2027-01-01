@@ -167,8 +167,22 @@ export function createUI(handlers) {
   on('return-go', () => handlers.onReturn());
   on('return-no', () => handlers.onForget());
   on('resume', () => handlers.onResume());
-  on('restart', () => handlers.onRestart());
-  on('leave', () => handlers.onLeave());
+  // Both end the quest, which is asked about first once it has come some way.
+  let ending = null;
+  const askToEnd = (value) => {
+    show($('pause-foot'), !value);
+    show($('end-confirm'), value);
+  };
+  for (const [id, end] of [['restart', () => handlers.onRestart()], ['leave', () => handlers.onLeave()]]) {
+    on(id, () => {
+      if (!handlers.isFar()) return end();
+      ending = end;
+      askToEnd(true);
+      $('end-no').focus();
+    });
+  }
+  on('end-yes', () => ending());
+  on('end-no', () => handlers.onResume());
   on('settings-back', () => handlers.onSettingsBack());
   on('privacy', () => handlers.onPrivacy());
   for (const id of ['p-sound', 'opt-sound']) on(id, () => handlers.onSound());
@@ -511,9 +525,14 @@ export function createUI(handlers) {
       this.tellLater("You've unlocked", name);
     },
 
-    // Where a ride stands on the leaderboard. At once, if no ribbon is being read.
+    // At once, if no ribbon is being read. Over whatever page is open.
+    tellNow(words, name) {
+      this.tellLater(words, name, el.stageSign.hidden ? 0 : 2800);
+    },
+
+    // Where a ride stands on the leaderboard.
     tellPlace(words, place) {
-      this.tellLater(words, place[0].toUpperCase() + place.slice(1), el.stageSign.hidden ? 0 : 2800);
+      this.tellNow(words, place[0].toUpperCase() + place.slice(1));
     },
 
     // One after another.
@@ -787,6 +806,7 @@ export function createUI(handlers) {
 
     showPause(value) {
       show(el.pausePanel, value);
+      askToEnd(false);
       $('resume').textContent = el.results.hidden ? 'Resume' : 'Back';
       sheetMode(value);
     },

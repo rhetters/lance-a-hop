@@ -27,7 +27,7 @@ It is for phones held upright, one thumb, sound on or off. The hop and camera fo
 - Leaving the app pauses the game. It comes back with the hero standing, never in mid-air.
 - **A quest cut short** by the phone closing the game waits. The next time, a sheet over the menu offers Ride on or End, and
   the quest goes on with its gold, streak and party as they were. It is told again from its holds, as on the leaderboard.
-  After an update that changes the rules it only pays its gold. Menu on the pause sheet still ends a quest.
+  After an update that changes the rules it only pays its gold. Menu and Begin anew on the pause sheet end a quest, and ask first once it has come `FAR` platforms (`src/main.js`).
 
 ## The road
 
@@ -310,7 +310,7 @@ Prices and order in `src/data/heroes.js`, rules in `src/sim/progress.js`.
 - **Share**, at the end of a run and at the Grail, makes a picture of the party, the gold and the stage, and hands it to the
   phone's own share sheet.
 - **Buzz**: the phone buzzes lightly on a landing, more on a perfect one, longest on a fall. Android only on the web.
-- **Settings**: Volume (everything), Music (songs only), Motion, Buzz (only where the phone can), How to Play, Privacy, and well apart from them Reset progress with a confirm. Motion set to
+- **Settings**: Volume (everything), Music (songs only), Motion, Buzz (only where the phone can), How to Play, Privacy, and well apart from them Reset progress with a confirm. Motion begins on Less for a newcomer whose phone asks for less motion. Motion set to
   Less stills sway, shake and gusts.
 - **The coach.** Quest on the menu opens the map, with the free first stage picked and Begin under it. A red sash over the map's empty corner reads The Quest for the Holy Grail. From there a quest begins at any stage the player has once reached, for gold from the purse
   (never farther, however rich: the rest are locked on the map; `FARES` in `src/data/heroes.js`): River 100, Fields 300, and dearer from there to 5,500 for the Heavens. It gives gold

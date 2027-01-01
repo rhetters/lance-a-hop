@@ -2,7 +2,7 @@
 
 // From what lies on top to what lies beneath.
 const WAYS = [
-  'note-back', 'notice-back', 'kingdom-back', 'reset-no', 'settings-back', 'race-pick-back', 'pick-back', 'map-close', 'map-back', 'resume',
+  'note-back', 'notice-back', 'kingdom-back', 'reset-no', 'settings-back', 'race-pick-back', 'pick-back', 'map-close', 'map-back', 'end-no', 'resume',
   'race-leave', 'skip', 'lore-skip', 'side-back', 'to-hall', 'won-home', 'people-back', 'village-back',
 ];
 // Questions about gold and quests want an answer, so back does nothing there.
