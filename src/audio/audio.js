@@ -3,6 +3,7 @@ import { respectSilentSwitch, soundMayBeDeaf } from '../platform/app.js';
 import { FALL } from '../data/config.js';
 import { ONCE, Songs } from './songs.js';
 import { streakChord } from './tunes.js';
+import { Waker } from './waker.js';
 import longFall from '../assets/sounds/long-fall.mp3';
 import bigBubble from '../assets/sounds/big-bubble.mp3';
 import tada from '../assets/sounds/tada.mp3';
@@ -55,19 +56,26 @@ export class Audio {
     this.songs = null;
     this.song = false;
     this.samples = {};
-    // Whether it was begun without a tap where that may leave it silent.
-    this.unproven = false;
+    this.waker = new Waker({
+      deaf: soundMayBeDeaf,
+      quiet: () => this.songs.play(this.wantedSongs(), false),
+      play: () => this.pickSong(),
+      anew: () => this.anew(),
+    });
   }
 
   // Many browsers only allow audio to start from a gesture; called on every pointerup.
   unlock() {
+    if (!this.ctx || !this.waker.touch(this.ctx)) this.begin();
+  }
+
+  // All of it from the beginning, as when the game is closed and opened again.
+  anew() {
+    this.songs.stop(0);
+    this.ctx.close().catch(() => {});
+    Object.assign(this, { ctx: null, songs: null, drone: null, chargeOsc: null, fanfared: null });
     this.begin();
-    if (!this.unproven) return;
-    this.unproven = false;
-    // As if the game had been left and opened again.
-    if (this.ctx?.state !== 'running') return;
-    this.songs.play(this.wantedSongs(), false);
-    this.ctx.suspend().catch(() => {}).then(() => this.resume());
+    return this.ctx;
   }
 
   // Also called on load, without a tap.
@@ -122,7 +130,7 @@ export class Audio {
   // Tries to start without a tap. Answers true once there is music, or false if none has come in `wait` ms.
   tryNow(wait) {
     this.begin();
-    this.unproven = soundMayBeDeaf;
+    this.waker.uncertain();
     // Without any audio there is nothing to wait for.
     if (!this.ctx) return Promise.resolve(true);
     return new Promise((done) => {
@@ -140,16 +148,18 @@ export class Audio {
   cue(name) {
     this.unlock();
     if (!this.ctx) return;
-    if (this.ctx.state === 'running') this[name]();
-    else this.ctx.resume().then(() => this[name]()).catch(() => {});
+    if (this.ctx.state === 'running' && !this.waker.waking) this[name]();
+    else (this.waker.waking || Promise.resolve()).then(() => this.ctx.resume()).then(() => this[name]()).catch(() => {});
   }
 
   suspend() {
+    this.waker.left();
     if (this.songs) this.songs.play(this.wantedSongs(), false);
     if (this.ctx && this.ctx.state === 'running') this.ctx.suspend();
   }
 
   resume() {
+    this.waker.uncertain();
     if (this.ctx) this.wake();
     this.pickSong();
   }

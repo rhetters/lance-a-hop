@@ -127,7 +127,7 @@ store. Whatever must differ goes in `src/platform/`, where a function can ask wh
 | Back button (`app.js`, `ui/back.js`) | None | Done: closes a sheet, then the page, pauses a ride, then leaves |
 | Upright only | Asked for in the manifest | Done in both projects |
 | Tips (`tips.js`) | Pay only says that it is not ready yet | Done in the game. The products have to be made in each store |
-| Review (`review.js`) | Says that reviews open later | Opens the store's page for a review. For the iPhone, fill in `APPLE` there with the number App Store Connect gives the app |
+| Review (`review.js`) | Says that reviews open later | Opens the store's page for a review. Before the release there is none, and the App Store says so. If no store comes up, the game says that reviews open later |
 | Buzzing (`buzz.js`) | `navigator.vibrate`: Android only | Android the same. iPhones have taps of their own (`ios/App/App/TapsPlugin.swift`), kept ready so that a landing does not hold up the picture |
 | Sharing a picture (`share.js`) | `navigator.share`, or a download | Done: Capacitor's share sheet |
 | Links to a friend or a race (`share.js`) | `#friend=` and `#race=` on the website's own address | One fixed address that opens the app (Universal Links, App Links), with a small page there for who does not have it. Its home is `/join` on the leaderboard's server, which stays when the website closes. The app sends and opens such links. The page is online (`server/pages/join.html`). **Still missing:** the signing key's fingerprint in `server/pages/.well-known/assetlinks.json`, and a button to the App Store on the page. For the iPhone, whose app asks for the links in `App.entitlements`, the `apple-app-site-association` beside it is online |

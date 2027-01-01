@@ -4,14 +4,13 @@
 export const TIDINGS = [
   { title: 'The Quest Begins', line: 'Welcome, and thank you for being here from the start. The Holy Grail is out there, and Sir Lance-a-Hop needs your help to find it.' },
   { title: 'Bring Your Friends', line: 'Choose a name and take your place on the leaderboard. Then share a code and race a friend.' },
-  { title: 'Fair Play', line: 'No ads, and nothing for sale that helps you win. Just you, your thumb and a brave knight.' },
 ];
 
 // What the page for gifts says, the owner's words too.
 // The sum goes up with what the game costs him.
 export const GIFT = 'One person makes this game, and it will always be free. The tools and the app store cost about $75 a month. Every gift helps.';
 export const GIFT_BADGE = ['Unlocks your Contributor Badge', 'Displayed next to your name on the leaderboards'];
-export const GIFT_FREE = 'No pressure at all. Thank you for making the realm possible.';
+export const GIFT_FREE = 'No pressure at all. Thank you!';
 
 // What Give Gift says until there is a way to pay.
 export const GIFT_LATER = "Yeah.. this isn't implemented yet, but you have a good heart. Thank you!";

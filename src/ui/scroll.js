@@ -154,8 +154,12 @@ export function createScroll(el, handlers, isCalm) {
     if (model.name) {
       const { name, place } = nameOf(model.name);
       const banner = ribbon(`You are ${name}`, `is-long is-name${model.badge() ? ' has-badge' : ''}`);
-      banner.append(make('small', '', place));
-      if (model.badge()) banner.append(contributor('large'));
+      // Beside the badge the two run on, so that the longest still takes two lines.
+      const where = make('small', '', ` ${place}`);
+      if (model.badge()) {
+        banner.firstChild.append(where);
+        banner.append(contributor('large'));
+      } else banner.append(where);
       foot.append(banner, make('div', 'spans', leaf('Change name', () => chooseName()), leaf('Remove name', leave)));
     } else foot.append(make('p', 'not-here', 'Your name is not here yet'), marked(leaf('Choose a name', () => chooseName())));
     if (model.name) {
@@ -280,8 +284,8 @@ export function createScroll(el, handlers, isCalm) {
     const sparks = make('span', 'pay-sparks');
     sparkle(sparks, 22, 0);
     pay.append(sparks);
-    const review = leaf('Rate Game', () => {
-      if (!handlers.onReview()) word.textContent = REVIEW_LATER;
+    const review = leaf('Rate Game', async () => {
+      if (!(await handlers.onReview())) word.textContent = REVIEW_LATER;
     });
     review.append(make('span', 'stars', ...[1, 2, 3, 4, 5].map(() => make('i'))));
     const feedback = leaf('Send Feedback', note.open);
