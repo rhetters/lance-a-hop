@@ -5,7 +5,7 @@ The plan behind it is in `docs/marketing.md`. The tone is the store page's (`doc
 ## The accounts
 
 The name is **lanceahop** everywhere, shown as **Lance-a-Hop**. On 2027-01-01 no page of that name could be seen on any of the four, without signing in.
-A name can still be taken or blocked in a way that does not show; then use **lanceahopgame**, on all four. Pictures are in `art/social`.
+The pictures lie in `C:\Dev\lance-a-hop-marketing\pictures` too, for uploading. A name can still be taken or blocked in a way that does not show; then use **lanceahopgame**, on all four. Pictures are in `art/social`.
 
 Do them in this order, one at a time. The owner types every password himself, and uses one e-mail address for all four.
 
@@ -27,7 +27,7 @@ Write these words in on the day itself, or leave the last sentence out until the
 
 ## The films
 
-All end with the same card, and lie in `C:\Dev\lance-a-hop-marketing\videos`.
+Approved by the owner on 2027-01-01. All end with the same card, and lie in `C:\Dev\lance-a-hop-marketing\videos`.
 
 | Name | The story it tells | Seconds |
 |---|---|---|
