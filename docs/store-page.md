@@ -1,6 +1,6 @@
 # The App Store page
 
-The owner approved the words, and they stand at Apple since 2026-12-29. Nothing has been sent for review. Still missing there: age rating, the privacy answers, copyright, and whom Apple's reviewers can call. Apple's limits were read on 2026-12-28.
+The owner approved the words, and they stand at Apple since 2026-12-29. Nothing has been sent for review. What is still missing is under "Left to do". Apple's limits were read on 2026-12-28.
 
 | Field | Limit | Draft |
 |---|---|---|
@@ -32,17 +32,17 @@ Your horse is saddled and the Grail is waiting. Hop to it!
 
 ## Answers for Apple
 
-**Not entered yet.** The age rating, copyright, contact, notes and the release by hand wait for the owner's yes, as he sees each in the form.
+All of this but the privacy answers stands at Apple since 2027-01-01, each with the owner's yes.
 
 ### Age rating
 
-Read from Apple's guide on 2027-01-01. Apple works the rating out of the answers. The form may word some differently.
+9+, as Apple works it out of the answers. 12+ in Vietnam, all ages in Korea, which takes no number from us for that so far. Apple does not sell the game in Afghanistan and Morocco with these answers, because of laws there.
 
 | Question | Answer | Why |
 |---|---|---|
 | Cartoon or fantasy violence | Infrequent | The Joust, Slay a Dragon, and falls without harm, in cartoon looks. Most of the game is jumping. Gives 9+ |
 | Guns or other weapons | Infrequent | Lances, and weapons thrown at boards in The Targets, never at people. Gives 9+ |
-| Contests | To settle with the owner | Boards for the week and the Daily, and races with friends. Infrequent gives 4+, frequent 13+ |
+| Contests | Infrequent | Boards for the week and the Daily, and races with friends, all by choice. The owner's decision. If a reviewer calls them frequent, it becomes 13+ |
 | User-generated content | No | Names are put together from lists. Nothing players write is shown to others |
 | Messaging and chat, social media | No | Friends see names, scores and races, and cannot write |
 | Advertising | No | There is none |
@@ -53,17 +53,24 @@ Read from Apple's guide on 2027-01-01. Apple works the rating out of the answers
 
 ### Notes for the reviewers
 
-Draft, not yet approved:
-
 > Lance-a-Hop is a free game for one thumb: hold to charge a jump, let go to land on the next platform.
 >
-> No sign-in is needed and there is no account. Everything can be seen without one.
+> No sign-in is needed and there is no account.
 >
-> Gifts (in-app purchases): on the first screen, tap Give a Gift at the top. Pick A Crust, A Pie or A Feast, then tap Give Gift. A gift helps the maker and gives nothing in play, only a small Contributor badge beside the player's name on the leaderboard. To see the badge, first take a name: tap Leaderboard, then Choose a name. Names come from our lists and cannot be typed.
+> GIFTS (in-app purchases)
+> On the first screen, tap Give a Gift at the top. Pick A Crust, A Pie or A Feast, then tap Give Gift. A gift helps the maker and gives nothing in play, only a small Contributor badge beside the player's name on the leaderboard. To see the badge, first take a name: tap Leaderboard, then Choose a name. Names come from our lists and cannot be typed.
 >
-> Friends and races need two devices, each with a name from the leaderboard. On the first, tap Social, then Invite a friend, and read the code. On the second, tap Social, then I have a code, and type it in. Then tap Social, Play together on one, and Join on the other. There is no chat. Players can only meet through a code that one of them gives to the other.
+> FRIENDS AND RACES
+> These need two devices, each with a name.
+> 1. On the first, tap Social, then Invite a friend. It shows a code.
+> 2. On the second, tap Social, then I have a code, and type it in.
+> 3. On one, tap Social, then Play together. On the other, tap Social, then Join.
+> There is no chat. Players can only meet through a code that one of them gives to the other.
 >
-> A name and all that is kept with it can be deleted in the game: Leaderboard, then Remove name.
+> DELETING DATA
+> Leaderboard, then Remove name, deletes the name and all that is kept with it.
+
+Change them with the game, if a button there gets another name.
 
 ### Privacy
 
@@ -90,10 +97,27 @@ Two doubts. Apple's type Contacts also names a "social graph". The friends in th
 
 ### The rest
 
+- **Copyright:** 2027 and the owner's name. **Contact for the reviewers:** the owner, with the game's email. He typed both himself. **Sign-in required** is off.
+- **Release:** by hand. After Apple's yes the game waits until the owner presses the button.
+- **Content rights:** yes, it has content of others, with the rights (`docs/art-and-sound.md`, Licences).
 - **Kids Category:** no.
 - **Encryption:** only what the phone has itself (`ITSAppUsesNonExemptEncryption` is false).
-- **Gifts:** each needs a picture for the review, in any size Apple takes for the app's own pictures. `art/store/review-gift-page.jpg` (1320 x 2868) shows all three, so one picture does for all. It was taken from the dev server with `?badge&pay`: the prices there are written in the game, and a phone may show them as $1.00.
-- **15% and not 30%:** Apple's Small Business Program. The owner enrols as Account Holder at https://developer.apple.com/app-store/small-business-program/ after the Paid Apps agreement is accepted. It starts 15 days after the end of the Apple month in which Apple says yes, so it is best done before launch.
+- **Gifts:** $1, $4 and $8. Each has `art/store/review-gift-page.jpg` (1320 x 2868) as its picture for the review, and a note how to get there. Apple takes any size that the app's own pictures may have.
+  It was taken on the dev server with `?badge&pay`. Take it anew if the gift page changes much.
+- **15% and not 30%:** the owner sent the form of Apple's Small Business Program on 2027-01-01. Apple answers by email. It counts from 15 days after the end of the Apple month in which it says yes.
+- **App Attest:** on for `com.lanceahop.game` since 2027-01-01. The App ID prefix is `H23FM98YH6`, as the server expects.
+- **European law for traders (DSA):** Apple asks everybody, also those who do not sell there. The owner answered it on 2027-01-01. Look at it again before the game is sold in the EU.
+- **May stay empty:** marketing address, accessibility (which features for people with disabilities the game has), picture of a gift for offers, Game Center, the licence for games in Vietnam, and the two papers for China.
+
+## Left to do, in this order
+
+1. Merge the server's work, deploy it, and with it the new privacy page.
+2. Mend `PrivacyInfo.xcprivacy` and the line in the game (see Privacy), before the next build.
+3. Send the new build to TestFlight. Look there that rides are signed and the badge comes.
+4. Enter the privacy answers, and press Publish there.
+5. On the version's page choose the build, and add the three gifts to the version: the first ones must go to review together with it.
+6. Read the notes for the reviewers once more beside the new build.
+7. Add for Review, only on the owner's yes.
 
 ## Pictures
 
