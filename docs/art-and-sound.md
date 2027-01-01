@@ -13,6 +13,8 @@ The tools need Python 3 with Pillow and numpy. Run them from the root of the rep
 | `python art/tools/make_coins.py` | The gold coin and the bag |
 | `python art/tools/make_dragon.py` | The dragon of Slay a Dragon, sculpted and painted in code, and its face for the list |
 | `node art/tools/store/play.mjs`, then `frame.mjs` | Pictures of the game for the store page |
+| `node art/tools/video/film.mjs <name>` | The upright videos for the pages, from real play (`docs/marketing.md`) |
+| `python art/tools/store/pages.py` | The profile picture and headers for the pages, in `art/social` |
 | `python art/tools/make_icons.py` | The app icons for the web, iPhone and Android, from `art/paintings/app-icon.jpg` |
 
 - `art/paintings` holds the owner's paintings as delivered. `*-mock.jpg` are pictures of whole screens, and pieces
