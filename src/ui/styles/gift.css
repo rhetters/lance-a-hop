@@ -229,7 +229,7 @@
 }
 
 /* Give Gift: a wide golden plate with pointed ends, under the same glint, glow and sparks as any other `.pay`. */
-.scroll .give {
+.scroll .pay.give {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -243,11 +243,11 @@
   text-shadow: 0 1px 1px #6b3a0c, 0 2px 3px rgba(60, 25, 5, 0.9);
 }
 
-.give img {
+.pay.give img {
   width: calc(25 * var(--k));
 }
 
-.give:is([data-gift='1'], [data-gift='2'])::before {
+.pay.give:is([data-gift='1'], [data-gift='2'])::before {
   inset: 0;
   border-radius: 0;
   background:
