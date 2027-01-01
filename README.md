@@ -3,8 +3,7 @@
 A one-thumb jumping game for the phone. Hold to brace, release to hop, and ride through ten painted
 stages to the Holy Grail. The gold a quest earns raises a hamlet into Camelot.
 
-Play it: https://rhetters.github.io/lance-a-hop/ (on a phone, add it to the home screen and it runs
-full screen and offline).
+It is made for the iPhone, with Android to follow. Until the release it is tried on a computer and through TestFlight.
 
 ## Run it
 
@@ -18,8 +17,6 @@ npm run build      # the finished game in dist/
 npm run board      # the leaderboard's server on this computer, for use with npm run dev
 npm run preview    # serves dist/, the only way to try offline play
 ```
-
-Every push to `main` is tested, built and put live by `.github/workflows/deploy.yml`.
 
 ## Guides
 
@@ -36,3 +33,4 @@ Every push to `main` is tested, built and put live by `.github/workflows/deploy.
 | [`docs/phone-apps.md`](docs/phone-apps.md) | The way to Google Play and the App Store |
 | [`docs/store-page.md`](docs/store-page.md) | The words and answers for the App Store page |
 | [`docs/go-live.md`](docs/go-live.md) | What is left to do before launch, and the marketing |
+| [`docs/launch-day.md`](docs/launch-day.md) | Launch day step by step, the private repo, and a fast fix after |

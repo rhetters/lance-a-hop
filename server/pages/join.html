@@ -18,12 +18,26 @@
       <p class="code" id="code" hidden></p>
       <a class="go" id="go" hidden>Open the game</a>
       <p id="how" hidden></p>
+      <div id="store" hidden>
+        <p>No game yet? Get it free, then tap your friend's link again.</p>
+        <!-- Apple's own badge, never redrawn or recoloured. Their rules: at least 40px high, a quarter of that kept clear around it. -->
+        <a class="badge" id="badge"><img src="download-on-the-app-store.svg" alt="Download on the App Store" /></a>
+        <p class="legal">Apple, the Apple logo and App Store are trademarks of Apple Inc.</p>
+      </div>
     </main>
     <script>
+      // On launch day: Apple's address of the game, and OUT set to true once it can be downloaded (docs/launch-day.md).
+      const APP_STORE = '';
+      const OUT = false;
       // The app opens by itself where the phone knows the link. This is for all others. The code stands after a #, so
       // it stays on the phone.
       const [, kind, small] = /^#(friend|race)=(\w{6})$/.exec(location.hash) || [];
       const $ = (id) => document.getElementById(id);
+      const android = /Android/.test(navigator.userAgent);
+      if (OUT && APP_STORE && !android) {
+        $('badge').href = APP_STORE;
+        $('store').hidden = false;
+      }
       if (small) {
         const code = small.toUpperCase();
         const race = kind === 'race';
@@ -33,7 +47,7 @@
         $('code').hidden = race;
         $('how').textContent = race ? 'Open the game and tap Social. Your friend is at the top of the list, with a Join button.' : 'Or open the game yourself, tap Social, then I have a code, and type it in.';
         $('how').hidden = false;
-        if (/Android/.test(navigator.userAgent)) {
+        if (android) {
           // Opens the game, or its page in the store for who does not have it.
           $('go').href = `intent://${location.host}/join?${kind}=${code}#Intent;scheme=https;package=com.lanceahop.game;end`;
           $('go').hidden = false;
