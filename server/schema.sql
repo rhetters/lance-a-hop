@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS riders (
   week_party TEXT,
   -- What the server has counted out of every ride it told again (`emptyTally` in src/sim/record.js).
   tally TEXT NOT NULL,
-  -- When the first ride came in, in milliseconds, and how many seconds of riding there have been since.
+  -- When the name was taken, in milliseconds, and how many seconds of riding there have been since.
   since INTEGER NOT NULL,
   ridden REAL NOT NULL DEFAULT 0,
   -- Marks of the last rides, as a list, so that none counts twice.
@@ -24,7 +24,9 @@ CREATE TABLE IF NOT EXISTS riders (
   named INTEGER NOT NULL DEFAULT 0,
   -- The farthest platform reached in Endless Mode, and who rode there.
   endless INTEGER NOT NULL DEFAULT 0,
-  endless_party TEXT
+  endless_party TEXT,
+  -- The last day a ride came in, UTC, counted from 1970. 0 before the first.
+  last INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS by_best ON riders (best DESC);
 CREATE INDEX IF NOT EXISTS by_week ON riders (week, week_best DESC);
@@ -111,3 +113,34 @@ CREATE TABLE IF NOT EXISTS notes (
   home TEXT NOT NULL,
   words TEXT NOT NULL
 );
+
+-- The history: what there was of each thing on a day, UTC, counted from 1970, as { "ride.quest": 12 }. Nobody is named. What the
+-- words mean is in docs/leaderboard.md.
+CREATE TABLE IF NOT EXISTS days (
+  day INTEGER PRIMARY KEY,
+  counts TEXT NOT NULL
+);
+
+-- How the rides at the top of each board were played, and by which rules, to tell them again. `turn` is the week or the Daily.
+CREATE TABLE IF NOT EXISTS jumps (
+  id TEXT NOT NULL,
+  span TEXT NOT NULL,
+  turn INTEGER NOT NULL,
+  score INTEGER NOT NULL,
+  at INTEGER NOT NULL,
+  rules INTEGER NOT NULL,
+  ride TEXT NOT NULL,
+  PRIMARY KEY (id, span, turn)
+);
+
+-- Errors in the game, equal ones of a day in one line. `place` is where in the code.
+CREATE TABLE IF NOT EXISTS errors (
+  day INTEGER NOT NULL,
+  version TEXT NOT NULL,
+  platform TEXT NOT NULL,
+  device TEXT NOT NULL,
+  what TEXT NOT NULL,
+  place TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (day, version, platform, device, what, place)
+) WITHOUT ROWID;

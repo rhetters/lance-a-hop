@@ -7,14 +7,16 @@ import { isName, pickName } from '../src/data/names.js';
 import { courseOf, seedOf, turnOf } from '../src/sim/course.js';
 import { addTo, emptyTally, recordOfTally } from '../src/sim/record.js';
 import { RULES, replayCourse, replayEndless, replayQuest, replaySide } from '../src/sim/replay.js';
+import { takeError, tidyErrors } from './errors.js';
+import { DAY, count, dayOf, ofRide } from './history.js';
 import { isGift, isMark, kingdomFor, takeGift } from './kingdom.js';
-import { SPANS, numbered, placeOf, spreadAll, weekOf } from './ranks.js';
+import { SPANS, TOP, numbered, placeOf, spreadAll, weekOf } from './ranks.js';
 import { friendsOf, idOf, isCode, isHero, newCode } from './riders.js';
 import { isOurRoad, newRoads } from './roads.js';
+import { keepJumps, tidyJumps } from './tops.js';
 
 export { Race } from './race.js';
 
-const TOP = 50;
 const MAX_BODY = 1_000_000;
 const MAX_HOPS = 5000;
 // Endless Mode is told again in one go too, so it has an end here: many hours of riding.
@@ -41,7 +43,6 @@ const RECENT = 40;
 const HAND = 5;
 // No more notes to the maker than this are taken in a day, so that nobody can fill the database.
 const NOTES = 200;
-const DAY = 24 * HOUR;
 // How many names a player gets to choose from at a time.
 const OFFERED = 12;
 
@@ -95,8 +96,7 @@ const KINDS = {
   },
   daily(r, now) {
     const { turn, hero, hops, ticks } = r;
-    const open = turn === turnOf(now) || turn === turnOf(now - LATE);
-    const fine = open && isHero(hero) && isCount(ticks, 1, MAX_TICKS) && isList(hops, MAX_HOPS, (h) => Array.isArray(h) && isCount(h[0], 0, ticks) && isCount(h[1], h[0], ticks) && Number.isFinite(h[2])) && isInOrder(hops);
+    const fine = isOpen(turn, now) && isHero(hero) && isCount(ticks, 1, MAX_TICKS) && isList(hops, MAX_HOPS, (h) => Array.isArray(h) && isCount(h[0], 0, ticks) && isCount(h[1], h[0], ticks) && Number.isFinite(h[2])) && isInOrder(hops);
     const told = fine && replayCourse({ id: courseOf(turn).id, seed: seedOf(turn), hero, hops, ticks });
     return told && { ...told, turn, mark: `d${turn}.${shortened(hops)}`, riders: [hero] };
   },
@@ -109,6 +109,14 @@ const KINDS = {
   },
 };
 
+const isOpen = (turn, now) => turn === turnOf(now) || turn === turnOf(now - LATE);
+
+// Why a ride could not be told again. Only when it is for other rules is the game told so, and the history hears the rest.
+function whyNot(rules, kind, ride, now) {
+  if (Number.isInteger(rules) && rules !== RULES) return rules < RULES ? 'rules' : 'newer';
+  return kind === 'daily' && Number.isInteger(ride?.turn) && !isOpen(ride.turn, now) ? 'closed' : 'impossible';
+}
+
 const lineAt = (db, id) => db.prepare('SELECT * FROM riders WHERE id = ?').bind(id).first();
 
 // The player's line, begun if there is none yet. Null if another player has the name: that can only be asked and answered in one
@@ -116,8 +124,9 @@ const lineAt = (db, id) => db.prepare('SELECT * FROM riders WHERE id = ?').bind(
 async function lineOf(db, id, name, hero, now) {
   const line = await lineAt(db, id);
   if (line) return line;
-  await db.prepare('INSERT INTO riders (id, name, hero, tally, since) SELECT ?, ?, ?, ?, ? WHERE ? = 3 OR NOT EXISTS (SELECT 1 FROM riders WHERE name = ?)')
-    .bind(id, JSON.stringify(name), hero, JSON.stringify(emptyTally()), now, name.length, JSON.stringify(name)).run();
+  const begun = await db.prepare('INSERT INTO riders (id, name, hero, tally, since) SELECT ?, ?, ?, ?, ? WHERE ? = 3 OR NOT EXISTS (SELECT 1 FROM riders WHERE name = ?) RETURNING id')
+    .bind(id, JSON.stringify(name), hero, JSON.stringify(emptyTally()), now, name.length, JSON.stringify(name)).first();
+  if (begun) await count(db, now, { new: 1 });
   return lineAt(db, id);
 }
 
@@ -125,27 +134,31 @@ async function lineOf(db, id, name, hero, now) {
 const shown = ({ id, name, tally, party, ...row }) => ({ ...row, party: JSON.parse(party), name: JSON.parse(name), record: recordOfTally(JSON.parse(tally)) });
 
 // A quest from the first platform goes on the boards of the week and of all time.
-async function rankQuest(db, id, { score, hops, riders, steady }, before, now) {
+async function rankQuest(db, id, { score, hops, riders, steady }, before, ride, now) {
   const week = weekOf(now);
   const beats = { all: score > before.best, week: score > 0 && (before.week !== week || score > before.week_best) };
   if (beats.all) await db.prepare('UPDATE riders SET best = ?, hops = ?, party = ?, hero = ?, steady = ? WHERE id = ?').bind(score, hops, JSON.stringify(riders), riders[0], steady, id).run();
   if (beats.week) await db.prepare('UPDATE riders SET week = ?, week_best = ?, week_hops = ?, week_party = ? WHERE id = ?').bind(week, score, hops, JSON.stringify(riders), id).run();
+  for (const span of ['all', 'week']) if (beats[span]) await keepJumps(db, span, id, score, ride, now);
   return { beats, place: beats.week ? await placeOf(db, id, 'week', now) : null };
 }
 
-async function rankDaily(db, id, { score, hops, riders, turn }, now) {
+async function rankDaily(db, id, { score, hops, riders, turn }, ride, now) {
   const best = await db.prepare('SELECT score FROM dailies WHERE turn = ? AND id = ?').bind(turn, id).first();
   const daily = score > (best?.score ?? 0);
   if (daily) {
     await db.prepare('INSERT OR REPLACE INTO dailies (turn, id, hero, score, hops) VALUES (?, ?, ?, ?, ?)').bind(turn, id, riders[0], score, hops).run();
+    // One sent late is of a board that is closed.
+    if (turn === turnOf(now)) await keepJumps(db, 'daily', id, score, ride, now);
   }
   return { beats: { daily }, place: daily ? await placeOf(db, id, 'daily', now) : null };
 }
 
 // Endless goes by the platforms reached, not by the gold.
-async function rankEndless(db, id, { hops, riders }, before, now) {
+async function rankEndless(db, id, { hops, riders }, before, ride, now) {
   const endless = hops > (before.endless || 0);
   if (endless) await db.prepare('UPDATE riders SET endless = ?, endless_party = ? WHERE id = ?').bind(hops, JSON.stringify(riders), id).run();
+  if (endless) await keepJumps(db, 'endless', id, hops, ride, now);
   return { beats: { endless }, place: endless ? await placeOf(db, id, 'endless', now) : null };
 }
 
@@ -200,27 +213,37 @@ const ROUTES = {
 
   // A ride that is over. Its score, and all else that counts, is worked out here from how it was played.
   async '/ride'({ name, rules, kind, ride }, db, id, now) {
-    if (!id || !isName(name)) return refuse('rider');
+    const turnAway = async (reason, told = reason) => {
+      await count(db, now, { [`refused.${reason}`]: 1 });
+      return refuse(told);
+    };
+    if (!id || !isName(name)) return turnAway('rider');
     const told = rules === RULES && !!ride && Object.hasOwn(KINDS, kind) && KINDS[kind](ride, now);
-    if (!told) return refuse('run');
+    if (!told) {
+      const why = whyNot(rules, kind, ride, now);
+      // The game keeps a ride that is `newer` until the server has caught up.
+      return turnAway(why, ['rules', 'newer'].includes(why) ? why : 'run');
+    }
     const before = await lineOf(db, id, name, told.riders[0], now);
-    if (!before) return refuse('taken');
+    if (!before) return turnAway('taken');
     // On a road of the phone's own a quest counts for levels and achievements, but not on the board.
-    const ranked = kind === 'daily' || (((kind === 'quest' && !told.start) || (kind === 'endless' && JSON.parse(before.tally).grails > 0)) && (told.steady === null || told.steady >= HAND) && (await isOurRoad(db, ride, told.seconds, now)));
+    const steady = (told.steady ?? HAND) >= HAND;
+    const ranked = kind === 'daily' || (((kind === 'quest' && !told.start) || (kind === 'endless' && JSON.parse(before.tally).grails > 0)) && steady && (await isOurRoad(db, ride, told.seconds, now)));
     const ridden = before.ridden + told.seconds;
-    if (ridden > (now - before.since) / 1000 + BEFORE) return refuse('time');
+    if (ridden > (now - before.since) / 1000 + BEFORE) return turnAway('time');
     const recent = JSON.parse(before.recent);
-    if (recent.includes(told.mark)) return refuse('twice');
+    if (recent.includes(told.mark)) return turnAway('twice');
     if (told.mark) recent.push(told.mark);
     const tally = JSON.parse(before.tally);
     // The coach only goes where the player has been. What was won on the way counts all the same.
     if (told.start > tally.farthest) Object.assign(told, { farthest: 0, grails: 0 });
     // Only if no other ride of theirs came in meanwhile. Then the phone sends this one again.
-    const done = await db.prepare('UPDATE riders SET tally = ?, ridden = ?, recent = ? WHERE id = ? AND ridden = ? RETURNING id')
-      .bind(JSON.stringify(addTo(tally, told)), ridden, JSON.stringify(recent.slice(-RECENT)), id, before.ridden).first();
+    const done = await db.prepare('UPDATE riders SET tally = ?, ridden = ?, recent = ?, last = ? WHERE id = ? AND ridden = ? RETURNING id')
+      .bind(JSON.stringify(addTo(tally, told)), ridden, JSON.stringify(recent.slice(-RECENT)), dayOf(now), id, before.ridden).first();
     if (!done) return reply({ error: 'busy' }, 503);
+    await count(db, now, ofRide(before, kind, told, ride.id, ranked, steady, now));
     if (!ranked) return reply({ kept: true });
-    const { beats, place } = await (kind === 'daily' ? rankDaily(db, id, told, now) : kind === 'endless' ? rankEndless(db, id, told, before, now) : rankQuest(db, id, told, before, now));
+    const { beats, place } = await (kind === 'daily' ? rankDaily(db, id, told, ride, now) : kind === 'endless' ? rankEndless(db, id, told, before, ride, now) : rankQuest(db, id, told, before, ride, now));
     return reply({ score: told.score, beats, place });
   },
 
@@ -248,6 +271,7 @@ const ROUTES = {
     await db.prepare(`DELETE FROM invites WHERE id = ? AND code NOT IN (SELECT code FROM invites WHERE id = ? ORDER BY until DESC LIMIT ${MOST_INVITES - 1})`).bind(id, id).run();
     const code = newCode();
     await db.prepare('INSERT INTO invites (code, id, until) VALUES (?, ?, ?)').bind(code, id, now + INVITED).run();
+    await count(db, now, { invites: 1 });
     return reply({ code });
   },
 
@@ -272,6 +296,7 @@ const ROUTES = {
     if (!(await lineOf(db, id, name, hero, now))) return refuse('taken');
     const pair = crypto.randomUUID();
     await db.prepare('INSERT OR IGNORE INTO friends (id, friend, pair) VALUES (?, ?, ?), (?, ?, ?)').bind(id, from.id, pair, from.id, id, pair).run();
+    await count(db, now, { friends: 1 });
     return reply({ friends: true });
   },
 
@@ -292,7 +317,9 @@ const ROUTES = {
     if (!isMark(mark) || !Number.isInteger(step) || !isGift(gift)) return refuse('gift');
     const line = await lineOf(db, id, name, hero, now);
     if (!line) return refuse('taken');
+    const had = await db.prepare('SELECT 1 AS n FROM gifts WHERE id = ? AND mark = ?').bind(id, mark).first();
     const took = await takeGift(db, id, JSON.parse(line.tally), { mark, step, gift });
+    if (took && !had) await count(db, now, { gifts: 1, ...Object.fromEntries(Object.entries(took).map(([res, n]) => [`gift.${res}`, n])) });
     return took ? reply({ took, kingdom: await kingdomFor(db, id) }) : refuse('step');
   },
 
@@ -308,12 +335,20 @@ const ROUTES = {
     return reply({ kept: true });
   },
 
+  // An error in the game. `from` only keeps one sender from posting too many, and is not kept.
+  async '/error'(body, db, _, now, from) {
+    const wrong = await takeError(db, body, from, now);
+    return wrong ? refuse(wrong) : reply({ kept: true });
+  },
+
   // Takes the player off for good. What they gave stays in the kingdom, but not whose it was.
   async '/leave'(_, db, id, now) {
     if (!id) return refuse('rider');
     await db.prepare('DELETE FROM friends WHERE pair IN (SELECT pair FROM friends WHERE id = ?)').bind(id).run();
     await db.prepare('DELETE FROM dailies WHERE id = ? AND turn IN (?, ?, ?)').bind(id, turnOf(now), turnOf(now) - 1, turnOf(now) - 2).run();
-    for (const table of ['riders', 'invites', 'races', 'gifts']) await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
+    const was = await db.prepare('DELETE FROM riders WHERE id = ? RETURNING id').bind(id).first();
+    for (const table of ['invites', 'races', 'gifts', 'jumps']) await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
+    if (was) await count(db, now, { left: 1 });
     return reply({ gone: true });
   },
 };
@@ -329,7 +364,7 @@ export async function handle(request, db, now = Date.now()) {
     if (text.length <= MAX_BODY) body = JSON.parse(text);
   } catch { /* refused below */ }
   if (!body || typeof body !== 'object') return refuse('body');
-  return route(body, db, await idOf(body.key), now);
+  return route(body, db, await idOf(body.key), now, request.headers.get('cf-connecting-ip') || '');
 }
 
 // Into a race. Only for codes that are open, so that nobody can make Cloudflare keep races that are not there.
@@ -345,6 +380,8 @@ export async function tidy(db, now) {
   await db.prepare('DELETE FROM invites WHERE until <= ?').bind(now).run();
   await db.prepare('DELETE FROM races WHERE until <= ?').bind(now).run();
   await db.prepare('DELETE FROM dailies WHERE turn < ?').bind(turnOf(now) - 1).run();
+  await tidyJumps(db, now);
+  await tidyErrors(db, now);
   await spreadAll(db, now);
 }
 
