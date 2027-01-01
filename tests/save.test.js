@@ -173,3 +173,18 @@ test('a save from before the badge, or with a broken proof, has none', () => {
   assert.deepEqual([loadFrom({ runs: 3 }).giftProof, loadFrom({ runs: 3 }).badge], [null, false]);
   assert.equal(loadFrom({ giftProof: { store: 'apple', proof: 5 } }).giftProof, null);
 });
+
+test('a newcomer whose phone asks for less motion begins with less, and a save keeps its own choice', () => {
+  const begin = (raw, matches) => {
+    globalThis.window = { localStorage: { getItem: () => raw, setItem() {} }, matchMedia: () => ({ matches }) };
+    try {
+      return load();
+    } finally {
+      delete globalThis.window;
+    }
+  };
+  assert.equal(begin(null, true).motion, false);
+  assert.equal(begin(null, false).motion, true);
+  assert.equal(begin(null, true).tutored, false);
+  assert.equal(begin('{"motion":true}', true).motion, true);
+});

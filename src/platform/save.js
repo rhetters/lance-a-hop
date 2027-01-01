@@ -236,7 +236,8 @@ export function load() {
   try {
     const raw = window.localStorage.getItem(KEY);
     empty = !raw;
-    if (!raw) return clean({});
+    // Whoever has asked the phone for less motion begins with less here too, and may still change it.
+    if (!raw) return { ...clean({}), motion: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches };
     return clean(JSON.parse(raw));
   } catch {
     return clean({});
