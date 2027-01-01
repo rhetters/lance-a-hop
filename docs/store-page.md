@@ -32,7 +32,7 @@ Your horse is saddled and the Grail is waiting. Hop to it!
 
 ## Answers for Apple
 
-All of this but the privacy answers stands at Apple since 2027-01-01, each with the owner's yes.
+All of this stands at Apple since 2027-01-01, each with the owner's yes.
 
 ### Age rating
 
@@ -74,7 +74,7 @@ Change them with the game, if a button there gets another name.
 
 ### Privacy
 
-Prepared on 2027-01-01 from Apple's list of data types, `PrivacyInfo.xcprivacy`, and `server/pages/privacy.html`. **Enter it only once that page is online:** the one there now is of December 29. Tracking: no, for all.
+Published at Apple with the owner's yes, after a check against the live privacy page. Tracking: no, for all.
 
 | Apple's type | What it is | Linked to the player | Used for |
 |---|---|---|---|
@@ -87,7 +87,7 @@ Prepared on 2027-01-01 from Apple's list of data types, `PrivacyInfo.xcprivacy`,
 
 Analytics, because the totals of each day count how many players rode and how many new ones came back. Payment details are not ours to declare: only Apple sees them.
 
-`PrivacyInfo.xcprivacy`, `privacy.html` and this table agree since 2027-01-01. Change all three together.
+`PrivacyInfo.xcprivacy`, `privacy.html` and this table agree since 2027-01-01. Change all three together, and the answers at Apple with them: the owner has promised Apple to keep them up to date.
 
 Two doubts. Apple's type Contacts also names a "social graph". The friends in the game are put under Gameplay Content, as they come from codes and never from the phone's contacts. And the internet address is held in memory for up to a day against floods of error reports. It is not declared, as Apple has no type for it and it is never saved.
 
@@ -107,12 +107,10 @@ Two doubts. Apple's type Contacts also names a "social graph". The friends in th
 
 ## Left to do, in this order
 
-1. Put the server online, and with it the new privacy page.
-2. Send the new build to TestFlight. Look there that rides are signed and the badge comes.
-3. Enter the privacy answers, and press Publish there.
-4. On the version's page choose the build, and add the three gifts to the version: the first ones must go to review together with it.
-5. Read the notes for the reviewers once more beside the new build.
-6. Add for Review, only on the owner's yes.
+1. The new build comes to TestFlight. Look there that rides are signed and the badge comes. The owner tries it and says that it is good.
+2. On the version's page choose the build, and add the three gifts to the version: the first ones must go to review together with it. The list of gifts does not show there without a build.
+3. Read the notes for the reviewers once more beside the new build.
+4. Add for Review, only on the owner's yes.
 
 ## Pictures
 
