@@ -253,6 +253,9 @@ function backToRoad() {
 function beginTutorial() {
   side = sides;
   sides.teach();
+  // In the Village, wherever a quest may be waiting.
+  audio.setWorld(0);
+  audio.setPassing('');
   audio.setScene('stage');
   ui.showSkip(true);
 }
@@ -1324,12 +1327,13 @@ function draw(now) {
     ui.setInk(ink);
     lastInk = ink;
   }
-  const w = worldOf(sim.cur);
+  // What is ridden elsewhere says itself where it is. A quest that waits meanwhile has no say, and gets its song back after.
+  const w = screen === 'side' ? -1 : worldOf(sim.cur);
   if (w !== lastAudioWorld) {
-    audio.setWorld(w);
+    if (w >= 0) audio.setWorld(w);
     lastAudioWorld = w;
   }
-  audio.setPassing(sim.endless ? songAt(sim.cur) : '');
+  audio.setPassing(w >= 0 && sim.endless ? songAt(sim.cur) : '');
   audio.update(screen === 'side' ? side.charge() : sim.charge);
   if (DEBUG) ui.debug(`${frameMs.toFixed(1)} ms  seed ${sim.seed}  n ${sim.cur}`);
 }
