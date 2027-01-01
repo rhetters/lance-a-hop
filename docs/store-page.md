@@ -32,12 +32,68 @@ Your horse is saddled and the Grail is waiting. Hop to it!
 
 ## Answers for Apple
 
-- **Privacy.** User ID and Gameplay Content, both linked to the player, used only for the app to work, no tracking. This must agree with
-  `PrivacyInfo.xcprivacy` and `server/pages/privacy.html`.
-- **Age.** Cartoon or fantasy violence: to weigh when the form is open (The Targets throws weapons at boards, The Joust, falls without harm). All else none. No web
-  access, chat, shared location, adverts, gambling or loot boxes. Names come from lists, so nothing is written by players.
+**Not entered yet.** The age rating, copyright, contact, notes and the release by hand wait for the owner's yes, as he sees each in the form.
+
+### Age rating
+
+Read from Apple's guide on 2027-01-01. Apple works the rating out of the answers. The form may word some differently.
+
+| Question | Answer | Why |
+|---|---|---|
+| Cartoon or fantasy violence | Infrequent | The Joust, Slay a Dragon, and falls without harm, in cartoon looks. Most of the game is jumping. Gives 9+ |
+| Guns or other weapons | Infrequent | Lances, and weapons thrown at boards in The Targets, never at people. Gives 9+ |
+| Contests | To settle with the owner | Boards for the week and the Daily, and races with friends. Infrequent gives 4+, frequent 13+ |
+| User-generated content | No | Names are put together from lists. Nothing players write is shown to others |
+| Messaging and chat, social media | No | Friends see names, scores and races, and cannot write |
+| Advertising | No | There is none |
+| Loot boxes, gambling, simulated gambling | None | A gift to the maker gives a fixed badge, and nothing by chance |
+| Parental controls, age assurance | No | There are none |
+| Web access, shared location | No | |
+| All else (realistic violence, horror, crude humor, alcohol, medical, sexual) | None | |
+
+### Notes for the reviewers
+
+Draft, not yet approved:
+
+> Lance-a-Hop is a free game for one thumb: hold to charge a jump, let go to land on the next platform.
+>
+> No sign-in is needed and there is no account. Everything can be seen without one.
+>
+> Gifts (in-app purchases): on the first screen, tap Give a Gift at the top. Pick A Crust, A Pie or A Feast, then tap Give Gift. A gift helps the maker and gives nothing in play, only a small Contributor badge beside the player's name on the leaderboard. To see the badge, first take a name: tap Leaderboard, then Choose a name. Names come from our lists and cannot be typed.
+>
+> Friends and races need two devices, each with a name from the leaderboard. On the first, tap Social, then Invite a friend, and read the code. On the second, tap Social, then I have a code, and type it in. Then tap Social, Play together on one, and Join on the other. There is no chat. Players can only meet through a code that one of them gives to the other.
+>
+> A name and all that is kept with it can be deleted in the game: Leaderboard, then Remove name.
+
+### Privacy
+
+Prepared on 2027-01-01 from Apple's list of data types, `PrivacyInfo.xcprivacy`, and `server/pages/privacy.html` as on `claude/server-checks-ab6228`, which is newer than `painted-look`. **Enter it only once that branch is merged and the page is live.** Tracking: no, for all.
+
+| Apple's type | What it is | Linked to the player | Used for |
+|---|---|---|---|
+| User ID | The name from the lists, the scrambled key, the public half of the App Attest key | Yes | App functionality |
+| Gameplay Content | Scores, counts, the kept jumps of top rides, friends, gifts to the kingdom | Yes | App functionality, analytics |
+| Product Interaction | The day last ridden, and how long in all | Yes | App functionality, analytics |
+| Purchase History | The scrambled mark of a gift, for the badge | Yes | App functionality |
+| Customer Support | What is written with Send Feedback | No | App functionality |
+| Other Diagnostic Data | Error reports without a name, kept 90 days | No | App functionality |
+
+Analytics, because the totals of each day count how many players rode and how many new ones came back. Payment details are not ours to declare: only Apple sees them.
+
+Where the three disagree:
+
+1. `PrivacyInfo.xcprivacy` lacks Product Interaction, Purchase History and Customer Support, and the purpose Analytics.
+2. `privacy.html` on `painted-look` does not name the mark of a gift, the badge or App Attest, and says Leave feedback for Send Feedback. The branch above mends all of it.
+3. The game says "Nothing else about you is kept" where a name is chosen (`FIRST` in `src/ui/scroll.js`). The privacy page lists more.
+
+Two doubts. Apple's type Contacts also names a "social graph". The friends in the game are put under Gameplay Content, as they come from codes and never from the phone's contacts. And the internet address is held in memory for up to a day against floods of error reports. It is not declared, as Apple has no type for it and it is never saved.
+
+### The rest
+
 - **Kids Category:** no.
 - **Encryption:** only what the phone has itself (`ITSAppUsesNonExemptEncryption` is false).
+- **Gifts:** each needs a picture for the review, in any size Apple takes for the app's own pictures. `art/store/review-gift-page.jpg` (1320 x 2868) shows all three, so one picture does for all. It was taken from the dev server with `?badge&pay`: the prices there are written in the game, and a phone may show them as $1.00.
+- **15% and not 30%:** Apple's Small Business Program. The owner enrols as Account Holder at https://developer.apple.com/app-store/small-business-program/ after the Paid Apps agreement is accepted. It starts 15 days after the end of the Apple month in which Apple says yes, so it is best done before launch.
 
 ## Pictures
 
