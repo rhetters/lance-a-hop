@@ -12,7 +12,7 @@ Keep this table true. It is the first thing the next session reads.
 | Page | Address | Open | Pictures and words | Link to the store |
 |---|---|---|---|---|
 | YouTube | youtube.com/@lanceahop | Yes, 2027-01-01. Set as not made for kids, by the owner | Yes, without the App Store sentence | No |
-| Instagram | instagram.com/lanceahop | No | No | No |
+| Instagram | instagram.com/lanceahop | Yes, 2027-01-01 | Yes, without the App Store sentence | No. The link can only be set in the phone app |
 | TikTok | tiktok.com/@lanceahop | No | No | No |
 | Facebook | facebook.com/lanceahop | No | No | No |
 
