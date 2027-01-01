@@ -1,6 +1,6 @@
 # Marketing
 
-The plan. The words, the calendar and whom to write to are in `docs/marketing-posts.md`. Apple's pages and the licences were read on 2027-01-01.
+To run the pages, start at `docs/marketing-run.md`. This is the plan behind it. The words, the calendar and whom to write to are in `docs/marketing-posts.md`. Apple's pages and the licences were read on 2027-01-01.
 **L** is launch day. Nothing is posted, sent or put at Apple without the owner's yes.
 
 **Everything comes out together** (the owner, 2027-01-01): the game, the four pages and the films, on one day. There are no weeks of teasing, no pre-order and no "soon".

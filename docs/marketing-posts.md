@@ -1,20 +1,8 @@
 # Words, calendar and letters
 
-The plan behind it is in `docs/marketing.md`. The tone is the store page's (`docs/store-page.md`).
+How the pages are run is in `docs/marketing-run.md`, the plan behind it in `docs/marketing.md`. The tone is the store page's (`docs/store-page.md`).
 
-## The accounts
-
-The name is **lanceahop** everywhere, shown as **Lance-a-Hop**. On 2027-01-01 no page of that name could be seen on any of the four, without signing in.
-The pictures lie in `C:\Dev\lance-a-hop-marketing\pictures` too, for uploading. A name can still be taken or blocked in a way that does not show; then use **lanceahopgame**, on all four. Pictures are in `art/social`.
-
-Do them in this order, one at a time. The owner types every password himself, and uses one e-mail address for all four.
-
-1. **YouTube.** Sign in at youtube.com, press the round picture, Create a channel. Name Lance-a-Hop, handle lanceahop. Then Customize channel: `profile.jpg`,
-   `youtube-banner.jpg`, the words below. YouTube asks whether the channel is made for kids. The game is for all ages and not only for children, which speaks for No, but the answer is the owner's.
-2. **Instagram.** In the app: Create new account, name lanceahop. Then Edit profile: `profile.jpg` and the words. It has no header.
-3. **Facebook.** From the owner's own account: Pages, Create new Page. Name Lance-a-Hop, category Video game. `profile.jpg`, `facebook-cover.jpg`, the words. Then Settings, username lanceahop.
-   People do not see whose account is behind the page.
-4. **TikTok.** In the app: Sign up, name lanceahop. Then Edit profile: `profile.jpg` and the words. It has no header. A link that can be pressed may come only later, for accounts with more followers.
+## The words on each page
 
 | Page | Words |
 |---|---|
@@ -58,11 +46,11 @@ On Facebook, add on L: "If you know someone who would ride along, send them this
 
 - *Android?* Android knights ride later. We will blow the horn.
 - *I am in Europe and cannot find it.* The road to the European Union is not open yet. We will tell you when it is.
-- *Who made it?* To be written when the owner has said whether he wants to be named.
+- *Who made it?* A small workshop near Camelot.
 
 ## Creators and press
 
-Looked at on 2027-01-01. All the channels below had posted within the last month. Their addresses stand under "About" on each channel, which shows them only after signing in, so the owner takes them from there.
+Looked at on 2027-01-01. All the channels below had posted within the last month. Their addresses stand under "About" on each channel, which shows them only after signing in, so they are taken from there once the game's own account is open.
 The big channels make lists and may not answer. Write to all on L, once the game is in the store, and do not chase.
 
 | Who | Why | Clip |
@@ -90,7 +78,7 @@ TouchArcade's site did not open that day; look again before writing. Reddit's r/
 >
 > Here is a clip you may use as you like: LINK.
 >
-> SIGNATURE
+> The Lance-a-Hop workshop
 
 **To a big channel**
 
@@ -100,7 +88,7 @@ TouchArcade's site did not open that day; look again before writing. Reddit's r/
 >
 > Knights, a dragon, a Holy Grail, and no ads on the way. Lance-a-Hop is out on iPhone today, free: STORE LINK. If it fits one of your lists, here is a clip you may use: LINK.
 >
-> SIGNATURE
+> The Lance-a-Hop workshop
 
 **To the press**
 
@@ -112,4 +100,4 @@ TouchArcade's site did not open that day; look again before writing. Reddit's r/
 >
 > A clip: LINK. Pictures: LINK.
 >
-> SIGNATURE
+> The Lance-a-Hop workshop

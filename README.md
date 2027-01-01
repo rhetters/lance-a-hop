@@ -34,5 +34,6 @@ Every push to `main` is tested, built and put live by `.github/workflows/deploy.
 | [`docs/badge.md`](docs/badge.md) | The badge for a gift to the maker: what the game sends and what the server owes it |
 | [`docs/phone-apps.md`](docs/phone-apps.md) | The way to Google Play and the App Store |
 | [`docs/store-page.md`](docs/store-page.md) | The words and answers for the App Store page |
+| [`docs/marketing-run.md`](docs/marketing-run.md) | Running the game's pages: where it stands, each week's work, the campaigns. Start here for marketing |
 | [`docs/marketing.md`](docs/marketing.md) | The plan for the four pages, the films and launch day, with the words and calendar in `docs/marketing-posts.md` |
 | [`docs/go-live.md`](docs/go-live.md) | What is left to do before launch, and the marketing |
