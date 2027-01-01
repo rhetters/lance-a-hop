@@ -30,15 +30,6 @@ export const FILMS = {
       { kind: 'dragon', lead: 20, words: 'They said<br>a lot of things', zoom: [1.1, 1.25, 50, 45] },
     ],
   },
-  joust: {
-    songs: { devotion: { from: 10, cuts: [0, 2.4, 4.8, 7.2, 9.6, 13.1] } },
-    scenes: [
-      { kind: 'joust', lead: 4, words: 'They laughed<br>at the small one' },
-      { kind: 'joust', lead: 9, words: 'They laughed<br>at the small one', same: true },
-      { kind: 'joust', lead: 13, words: 'Listen' },
-      { kind: 'joust', lead: 19, words: 'Nobody<br>is laughing now' },
-    ],
-  },
   lands: {
     songs: { devotion: { from: 0, cuts: [0, 2.8, 5.2, 7.6, 10, 12.4, 14.8, 17.2, 19.6, 23.1] } },
     scenes: [
@@ -60,12 +51,17 @@ export const FILMS = {
       { kind: 'road', arg: 9, lead: 4, words: 'A true knight<br>rides again' },
     ],
   },
-  city: {
-    songs: { sun: { from: 7.2, cuts: [0, 4.8, 8.23, 12, 15.1] } },
+  // The side quests are moments in a greater tale, never the tale itself (the owner, 2027-01-01).
+  legend: {
+    songs: { sun: { from: 0, cuts: [0, 3.4, 5.9, 8.4, 12, 13.72, 15.43, 19.2, 22.3] } },
     scenes: [
-      { kind: 'village', lead: 12, words: 'When the fire came,<br>everyone ran', zoom: [1, 1.08, 50, 60] },
-      { kind: 'brigade', lead: 8, words: 'Almost<br>everyone' },
-      { kind: 'village', lead: 15, words: 'Who will stand<br>beside him?', zoom: [1, 1.08, 50, 60] },
+      { kind: 'road', arg: 2, lead: 4, words: 'Nobody is<br>born a legend' },
+      { kind: 'road', arg: 5, lead: 4, words: 'Nobody is<br>born a legend', same: true },
+      { kind: 'road', arg: 3, lead: 4, miss: 0.1, words: 'It takes<br>a fall or two' },
+      { kind: 'joust', lead: 3.4, words: 'A little<br>courage' },
+      { kind: 'village', lead: 12, words: 'A lot<br>of heart', zoom: [1, 1.08, 50, 60] },
+      { kind: 'brigade', lead: 8, words: 'A lot<br>of heart', same: true },
+      { kind: 'camelot', arg: 4, words: 'And one day<br>they tell your tale', zoom: NEAR },
     ],
   },
   camelot: {
