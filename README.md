@@ -35,3 +35,4 @@ Every push to `main` is tested, built and put live by `.github/workflows/deploy.
 | [`docs/phone-apps.md`](docs/phone-apps.md) | The way to Google Play and the App Store |
 | [`docs/store-page.md`](docs/store-page.md) | The words and answers for the App Store page |
 | [`docs/go-live.md`](docs/go-live.md) | What is left to do before launch, and the marketing |
+| [`docs/launch-day.md`](docs/launch-day.md) | Launch day step by step, the private repo, and a fast fix after |

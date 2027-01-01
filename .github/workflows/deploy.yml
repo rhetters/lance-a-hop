@@ -1,4 +1,5 @@
-# Every push to main is tested, built and put live at https://rhetters.github.io/lance-a-hop/
+# Every push to main is tested and built. While the repo is public it is also put live at https://rhetters.github.io/lance-a-hop/.
+# A private repo of a free account has no GitHub Pages, so nothing is published from it (docs/launch-day.md).
 name: Test and deploy
 
 on:
@@ -28,11 +29,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
+        if: ${{ !github.event.repository.private }}
         with:
           path: dist
 
   deploy:
     needs: build
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
