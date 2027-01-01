@@ -25,6 +25,7 @@ Keep this table true. It is the first thing the next session reads.
 - Say yes before anything is public. He sees a whole week in one message, with film and words, and one yes covers exactly that week.
 - Facebook lets only a person open a page. It hangs on his own account, and visitors do not see whose it is.
 
+TikTok wants new accounts to go on in its phone app (seen 2027-01-01); after that, try the browser again.
 Sign in once in the browser inside the Claude app and the sites stay open there for the next session.
 
 ## Opening a page
