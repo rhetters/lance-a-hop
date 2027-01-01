@@ -1,5 +1,5 @@
 import { GEN, JUMP, WORLD, ROYAL, PICKUP, QUEST } from '../data/config.js';
-import { BRINK, SPACE } from '../data/endless.js';
+import { BRINK, FLAGS, SPACE } from '../data/endless.js';
 import { LANDS } from '../data/worlds.js';
 import { mulberry32, hash2 } from './rng.js';
 
@@ -20,6 +20,7 @@ export function createGenerator(seed) {
   const rng = mulberry32(seed);
   // Trumpeters and pickups draw from their own streams so the layout matches v1 for any seed.
   const royalRng = mulberry32(hash2(seed, 0x6a09e667));
+  const flagRng = mulberry32(hash2(seed, 0x3c6ef372));
   const list = [];
   let base = 0;
   let x = 0;
@@ -30,6 +31,7 @@ export function createGenerator(seed) {
   let nextBreather = rng.int(GEN.breatherEvery[0], GEN.breatherEvery[1]);
   let nextLong = rng.int(GEN.longSpanEvery[0], GEN.longSpanEvery[1]);
   let nextRoyal = ROYAL.minIndex + royalRng.int(0, 3);
+  let nextFlag = BRINK + flagRng.int(FLAGS.first[0], FLAGS.first[1]);
   let lastKind = 'start';
   let lastType = -1;
   let typeRun = 0;
@@ -129,8 +131,10 @@ export function createGenerator(seed) {
     x += AXES[axis].x * gap;
     z += AXES[axis].z * gap;
     const type = kind === 'gate' ? 0 : pickType(n, world);
-    const pickup = kind !== 'gate' && n !== QUEST.last && n >= PICKUP.minIndex && pickupRoll < PICKUP.chance;
-    prev = { index: n, x, z, r, axis, gap, kind, world, type, royal: false, pickup, pickupAngle, ...visual };
+    const flag = n >= nextFlag;
+    if (flag) nextFlag = n + flagRng.int(FLAGS.every[0], FLAGS.every[1]);
+    const pickup = !flag && kind !== 'gate' && n !== QUEST.last && n >= PICKUP.minIndex && pickupRoll < PICKUP.chance;
+    prev = { index: n, x, z, r, axis, gap, kind, world, type, royal: false, flag, pickup, pickupAngle, ...visual };
     return prev;
   }
 

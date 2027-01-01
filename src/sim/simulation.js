@@ -236,6 +236,10 @@ export function createSimulation(seed, startIndex = 0) {
       sim.haul.prestige += amount;
       emit('arch', { index: p.index, amount, perfect: kind === 'perfect' });
     }
+    if (p.flag) {
+      sim.haul.prestige += ROYAL.prestige;
+      emit('flag', { index: p.index, amount: ROYAL.prestige });
+    }
   }
 
   // In the Heavens there is no ground at all between one platform and the next.

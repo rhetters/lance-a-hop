@@ -33,6 +33,9 @@ export const STRETCHES = [
 ];
 export const stretchOf = (index) => STRETCHES.find(({ at, to }) => index >= at && index <= to);
 
+// Prestige flags planted on the platforms in space, as no trumpeter stands there: how far past the brink the first is, and how far apart they are.
+export const FLAGS = { first: [4, 8], every: [9, 14] };
+
 // All that is told of on the way, in the order of the road.
 export const TOLD = [...SIGHTS, ...STRETCHES.filter((s) => s.name)].sort((a, b) => a.at - b.at);
 
