@@ -3,8 +3,8 @@ const MOST = 3;
 // Said by browsers when nothing is broken, or when they will not say what is.
 const NOTHING = /^Script error|ResizeObserver loop|AbortError/;
 
-// Addresses without the site, and without what follows a # or ?, where a friend's code could be.
-const tidy = (text, most) => String(text ?? '').replace(/[?#][^\s:)]*/g, '').replace(/\b[a-z]+:\/\/[^/\s]*\//g, '').trim().slice(0, most);
+// Addresses without the site, and without what follows a # or ?, where a friend's code could be. No code of a race and no player's key either.
+const tidy = (text, most) => String(text ?? '').replace(/[?#][^\s:)]*/g, '').replace(/\brace\/\w+/g, 'race').replace(/\b[0-9a-f]{32}\b/gi, '').replace(/\b[a-z]+:\/\/[^/\s]*\//g, '').trim().slice(0, most);
 
 // What went wrong and where, in short. `reason` is most often an Error, but anything can be thrown.
 export function describe(reason, place = '') {

@@ -8,6 +8,7 @@ test('a report says what broke and where, short and without addresses', () => {
   const chrome = broken('x is not a function', 'TypeError: x is not a function\n    at hop (https://a.test/assets/index-1.js:3:14)\n    at go (https://a.test/?debug#friend=SECRET:9:2)');
   assert.deepEqual(describe(chrome), { what: 'TypeError: x is not a function', where: 'at hop (assets/index-1.js:3:14) | at go (:9:2)' });
   assert.equal(describe(broken('x', 'hop@capacitor://localhost/assets/index-1.js:3:14\n@capacitor://localhost/b.js:1:1')).where, 'hop@assets/index-1.js:3:14 | @b.js:1:1');
+  assert.equal(describe('bad wss://a.test/race/ABC234 for 0123456789abcdef0123456789abcdef').what, 'bad race for');
   const long = describe(broken('y'.repeat(999), `at ${'z'.repeat(999)}`));
   assert.deepEqual([long.what.length, long.where.length], [200, 300]);
   for (const odd of [undefined, null, 'text', 7, {}]) assert.equal(typeof describe(odd).what, 'string');

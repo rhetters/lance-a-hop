@@ -12,8 +12,8 @@ async function version() {
   return `${number} (${build})`.slice(0, 20);
 }
 
-// The kind of device as the browser tells it to every site, and the size of its screen.
-const device = () => `${(navigator.userAgent.match(/\(([^)]*)\)/)?.[1] ?? '').slice(0, 105)}, ${window.screen.width}x${window.screen.height}`;
+// The size of the screen, and the kind of device as the browser tells it to every site. The server keeps 60 letters.
+const device = () => `${window.screen.width}x${window.screen.height}, ${navigator.userAgent.match(/\(([^)]*)\)/)?.[1] ?? ''}`.slice(0, 60);
 
 async function post(report) {
   const body = JSON.stringify({ version: await version(), platform: Capacitor.getPlatform(), device: device(), ...report });

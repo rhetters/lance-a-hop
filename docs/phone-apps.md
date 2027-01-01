@@ -105,8 +105,8 @@ lack it: Apple was not to be reached, or it took longer than the eight seconds t
 
 ### Rides from older rules
 
-To a ride from other rules the server answers 400 `{ error: 'rules', rules: RULES }`. An app older than that drops the ride and says so once, on the menu (`OLD_GAME` in `src/data/notices.js`). An app newer
-than that keeps it until the server has caught up. Rides that still waited when the app itself was updated are dropped with `OLD_RIDES`. What the ride earned on the phone stays.
+To a ride from older rules the server answers 400 `{ error: 'rules' }`. The app drops the ride and says so once, on the menu (`OLD_GAME` in `src/data/notices.js`). To one from newer rules than its own it answers
+`{ error: 'newer' }`, and the app keeps the ride until the server has caught up. Rides that still waited when the app itself was updated are dropped with `OLD_RIDES`. What the ride earned on the phone stays.
 
 ## One game, two stores
 

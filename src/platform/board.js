@@ -1,6 +1,5 @@
 // Talks to the leaderboard's server. Without a connection every call simply fails and the game goes on.
 import { Capacitor } from '@capacitor/core';
-import { RULES } from '../sim/replay.js';
 import { proverFor, withProof } from './attest.js';
 
 // Where the server lives. On the dev server it is the one that `npm run board` starts, so trying things
@@ -52,7 +51,7 @@ export async function sendRide({ boardKey, boardName }, { rules, kind, ride }) {
   const text = JSON.stringify({ key: boardKey, name: boardName, rules, kind, ride });
   const answer = await send('/ride', withProof(text, await prover.prove(text, boardKey)));
   if (answer.attest) await prover.forget();
-  if (answer.why !== 'rules') return answer;
   // A server that has not been updated yet takes it later.
-  return answer.rules < RULES ? { error: 'away' } : { ...answer, old: true };
+  if (answer.why === 'newer') return { error: 'away' };
+  return { ...answer, old: answer.why === 'rules' };
 }
