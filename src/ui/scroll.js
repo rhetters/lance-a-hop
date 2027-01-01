@@ -202,7 +202,7 @@ export function createScroll(el, handlers, isCalm) {
     fill(ribbon('Change your name', 'has-leaves is-wide'), make('p', 'board-word', `You can change your name once a day. You can do it again in ${timeLeft(wait, 0)}.`), make('div', 'spans', leaf('Back', board)));
   }
 
-  const FIRST = 'Everyone can see this name, your best quests, your level and your achievements. Nothing else about you is kept.';
+  const FIRST = 'Everyone can see this name, your scores, your level and your achievements. We never ask who you are.';
   const OTHER = 'You keep your scores, level and friends. You can change your name once a day.';
 
   async function choose(then, said = model.name ? OTHER : FIRST) {
