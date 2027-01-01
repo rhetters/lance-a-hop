@@ -511,9 +511,14 @@ export function createUI(handlers) {
       this.tellLater("You've unlocked", name);
     },
 
-    // Where a ride stands on the leaderboard. At once, if no ribbon is being read.
+    // At once, if no ribbon is being read. Over whatever page is open.
+    tellNow(words, name) {
+      this.tellLater(words, name, el.stageSign.hidden ? 0 : 2800);
+    },
+
+    // Where a ride stands on the leaderboard.
     tellPlace(words, place) {
-      this.tellLater(words, place[0].toUpperCase() + place.slice(1), el.stageSign.hidden ? 0 : 2800);
+      this.tellNow(words, place[0].toUpperCase() + place.slice(1));
     },
 
     // One after another.

@@ -237,7 +237,7 @@ const sides = createSideQuest({
       backToRoad();
     }
     goScreen('menu');
-    if (opened) ui.announce("You've unlocked", SIDE_QUESTS[opened].name);
+    if (opened) ui.tellNow("You've unlocked", SIDE_QUESTS[opened].name);
     opened = '';
   },
 });
@@ -1136,7 +1136,7 @@ function tellOld(words = oldWords) {
   oldWords = words;
   if (!words || oldTold || !store.boardKey || screen !== 'menu' || !doorOpen) return;
   oldTold = true;
-  ui.announce(...words);
+  ui.tellNow(...words);
 }
 
 // Whoever made the landing learns from it.
